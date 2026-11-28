@@ -8,6 +8,13 @@ Fiche d'identité
 - Écran n° 1 : la prochaine dictée de l'année (d'après les cycles de Classe), telle que l'élève la verra.
 - Ce qu'il ne fait pas : les dates des cycles (journal de Classe, vue Dictées), les dictées originales (page « Dictées et dictées adaptées »).
 Version : voir VERSION
+- 2.8.1 (28/11/2026) : une dictée sans aucun mot à apprendre n’est plus complétée seule (kit : les mots sont facultatifs).
+- 2.8.0 (28/11/2026) : mots ajoutés seuls (complément de la liste « Mots à apprendre », voir 2.7.0) : 1) jamais un mot déjà appris dans une dictée faite plus tôt (liste complète, mots ajoutés seuls compris,
+  comparés au singulier/pluriel près) ; 2) ordre : d'abord les mots des listes de la leçon (dictees-hf.json : r à retenir, puis v vocabulaire, puis p), puis les mots en gras du livre, puis les mots longs, puis les courts.
+  dictees-hf.json = copie des listes H1 à H17 de journal-data.js (HF), par dictée Retz selon PROGRAMME ; à régénérer si HF change. Absent (kit, fichier illisible) : on garde l'ordre 2.7.0.
+- 2.7.0 (28/11/2026) : la liste « Mots à apprendre » est complétée seule jusqu’au plus grand nombre de mots réglé (élèves, fiche sans prénom) quand la dictée en propose moins :
+  mots du texte (en gras d’abord, puis les mots longs, dans l’ordre du texte ; ni choix, ni déterminants, ni pronoms, ni petits mots outils, ni noms propres), repérés « auto ».
+  Un mot retiré (✕, pinceaux) n’est plus proposé (data.non[n]) ; « Revenir à la dictée proposée » efface aussi cette liste. Le seuil ⚠ « plus de 8 » devient le plus grand nombre réglé (limMots).
 - 2.6.1 (21/11/2026) : kit, Réglages s'ouvre aussi quand il n'y a encore aucune dictée (on était renvoyé sur « Mes dictées »).
 - 2.6.0 (21/11/2026) : kit, « 📄 Importer un PDF » dans Mes dictées : texte lu par pdf.js (OCR Tesseract si scanné), découpage selon les titres « Dictée n », par page ou en un seul bloc,
   lignes « Mots : » et « Règle : » reconnues, aperçu modifiable (cocher, titre, règle, texte, mots) avant l'ajout ; dates proposées à la suite.
@@ -148,6 +155,8 @@ span.gap{display:inline-block;line-height:40px}
 .mlist li.over .n{background:var(--ko-bg);border-color:var(--ko)}
 .mlist li.hors .w{color:var(--muted);text-decoration:line-through dashed}.mlist li.hors .n{opacity:.5}
 .mlist li .w{flex:1;font-size:19px}
+.mlist li .ta{font-size:11px;font-weight:600;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:0 5px;vertical-align:3px}
+.mlist li.auto .n{border-style:dashed}
 .mlist li.cut{border-bottom:none;padding:2px 0}
 .mlist li.cut div{flex:1;font-size:13px;color:var(--muted);border-top:2px dashed var(--yel-b);padding-top:2px}
 .mlist li.cut.w8 div{border-top-color:var(--ko);color:var(--ko)}
@@ -235,7 +244,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="2.6.2", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="2.8.1", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */
@@ -266,7 +275,7 @@ function toast(t){var m=$("#msg");m.textContent=t;m.style.opacity=1;clearTimeout
 
 /* ---------- données et migration ---------- */
 function defaut(){var f={};PROGRAMME.forEach(function(n){f[n]=true});var no={};NOTIONS.forEach(function(x){no[x[0]]=x[3]});
-  return {v:2,maj:"",detBase:true,proBase:true,faites:f,notions:no,eleves:[],ficheBase:false,nbDefaut:8,mots:{},ov:{},periodes:[1,4,8,11,15],copies:4,theme:"auto",tout:false}}
+  return {v:2,maj:"",detBase:true,proBase:true,faites:f,notions:no,eleves:[],ficheBase:false,nbDefaut:8,mots:{},non:{},ov:{},periodes:[1,4,8,11,15],copies:4,theme:"auto",tout:false}}
 function borne(n,mx){return Math.max(1,Math.min(mx||12,Math.round(n)))}
 function migrer(d){
   var b=defaut(); d=(d&&typeof d==="object")?d:{};
@@ -276,6 +285,7 @@ function migrer(d){
   r.eleves=Array.isArray(d.eleves)?d.eleves.filter(function(e){return e&&e.id}).map(function(e){return {id:String(e.id),prenom:String(e.prenom||""),nb:borne(+e.nb||8),det:e.det!==false,pro:e.pro!==false}}):[];
   r.mots=(d.mots&&typeof d.mots==="object")?d.mots:{};
   r.ov=(d.ov&&typeof d.ov==="object")?d.ov:{};
+  r.non=(d.non&&typeof d.non==="object")?d.non:{}; /* 2.7.0 : mots retirés, plus proposés en complément */
   r.periodes=Array.isArray(d.periodes)&&d.periodes.length===5?d.periodes.map(function(x){return +x||1}):b.periodes;
   r.ficheBase=d.ficheBase===true; /* 2.4.0 : fiche sans prénom masquée par défaut (réglable) */
   r.nbDefaut=borne(+r.nbDefaut||8); r.copies=Math.max(1,Math.min(8,+r.copies||4)); r.v=2; delete r.homos;
@@ -386,7 +396,43 @@ function parse(n){ /* [[{t:'x',v}|{t:'c',key,opts,ok,cat}|{t:'w',key,pre,w,raw}]
     if(last<p.length)texte(p.slice(last)); return out;});
   return PCACHE[n]=paras;
 }
-function motsDe(n){var m=S.data.mots[n]; return Array.isArray(m)?m:D[n-1].mots.slice()}
+function motsChoisis(n){var m=S.data.mots[n]; return Array.isArray(m)?m.slice():D[n-1].mots.slice()}
+/* 2.7.0 : la liste est complétée jusqu'au plus grand nombre de mots réglé, avec des mots du texte (repérés « auto ») */
+function nbMax(){var m=baseOn()?S.data.nbDefaut:0; S.data.eleves.forEach(function(e){if(e.nb>m)m=e.nb}); return m||S.data.nbDefaut}
+function limMots(){return Math.max(8,nbMax())}
+var OUTILS_MOTS=new Set(["et","ou","où","mais","donc","car","de","à","en","dans","par","pour","sur","sous","avec","sans","chez","vers","entre","est","sont","était","étaient","a","ont","avait","avaient","qui","que","quoi","dont","ne","pas","plus","se","me","te","lui","eux","y","ça","cela","ceci","comme","très","bien","tout","tous","toute","toutes","si","aussi","puis","alors","même","non","oui","quand","celle","celui","être","avoir","fait"]);
+var AUTO={}, HFD={}, NOMBRE=/^(un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quinze|seize|vingt|trente|quarante|cinquante|soixante|cent|mille)(-|$)/;
+function sg(x){return x.replace(/[sx]$/,"")}
+/* listes de la leçon (dictees-hf.json) : items « le début », « un animal/des animaux », « s'inspirer »… → formes simples */
+function hfFormes(it){return String(it).toLowerCase().replace(/’/g,"'").replace(/\(.*?\)/g," ").split("/").map(function(x){
+  return x.trim().replace(/^(se |s')/,"").replace(/^(le |la |l'|les |un |une |des |du |de la |de l'|d')\s*/,"").replace(/^(se |s')/,"").trim().replace(/'/g,"’")}).filter(function(x){return x&&!/[0-9]/.test(x)&&x.indexOf(" ")<0})}
+var HFC={};
+function hfListe(n){ if(HFC[n])return HFC[n]; var l=HFD[n], r=[]; if(l)["r","v","p"].forEach(function(g){(l[g]||[]).forEach(function(it){r.push(hfFormes(it))})}); return HFC[n]=r; }
+function hfRang(n,k){ var L=hfListe(n), s=sg(k);
+  for(var i=0;i<L.length;i++)for(var j=0;j<L[i].length;j++){ var f=L[i][j];
+    if(f===k||sg(f)===s)return i;
+    if(/(er|ir|re|oir)$/.test(f)){var st=f.replace(/(er|ir|re|oir)$/,""); if(st.length>=4&&k.indexOf(st)===0&&k.length-st.length<=3)return i;} }
+  return -1; }
+function complementsDe(n,base,need,exclu){
+  if(need<=0||!base.length)return []; /* liste vide (kit : mots facultatifs) : rien n’est ajouté seul */
+  var vu=new Set(base.map(cle)), non=new Set((S.data.non[n]||[]).map(cle)), ov=ovDe(n), gras=new Set((D[n-1].gras||[]).map(cle)), c=[];
+  exclu=exclu||new Set();
+  parse(n).forEach(function(parts){parts.forEach(function(p){
+    if(p.t!=='w'||p.pre)return; var w=p.w, k=cle(w);
+    if(vu.has(k)||non.has(k)||exclu.has(sg(k))||ov[p.key]!==undefined||/[0-9]/.test(w)||NOMBRE.test(k)||k.length<3||DET.has(k)||PRO.has(k)||OUTILS_MOTS.has(k)||homoAuto(n,p))return;
+    if(!p.first&&/^\p{Lu}/u.test(w))return; /* nom propre */
+    vu.add(k); var h=hfRang(n,k); c.push({w:w.toLowerCase(),g:h>=0?0:gras.has(k)?1:k.length>=5?2:3,i:h,o:c.length});
+  })});
+  c.sort(function(a,b){return a.g-b.g||(a.g===0?a.i-b.i:0)||a.o-b.o});
+  return c.map(function(x){return x.w}).slice(0,need);
+}
+/* mots déjà appris dans les dictées faites avant n (listes complètes, mots ajoutés seuls compris) : une seule passe, sans récursion */
+function appris(n){ var ex=new Set(), mx=nbMax(); faites().filter(function(x){return x<n}).forEach(function(x){
+  var m=motsChoisis(x); m.concat(complementsDe(x,m,mx-m.length,ex)).forEach(function(w){ex.add(sg(cle(w)))}); }); return ex; }
+function motsDe(n){var m=motsChoisis(n), plus=complementsDe(n,m,nbMax()-m.length,appris(n)); AUTO[n]=new Set(plus.map(cle)); return m.concat(plus)}
+function sansAuto(n,m){var au=AUTO[n]; return au?m.filter(function(w){return !au.has(cle(w))}):m}
+function retirerMot(n,w){if(w==null)return; var k=cle(w), a=(S.data.non[n]||[]).filter(function(x){return cle(x)!==k}); a.push(k); S.data.non[n]=a;}
+function rendreMot(n,w){var k=cle(w); if(!S.data.non[n])return; var a=S.data.non[n].filter(function(x){return cle(x)!==k}); if(a.length)S.data.non[n]=a; else delete S.data.non[n];}
 function ovDe(n){return S.data.ov[n]||{}}
 var DET=new Set(["le","la","les","un","une","des","du","au","aux","ce","cet","cette","ces","mon","ton","son","ma","ta","sa","mes","tes","ses","notre","votre","nos","vos","leur","leurs"]);
 var PRO=new Set(["je","tu","il","elle","on","nous","vous","ils","elles"]);
@@ -506,9 +552,10 @@ function vueMots(){
   var n=S.ui.cur+1,d=D[n-1],mots=motsDe(n),app=mots.map(cle),gras=new Set(d.gras.map(function(w){return w.toLowerCase()}));
   var par={};if(baseOn())(par[S.data.nbDefaut]=[]).push("fiche sans prénom");S.data.eleves.forEach(function(e){(par[e.nb]=par[e.nb]||[]).push(e.prenom||"?")});
   var nbC=profil(S.ui.pour).nb, nomC=S.ui.pour==="base"?"la fiche sans prénom":(nomPour(S.ui.pour)||"cet élève"), ficheC=S.ui.pour==="base"?"la fiche sans prénom":"la fiche de "+nomC;
-  var li="";mots.forEach(function(w,i){li+='<li class="'+(i>=8?"over":"")+(i>=nbC?" hors":"")+'"'+(i>=nbC?' title="Pas sur '+esc(ficheC)+' : écrit dans le texte"':'')+'><span class="n">'+(i>=8?"⚠":i+1)+'</span><span class="w">'+esc(w)+'</span>'
+  var lim=limMots(), au=AUTO[n]||new Set(), nAuto=mots.filter(function(w){return au.has(cle(w))}).length;
+  var li="";mots.forEach(function(w,i){var ea=au.has(cle(w));li+='<li class="'+(i>=lim?"over":"")+(i>=nbC?" hors":"")+(ea?" auto":"")+'"'+(i>=nbC?' title="Pas sur '+esc(ficheC)+' : écrit dans le texte"':ea?' title="Ajouté seul : la dictée propose moins de mots. ✕ pour le retirer (un autre le remplace)."':'')+'><span class="n">'+(i>=lim?"⚠":i+1)+'</span><span class="w">'+esc(w)+(ea?' <small class="ta">auto</small>':'')+'</span>'
     +'<button class="btn sq" data-up="'+i+'" aria-label="Monter '+esc(w)+'" '+(i?"":"disabled")+'>▲</button><button class="btn sq" data-down="'+i+'" aria-label="Descendre '+esc(w)+'" '+(i<mots.length-1?"":"disabled")+'>▼</button><button class="btn sq danger" data-del="'+i+'" aria-label="Retirer '+esc(w)+'">✕</button></li>';
-    if(i===7&&mots.length>8)li+='<li class="cut w8"><div>⚠ au-delà de 8 mots : '+(mots.length-8)+' de plus'+(par[8]?' · ✂ jusqu’ici pour : '+par[8].map(esc).join(", "):'')+'</div></li>';
+    if(i===lim-1&&mots.length>lim)li+='<li class="cut w8"><div>⚠ au-delà de '+lim+' mots : '+(mots.length-lim)+' de plus'+(par[lim]?' · ✂ jusqu’ici pour : '+par[lim].map(esc).join(", "):'')+'</div></li>';
     else if(par[i+1]&&i<mots.length-1)li+='<li class="cut"><div>✂ jusqu’ici pour : '+par[i+1].map(esc).join(", ")+' ('+(i+1)+' mot'+(i?"s":"")+')</div></li>';});
   var pf=profil(S.ui.pour), modeC=S.ui.brush==="C";
   var tt=parse(n).map(function(parts){var s="";parts.forEach(function(p){
@@ -523,18 +570,19 @@ function vueMots(){
     var horsF=st.e==="L"&&st.r>pf.nb, cls="tk "+(horsF?"L off":st.e);
     if(p.t==='w'&&gras.has(w.toLowerCase()))cls+=" gras";
     var lab=st.e==="Cx"?"choix non proposé : notion pas encore vue":st.e==="E"?"à écrire":st.e==="D"?"déterminant à écrire":st.e==="P"?"pronom à écrire":st.e==="L"?"à apprendre n° "+st.r+(horsF?" · pas sur la fiche (au-delà de "+pf.nb+" mots) : écrit dans le texte":""):"donné";
-    s+=(p.pre?esc(p.pre):"")+'<button class="'+cls+'" data-k="'+p.key+'" title="'+esc(lab)+'">'+esc(w)+(st.e==="L"?'<span class="rk'+(st.r>8?' w':'')+'">'+(st.r>8?"⚠":st.r)+'</span>':'')+'</button>';});
+    s+=(p.pre?esc(p.pre):"")+'<button class="'+cls+'" data-k="'+p.key+'" title="'+esc(lab)+'">'+esc(w)+(st.e==="L"?'<span class="rk'+(st.r>limMots()?' w':'')+'">'+(st.r>limMots()?"⚠":st.r)+'</span>':'')+'</button>';});
     return "<p>"+s+"</p>"}).join("");
   var c=construire(n,profil(S.ui.pour));
   return selDictee()+sousTitre(n)
    +'<div class="brushes" role="toolbar" aria-label="Pinceaux">'+BR.map(function(b){return '<button class="brush '+b[0]+'" data-brush="'+b[0]+'" aria-pressed="'+(S.ui.brush===b[0])+'"><b aria-hidden="true">'+b[1]+'</b>'+b[2]+'</button>'}).join("")+'</div>'
-   +'<div class="card"><p class="small muted" style="margin-top:0">Choisis un pinceau, puis touche les mots du texte. '+(S.ui.brush==="C"?"Touche un mot pour en faire un choix. Touche un choix pour le sélectionner, puis une proposition pour la rendre juste, × pour la retirer, ＋ pour en ajouter, ✎ pour tout modifier.":S.ui.brush==="L"?"Un mot ajouté au-delà de 8 est gardé, avec ⚠.":S.ui.brush==="E"?"Le mot est à écrire par l'élève, sans être dans sa liste à apprendre.":"Le mot redevient écrit dans le texte (ou son choix d'origine revient).")+'</p>'
+   +'<div class="card"><p class="small muted" style="margin-top:0">Choisis un pinceau, puis touche les mots du texte. '+(S.ui.brush==="C"?"Touche un mot pour en faire un choix. Touche un choix pour le sélectionner, puis une proposition pour la rendre juste, × pour la retirer, ＋ pour en ajouter, ✎ pour tout modifier.":S.ui.brush==="L"?"Un mot ajouté au-delà de "+limMots()+" est gardé, avec ⚠.":S.ui.brush==="E"?"Le mot est à écrire par l'élève, sans être dans sa liste à apprendre.":"Le mot redevient écrit dans le texte (ou son choix d'origine revient).")+'</p>'
    +choixPour()
    +'<div class="legend"><span><i style="background:var(--yel);border:1px solid var(--yel-b)"></i>à apprendre</span><span><i style="background:var(--or);border:1px solid var(--or-b)"></i>à écrire, non appris</span><span><i style="background:var(--or);border:1px dashed var(--or-b);opacity:.7"></i>déterminant ou pronom à écrire</span><span><i style="background:var(--blue);border-bottom:3px solid var(--blue-b)"></i>à choisir</span><span><i style="border-bottom:3px dotted var(--blue-b)"></i>choix pas encore vu</span><span><b>gras</b> : mots du livre</span></div>'
    +'<div class="ttext">'+tt+'</div>'
    +'<p class="small muted">Pour '+(S.ui.pour==="base"?"la fiche de base":esc(nomPour(S.ui.pour)))+' : '+c.total+' mots ('+c.nL+' appris, '+c.nE+' à écrire, '+c.nC+' à choisir).</p>'
-   +'<div class="row"><button class="btn sm" data-act="rétablir" '+(S.data.mots[n]||Object.keys(ovDe(n)).length?"":"disabled")+'>↺ Revenir à la dictée proposée</button></div></div>'
-   +'<div class="card"><h2 style="margin-top:0">Mots à apprendre · '+mots.length+(mots.length>8?' <span style="color:var(--ko)">⚠ plus de 8</span>':'/8')+'</h2>'
+   +'<div class="row"><button class="btn sm" data-act="rétablir" '+(S.data.mots[n]||S.data.non[n]||Object.keys(ovDe(n)).length?"":"disabled")+'>↺ Revenir à la dictée proposée</button></div></div>'
+   +'<div class="card"><h2 style="margin-top:0">Mots à apprendre · '+mots.length+(mots.length>lim?' <span style="color:var(--ko)">⚠ plus de '+lim+'</span>':'/'+lim)+'</h2>'
+   +(nAuto?'<p class="small" style="margin:0 0 6px">La dictée propose '+(mots.length-nAuto)+' mots : '+nAuto+' mot'+(nAuto>1?'s':'')+' du texte ajouté'+(nAuto>1?'s':'')+' seul'+(nAuto>1?'s':'')+' (<small class="ta">auto</small>) pour arriver à '+nbMax()+'. Retire (✕) ou remplace (pinceau 📘) ceux qui ne conviennent pas.</p>':'')
    +'<p class="small muted">L’ordre compte : un élève qui apprend 5 mots reçoit les 5 premiers. Monte les mots les plus utiles. Les mots grisés ne sont pas sur '+esc(ficheC)+' : ils restent écrits dans le texte.</p>'
    +'<div class="hrow" style="border:0"><span>Nombre de mots pour <b>'+esc(nomC)+'</b>'+(mots.length>nbC?' <span style="color:var(--ko)">· '+(mots.length-nbC)+' mot'+(mots.length-nbC>1?'s':'')+' en dehors</span>':'')+'</span><span class="step"><button class="btn sq" data-nb="'+esc(S.ui.pour)+'" data-d="-1" aria-label="Un mot de moins">−</button><b>'+nbC+'</b><button class="btn sq" data-nb="'+esc(S.ui.pour)+'" data-d="1" aria-label="Un mot de plus">+</button></span></div>'
    +'<ul class="mlist">'+(li||'<li class="muted">Aucun mot : avec le pinceau 📘, touche des mots du texte.</li>')+'</ul></div>';
@@ -616,7 +664,7 @@ function prochaineDate(){var T=S.data.textes, last=null; T.forEach(function(x){i
 function nettoyer(s){return String(s||"").replace(/[{}#¶]/g,"").replace(/\r/g,"")}
 function listeMots(s){return String(s||"").split(/[\n,;]+/).map(function(w){return w.trim()}).filter(Boolean)}
 /* Décale mots et ov quand l'ordre des dictées change : ordre = anciens numéros dans le nouvel ordre */
-function renumeroter(ordre){var m={},o={};ordre.forEach(function(ancien,k){if(ancien&&S.data.mots[ancien])m[k+1]=S.data.mots[ancien];if(ancien&&S.data.ov[ancien])o[k+1]=S.data.ov[ancien]});S.data.mots=m;S.data.ov=o;}
+function renumeroter(ordre){var m={},o={},x={};ordre.forEach(function(ancien,k){if(ancien&&S.data.mots[ancien])m[k+1]=S.data.mots[ancien];if(ancien&&S.data.ov[ancien])o[k+1]=S.data.ov[ancien];if(ancien&&S.data.non[ancien])x[k+1]=S.data.non[ancien]});S.data.mots=m;S.data.ov=o;S.data.non=x;}
 /* Mots à trous saisis dans l'éditeur → mots « à écrire sans l'apprendre » (état 'e') dans Préparer */
 function appliquerTrous(n,trous,anciens){PCACHE={}; var set=new Set(trous.map(cle)), vieux=new Set((anciens||[]).map(cle)), o=Object.assign({},S.data.ov[n]||{});
   parse(n).forEach(function(ps){ps.forEach(function(p){if(p.t!=='w')return;var k=cle(p.w);if(set.has(k)){if(!o[p.key])o[p.key]='e'}else if(vieux.has(k)&&o[p.key]==='e')delete o[p.key]})});
@@ -665,7 +713,7 @@ function editer(i){
     if(!src){toast("Écris ou colle le texte de la dictée");$("#kS").focus();return}
     var neuf={id:x.id||("d"+Date.now().toString(36)),t:nettoyer($("#kT").value).trim(),notion:nettoyer($("#kN").value).trim(),src:src,mots:listeMots($("#kM").value),trous:listeMots($("#kR").value),date:$("#kD").value||""};
     var n=nouveau?S.data.textes.length+1:i+1;
-    if(nouveau)S.data.textes.push(neuf); else { if(neuf.src!==x.src)delete S.data.ov[n]; if(JSON.stringify(neuf.mots)!==JSON.stringify(x.mots))delete S.data.mots[n]; S.data.textes[i]=neuf; }
+    if(nouveau)S.data.textes.push(neuf); else { if(neuf.src!==x.src){delete S.data.ov[n];delete S.data.non[n];} if(JSON.stringify(neuf.mots)!==JSON.stringify(x.mots))delete S.data.mots[n]; S.data.textes[i]=neuf; }
     kitPrep(); appliquerTrous(n,neuf.trous,nouveau||neuf.src!==x.src?[]:x.trous);
     if(nouveau)S.ui.cur=n-1; fermer(); modifier(); rendre(); toast(nouveau?"Dictée ajoutée":"Dictée enregistrée");
   };
@@ -855,7 +903,7 @@ document.addEventListener("click",function(e){
   if(ds.opt){ if(ds.el==="base"){var kb=ds.opt==="det"?"detBase":"proBase"; S.data[kb]=S.data[kb]===false;} else {var eo=S.data.eleves.find(function(x){return x.id===ds.el}); if(eo)eo[ds.opt]=eo[ds.opt]===false;} modifier(); rafraichir(); return; }
   if(ds.addp){S.data.eleves.push({id:"e"+Date.now().toString(36),prenom:ds.addp,nb:S.data.nbDefaut});modifier();rafraichir();return}
   if(ds.up!==undefined||ds.down!==undefined||ds.del!==undefined){ var m=motsDe(n).slice();
-    if(ds.del!==undefined)m.splice(+ds.del,1); else {var i=+(ds.up!==undefined?ds.up:ds.down),j=ds.up!==undefined?i-1:i+1,tmp=m[i];m[i]=m[j];m[j]=tmp;}
+    if(ds.del!==undefined){retirerMot(n,m[+ds.del]);m.splice(+ds.del,1);m=sansAuto(n,m);} else {var i=+(ds.up!==undefined?ds.up:ds.down),j=ds.up!==undefined?i-1:i+1,tmp=m[i];m[i]=m[j];m[j]=tmp;}
     S.data.mots[n]=m; modifier(); rafraichir(); return; }
   if(ds.nb){ var dl=+ds.d; if(ds.nb==="base")S.data.nbDefaut=borne(S.data.nbDefaut+dl); else {var el=S.data.eleves.find(function(x){return x.id===ds.nb}); if(el)el.nb=borne(el.nb+dl);} modifier(); rafraichir(); return; }
   if(ds.cop){S.data.copies=Math.max(1,Math.min(8,S.data.copies+(+ds.cop)));modifier();rafraichir();return}
@@ -864,7 +912,7 @@ document.addEventListener("click",function(e){
   switch(ds.act){
     case "prev": if(pos>0){S.ui.cur=L2[pos-1].n-1;S.ui.choisi=1;sauverLocal();rendre()} break;
     case "next": if(pos<L2.length-1){S.ui.cur=L2[pos+1].n-1;S.ui.choisi=1;sauverLocal();rendre()} break;
-    case "rétablir": confirmer("Revenir à la dictée proposée ? Ta liste de mots et les mots que tu as peints pour cette dictée seront remplacés.","Revenir",function(){delete S.data.mots[n];delete S.data.ov[n];modifier();rendre()}); break;
+    case "rétablir": confirmer("Revenir à la dictée proposée ? Ta liste de mots et les mots que tu as peints pour cette dictée seront remplacés.","Revenir",function(){delete S.data.mots[n];delete S.data.ov[n];delete S.data.non[n];modifier();rendre()}); break;
     case "addel": S.data.eleves.push({id:"e"+Date.now().toString(36),prenom:"",nb:S.data.nbDefaut}); modifier(); rafraichir(); (function(){var ins=document.querySelectorAll("[data-pre]"); if(ins.length)ins[ins.length-1].focus();})(); break;
     case "progdef": confirmer("Revenir au programme de l’année (règles H1 à H17) pour la liste des dictées faites ?","Revenir",function(){S.data.faites=defaut().faites;modifier();rendre()}); break;
     case "fbase": S.data.ficheBase=!S.data.ficheBase; modifier(); rafraichir(); toast(S.data.ficheBase?"Fiche sans prénom affichée":"Fiche sans prénom masquée"); break;
@@ -884,8 +932,8 @@ function peindre(n,key){
   /* mot proprement dit, en minuscule sauf nom propre */
   var mot=(p.t==='w'&&!p.first&&/^\p{Lu}/u.test(w))?w:w.toLowerCase();
   if(br==="L"){
-    if(st.e==="L"){mots.splice(i,1);S.data.mots[n]=mots;}
-    else { setOv(n,key, p.t==='c'?'g':undefined); if(i<0){mots.push(mot);S.data.mots[n]=mots; var pnb=profil(S.ui.pour).nb; if(mots.length>pnb)toast("« "+mot+" » est le mot n° "+mots.length+" : "+(S.ui.pour==="base"?"la fiche sans prénom":nomPour(S.ui.pour)||"cet élève")+" n’en apprend que "+pnb+". Monte-le avec ▲ ou touche + au-dessus de la liste."); else if(mots.length>8)toast("⚠ "+mots.length+" mots : plus de 8");} }
+    if(st.e==="L"){retirerMot(n,mots[i]);mots.splice(i,1);S.data.mots[n]=sansAuto(n,mots);}
+    else { setOv(n,key, p.t==='c'?'g':undefined); if(i<0){rendreMot(n,mot);mots=sansAuto(n,mots);mots.push(mot);S.data.mots[n]=mots; var pnb=profil(S.ui.pour).nb; if(mots.length>pnb)toast("« "+mot+" » est le mot n° "+mots.length+" : "+(S.ui.pour==="base"?"la fiche sans prénom":nomPour(S.ui.pour)||"cet élève")+" n’en apprend que "+pnb+". Monte-le avec ▲ ou touche + au-dessus de la liste."); else if(mots.length>limMots())toast("⚠ "+mots.length+" mots : plus de "+limMots());} }
   } else if(br==="E"){
     setOv(n,key, st.e==="E"?(p.t==='c'?'g':undefined):'e');
   } else if(br==="C"){
@@ -895,7 +943,7 @@ function peindre(n,key){
     setOv(n,key,{o:pr.o,k:pr.k}); S.ui.selC=key;
   }
   else { /* Donné : le mot est écrit dans le texte */
-    if(i>=0&&st.e==="L"){mots.splice(i,1);S.data.mots[n]=mots;}
+    if(i>=0&&st.e==="L"){retirerMot(n,mots[i]);mots.splice(i,1);S.data.mots[n]=sansAuto(n,mots);}
     if(p.t==='c') setOv(n,key, ovDe(n)[key]==='g'?undefined:'g');
     else setOv(n,key, st.e==="D"||st.e==="P"?'g':(ovDe(n)[key]==='g'?undefined:(st.e==="G"?undefined:undefined)));
     if(p.t==='w'&&st.force) setOv(n,key,undefined);
@@ -1093,6 +1141,7 @@ async function demarrer(){
   if(MODE_APP){ kitPrep(); } else
   try{ var r=await fetch("dictees-adaptees.json"); if(!r.ok)throw 0; var j=await r.json(); D=j.dictees; }
   catch(e){ $("#app").innerHTML='<div class="card"><p>Les dictées n’ont pas pu être chargées.</p><button class="btn p" onclick="location.reload()">Réessayer</button> <a class="btn" href="index.html">← Classe</a></div>'; return; }
+  if(!MODE_APP){ try{ var rh=await fetch("dictees-hf.json"); if(rh.ok){var jh=await rh.json(); HFD=jh.lecons||{};} }catch(e){} }
   S.ui.cur=Math.max(0,Math.min(D.length-1,+S.ui.cur||0)); S.ui.choisi=0;
   var h=location.hash.slice(1), m=h.match(/^([di])(\d+)(?:-(\w+))?$/);
   if(m){var f=faites(), n=f[+m[2]-1]; if(n){S.ui.cur=n-1;S.ui.choisi=1;} S.ui.tab=m[1]==="i"?"imprimer":"dictee";

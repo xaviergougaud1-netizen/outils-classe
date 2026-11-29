@@ -13,6 +13,7 @@ const LISTES = {
   type_rencontre: ["Entretien avec les parents", "Équipe éducative", "ESS", "Autre"],
   nature_mdph: ["AESH individuelle", "AESH mutualisée", "Matériel pédagogique adapté", "ULIS", "SESSAD", "Transport", "Autre"],
   amenagements: ["Temps majoré", "Police adaptée", "Ordinateur", "Lecture des consignes", "Place près du tableau", "Fiche à compléter", "Pauses", "Secrétaire / scripteur"],
+  types_entretien: ["Conflit entre élèves", "Confidence", "Régulation / médiation", "Comportement", "Autre"],
   statut: ["Présent", "Archivé"],
   motifs_depart: ["Passage au collège", "Déménagement", "Changement d'école", "Autre"]
 };
@@ -99,6 +100,16 @@ const SCHEMA = [
     { id: "CR", type: "Attachments", label: "Compte rendu joint" },
     { id: "Auteur", type: "Text", label: "Auteur" }
   ]},
+  { id: "Entretiens", cols: [
+    { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
+    { id: "Date", type: "Date", label: "Date" },
+    { id: "Type", type: "Choice", label: "Type", choices: "types_entretien" },
+    { id: "Autre_eleve", type: "Ref:Eleves", label: "Autre élève concerné", visible: "Nom" },
+    { id: "Note", type: "Text", label: "Ce qui a été dit" },
+    { id: "Suites", type: "Text", label: "Suites données" },
+    { id: "Fiche", type: "Attachments", label: "Fiche de réflexion" },
+    { id: "Auteur", type: "Text", label: "Auteur" }
+  ]},
   { id: "MDPH", cols: [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
     { id: "Nature", type: "ChoiceList", label: "Nature de la notification", choices: "nature_mdph" },
@@ -128,7 +139,12 @@ const REGLAGES_DEFAUT = [
   ["alerte_ess_mois", "12"],
   ["alerte_pai_mois", "2"],
   ["alerte_suivi_mois", "3"],
-  ["archivage_mois", "12"]
+  ["archivage_mois", "12"],
+  ["conflit_seuil", "3"],
+  ["periode_P2", "11-02"],
+  ["periode_P3", "01-04"],
+  ["periode_P4", "03-08"],
+  ["periode_P5", "05-03"]
 ];
 
 // Retouches de colonnes déjà installées : appliquées une seule fois, seulement si l'ancien réglage est encore là.

@@ -1,12 +1,20 @@
 /* Parcours élève : écrans (accueil, fiche élève, réglages) et saisie. */
 const S={vue:"accueil",id:null,onglet:"resume",annee:null,recherche:"",edit:false,nouveau:false};
 const OUT={ouverts:{},mem:{},freqAutre:{}};
-const BLOCS={recherche:"Recherche d'un élève",listes:"Listes (PAI, MDPH…)",alertes:"Alertes",nouveau:"Bouton « Nouvel élève »",classes:"Élèves classe par classe",archives:"Élèves radiés"};
-const ALERTES_T={mdph:"Fin de notification MDPH",pai:"PAI à renouveler",ess:"ESS annuelle à programmer",suivi:"Suivi sans nouvelles"};
-const PREF_DEF={ordre:["recherche","listes","alertes","nouveau","classes","archives"],masques:[],listes:["PAI","MDPH","PAP","PPRE"],alertes:["mdph","pai","ess","suivi"],pastilles:["PAI","MDPH","PAP","PPRE"]};
+const BLOCS={recherche:"Recherche d'un élève",listes:"Listes (PAI, MDPH…)",alertes:"Alertes",entretiens:"Entretiens de conflit (élèves les plus concernés)",nouveau:"Bouton « Nouvel élève »",classes:"Élèves classe par classe",archives:"Élèves radiés"};
+const ALERTES_T={mdph:"Fin de notification MDPH",pai:"PAI à renouveler",ess:"ESS annuelle à programmer",suivi:"Suivi sans nouvelles",conflit:"Entretiens de conflit répétés"};
+const PREF_DEF={v:7,ordre:["recherche","listes","alertes","entretiens","nouveau","classes","archives"],masques:[],listes:["PAI","MDPH","PAP","PPRE"],alertes:["mdph","pai","ess","suivi","conflit"],pastilles:["PAI","MDPH","PAP","PPRE"]};
 let PREF=structuredClone(PREF_DEF);
 // Réglage COMMUN à toute l'équipe : stocké en JSON dans la table Reglages (clé « accueil_prefs »).
-function lirePref(){let p={};try{p=JSON.parse(reglage("accueil_prefs","{}"))||{}}catch(e){}return Object.assign(structuredClone(PREF_DEF),p)}
+function lirePref(){
+  let p={};try{p=JSON.parse(reglage("accueil_prefs","{}"))||{}}catch(e){}
+  const o=Object.assign(structuredClone(PREF_DEF),p);
+  if((p.v||0)<7){ // réglages enregistrés avant la 0.7 : on ajoute les nouveautés (alerte et bloc Entretiens)
+    if(!o.alertes.includes("conflit"))o.alertes.push("conflit");
+    if(!o.ordre.includes("entretiens"))o.ordre.splice(o.ordre.indexOf("alertes")+1,0,"entretiens");
+    o.v=7}
+  return o;
+}
 function ordreBlocs(){const o=PREF.ordre.filter(k=>BLOCS[k]);for(const k of Object.keys(BLOCS))if(!o.includes(k))o.push(k);return o}
 const nomEleve=e=>e?`${e.Prenom||""} ${(e.Nom||"").toUpperCase()}`.trim()||"(sans nom)":"";
 const present=e=>e&&e.Statut!=="Archivé";
@@ -23,7 +31,7 @@ function optionsRef(table,v,d){
     const types=[...new Set(L.map(r=>r.Type||"Autres"))].sort((a,b)=>a.localeCompare(b,"fr"));
     return `<option value="0"></option>`+types.map(ty=>`<optgroup label="${esc(ty)}">`+L.filter(r=>(r.Type||"Autres")===ty).sort((a,b)=>(a.Nom||"").localeCompare(b.Nom||"","fr")).map(r=>`<option value="${r.id}" ${r.id===v?"selected":""}>${esc(r.Nom)}</option>`).join("")+`</optgroup>`).join("");
   }
-  return `<option value="0"></option>`+L.map(r=>`<option value="${r.id}" ${r.id===v?"selected":""}>${esc(nomEleve(r))}</option>`).join("");
+  return `<option value="0"></option>`+L.sort((a,b)=>nomEleve(a).localeCompare(nomEleve(b),"fr")).map(r=>`<option value="${r.id}" ${r.id===v?"selected":""}>${esc(nomEleve(r))}</option>`).join("");
 }
 function champ(table,row,d){
   const v=row[d.c],a=`data-t="${table}" data-id="${row.id}" data-c="${d.c}" data-k="${d.kind}"`,lab=`<span class="lab">${esc(d.label)}</span>`;
@@ -84,6 +92,8 @@ function alertes(){
     for(const s of deEleve("Suivis",id)){const d=versDate(s.Date_preconisation);
       if((s.Etat==="Préconisé"||s.Etat==="Demandé")&&d&&d<=plusMois(t,-mSuivi)){A.push({k:"suivi",n:1,e:id,txt:`Suivi ${nomSuivi(s)?"("+nomSuivi(s)+") ":""}préconisé le ${fr(s.Date_preconisation)} : pas de nouvelles ?`})}}
   }
+  const seuil=reglageNb("conflit_seuil",3),an0=anneeScolaire();
+  if(seuil>0)for(const id of ids){const c=entretiensEleve(id,an0);if(c.conflits>=seuil)A.push({k:"conflit",n:1,e:id,txt:`${c.conflits} entretiens de conflit cette année`})}
   return A.sort((a,b)=>a.n-b.n);
 }
 const FILTRES=[["PAI","PAI"],["MDPH","MDPH"],["PPS","PPS"],["PAP","PAP"],["PPRE","PPRE"],["UPE2A","Allophones"]];
@@ -122,6 +132,8 @@ function vueAccueil(){
     recherche:()=>`<div class="carte"><input id="recherche" type="search" placeholder="Chercher un élève (nom ou prénom)" value="${esc(S.recherche)}" aria-label="Chercher un élève"></div>`,
     listes:()=>`<div class="carte noprint"><span class="lab">Voir la liste des élèves avec :</span><div class="chips" style="margin-top:6px">${FILTRES.filter(f=>PREF.listes.includes(f[0])).map(([k,l])=>`<button type="button" class="chip" data-filtre="${k}" aria-pressed="${S.filtre===k}">${l} <b>${pres.filter(e=>aFlag(e.id,k)).length}</b></button>`).join("")}</div></div>`,
     alertes:()=>{const A=alertes().filter(a=>PREF.alertes.includes(a.k));return `<details class="carte alertes" ${A.length?"open":""}><summary>Alertes <span class="pastille ${A.some(a=>a.n===0)?"rouge":"orange"}">${A.length}</span></summary>${A.length?A.map(a=>`<a class="alerte n${a.n}" href="#eleve/${a.e}" data-nav="eleve/${a.e}"><b>${esc(nomEleve(par("Eleves",a.e)))}</b> ${esc(a.txt)}</a>`).join(""):`<p class="aide">Rien à signaler. Les délais se règlent dans ⚙ Réglages.</p>`}</details>`},
+    entretiens:()=>{const an=anneeScolaire(),seuil=reglageNb("conflit_seuil",3),L=pres.map(e=>({e,n:entretiensEleve(e.id,an).conflits})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n||nomEleve(a.e).localeCompare(nomEleve(b.e),"fr")).slice(0,8);
+      return L.length?`<details class="carte"><summary>Entretiens de conflit ${an} <span class="aide">élèves les plus concernés</span></summary>${L.map(x=>`<a class="eleve" href="#eleve/${x.e.id}/entretiens" data-nav="eleve/${x.e.id}/entretiens"><b>${esc(nomEleve(x.e))}</b><span class="aide">${esc(x.e.Classe||"")}</span><span class="pastille ${seuil>0&&x.n>=seuil?"orange":""}">${x.n} conflit${x.n>1?"s":""}</span></a>`).join("")}</details>`:""},
     nouveau:()=>`<div class="carte"><button class="btn plein" data-act="nouveau">+ Nouvel élève</button>${S.nouveau?formNouveau():""}</div>`,
     classes:()=>{
       let h=pres.length?"":`<div class="carte"><p class="aide">Aucun élève pour l'instant. Ajoute-en un (fictif tant que le DPD n'a pas répondu), ou on importera la liste d'ONDE dans une prochaine version.</p></div>`;
@@ -149,14 +161,14 @@ function formNouveau(){return `<form class="grille" data-form="eleve" style="mar
   <div class="ch large"><button class="btn plein" type="submit">Créer l'élève</button></div></form>`}
 
 function contact(pr){if(!pr)return "";return `<span class="aide">${esc(pr.Type||"")}${pr.Telephone?` · <a href="tel:${esc(pr.Telephone.replace(/\s/g,""))}">${esc(pr.Telephone)}</a>`:""}${pr.Mail?` · <a href="mailto:${esc(pr.Mail)}">${esc(pr.Mail)}</a>`:""}</span>`}
-const ONGLETS=[["resume","Résumé"],["parcours","Parcours"],["suivis","Suivis"],["rencontres","Rencontres"],["mdph","MDPH et PAI"]];
+const ONGLETS=[["resume","Résumé"],["parcours","Parcours"],["suivis","Suivis"],["rencontres","Rencontres"],["entretiens","Entretiens élève"],["mdph","MDPH et PAI"]];
 function vueEleve(){
   const e=par("Eleves",S.id);if(!e)return `<div class="carte"><p>Élève introuvable.</p></div>`;
   let h=`<div class="carte"><div class="entete-eleve"><div><h2 style="margin:0">${esc(nomEleve(e))}</h2><span class="aide">${esc(e.Classe||"Sans classe")}${e.Naissance?` · né(e) le ${fr(e.Naissance)} (${age(e.Naissance)})`:""}${e.Statut==="Archivé"?` · radié${e.Depart?" le "+fr(e.Depart):""}${e.Motif_depart?" ("+esc(e.Motif_depart)+")":""}`:""}</span></div>
    <div class="noprint actions"><button class="btn petit" data-act="modifier">${S.edit?"Fermer":"Modifier"}</button><button class="btn petit" data-act="imprimer">Imprimer</button></div></div>
    ${S.edit?`<div class="noprint">${champs("Eleves",e,F_ELEVE)}${present(e)?"":`<h3 style="margin-top:10px">Radiation</h3>${champs("Eleves",e,F_RADIE)}`}<div class="actions" style="margin-top:8px">${present(e)?`<button class="btn petit" data-act="archiver">Radier (l'élève quitte l'école)</button>`:`<button class="btn petit" data-act="reactiver">Réactiver (l'élève est de retour)</button>`}${SUP("Eleves",e.id,"Supprimer l'élève et tout son dossier")}</div></div>`:""}</div>
    <div class="onglets noprint" role="tablist">${ONGLETS.map(([k,l])=>`<button role="tab" data-onglet="${k}" aria-selected="${S.onglet===k}">${l}</button>`).join("")}</div>`;
-  return h+({resume:ongletResume,parcours:ongletParcours,suivis:ongletSuivis,rencontres:ongletRencontres,mdph:ongletMdph})[S.onglet](e)+`<datalist id="classes">${[...new Set(T.Eleves.map(x=>x.Classe).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`;
+  return h+({resume:ongletResume,parcours:ongletParcours,suivis:ongletSuivis,rencontres:ongletRencontres,entretiens:ongletEntretiens,mdph:ongletMdph})[S.onglet](e)+`<datalist id="classes">${[...new Set(T.Eleves.map(x=>x.Classe).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`;
 }
 const avis=v=>v==="OK"?"favorable":v==="N"?"défavorable":"en attente";
 function preconisations(id){
@@ -195,6 +207,8 @@ function ongletResume(e){
   h+=`<div class="carte"><h3>Suivis</h3>${vivants.map(ligneSuivi).join("")||`<p class="aide">Aucun suivi en cours.</p>`}${finis.length?`<details class="sous"><summary>Suivis terminés ou arrêtés (${finis.length})</summary>${finis.map(ligneSuivi).join("")}</details>`:""}</div>`;
   const ms=deEleve("MDPH",e.id).sort((a,b)=>(b.Debut||0)-(a.Debut||0)),pai=deEleve("PAI",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
   if(ms.length||pai){h+=`<div class="carte"><h3>MDPH et PAI</h3>`+ms.map(m=>`<p style="margin:0 0 8px">${badgeMdph(m,t)} ${liste(m.Nature).map(esc).join(", ")||"Notification"}${m.Fin?` jusqu'au <b>${fr(m.Fin)}</b>`:""}${m.Quotite_AESH?` · AESH <b>${esc(m.Quotite_AESH)} h/semaine</b>`:""}${m.Nom_AESH?` (${esc(m.Nom_AESH)})`:""}</p>`).join("")+(pai?`<p style="margin:0">PAI du ${fr(pai.Date)}${pai.Renouvellement?`, à renouveler le <b>${fr(pai.Renouvellement)}</b>`:""}</p>`:"")+`</div>`}
+  const ce=entretiensEleve(e.id,an);
+  if(ce.total)h+=`<div class="carte"><h3>Entretiens avec l'élève · ${an}</h3>${blocCompteurs(ce)}<p class="noprint"><a href="#" data-onglet="entretiens">Voir les entretiens</a></p></div>`;
   h+=`<div class="carte"><h3>Cette année · ${an}</h3>`;
   if(p){
     const flags=GROUPES.flatMap(g=>g.f).filter(f=>f.kind==="bool"&&p[f.c]).map(f=>`<span class="pastille">${esc(f.label)}</span>`).join(" ");
@@ -248,7 +262,33 @@ function ongletRencontres(e){
   if(!L.length)h+=`<div class="carte"><p class="aide">Aucune rencontre notée.</p></div>`;
   return h+L.map(r=>carteRencontre(r,e)).join("");
 }
-function aidePJ(r){return `<div class="aidepj noprint"><p><b>Pour joindre un fichier (3 gestes) :</b></p><ol><li>Dans le menu de gauche de Grist, ouvre <b>Données source</b>, puis la table <b>Rencontres</b>.</li><li>Trouve la ligne du <b>${fr(r.Date)}</b> (${esc(nomEleve(par("Eleves",r.Eleve)))}) et dépose ton fichier dans la colonne <b>Compte rendu joint</b>.</li><li>Reviens ici et touche <b>Actualiser</b>.</li></ol><button class="btn petit plein" data-act="actualiser">Actualiser</button></div>`}
+function aidePJ(r,table="Rencontres",col="Compte rendu joint"){return `<div class="aidepj noprint"><p><b>Pour joindre un fichier (3 gestes) :</b></p><ol><li>Dans le menu de gauche de Grist, ouvre <b>Données source</b>, puis la table <b>${table}</b>.</li><li>Trouve la ligne du <b>${fr(r.Date)}</b> (${esc(nomEleve(par("Eleves",r.Eleve)))}) et dépose ton fichier dans la colonne <b>${col}</b>.</li><li>Reviens ici et touche <b>Actualiser</b>.</li></ol><button class="btn petit plein" data-act="actualiser">Actualiser</button></div>`}
+const F_ENT=[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.types_entretien},{c:"Auteur",kind:"text",label:"Auteur"},{c:"Autre_eleve",kind:"ref",refTable:"Eleves",label:"Autre élève concerné (conflit)"},{c:"Note",kind:"area",rows:5,label:"Ce qui a été dit (reste factuel et bref)"},{c:"Suites",kind:"area",label:"Suites données (réparation, information des familles, vigilance…)"}];
+const NOMS_P=["P1","P2","P3","P4","P5"];
+function blocCompteurs(c){
+  const types=Object.entries(c.parType).map(([t,n])=>`<span class="pastille">${esc(t)} <b>${n}</b></span>`).join(" ");
+  return `<p><b>${c.total}</b> entretien${c.total>1?"s":""} · dont <b>${c.conflits}</b> conflit${c.conflits>1?"s":""}</p>${types?`<p class="pastilles" style="margin-left:0;flex-wrap:wrap">${types}</p>`:""}
+   <p class="aide" style="margin:6px 0 0">Conflits par période : ${c.parPeriode.map((n,i)=>`${NOMS_P[i]} <b>${n}</b>`).join(" · ")}</p>`;
+}
+function carteEntretien(r,e){
+  const autre=r.Autre_eleve?par("Eleves",r.Autre_eleve):null,p=periodeDe(r.Date),ouvert=!!OUT.mem["e"+r.id];
+  return `<details class="carte" data-mem="e${r.id}" ${ouvert?"open":""}><summary>${fr(r.Date)} · ${esc(r.Type||"Entretien")}${p?` · P${p}`:""}${autre?` · avec ${esc(nomEleve(autre))}`:""}${liste(r.Fiche).length?" · 📎":""} <span class="aide">${esc(r.Auteur||"")}</span></summary>${champs("Entretiens",r,F_ENT)}
+   <div class="ch large" style="margin-top:8px"><span class="lab">Fiche de réflexion</span><div class="pj">${liste(r.Fiche).map(id=>`<a class="btn petit" href="#" data-pj="${id}">📎 ${esc(ATT[id]||"fichier "+id)}</a>`).join("")||`<span class="aide">Aucune</span>`}</div>
+   <button class="btn petit noprint" style="margin-top:6px" data-act="aide-pj" data-id="${r.id}">Joindre la fiche de réflexion</button>${S.aidePJ===r.id?aidePJ(r,"Entretiens","Fiche de réflexion"):""}</div>
+   <div class="noprint" style="margin-top:8px">${SUP("Entretiens",r.id)}</div></details>`;
+}
+function ongletEntretiens(e){
+  const courante=anneeScolaire(),annees=[...new Set([...deEleve("Entretiens",e.id).map(r=>anneeScolaire(versDate(r.Date)||undefined)),courante])].sort().reverse();
+  if(!S.anneeEnt||!annees.includes(S.anneeEnt))S.anneeEnt=courante;
+  const an=S.anneeEnt,c=entretiensEleve(e.id,an);
+  let h=`<div class="carte noprint"><button class="btn plein" data-act="ajout-entretien">+ Nouvel entretien avec l'élève</button> <label class="ch" style="display:inline-block;margin-left:8px"><span class="lab">Année scolaire</span><select id="annee-ent">${annees.map(a=>`<option ${a===an?"selected":""}>${a}</option>`).join("")}</select></label>
+   <p class="aide">Régulation de conflit, confidence, médiation : date, ce qui a été dit, suites, fiche de réflexion jointe. Ces notes sont lues par toute l'équipe : reste factuel et bref.</p></div>`;
+  h+=`<div class="carte"><h3>Comptage ${an}</h3>${blocCompteurs(c)}</div>`;
+  const L=c.siens.sort((a,b)=>(b.Date||0)-(a.Date||0));
+  h+=L.length?L.map(r=>carteEntretien(r,e)).join(""):`<div class="carte"><p class="aide">Aucun entretien noté pour ${an}.</p></div>`;
+  if(c.cites.length)h+=`<details class="carte"><summary>Cité(e) dans le conflit d'un camarade <span class="aide">${c.cites.length}</span></summary>${c.cites.sort((a,b)=>(b.Date||0)-(a.Date||0)).map(r=>`<p style="margin:4px 0"><a href="#eleve/${r.Eleve}/entretiens" data-nav="eleve/${r.Eleve}/entretiens">${fr(r.Date)} · P${periodeDe(r.Date)} · avec ${esc(nomEleve(par("Eleves",r.Eleve)))}</a></p>`).join("")}<p class="aide">Les notes restent dans le dossier de l'élève concerné ; elles ne s'affichent pas ici.</p></details>`;
+  return h;
+}
 function ongletMdph(e){
   const t=aujourdhui(),M=deEleve("MDPH",e.id).sort((a,b)=>(b.Debut||0)-(a.Debut||0)),P=deEleve("PAI",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0));
   return `<div class="carte noprint"><button class="btn plein" data-act="ajout-mdph">+ Notification MDPH</button> <button class="btn" data-act="ajout-pai">+ PAI</button></div>`
@@ -257,10 +297,10 @@ function ongletMdph(e){
    +(M.length||P.length?"":`<div class="carte"><p class="aide">Rien de noté.</p></div>`);
 }
 
-const REG=[["alerte_mdph_mois","Fin de notification MDPH : prévenir … mois avant"],["alerte_ess_mois","ESS annuelle : prévenir après … mois sans ESS"],["alerte_pai_mois","PAI : prévenir … mois avant le renouvellement"],["alerte_suivi_mois","Suivi demandé : prévenir après … mois sans nouvelles"],["archivage_mois","Élève parti : proposer la suppression après … mois"]];
+const REG=[["alerte_mdph_mois","Fin de notification MDPH : prévenir … mois avant"],["alerte_ess_mois","ESS annuelle : prévenir après … mois sans ESS"],["alerte_pai_mois","PAI : prévenir … mois avant le renouvellement"],["alerte_suivi_mois","Suivi demandé : prévenir après … mois sans nouvelles"],["archivage_mois","Élève parti : proposer la suppression après … mois"],["conflit_seuil","Entretiens de conflit : prévenir à partir de … par année (0 = jamais)"],["periode_P2","P2 commence le (mois-jour, ex. 11-02)","text"],["periode_P3","P3 commence le (mois-jour, ex. 01-04)","text"],["periode_P4","P4 commence le (mois-jour, ex. 03-08)","text"],["periode_P5","P5 commence le (mois-jour, ex. 05-03)","text"]];
 function section(id,titre,corps,ouvert){const o=OUT.ouverts[id];return `<details class="carte" data-sec="${id}" ${(o===undefined?ouvert:o)?"open":""}><summary>${titre}</summary>${corps}</details>`}
 function vueReglages(){
-  const reg=REG.map(([k,l])=>{const r=(T.Reglages||[]).find(x=>x.Cle===k);return r?champ("Reglages",r,{c:"Valeur",kind:"text",type:"number",label:l}):""}).join("");
+  const reg=REG.map(([k,l,ty])=>{const r=(T.Reglages||[]).find(x=>x.Cle===k);return r?champ("Reglages",r,{c:"Valeur",kind:"text",type:ty==="text"?"text":"number",label:l}):""}).join("");
   return `<div class="carte noprint"><button class="btn petit" data-act="tout-deplier">Tout déplier</button> <button class="btn petit" data-act="tout-replier">Tout replier</button></div>`
   +section("alertes","Alertes et conservation",`<div class="grille">${reg}</div>`,true)
   +section("accueil","Page d'accueil",`<p class="aide">Change l'ordre des blocs avec ↑ ↓ et masque ce que tu n'utilises pas. <b>Rien n'est supprimé</b> : les données restent dans le document. Ce réglage est <b>commun à toute l'équipe</b> : si tu le changes, tes collègues voient le même accueil.</p>

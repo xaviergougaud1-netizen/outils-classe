@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.6.0";
+const VERSION="0.7.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -46,6 +46,8 @@ async function basculer(el,calcul,maj){
 async function supprimerEleve(id){
   const actions=[];
   for(const n of TABLES){if(n==="Eleves"||n==="Professionnels"||n==="Reglages")continue;const ids=T[n].filter(r=>r.Eleve===id).map(r=>r.id);if(ids.length)actions.push(["BulkRemoveRecord",n,ids])}
+  const cites=(T.Entretiens||[]).filter(r=>r.Autre_eleve===id).map(r=>r.id); // le lien vers l'élève supprimé est retiré, les entretiens des autres restent
+  if(cites.length)actions.push(["BulkUpdateRecord","Entretiens",cites,{Autre_eleve:cites.map(()=>0)}]);
   actions.push(["RemoveRecord","Eleves",id]);
   await envoyer(actions);await charger();toast("Élève supprimé");aller("accueil");
 }
@@ -63,6 +65,7 @@ async function action(a,el){
     case"ajout-suivi":await ajouter("Suivis",{Eleve:S.id,Etat:"Préconisé",Date_preconisation:aujSec()},"suivi");return rendre();
     case"nouveau-pro":S.nouveauPro=!S.nouveauPro;return rendre();
     case"creer-parcours-an":await ajouter("Parcours",{Eleve:S.id,Annee:el.dataset.an,Classe:par("Eleves",S.id).Classe||""},"parcours");return rendre();
+    case"ajout-entretien":{const id=await ajouter("Entretiens",{Eleve:S.id,Date:aujSec(),Type:"Conflit entre élèves",Auteur:lsGet("parcours-auteur","")},"entretien");OUT.mem["e"+id]=true;return rendre()}
     case"ajout-rencontre":{const id=await ajouter("Rencontres",{Eleve:S.id,Date:aujSec(),Type:"Entretien avec les parents",Auteur:lsGet("parcours-auteur","")},"rencontre");OUT.mem["r"+id]=true;return rendre()}
     case"ajout-mdph":await ajouter("MDPH",{Eleve:S.id,Date_notification:aujSec()},"notification MDPH");return rendre();
     case"ajout-pai":await ajouter("PAI",{Eleve:S.id,Date:aujSec()},"PAI");return rendre();
@@ -102,6 +105,7 @@ document.addEventListener("click",async ev=>{
 document.addEventListener("change",async ev=>{
   const el=ev.target;
   if(el.id==="annee"){S.annee=el.value;return rendre()}
+  if(el.id==="annee-ent"){S.anneeEnt=el.value;return rendre()}
   if(el.dataset&&el.dataset.k&&!el.hasAttribute("data-tog")&&!el.hasAttribute("data-seg")&&!el.hasAttribute("data-chip"))sauver(el);
 });
 document.addEventListener("input",ev=>{

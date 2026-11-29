@@ -25,6 +25,12 @@ async function charger(){
   for(const n of TABLES){T[n]=lignes(await G.docApi.fetchTable(n))}
   if(typeof lirePref==="function")PREF=lirePref();
 }
+/* Écrit un réglage commun à l'équipe dans la table Reglages (le crée s'il n'existe pas). */
+async function ecrireReglage(cle,valeur){
+  const r=(T.Reglages||[]).find(x=>x.Cle===cle);
+  if(r){majLocal("Reglages",r.id,"Valeur",valeur);await envoyer([["UpdateRecord","Reglages",r.id,{Valeur:valeur}]])}
+  else{const res=await envoyer([["AddRecord","Reglages",null,{Cle:cle,Valeur:valeur}]]);const id=res&&res.retValues&&res.retValues[0];if(id!=null)T.Reglages.push({id,Cle:cle,Valeur:valeur});else await charger()}
+}
 async function chargerPJ(){
   try{const r=await G.docApi.fetchTable("_grist_Attachments");ATT={};(r.id||[]).forEach((id,i)=>ATT[id]=r.fileName?r.fileName[i]:("fichier "+id))}catch(e){}
 }

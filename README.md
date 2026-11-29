@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.6.1 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier, pas dans le portail) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.3.1 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.5.0 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.6.0 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -52,6 +52,7 @@ Licence : CC BY-NC-SA 4.0.
 4. Ajouter une ligne dans « Nouveautés ».
 
 ## Nouveautés
+- 2026-11-29 · Parcours élève 0.6.0 : import des élèves depuis ONDE (CSV ou copier-coller, lu dans le navigateur, aperçu avant écriture, pas de doublon, changement de classe, parcours de l'année, radiation proposée), élèves « radiés » avec motif.
 - 2026-11-28 · Parcours élève 0.5.0 : listes PAI / MDPH avec retour à l'accueil, PPS et allophones retirés par défaut, Réglages › Page d'accueil, commun à toute l'équipe (ordre et blocs, listes, alertes, pastilles masquables).
 - 2026-11-28 · Parcours élève 0.4.0 : Résumé = fiche de synthèse (dernière réunion avec « À retenir », préconisations en cours, suivis avec contacts, MDPH et PAI).
 - 2026-11-28 · Parcours élève 0.3.0 : suivis (type puis nom filtré, dates selon l'état, fréquence en liste), rencontres réduites avec les cases du parcours, listes PAI / MDPH / PPS / PAP / PPRE à l'accueil, mise à jour automatique des colonnes.

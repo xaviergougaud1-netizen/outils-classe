@@ -1,7 +1,7 @@
 /* Parcours élève : écrans (accueil, fiche élève, réglages) et saisie. */
 const S={vue:"accueil",id:null,onglet:"resume",annee:null,recherche:"",edit:false,nouveau:false};
 const OUT={ouverts:{},mem:{},freqAutre:{}};
-const BLOCS={recherche:"Recherche d'un élève",listes:"Listes (PAI, MDPH…)",alertes:"Alertes",nouveau:"Bouton « Nouvel élève »",classes:"Élèves classe par classe",archives:"Élèves archivés"};
+const BLOCS={recherche:"Recherche d'un élève",listes:"Listes (PAI, MDPH…)",alertes:"Alertes",nouveau:"Bouton « Nouvel élève »",classes:"Élèves classe par classe",archives:"Élèves radiés"};
 const ALERTES_T={mdph:"Fin de notification MDPH",pai:"PAI à renouveler",ess:"ESS annuelle à programmer",suivi:"Suivi sans nouvelles"};
 const PREF_DEF={ordre:["recherche","listes","alertes","nouveau","classes","archives"],masques:[],listes:["PAI","MDPH","PAP","PPRE"],alertes:["mdph","pai","ess","suivi"],pastilles:["PAI","MDPH","PAP","PPRE"]};
 let PREF=structuredClone(PREF_DEF);
@@ -57,7 +57,8 @@ const GROUPES=[
  {t:"Absences hors vacances (jours)",f:["P1","P2","P3","P4","P5"].map(p=>({c:"Abs_"+p,kind:"num",label:p}))},
  {t:"Points d'appui et commentaires",f:[{c:"Points_appui",kind:"area",label:"Points d'appui, réussites"},{c:"Commentaire",kind:"area",label:"Commentaire"},{c:"Classe",kind:"text",label:"Classe cette année-là"},{c:"Enseignant",kind:"text",label:"Enseignant"}]}
 ];
-const F_ELEVE=[{c:"Prenom",kind:"text",label:"Prénom"},{c:"Nom",kind:"text",label:"Nom"},{c:"Naissance",kind:"date",label:"Date de naissance"},{c:"Classe",kind:"text",label:"Classe",liste:"classes"}];
+const F_ELEVE=[{c:"Prenom",kind:"text",label:"Prénom"},{c:"Nom",kind:"text",label:"Nom"},{c:"Naissance",kind:"date",label:"Date de naissance"},{c:"Classe",kind:"text",label:"Classe",liste:"classes"},{c:"Niveau",kind:"text",label:"Niveau"},{c:"INE",kind:"text",label:"INE"},{c:"Sexe",kind:"text",label:"Sexe"}];
+const F_RADIE=[{c:"Depart",kind:"date",label:"Date de radiation"},{c:"Motif_depart",kind:"choice",label:"Motif",choices:LISTES.motifs_depart},{c:"Destination",kind:"text",label:"École ou établissement d'accueil"}];
 const F_RENC=[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.type_rencontre},{c:"Auteur",kind:"text",label:"Auteur"},{c:"Presents",kind:"text",label:"Présents"},{c:"Important",kind:"area",label:"À retenir : information importante",rows:3},{c:"Dit",kind:"area",label:"Ce qui a été dit",rows:5},{c:"Decisions",kind:"area",label:"Décisions et préconisations",rows:3},{c:"Resume",kind:"area",label:"Résumé du bilan (quelques lignes)",rows:4}];
 const F_MDPH=[{c:"Nature",kind:"chips",label:"Nature de la notification",choices:LISTES.nature_mdph},{c:"Date_notification",kind:"date",label:"Notifiée le"},{c:"Debut",kind:"date",label:"Début"},{c:"Fin",kind:"date",label:"Jusqu'au"},{c:"Quotite_AESH",kind:"num",label:"Quotité AESH (h/semaine)"},{c:"Nom_AESH",kind:"text",label:"Nom de l'AESH"},{c:"Enseignant_referent",kind:"ref",refTable:"Professionnels",label:"Enseignant référent"},{c:"Note",kind:"area",label:"Note",rows:2}];
 const F_PAI=[{c:"Date",kind:"date",label:"Date du PAI"},{c:"Renouvellement",kind:"date",label:"À renouveler le"},{c:"Note",kind:"area",label:"Note",rows:2}];
@@ -116,7 +117,7 @@ function barre(){
 }
 function vueAccueil(){
   const q=norm(S.recherche),pres=T.Eleves.filter(present),vis=k=>!PREF.masques.includes(k),classes=[...new Set(T.Eleves.map(e=>e.Classe).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
-  const ligne=e=>`<a class="eleve" href="#eleve/${e.id}" data-nav="eleve/${e.id}"><b>${esc(nomEleve(e))}</b><span class="aide">${esc(e.Classe||"")}${e.Statut==="Archivé"?" · archivé":""}</span><span class="pastilles">${pastilles(e.id)}</span></a>`;
+  const ligne=e=>`<a class="eleve" href="#eleve/${e.id}" data-nav="eleve/${e.id}"><b>${esc(nomEleve(e))}</b><span class="aide">${esc(e.Classe||"")}${e.Statut==="Archivé"?" · radié":""}</span><span class="pastilles">${pastilles(e.id)}</span></a>`;
   const B={
     recherche:()=>`<div class="carte"><input id="recherche" type="search" placeholder="Chercher un élève (nom ou prénom)" value="${esc(S.recherche)}" aria-label="Chercher un élève"></div>`,
     listes:()=>`<div class="carte noprint"><span class="lab">Voir la liste des élèves avec :</span><div class="chips" style="margin-top:6px">${FILTRES.filter(f=>PREF.listes.includes(f[0])).map(([k,l])=>`<button type="button" class="chip" data-filtre="${k}" aria-pressed="${S.filtre===k}">${l} <b>${pres.filter(e=>aFlag(e.id,k)).length}</b></button>`).join("")}</div></div>`,
@@ -129,7 +130,7 @@ function vueAccueil(){
         h+=`<details class="carte" open><summary>${esc(c)} <span class="aide">${parClasse[c].length} élève${parClasse[c].length>1?"s":""}</span></summary>${parClasse[c].sort((a,b)=>nomEleve(a).localeCompare(nomEleve(b),"fr")).map(ligne).join("")}</details>`;
       return h},
     archives:()=>{const arch=T.Eleves.filter(e=>!present(e));if(!arch.length)return "";const lim=plusMois(aujourdhui(),-reglageNb("archivage_mois",12));
-      return `<details class="carte"><summary>Élèves archivés <span class="aide">${arch.length}</span></summary>${arch.map(e=>`${ligne(e)}${versDate(e.Depart)&&versDate(e.Depart)<lim?`<p class="msg">Parti(e) le ${fr(e.Depart)} : suppression proposée (plus de ${reglageNb("archivage_mois",12)} mois).</p>`:""}`).join("")}</details>`}
+      return `<details class="carte"><summary>Élèves radiés <span class="aide">${arch.length}</span></summary>${arch.map(e=>`${ligne(e)}${versDate(e.Depart)&&versDate(e.Depart)<lim?`<p class="msg">Parti(e) le ${fr(e.Depart)} : suppression proposée (plus de ${reglageNb("archivage_mois",12)} mois).</p>`:""}`).join("")}</details>`}
   };
   const liste=`<datalist id="classes">${classes.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`;
   if(q&&vis("recherche")){
@@ -151,9 +152,9 @@ function contact(pr){if(!pr)return "";return `<span class="aide">${esc(pr.Type||
 const ONGLETS=[["resume","Résumé"],["parcours","Parcours"],["suivis","Suivis"],["rencontres","Rencontres"],["mdph","MDPH et PAI"]];
 function vueEleve(){
   const e=par("Eleves",S.id);if(!e)return `<div class="carte"><p>Élève introuvable.</p></div>`;
-  let h=`<div class="carte"><div class="entete-eleve"><div><h2 style="margin:0">${esc(nomEleve(e))}</h2><span class="aide">${esc(e.Classe||"Sans classe")}${e.Naissance?` · né(e) le ${fr(e.Naissance)} (${age(e.Naissance)})`:""}${e.Statut==="Archivé"?` · archivé${e.Depart?" depuis le "+fr(e.Depart):""}`:""}</span></div>
+  let h=`<div class="carte"><div class="entete-eleve"><div><h2 style="margin:0">${esc(nomEleve(e))}</h2><span class="aide">${esc(e.Classe||"Sans classe")}${e.Naissance?` · né(e) le ${fr(e.Naissance)} (${age(e.Naissance)})`:""}${e.Statut==="Archivé"?` · radié${e.Depart?" le "+fr(e.Depart):""}${e.Motif_depart?" ("+esc(e.Motif_depart)+")":""}`:""}</span></div>
    <div class="noprint actions"><button class="btn petit" data-act="modifier">${S.edit?"Fermer":"Modifier"}</button><button class="btn petit" data-act="imprimer">Imprimer</button></div></div>
-   ${S.edit?`<div class="noprint">${champs("Eleves",e,F_ELEVE)}<div class="actions" style="margin-top:8px">${present(e)?`<button class="btn petit" data-act="archiver">Archiver (l'élève quitte l'école)</button>`:`<button class="btn petit" data-act="reactiver">Réactiver</button>`}${SUP("Eleves",e.id,"Supprimer l'élève et tout son dossier")}</div></div>`:""}</div>
+   ${S.edit?`<div class="noprint">${champs("Eleves",e,F_ELEVE)}${present(e)?"":`<h3 style="margin-top:10px">Radiation</h3>${champs("Eleves",e,F_RADIE)}`}<div class="actions" style="margin-top:8px">${present(e)?`<button class="btn petit" data-act="archiver">Radier (l'élève quitte l'école)</button>`:`<button class="btn petit" data-act="reactiver">Réactiver (l'élève est de retour)</button>`}${SUP("Eleves",e.id,"Supprimer l'élève et tout son dossier")}</div></div>`:""}</div>
    <div class="onglets noprint" role="tablist">${ONGLETS.map(([k,l])=>`<button role="tab" data-onglet="${k}" aria-selected="${S.onglet===k}">${l}</button>`).join("")}</div>`;
   return h+({resume:ongletResume,parcours:ongletParcours,suivis:ongletSuivis,rencontres:ongletRencontres,mdph:ongletMdph})[S.onglet](e)+`<datalist id="classes">${[...new Set(T.Eleves.map(x=>x.Classe).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`;
 }
@@ -268,6 +269,7 @@ function vueReglages(){
     <h3 style="margin-top:12px">Alertes affichées</h3><div class="chips">${Object.keys(ALERTES_T).map(k=>`<button type="button" class="chip" data-pref="alerte:${k}" aria-pressed="${PREF.alertes.includes(k)}">${ALERTES_T[k]}</button>`).join("")}</div>
     <h3 style="margin-top:12px">Pastilles sur chaque élève</h3><div class="chips">${FILTRES.map(([k,l])=>`<button type="button" class="chip" data-pref="pastille:${k}" aria-pressed="${PREF.pastilles.includes(k)}">${l}</button>`).join("")}</div>
     <p style="margin-top:12px"><button type="button" class="btn petit" data-pref="reset:x">Remettre l'affichage de départ</button></p>`,true)
+  +section("import","Élèves : importer depuis ONDE",`<p class="aide">Ajoute les nouveaux élèves, met à jour les classes à la rentrée, propose de radier ceux qui sont partis et crée le parcours de l'année. Le fichier est lu dans ton navigateur : rien ne passe par un autre service.</p><a class="btn plein" href="#import" data-nav="import">Importer un fichier ONDE</a>`,false)
   +section("install","Installation du document",`<p class="aide">Crée les tables et listes qui manquent. Ne supprime rien et ne remplace rien.</p><div id="etat-tables" class="aide"></div><button class="btn plein" data-act="installer">Installer / compléter le document</button><pre id="journal" hidden></pre>`,false)
   +section("apropos","À propos",`<p class="aide">Version ${VERSION}. Les données sont dans ton document Grist, hébergé par l'État. Cette page publique ne contient aucune donnée d'élève.</p><p class="aide">Ctrl+Z annule la dernière modification. Tant que le DPD de l'académie n'a pas répondu : élèves fictifs seulement.</p>`,false);
 }
@@ -276,13 +278,14 @@ function vueReglages(){
 async function rendre(){
   const y=window.scrollY;
   if(S.vue==="reglages"&&S.pret){for(const [k,l] of REGLAGES_DEFAUT){if(!(T.Reglages||[]).some(r=>r.Cle===k)){const v=REGLAGES_DEFAUT.find(x=>x[0]===k)[1];await ajouter("Reglages",{Cle:k,Valeur:v},"réglage");PILE.pop()}}}
-  $("app").innerHTML=barre()+({accueil:vueAccueil,eleve:vueEleve,reglages:vueReglages})[S.vue]();
+  $("app").innerHTML=barre()+({accueil:vueAccueil,eleve:vueEleve,reglages:vueReglages,import:vueImport})[S.vue]();
   majBoutonAnnuler();window.scrollTo(0,y);
 }
 function lireHash(){
   const h=location.hash.replace(/^#/,"").split("/");
   if(h[0]==="eleve"&&par("Eleves",+h[1])){S.vue="eleve";S.id=+h[1];S.onglet=h[2]||"resume"}
-  else if(h[0]==="reglages")S.vue="reglages";else S.vue="accueil";
+  else if(h[0]==="reglages")S.vue="reglages";else if(h[0]==="import")S.vue="import";else S.vue="accueil";
+  if(S.vue!=="import")razImport(); // les données du fichier ne restent pas en mémoire
   S.filtre=(S.vue==="accueil"&&h[0]==="liste"&&FILTRES.some(f=>f[0]===h[1]))?h[1]:null;
   if(S.vue==="accueil")S.dernierListe=S.filtre?"liste/"+S.filtre:"accueil";
   S.edit=false;S.nouveauPro=false;

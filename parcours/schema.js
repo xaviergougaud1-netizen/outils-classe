@@ -13,7 +13,8 @@ const LISTES = {
   type_rencontre: ["Entretien avec les parents", "Équipe éducative", "ESS", "Autre"],
   nature_mdph: ["AESH individuelle", "AESH mutualisée", "Matériel pédagogique adapté", "ULIS", "SESSAD", "Transport", "Autre"],
   amenagements: ["Temps majoré", "Police adaptée", "Ordinateur", "Lecture des consignes", "Place près du tableau", "Fiche à compléter", "Pauses", "Secrétaire / scripteur"],
-  statut: ["Présent", "Archivé"]
+  statut: ["Présent", "Archivé"],
+  motifs_depart: ["Passage au collège", "Déménagement", "Changement d'école", "Autre"]
 };
 
 const SCHEMA = [
@@ -23,7 +24,12 @@ const SCHEMA = [
     { id: "Naissance", type: "Date", label: "Date de naissance" },
     { id: "Classe", type: "Text", label: "Classe" },
     { id: "Statut", type: "Choice", label: "Statut", choices: "statut" },
-    { id: "Depart", type: "Date", label: "Date de départ" }
+    { id: "Depart", type: "Date", label: "Date de départ" },
+    { id: "INE", type: "Text", label: "INE" },
+    { id: "Sexe", type: "Text", label: "Sexe" },
+    { id: "Niveau", type: "Text", label: "Niveau" },
+    { id: "Motif_depart", type: "Choice", label: "Motif de départ", choices: "motifs_depart" },
+    { id: "Destination", type: "Text", label: "École ou établissement d'accueil" }
   ]},
   { id: "Professionnels", cols: [
     { id: "Type", type: "Text", label: "Type" },

@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.5.0";
+const VERSION="0.6.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -16,11 +16,7 @@ function prefAction(a,k){
 let FILE_PREF=Promise.resolve();
 function enregistrerPref(){
   const json=JSON.stringify(PREF);
-  FILE_PREF=FILE_PREF.then(async()=>{try{
-    const r=(T.Reglages||[]).find(x=>x.Cle==="accueil_prefs");
-    if(r){majLocal("Reglages",r.id,"Valeur",json);await envoyer([["UpdateRecord","Reglages",r.id,{Valeur:json}]])}
-    else{const res=await envoyer([["AddRecord","Reglages",null,{Cle:"accueil_prefs",Valeur:json}]]);const id=res&&res.retValues&&res.retValues[0];if(id!=null)T.Reglages.push({id,Cle:"accueil_prefs",Valeur:json});else await charger()}
-  }catch(err){toast("Réglage non enregistré : "+err.message)}});
+  FILE_PREF=FILE_PREF.then(async()=>{try{await ecrireReglage("accueil_prefs",json)}catch(err){toast("Réglage non enregistré : "+err.message)}});
 }
 
 function valeurDe(el){

@@ -1,7 +1,7 @@
 /* Parcours élève : couche données (lecture / écriture Grist), dates, annulation, installation.
    Aucune donnée n'est conservée ici : tout vient du document Grist. */
 let G=null;                       // API Grist
-const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","MDPH","PAI","Reglages"];
+const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","MDPH","PAI","Reglages"];
 const T={};                       // T.Eleves = [{id, Nom, ...}]
 let ATT={};                       // pièces jointes : id -> nom de fichier
 const $=id=>document.getElementById(id);
@@ -22,8 +22,27 @@ const liste=v=>Array.isArray(v)?(v[0]==="L"?v.slice(1):v):[];
 /* ---------- Lecture ---------- */
 function lignes(raw){const ids=raw.id||[];return ids.map((id,i)=>{const o={id};for(const k of Object.keys(raw))if(k!=="id"&&k!=="manualSort")o[k]=raw[k][i];return o})}
 async function charger(){
-  for(const n of TABLES){T[n]=lignes(await G.docApi.fetchTable(n))}
+  for(const n of TABLES){try{T[n]=lignes(await G.docApi.fetchTable(n))}catch(e){T[n]=[]}} // une table pas encore créée (ancien document) = vide
   if(typeof lirePref==="function")PREF=lirePref();
+}
+/* Périodes scolaires : P1 = rentrée, puis P2 à P5 commencent aux dates « mois-jour » des Réglages. */
+function periodeDe(sec){
+  const d=versDate(sec);if(!d)return 0;
+  const m=d.getUTCMonth(),an=m>=8?d.getUTCFullYear():d.getUTCFullYear()-1;let p=1;
+  for(const k of [2,3,4,5]){
+    const [mm,jj]=String(reglage("periode_P"+k,"")).split("-").map(Number);if(!mm||!jj)continue;
+    const dd=Date.UTC(mm>=8?an:an+1,mm-1,jj);if(d.getTime()>=dd)p=k;
+  }
+  return p;
+}
+/* Compteurs d'entretiens d'un élève pour une année : les siens + les conflits où il est cité comme « autre élève ». */
+function entretiensEleve(id,an){
+  const dans=r=>anneeScolaire(versDate(r.Date)||undefined)===an;
+  const siens=(T.Entretiens||[]).filter(r=>r.Eleve===id&&dans(r)),cites=(T.Entretiens||[]).filter(r=>r.Autre_eleve===id&&r.Eleve!==id&&r.Type==="Conflit entre élèves"&&dans(r));
+  const conflits=[...siens.filter(r=>r.Type==="Conflit entre élèves"),...cites],parType={};
+  for(const r of siens)parType[r.Type||"Autre"]=(parType[r.Type||"Autre"]||0)+1;
+  const parPeriode=[0,0,0,0,0];for(const r of conflits){const p=periodeDe(r.Date);if(p)parPeriode[p-1]++}
+  return {siens,cites,conflits:conflits.length,total:siens.length+cites.length,parType,parPeriode};
 }
 /* Écrit un réglage commun à l'équipe dans la table Reglages (le crée s'il n'existe pas). */
 async function ecrireReglage(cle,valeur){
@@ -88,7 +107,7 @@ async function etatColonnes(){
   (C.id||[]).forEach((id,i)=>{const t=Tb.tableId[Tb.id.indexOf(C.parentId[i])];(m[t]=m[t]||{})[C.colId[i]]=C.widgetOptions?C.widgetOptions[i]:""});
   return m;
 }
-async function manquant(){const m=await etatColonnes(),o=[];for(const t of SCHEMA){if(!m[t.id])continue;for(const c of t.cols)if(!(c.id in m[t.id]))o.push({t:t.id,c})}return o}
+async function manquant(){const m=await etatColonnes(),o=[];for(const t of SCHEMA){if(!m[t.id]){o.push({t:t.id,c:{id:"*",label:"table à créer"}});continue}for(const c of t.cols)if(!(c.id in m[t.id]))o.push({t:t.id,c})}return o}
 async function installer(log){
   const presentes=await tablesPresentes();
   for(const t of SCHEMA){

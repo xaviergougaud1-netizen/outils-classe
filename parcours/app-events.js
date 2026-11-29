@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.7.0";
+const VERSION="0.8.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -56,7 +56,7 @@ const aujSec=()=>Math.floor(aujourdhui().getTime()/1000);
 async function action(a,el){
   switch(a){
     case"annuler":return annuler();
-    case"nouveau":S.nouveau=!S.nouveau;return rendre();
+    case"nouveau":return aller("nouvel-eleve");
     case"modifier":S.edit=!S.edit;return rendre();
     case"imprimer":try{window.print()}catch(e){toast("Impression bloquée ici : utilise Ctrl+P")}return;
     case"archiver":await modifier("Eleves",S.id,"Statut","Archivé","archivage");await modifier("Eleves",S.id,"Depart",aujSec(),"date de départ");return rendre();
@@ -115,7 +115,6 @@ document.addEventListener("input",ev=>{
 document.addEventListener("submit",async ev=>{
   ev.preventDefault();const f=ev.target,d=Object.fromEntries(new FormData(f));
   try{
-    if(f.dataset.form==="eleve"){const id=await ajouter("Eleves",{Prenom:d.Prenom.trim(),Nom:d.Nom.trim(),Naissance:enSecondes(d.Naissance),Classe:d.Classe.trim(),Statut:"Présent"},"nouvel élève");S.nouveau=false;aller("eleve/"+id)}
     if(f.dataset.form==="pro"){const id=await ajouter("Professionnels",{Type:d.Type.trim(),Nom:d.Nom.trim(),Telephone:d.Telephone,Mail:d.Mail},"professionnel");S.nouveauPro=false;toast("✓ Ajouté à l'annuaire : choisis-le dans la liste");rendre()}
   }catch(e){toast("⚠ "+(e&&e.message||e))}
 });

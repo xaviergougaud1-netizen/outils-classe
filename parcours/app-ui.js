@@ -2,8 +2,8 @@
 const S={vue:"accueil",id:null,onglet:"resume",annee:null,recherche:"",edit:false,nouveau:false};
 const OUT={ouverts:{},mem:{},freqAutre:{}};
 const BLOCS={recherche:"Recherche d'un élève",listes:"Listes (PAI, MDPH…)",alertes:"Alertes",entretiens:"Entretiens de conflit (élèves les plus concernés)",nouveau:"Bouton « Nouvel élève »",classes:"Élèves classe par classe",archives:"Élèves radiés"};
-const ALERTES_T={mdph:"Fin de notification MDPH",pai:"PAI à renouveler",ess:"ESS annuelle à programmer",suivi:"Suivi sans nouvelles",conflit:"Entretiens de conflit répétés"};
-const PREF_DEF={v:7,ordre:["recherche","listes","alertes","entretiens","nouveau","classes","archives"],masques:[],listes:["PAI","MDPH","PAP","PPRE"],alertes:["mdph","pai","ess","suivi","conflit"],pastilles:["PAI","MDPH","PAP","PPRE"]};
+const ALERTES_T={mdph:"Fin de notification MDPH",pai:"PAI à renouveler",ess:"ESS annuelle à programmer",suivi:"Suivi sans nouvelles",conflit:"Entretiens de conflit répétés",dossier:"Dossier de l'école d'origine à demander"};
+const PREF_DEF={v:8,ordre:["recherche","listes","alertes","entretiens","nouveau","classes","archives"],masques:[],listes:["PAI","MDPH","PAP","PPRE"],alertes:["mdph","pai","ess","suivi","conflit","dossier"],pastilles:["PAI","MDPH","PAP","PPRE"]};
 let PREF=structuredClone(PREF_DEF);
 // Réglage COMMUN à toute l'équipe : stocké en JSON dans la table Reglages (clé « accueil_prefs »).
 function lirePref(){
@@ -12,7 +12,9 @@ function lirePref(){
   if((p.v||0)<7){ // réglages enregistrés avant la 0.7 : on ajoute les nouveautés (alerte et bloc Entretiens)
     if(!o.alertes.includes("conflit"))o.alertes.push("conflit");
     if(!o.ordre.includes("entretiens"))o.ordre.splice(o.ordre.indexOf("alertes")+1,0,"entretiens");
-    o.v=7}
+  }
+  if((p.v||0)<8&&!o.alertes.includes("dossier"))o.alertes.push("dossier");
+  o.v=8;
   return o;
 }
 function ordreBlocs(){const o=PREF.ordre.filter(k=>BLOCS[k]);for(const k of Object.keys(BLOCS))if(!o.includes(k))o.push(k);return o}
@@ -65,7 +67,7 @@ const GROUPES=[
  {t:"Absences hors vacances (jours)",f:["P1","P2","P3","P4","P5"].map(p=>({c:"Abs_"+p,kind:"num",label:p}))},
  {t:"Points d'appui et commentaires",f:[{c:"Points_appui",kind:"area",label:"Points d'appui, réussites"},{c:"Commentaire",kind:"area",label:"Commentaire"},{c:"Classe",kind:"text",label:"Classe cette année-là"},{c:"Enseignant",kind:"text",label:"Enseignant"}]}
 ];
-const F_ELEVE=[{c:"Prenom",kind:"text",label:"Prénom"},{c:"Nom",kind:"text",label:"Nom"},{c:"Naissance",kind:"date",label:"Date de naissance"},{c:"Classe",kind:"text",label:"Classe",liste:"classes"},{c:"Niveau",kind:"text",label:"Niveau"},{c:"INE",kind:"text",label:"INE"},{c:"Sexe",kind:"text",label:"Sexe"}];
+const F_ELEVE=[{c:"Prenom",kind:"text",label:"Prénom"},{c:"Nom",kind:"text",label:"Nom"},{c:"Naissance",kind:"date",label:"Date de naissance"},{c:"Classe",kind:"text",label:"Classe",liste:"classes"},{c:"Niveau",kind:"text",label:"Niveau"},{c:"INE",kind:"text",label:"INE"},{c:"Sexe",kind:"text",label:"Sexe"},{c:"Arrivee",kind:"date",label:"Date d'arrivée à l'école"},{c:"Ecole_origine",kind:"text",label:"École d'origine"},{c:"Dossier_origine",kind:"choice",label:"Dossier de l'école d'origine",choices:LISTES.dossier_origine}];
 const F_RADIE=[{c:"Depart",kind:"date",label:"Date de radiation"},{c:"Motif_depart",kind:"choice",label:"Motif",choices:LISTES.motifs_depart},{c:"Destination",kind:"text",label:"École ou établissement d'accueil"}];
 const F_RENC=[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.type_rencontre},{c:"Auteur",kind:"text",label:"Auteur"},{c:"Presents",kind:"text",label:"Présents"},{c:"Important",kind:"area",label:"À retenir : information importante",rows:3},{c:"Dit",kind:"area",label:"Ce qui a été dit",rows:5},{c:"Decisions",kind:"area",label:"Décisions et préconisations",rows:3},{c:"Resume",kind:"area",label:"Résumé du bilan (quelques lignes)",rows:4}];
 const F_MDPH=[{c:"Nature",kind:"chips",label:"Nature de la notification",choices:LISTES.nature_mdph},{c:"Date_notification",kind:"date",label:"Notifiée le"},{c:"Debut",kind:"date",label:"Début"},{c:"Fin",kind:"date",label:"Jusqu'au"},{c:"Quotite_AESH",kind:"num",label:"Quotité AESH (h/semaine)"},{c:"Nom_AESH",kind:"text",label:"Nom de l'AESH"},{c:"Enseignant_referent",kind:"ref",refTable:"Professionnels",label:"Enseignant référent"},{c:"Note",kind:"area",label:"Note",rows:2}];
@@ -92,6 +94,7 @@ function alertes(){
     for(const s of deEleve("Suivis",id)){const d=versDate(s.Date_preconisation);
       if((s.Etat==="Préconisé"||s.Etat==="Demandé")&&d&&d<=plusMois(t,-mSuivi)){A.push({k:"suivi",n:1,e:id,txt:`Suivi ${nomSuivi(s)?"("+nomSuivi(s)+") ":""}préconisé le ${fr(s.Date_preconisation)} : pas de nouvelles ?`})}}
   }
+  for(const id of ids){if(par("Eleves",id).Dossier_origine==="À demander")A.push({k:"dossier",n:1,e:id,txt:"Dossier de l'école d'origine à demander"})}
   const seuil=reglageNb("conflit_seuil",3),an0=anneeScolaire();
   if(seuil>0)for(const id of ids){const c=entretiensEleve(id,an0);if(c.conflits>=seuil)A.push({k:"conflit",n:1,e:id,txt:`${c.conflits} entretiens de conflit cette année`})}
   return A.sort((a,b)=>a.n-b.n);
@@ -134,7 +137,7 @@ function vueAccueil(){
     alertes:()=>{const A=alertes().filter(a=>PREF.alertes.includes(a.k));return `<details class="carte alertes" ${A.length?"open":""}><summary>Alertes <span class="pastille ${A.some(a=>a.n===0)?"rouge":"orange"}">${A.length}</span></summary>${A.length?A.map(a=>`<a class="alerte n${a.n}" href="#eleve/${a.e}" data-nav="eleve/${a.e}"><b>${esc(nomEleve(par("Eleves",a.e)))}</b> ${esc(a.txt)}</a>`).join(""):`<p class="aide">Rien à signaler. Les délais se règlent dans ⚙ Réglages.</p>`}</details>`},
     entretiens:()=>{const an=anneeScolaire(),seuil=reglageNb("conflit_seuil",3),L=pres.map(e=>({e,n:entretiensEleve(e.id,an).conflits})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n||nomEleve(a.e).localeCompare(nomEleve(b.e),"fr")).slice(0,8);
       return L.length?`<details class="carte"><summary>Entretiens de conflit ${an} <span class="aide">élèves les plus concernés</span></summary>${L.map(x=>`<a class="eleve" href="#eleve/${x.e.id}/entretiens" data-nav="eleve/${x.e.id}/entretiens"><b>${esc(nomEleve(x.e))}</b><span class="aide">${esc(x.e.Classe||"")}</span><span class="pastille ${seuil>0&&x.n>=seuil?"orange":""}">${x.n} conflit${x.n>1?"s":""}</span></a>`).join("")}</details>`:""},
-    nouveau:()=>`<div class="carte"><button class="btn plein" data-act="nouveau">+ Nouvel élève</button>${S.nouveau?formNouveau():""}</div>`,
+    nouveau:()=>`<div class="carte"><button class="btn plein" data-act="nouveau">+ Nouvel élève</button></div>`,
     classes:()=>{
       let h=pres.length?"":`<div class="carte"><p class="aide">Aucun élève pour l'instant. Ajoute-en un (fictif tant que le DPD n'a pas répondu), ou on importera la liste d'ONDE dans une prochaine version.</p></div>`;
       const parClasse={};pres.forEach(e=>(parClasse[e.Classe||"Sans classe"]=parClasse[e.Classe||"Sans classe"]||[]).push(e));
@@ -155,16 +158,12 @@ function vueAccueil(){
   }
   return ordreBlocs().filter(vis).map(k=>B[k]()).join("")+liste;
 }
-function formNouveau(){return `<form class="grille" data-form="eleve" style="margin-top:10px">
-  <label class="ch"><span class="lab">Prénom</span><input name="Prenom" required></label><label class="ch"><span class="lab">Nom</span><input name="Nom" required></label>
-  <label class="ch"><span class="lab">Date de naissance</span><input name="Naissance" type="date"></label><label class="ch"><span class="lab">Classe</span><input name="Classe" list="classes"></label>
-  <div class="ch large"><button class="btn plein" type="submit">Créer l'élève</button></div></form>`}
-
 function contact(pr){if(!pr)return "";return `<span class="aide">${esc(pr.Type||"")}${pr.Telephone?` · <a href="tel:${esc(pr.Telephone.replace(/\s/g,""))}">${esc(pr.Telephone)}</a>`:""}${pr.Mail?` · <a href="mailto:${esc(pr.Mail)}">${esc(pr.Mail)}</a>`:""}</span>`}
 const ONGLETS=[["resume","Résumé"],["parcours","Parcours"],["suivis","Suivis"],["rencontres","Rencontres"],["entretiens","Entretiens élève"],["mdph","MDPH et PAI"]];
 function vueEleve(){
   const e=par("Eleves",S.id);if(!e)return `<div class="carte"><p>Élève introuvable.</p></div>`;
-  let h=`<div class="carte"><div class="entete-eleve"><div><h2 style="margin:0">${esc(nomEleve(e))}</h2><span class="aide">${esc(e.Classe||"Sans classe")}${e.Naissance?` · né(e) le ${fr(e.Naissance)} (${age(e.Naissance)})`:""}${e.Statut==="Archivé"?` · radié${e.Depart?" le "+fr(e.Depart):""}${e.Motif_depart?" ("+esc(e.Motif_depart)+")":""}`:""}</span></div>
+  let h=`<div class="carte"><div class="entete-eleve"><div><h2 style="margin:0">${esc(nomEleve(e))}</h2><span class="aide">${esc(e.Classe||"Sans classe")}${e.Naissance?` · né(e) le ${fr(e.Naissance)} (${age(e.Naissance)})`:""}${e.Arrivee?` · arrivé(e) le ${fr(e.Arrivee)}${e.Ecole_origine?" de "+esc(e.Ecole_origine):""}`:""}${e.Statut==="Archivé"?` · radié${e.Depart?" le "+fr(e.Depart):""}${e.Motif_depart?" ("+esc(e.Motif_depart)+")":""}`:""}</span></div>
+   ${(()=>{const m=[["Naissance","date de naissance"],["Classe","classe"],["INE","INE"],["Niveau","niveau"]].filter(([k])=>!e[k]).map(x=>x[1]);return m.length&&present(e)?`<p class="aide noprint" style="flex-basis:100%">À compléter : ${m.join(", ")}.</p>`:""})()}
    <div class="noprint actions"><button class="btn petit" data-act="modifier">${S.edit?"Fermer":"Modifier"}</button><button class="btn petit" data-act="imprimer">Imprimer</button></div></div>
    ${S.edit?`<div class="noprint">${champs("Eleves",e,F_ELEVE)}${present(e)?"":`<h3 style="margin-top:10px">Radiation</h3>${champs("Eleves",e,F_RADIE)}`}<div class="actions" style="margin-top:8px">${present(e)?`<button class="btn petit" data-act="archiver">Radier (l'élève quitte l'école)</button>`:`<button class="btn petit" data-act="reactiver">Réactiver (l'élève est de retour)</button>`}${SUP("Eleves",e.id,"Supprimer l'élève et tout son dossier")}</div></div>`:""}</div>
    <div class="onglets noprint" role="tablist">${ONGLETS.map(([k,l])=>`<button role="tab" data-onglet="${k}" aria-selected="${S.onglet===k}">${l}</button>`).join("")}</div>`;
@@ -318,13 +317,14 @@ function vueReglages(){
 async function rendre(){
   const y=window.scrollY;
   if(S.vue==="reglages"&&S.pret){for(const [k,l] of REGLAGES_DEFAUT){if(!(T.Reglages||[]).some(r=>r.Cle===k)){const v=REGLAGES_DEFAUT.find(x=>x[0]===k)[1];await ajouter("Reglages",{Cle:k,Valeur:v},"réglage");PILE.pop()}}}
-  $("app").innerHTML=barre()+({accueil:vueAccueil,eleve:vueEleve,reglages:vueReglages,import:vueImport})[S.vue]();
+  $("app").innerHTML=barre()+({accueil:vueAccueil,eleve:vueEleve,reglages:vueReglages,import:vueImport,guide:vueGuide})[S.vue]();
   majBoutonAnnuler();window.scrollTo(0,y);
 }
 function lireHash(){
   const h=location.hash.replace(/^#/,"").split("/");
   if(h[0]==="eleve"&&par("Eleves",+h[1])){S.vue="eleve";S.id=+h[1];S.onglet=h[2]||"resume"}
-  else if(h[0]==="reglages")S.vue="reglages";else if(h[0]==="import")S.vue="import";else S.vue="accueil";
+  else if(h[0]==="reglages")S.vue="reglages";else if(h[0]==="import")S.vue="import";else if(h[0]==="nouvel-eleve")S.vue="guide";else S.vue="accueil";
+  if(S.vue!=="guide")razGuide();
   if(S.vue!=="import")razImport(); // les données du fichier ne restent pas en mémoire
   S.filtre=(S.vue==="accueil"&&h[0]==="liste"&&FILTRES.some(f=>f[0]===h[1]))?h[1]:null;
   if(S.vue==="accueil")S.dernierListe=S.filtre?"liste/"+S.filtre:"accueil";

@@ -15,6 +15,7 @@ const LISTES = {
   amenagements: ["Temps majoré", "Police adaptée", "Ordinateur", "Lecture des consignes", "Place près du tableau", "Fiche à compléter", "Pauses", "Secrétaire / scripteur"],
   types_entretien: ["Conflit entre élèves", "Confidence", "Régulation / médiation", "Comportement", "Autre"],
   statut: ["Présent", "Archivé"],
+  dossier_origine: ["Reçu", "À demander", "Sans objet"],
   motifs_depart: ["Passage au collège", "Déménagement", "Changement d'école", "Autre"]
 };
 
@@ -30,7 +31,10 @@ const SCHEMA = [
     { id: "Sexe", type: "Text", label: "Sexe" },
     { id: "Niveau", type: "Text", label: "Niveau" },
     { id: "Motif_depart", type: "Choice", label: "Motif de départ", choices: "motifs_depart" },
-    { id: "Destination", type: "Text", label: "École ou établissement d'accueil" }
+    { id: "Destination", type: "Text", label: "École ou établissement d'accueil" },
+    { id: "Arrivee", type: "Date", label: "Date d'arrivée" },
+    { id: "Ecole_origine", type: "Text", label: "École d'origine" },
+    { id: "Dossier_origine", type: "Choice", label: "Dossier de l'école d'origine", choices: "dossier_origine" }
   ]},
   { id: "Professionnels", cols: [
     { id: "Type", type: "Text", label: "Type" },

@@ -8,6 +8,9 @@ Fiche d'identité
 - Écran n° 1 : la prochaine dictée de l'année (d'après les cycles de Classe), telle que l'élève la verra.
 - Ce qu'il ne fait pas : les dates des cycles (journal de Classe, vue Dictées), les dictées originales (page « Dictées et dictées adaptées »).
 Version : voir VERSION
+- 2.9.0 (28/11/2026) : les mots à apprendre sont toujours au singulier (liste de Préparer, bandeaux, fiches) : sing(n,w) singularise un mot seulement s'il est au pluriel dans le texte
+  (après les, des, ces, ses, leurs, aux, un nombre…) ou si la liste de la leçon donne sa forme au singulier ; invariants (pays, fils, temps, plus, mais…) et mots de liaison gardés tels quels.
+  La fiche reconnaît toujours la forme du texte (animal ↔ animaux) : idxMot(), pluriel(). Un mot peint au pinceau 📘 est enregistré au singulier.
 - 2.8.1 (28/11/2026) : une dictée sans aucun mot à apprendre n’est plus complétée seule (kit : les mots sont facultatifs).
 - 2.8.0 (28/11/2026) : mots ajoutés seuls (complément de la liste « Mots à apprendre », voir 2.7.0) : 1) jamais un mot déjà appris dans une dictée faite plus tôt (liste complète, mots ajoutés seuls compris,
   comparés au singulier/pluriel près) ; 2) ordre : d'abord les mots des listes de la leçon (dictees-hf.json : r à retenir, puis v vocabulaire, puis p), puis les mots en gras du livre, puis les mots longs, puis les courts.
@@ -244,7 +247,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="2.8.1", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="2.9.0", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */
@@ -413,23 +416,40 @@ function hfRang(n,k){ var L=hfListe(n), s=sg(k);
     if(f===k||sg(f)===s)return i;
     if(/(er|ir|re|oir)$/.test(f)){var st=f.replace(/(er|ir|re|oir)$/,""); if(st.length>=4&&k.indexOf(st)===0&&k.length-st.length<=3)return i;} }
   return -1; }
+/* 2.9.0 : mots à apprendre au singulier. Un mot est singularisé seulement s'il est au pluriel dans le texte (après un déterminant pluriel) ou donné au singulier par la liste de la leçon. */
+var INVAR=new Set(["pays","fils","gens","bras","repas","temps","corps","nez","voix","souris","noix","croix","prix","choix","bois","fois","mois","tous","plus","moins","mais","jamais","alors","dans","sans","sous","vers","très","après","depuis","parmi","puis","lors","toujours","souvent","parfois","autrefois","jadis","aussi","ainsi","français","anglais","exprès","succès","accès","progrès","procès","discours","cours","secours","concours","parcours","recours","décès","héros","dos","bas","gras","pas","fois","sens","bonus","virus","cactus","trois","six","dix","deux","quatre","cinq","sept","huit","neuf","nous","vous","ils","elles","les","des","ces","ses","mes","tes","nos","vos","leurs","aux","puisque","lorsque","jusqu’","quelques","plusieurs","certains","divers","autres","après-midi","tennis","palais","marais","relais","jamais","engrais","abus","refus","rhinocéros","lilas","tapis","colis","persil","mois","univers","vers","revers","cassis"]);
+var DETPL=new Set(["les","des","ces","ses","mes","tes","nos","vos","leurs","aux","quelques","plusieurs","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quinze","seize","vingt","trente","quarante","cinquante","soixante","cent","mille","certains","certaines","divers","diverses","beaucoup","d’autres"]);
+var IRREG={yeux:"œil",cieux:"ciel",travaux:"travail",vitraux:"vitrail",aïeux:"aïeul"}, IRREGP={}; Object.keys(IRREG).forEach(function(k){IRREGP[IRREG[k]]=k});
+function singMot(k){ if(IRREG[k])return IRREG[k]; if(/eaux$/.test(k))return k.slice(0,-1); if(/aux$/.test(k))return k.slice(0,-3)+"al"; if(/[oeu]ux$|eux$/.test(k)||/x$/.test(k))return k.slice(0,-1); if(/[^s]s$/.test(k))return k.slice(0,-1); return k; }
+function pluriel(L){ if(IRREGP[L])return IRREGP[L]; if(/[sxz]$/.test(L))return L; if(/eau$/.test(L))return L+"x"; if(/al$/.test(L)&&!/(bal|carnaval|festival|récital|chacal|régal|cal|bocal|choral|narval)$/.test(L))return L.slice(0,-2)+"aux"; if(/ail$/.test(L)&&/(travail|vitrail|corail|émail|soupirail)$/.test(L))return L.slice(0,-3)+"aux"; if(/(bijou|caillou|chou|genou|hibou|joujou|pou)$/.test(L))return L+"x"; if(/eu$/.test(L)&&!/(pneu|bleu|lieu|essieu)$/.test(L))return L+"x"; return L+"s"; }
+function idxMot(app,k){ for(var i=0;i<app.length;i++){ if(app[i]===k||pluriel(app[i])===k)return i; } return -1; }
+var PLCTX={};
+function ctxPluriel(n){ if(PLCTX[n])return PLCTX[n]; var set=new Set(), last="";
+  parse(n).forEach(function(parts){ last=""; parts.forEach(function(p){ if(p.t==='x'){ if(/[.!?:;]/.test(p.v))last=""; return }
+    var w=p.t==='w'?p.w:p.opts[p.ok], k=cle(w); if((p.t==='c'||!p.pre)&&(DETPL.has(last)||(set.has(last)&&/[sx]$/.test(last))))set.add(k); last=k; }); });
+  return PLCTX[n]=set; }
+function sing(n,w){ var k=cle(w); if(!/[sx]$/.test(k)||INVAR.has(k))return w; var L=hfListe(n), s=sg(k), forme=null;
+  for(var i=0;i<L.length&&!forme;i++)for(var j=0;j<L[i].length;j++){var f=L[i][j]; if(f!==k&&(pluriel(f)===k||(sg(f)===s&&!/[sx]$/.test(f)))){forme=f;break}}
+  if(forme)return forme;
+  if(ctxPluriel(n).has(k)){ var r=singMot(k); return /^\p{Lu}/u.test(w)?r.charAt(0).toUpperCase()+r.slice(1):r; }
+  return w; }
 function complementsDe(n,base,need,exclu){
   if(need<=0||!base.length)return []; /* liste vide (kit : mots facultatifs) : rien n’est ajouté seul */
-  var vu=new Set(base.map(cle)), non=new Set((S.data.non[n]||[]).map(cle)), ov=ovDe(n), gras=new Set((D[n-1].gras||[]).map(cle)), c=[];
+  var vu=new Set(base.map(function(w){return sg(cle(sing(n,w)))})), non=new Set((S.data.non[n]||[]).map(function(w){return sg(cle(w))})), ov=ovDe(n), gras=new Set((D[n-1].gras||[]).map(function(w){return sg(cle(w))})), c=[];
   exclu=exclu||new Set();
   parse(n).forEach(function(parts){parts.forEach(function(p){
     if(p.t!=='w'||p.pre)return; var w=p.w, k=cle(w);
-    if(vu.has(k)||non.has(k)||exclu.has(sg(k))||ov[p.key]!==undefined||/[0-9]/.test(w)||NOMBRE.test(k)||k.length<3||DET.has(k)||PRO.has(k)||OUTILS_MOTS.has(k)||homoAuto(n,p))return;
+    var sw=sing(n,w), k2=sg(cle(sw)); if(vu.has(k2)||non.has(k2)||exclu.has(k2)||ov[p.key]!==undefined||/[0-9]/.test(w)||NOMBRE.test(k)||k.length<3||DET.has(k)||PRO.has(k)||OUTILS_MOTS.has(k)||homoAuto(n,p))return;
     if(!p.first&&/^\p{Lu}/u.test(w))return; /* nom propre */
-    vu.add(k); var h=hfRang(n,k); c.push({w:w.toLowerCase(),g:h>=0?0:gras.has(k)?1:k.length>=5?2:3,i:h,o:c.length});
+    vu.add(k2); var ks=cle(sw), h=hfRang(n,ks); c.push({w:p.first?sw.toLowerCase():sw,g:h>=0?0:gras.has(k2)?1:ks.length>=5?2:3,i:h,o:c.length});
   })});
   c.sort(function(a,b){return a.g-b.g||(a.g===0?a.i-b.i:0)||a.o-b.o});
   return c.map(function(x){return x.w}).slice(0,need);
 }
 /* mots déjà appris dans les dictées faites avant n (listes complètes, mots ajoutés seuls compris) : une seule passe, sans récursion */
 function appris(n){ var ex=new Set(), mx=nbMax(); faites().filter(function(x){return x<n}).forEach(function(x){
-  var m=motsChoisis(x); m.concat(complementsDe(x,m,mx-m.length,ex)).forEach(function(w){ex.add(sg(cle(w)))}); }); return ex; }
-function motsDe(n){var m=motsChoisis(n), plus=complementsDe(n,m,nbMax()-m.length,appris(n)); AUTO[n]=new Set(plus.map(cle)); return m.concat(plus)}
+  var m=motsChoisis(x); m.concat(complementsDe(x,m,mx-m.length,ex)).forEach(function(w){ex.add(sg(cle(sing(x,w))))}); }); return ex; }
+function motsDe(n){var m=motsChoisis(n), plus=complementsDe(n,m,nbMax()-m.length,appris(n)); AUTO[n]=new Set(plus.map(cle)); return m.map(function(w){return sing(n,w)}).concat(plus)}
 function sansAuto(n,m){var au=AUTO[n]; return au?m.filter(function(w){return !au.has(cle(w))}):m}
 function retirerMot(n,w){if(w==null)return; var k=cle(w), a=(S.data.non[n]||[]).filter(function(x){return cle(x)!==k}); a.push(k); S.data.non[n]=a;}
 function rendreMot(n,w){var k=cle(w); if(!S.data.non[n])return; var a=S.data.non[n].filter(function(x){return cle(x)!==k}); if(a.length)S.data.non[n]=a; else delete S.data.non[n];}
@@ -454,7 +474,7 @@ function construire(n,nb,opt){
       if(p.t==='c'&&o!=='g'){ var nk=notionDe(p);
         if(!nk||notionActive(nk,n)){ items.push({type:'c',opts:p.opts,ok:p.ok,cat:p.cat,notion:nk,key:p.key}); out.push({t:'i',i:items.length-1}); return; } }
       if(o==='g'){ X(pre+w); return; }
-      var r=app.indexOf(cle(w));
+      var r=idxMot(app,cle(w));
       if(r>=0){ X(pre); items.push({type:'b',ok:w,src:'L',rang:r+1,key:p.key}); out.push({t:'i',i:items.length-1}); return; }
       var ha=homoAuto(n,p);
       if(ha){ items.push({type:'c',opts:ha.o,ok:ha.k,cat:'homo',notion:ha.notion,key:p.key}); out.push({t:'i',i:items.length-1}); return; }
@@ -543,7 +563,7 @@ function etatMot(n,p,app,pf){ /* état dans Préparer : L (appris, rang), E, D/P
   if(o==='e')return {e:"E"};
   if(p.t==='c'&&o!=='g'){var nk=notionDe(p); if(!nk||notionActive(nk,n))return {e:"C"}; return {e:"Cx",nk:nk}}
   if(o==='g')return {e:"G",force:1};
-  var r=app.indexOf(cle(w)); if(r>=0)return {e:"L",r:r+1};
+  var r=idxMot(app,cle(w)); if(r>=0)return {e:"L",r:r+1};
   if(homoAuto(n,p))return {e:"C"};
   var lw=cle(w); if(!p.pre&&pf.det&&DET.has(lw))return {e:"D"}; if(!p.pre&&pf.pro&&PRO.has(lw))return {e:"P"};
   return {e:"G"};
@@ -928,9 +948,9 @@ document.addEventListener("click",function(e){
 function trouverPart(n,key){var ps=parse(n);for(var i=0;i<ps.length;i++)for(var j=0;j<ps[i].length;j++)if(ps[i][j].key===key)return ps[i][j];return null}
 function setOv(n,key,v){var o=Object.assign({},ovDe(n)); if(v===undefined)delete o[key]; else o[key]=v; if(Object.keys(o).length)S.data.ov[n]=o; else delete S.data.ov[n];}
 function peindre(n,key){
-  var p=trouverPart(n,key); if(!p)return; var w=p.t==='w'?p.w:p.opts[p.ok], br=S.ui.brush, mots=motsDe(n).slice(), i=mots.map(cle).indexOf(cle(w)), st=etatMot(n,p,mots.map(cle));
+  var p=trouverPart(n,key); if(!p)return; var w=p.t==='w'?p.w:p.opts[p.ok], br=S.ui.brush, mots=motsDe(n).slice(), i=idxMot(mots.map(cle),cle(w)), st=etatMot(n,p,mots.map(cle));
   /* mot proprement dit, en minuscule sauf nom propre */
-  var mot=(p.t==='w'&&!p.first&&/^\p{Lu}/u.test(w))?w:w.toLowerCase();
+  var mot=(p.t==='w'&&!p.first&&/^\p{Lu}/u.test(w))?w:sing(n,w.toLowerCase());
   if(br==="L"){
     if(st.e==="L"){retirerMot(n,mots[i]);mots.splice(i,1);S.data.mots[n]=sansAuto(n,mots);}
     else { setOv(n,key, p.t==='c'?'g':undefined); if(i<0){rendreMot(n,mot);mots=sansAuto(n,mots);mots.push(mot);S.data.mots[n]=mots; var pnb=profil(S.ui.pour).nb; if(mots.length>pnb)toast("« "+mot+" » est le mot n° "+mots.length+" : "+(S.ui.pour==="base"?"la fiche sans prénom":nomPour(S.ui.pour)||"cet élève")+" n’en apprend que "+pnb+". Monte-le avec ▲ ou touche + au-dessus de la liste."); else if(mots.length>limMots())toast("⚠ "+mots.length+" mots : plus de "+limMots());} }

@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <!-- TECHNIQUE
-Version : 4.8 un seul fichier pour l'artéfact Flash maths et le kit « Outils de classe partagés » (dépôt outils-classe, flash/index.html) : dans le kit (MODE_APP), pas d'images de base (fichier édité), photos du collègue dans IndexedDB (commun/kit-images.js, adresses « kit:<id> »), pas de base, lien « ← Outils » dans Réglages ; 4.7 minuteur en rouge les dernières minutes (state.timer.warnMin, 2 par défaut, 0 = jamais) ; 4.6 titre du jour (state.titleDay {d,t}, vide par défaut ; envoyé par Classe dans l'adresse #titre=… : séance de grammaire ou de conjugaison avec exercices plus tard dans la matinée, ou phrase du lundi) ; réglages reçus d'un ancien appareil remis au format (migrate après fusion) ; 4.5 minuteur regroupé en bas de page (durées 3/5/10 min ensemble) et heure de fin de chaque jour (state.timer.endDay {1..5:"09:05"}, changement pour la journée seulement : state.timer.endToday {d,t}) ; ancien state.timer.ends retiré ; 4.4 heures de fin au sélecteur d'heure, alerte si un appareil a une ancienne version, règles par consigne (jours × semaines A/B, state.rules par texte), réserve des consignes (state.reserve), listes des jours passés (state.stepsHist), réglages repliables ; 4.3 charte « Repères » (couleurs et boutons de la charte, CM1 vert / CM2 orange comme dans Classe) ; 4.2 réglages fusionnés entre appareils (state.setAt : le réglage le plus récent gagne, un onglet resté ouvert ne l'efface plus) ; heures de fin plus tolérantes ; 4.1 mode remplaçant (par appareil, code) ; 4.0 (minuteur : durées et/ou heures de fin, déplaçable, place retenue par mode)
+Version : 5.1 la consigne du premier jour de la semaine est une consigne comme les autres (règle « premier jour seulement » dans ⚙, place libre dans la liste), une seule ligne par consigne avec ⚙ pour les jours et les semaines ; 5.0 réglages des consignes : poignée ⠿ pour glisser, œil (affichée sur le tableau ou non, gardé : state.off), archivées dans la même liste (state.reserve), jours et semaines A/B toujours visibles, annuler (bouton et Ctrl+Z) ; 4.9 bouton « 📋 Titre de Classe » : colle le titre copié dans Classe (l'adresse #titre=… n'arrive pas jusqu'à la page dans l'artéfact) ; un #titre= vide n'efface plus le titre ; 4.8 un seul fichier pour l'artéfact Flash maths et le kit « Outils de classe partagés » (dépôt outils-classe, flash/index.html) : dans le kit (MODE_APP), pas d'images de base (fichier édité), photos du collègue dans IndexedDB (commun/kit-images.js, adresses « kit:<id> »), pas de base, lien « ← Outils » dans Réglages ; 4.7 minuteur en rouge les dernières minutes (state.timer.warnMin, 2 par défaut, 0 = jamais) ; 4.6 titre du jour (state.titleDay {d,t}, vide par défaut ; envoyé par Classe dans l'adresse #titre=… : séance de grammaire ou de conjugaison avec exercices plus tard dans la matinée, ou phrase du lundi) ; réglages reçus d'un ancien appareil remis au format (migrate après fusion) ; 4.5 minuteur regroupé en bas de page (durées 3/5/10 min ensemble) et heure de fin de chaque jour (state.timer.endDay {1..5:"09:05"}, changement pour la journée seulement : state.timer.endToday {d,t}) ; ancien state.timer.ends retiré ; 4.4 heures de fin au sélecteur d'heure, alerte si un appareil a une ancienne version, règles par consigne (jours × semaines A/B, state.rules par texte), réserve des consignes (state.reserve), listes des jours passés (state.stepsHist), réglages repliables ; 4.3 charte « Repères » (couleurs et boutons de la charte, CM1 vert / CM2 orange comme dans Classe) ; 4.2 réglages fusionnés entre appareils (state.setAt : le réglage le plus récent gagne, un onglet resté ouvert ne l'efface plus) ; heures de fin plus tolérantes ; 4.1 mode remplaçant (par appareil, code) ; 4.0 (minuteur : durées et/ou heures de fin, déplaçable, place retenue par mode)
 Choix techniques : fichier unique ; images de base en fichiers publiés (img/cm1|cm2/NNN.webp) ; photos ajoutées dans le stock d'images de l'artéfact (assets) ;
 état en localStorage + base de l'artéfact : data/users/<id>/flashmath-v3 (réglages, progression) et data/users/<id>/flashmath-groupes (prénoms, jamais dans le code).
 Décisions : ✕ sur l'écran = masquer pour la journée (state.hidden daté) ; suppression définitive dans Réglages (deux touches) ;
@@ -155,8 +155,6 @@ html.present .resp .shift{display:none}
 @media (hover:none){.drag{opacity:.7}}
 .steps li.moving{opacity:.55;background:rgba(240,160,75,.15);border-radius:6px}
 body.sorting,body.sorting *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
-.steps li.monday .step-txt{font-weight:700}
-.tag{font:700 11px/1 "Atkinson Hyperlegible",system-ui,sans-serif;color:#fff;background:#F0A04B;border-radius:5px;padding:3px 6px;align-self:center}
 html.present .drag{display:none}
 
 /* ---------- Poignées de redimensionnement ---------- */
@@ -265,6 +263,23 @@ html.present .subhelp{display:none}
 .mini.confirm,.btn.confirm{background:var(--ink-red)!important;color:#fff!important;border-color:var(--ink-red)!important;padding:0 10px}
 .thumb{width:56px;height:42px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#fff}
 .panel label.btn{cursor:pointer;justify-content:center}
+/* 5.0 : liste des consignes dans les réglages */
+.step-set>.row{flex-wrap:nowrap}
+.step-set input[data-f=step]{min-width:0}
+.sdrag{cursor:grab;touch-action:none;color:var(--muted)}
+.eye{color:var(--accent);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.eye[aria-pressed=false]{color:var(--muted)}
+.step-set.off input[data-f=step]{opacity:.55;font-style:italic}
+.step-set.arch{opacity:.75;border-left:3px dashed var(--line);padding-left:6px}
+.step-set.moving{opacity:.5;background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:8px}
+.freq{display:flex;flex-wrap:wrap;gap:4px 16px;padding-left:44px}
+.freq .days b{min-width:3.4em}
+.freq .pill{min-width:34px;height:32px;padding:0 4px}
+.freq .first{flex-basis:100%;font-size:14px;color:var(--muted);cursor:pointer}
+.step-set>.row{gap:4px}
+.step-set>.row .mini{min-width:36px;width:36px;padding:0}
+.gear{font-size:18px}
+.gear.on{color:var(--accent);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -324,6 +339,7 @@ html.present .subhelp{display:none}
       <span class="sz">Exercices <button data-k="ke" data-d="-1" aria-label="Réduire les exercices">−</button><b data-v="ke"></b><button data-k="ke" data-d="1" aria-label="Agrandir les exercices">+</button></span>
     </div>
     <span id="tbar" class="tgroup"></span>
+    <button class="btn" id="pasteTitle" title="Colle le titre copié dans Classe (carte Flash maths de la vue Jour)">📋 Titre de Classe</button>
     <span class="spacer"></span>
     <button class="btn" id="openSettings">⚙ Réglages</button>
     <button class="btn" id="undo">Annuler la dernière validation</button>
@@ -353,7 +369,7 @@ html.present .subhelp{display:none}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const VERSION="4.8";
+const VERSION="5.1";
 const BASE=MODE_APP?{cm1:[],cm2:[]}:{"cm1":[["Période 1","img/cm1/001.webp"],["Période 1","img/cm1/002.webp"],["Période 1","img/cm1/003.webp"],["Période 1","img/cm1/004.webp"],["Période 1","img/cm1/005.webp"],["Période 1","img/cm1/006.webp"],["Période 1","img/cm1/007.webp"],["Période 1","img/cm1/008.webp"],["Période 1","img/cm1/009.webp"],["Période 1","img/cm1/010.webp"],["Période 1","img/cm1/011.webp"],["Période 1","img/cm1/012.webp"],["Période 1","img/cm1/013.webp"],["Période 1","img/cm1/014.webp"],["Période 1","img/cm1/015.webp"],["Période 1","img/cm1/016.webp"],["Période 1","img/cm1/017.webp"],["Période 1","img/cm1/018.webp"],["Période 1","img/cm1/019.webp"],["Période 1","img/cm1/020.webp"],["Période 1","img/cm1/021.webp"],["Période 1","img/cm1/022.webp"],["Période 1","img/cm1/023.webp"],["Période 1","img/cm1/024.webp"],["Période 1","img/cm1/025.webp"],["Période 1","img/cm1/026.webp"],["Période 1","img/cm1/027.webp"],["Période 1","img/cm1/028.webp"],["Période 1","img/cm1/029.webp"],["Période 1","img/cm1/030.webp"],["Période 1","img/cm1/031.webp"],["Période 1","img/cm1/032.webp"],["Période 1","img/cm1/033.webp"],["Période 1","img/cm1/034.webp"],["Période 1","img/cm1/035.webp"],["Période 1","img/cm1/036.webp"],["Période 1","img/cm1/037.webp"],["Période 1","img/cm1/038.webp"],["Période 1","img/cm1/039.webp"],["Période 1","img/cm1/040.webp"],["Période 1","img/cm1/041.webp"],["Période 1","img/cm1/042.webp"],["Période 1","img/cm1/043.webp"],["Période 2","img/cm1/044.webp"],["Période 2","img/cm1/045.webp"],["Période 2","img/cm1/046.webp"],["Période 2","img/cm1/047.webp"],["Période 2","img/cm1/048.webp"],["Période 2","img/cm1/049.webp"],["Période 2","img/cm1/050.webp"],["Période 2","img/cm1/051.webp"],["Période 2","img/cm1/052.webp"],["Période 2","img/cm1/053.webp"],["Période 2","img/cm1/054.webp"],["Période 2","img/cm1/055.webp"],["Période 2","img/cm1/056.webp"],["Période 2","img/cm1/057.webp"],["Période 2","img/cm1/058.webp"],["Période 2","img/cm1/059.webp"],["Période 2","img/cm1/060.webp"],["Période 2","img/cm1/061.webp"],["Période 2","img/cm1/062.webp"],["Période 2","img/cm1/063.webp"],["Période 2","img/cm1/064.webp"],["Période 2","img/cm1/065.webp"],["Période 2","img/cm1/066.webp"],["Période 2","img/cm1/067.webp"],["Période 2","img/cm1/068.webp"],["Période 2","img/cm1/069.webp"],["Période 2","img/cm1/070.webp"],["Période 2","img/cm1/071.webp"],["Période 2","img/cm1/072.webp"],["Période 2","img/cm1/073.webp"],["Période 2","img/cm1/074.webp"],["Période 2","img/cm1/075.webp"],["Période 2","img/cm1/076.webp"],["Période 2","img/cm1/077.webp"],["Période 2","img/cm1/078.webp"],["Période 2","img/cm1/079.webp"],["Période 2","img/cm1/080.webp"],["Période 2","img/cm1/081.webp"],["Période 2","img/cm1/082.webp"],["Période 2","img/cm1/083.webp"],["Période 3","img/cm1/084.webp"],["Période 3","img/cm1/085.webp"],["Période 3","img/cm1/086.webp"],["Période 3","img/cm1/087.webp"],["Période 3","img/cm1/088.webp"],["Période 3","img/cm1/089.webp"],["Période 3","img/cm1/090.webp"],["Période 3","img/cm1/091.webp"],["Période 3","img/cm1/092.webp"],["Période 3","img/cm1/093.webp"],["Période 3","img/cm1/094.webp"],["Période 3","img/cm1/095.webp"],["Période 3","img/cm1/096.webp"],["Période 3","img/cm1/097.webp"],["Période 3","img/cm1/098.webp"],["Période 3","img/cm1/099.webp"],["Période 3","img/cm1/100.webp"],["Période 3","img/cm1/101.webp"],["Période 3","img/cm1/102.webp"],["Période 3","img/cm1/103.webp"],["Période 3","img/cm1/104.webp"],["Période 3","img/cm1/105.webp"],["Période 3","img/cm1/106.webp"],["Période 3","img/cm1/107.webp"],["Période 3","img/cm1/108.webp"],["Période 3","img/cm1/109.webp"],["Période 3","img/cm1/110.webp"],["Période 3","img/cm1/111.webp"],["Période 3","img/cm1/112.webp"],["Période 3","img/cm1/113.webp"],["Période 3","img/cm1/114.webp"],["Périodes 4 et 5","img/cm1/115.webp"],["Périodes 4 et 5","img/cm1/116.webp"],["Périodes 4 et 5","img/cm1/117.webp"],["Périodes 4 et 5","img/cm1/118.webp"],["Périodes 4 et 5","img/cm1/119.webp"],["Périodes 4 et 5","img/cm1/120.webp"],["Périodes 4 et 5","img/cm1/121.webp"],["Périodes 4 et 5","img/cm1/122.webp"],["Périodes 4 et 5","img/cm1/123.webp"],["Périodes 4 et 5","img/cm1/124.webp"],["Périodes 4 et 5","img/cm1/125.webp"],["Périodes 4 et 5","img/cm1/126.webp"],["Périodes 4 et 5","img/cm1/127.webp"],["Périodes 4 et 5","img/cm1/128.webp"],["Périodes 4 et 5","img/cm1/129.webp"],["Périodes 4 et 5","img/cm1/130.webp"],["Périodes 4 et 5","img/cm1/131.webp"],["Périodes 4 et 5","img/cm1/132.webp"],["Périodes 4 et 5","img/cm1/133.webp"],["Périodes 4 et 5","img/cm1/134.webp"],["Périodes 4 et 5","img/cm1/135.webp"],["Périodes 4 et 5","img/cm1/136.webp"],["Périodes 4 et 5","img/cm1/137.webp"],["Périodes 4 et 5","img/cm1/138.webp"],["Périodes 4 et 5","img/cm1/139.webp"],["Périodes 4 et 5","img/cm1/140.webp"],["Périodes 4 et 5","img/cm1/141.webp"],["Périodes 4 et 5","img/cm1/142.webp"],["Périodes 4 et 5","img/cm1/143.webp"],["Périodes 4 et 5","img/cm1/144.webp"],["Périodes 4 et 5","img/cm1/145.webp"],["Périodes 4 et 5","img/cm1/146.webp"],["Périodes 4 et 5","img/cm1/147.webp"],["Périodes 4 et 5","img/cm1/148.webp"],["Périodes 4 et 5","img/cm1/149.webp"],["Périodes 4 et 5","img/cm1/150.webp"],["Périodes 4 et 5","img/cm1/151.webp"],["Périodes 4 et 5","img/cm1/152.webp"],["Périodes 4 et 5","img/cm1/153.webp"],["Périodes 4 et 5","img/cm1/154.webp"],["Périodes 4 et 5","img/cm1/155.webp"],["Périodes 4 et 5","img/cm1/156.webp"],["Périodes 4 et 5","img/cm1/157.webp"],["Périodes 4 et 5","img/cm1/158.webp"],["Périodes 4 et 5","img/cm1/159.webp"],["Périodes 4 et 5","img/cm1/160.webp"],["Périodes 4 et 5","img/cm1/161.webp"],["Périodes 4 et 5","img/cm1/162.webp"],["Périodes 4 et 5","img/cm1/163.webp"],["Périodes 4 et 5","img/cm1/164.webp"],["Périodes 4 et 5","img/cm1/165.webp"],["Périodes 4 et 5","img/cm1/166.webp"],["Périodes 4 et 5","img/cm1/167.webp"],["Périodes 4 et 5","img/cm1/168.webp"],["Périodes 4 et 5","img/cm1/169.webp"],["Périodes 4 et 5","img/cm1/170.webp"],["Périodes 4 et 5","img/cm1/171.webp"],["Périodes 4 et 5","img/cm1/172.webp"],["Périodes 4 et 5","img/cm1/173.webp"],["Périodes 4 et 5","img/cm1/174.webp"],["Périodes 4 et 5","img/cm1/175.webp"],["Périodes 4 et 5","img/cm1/176.webp"],["Périodes 4 et 5","img/cm1/177.webp"],["Périodes 4 et 5","img/cm1/178.webp"],["Périodes 4 et 5","img/cm1/179.webp"],["Périodes 4 et 5","img/cm1/180.webp"],["Périodes 4 et 5","img/cm1/181.webp"],["Périodes 4 et 5","img/cm1/182.webp"],["Périodes 4 et 5","img/cm1/183.webp"],["Périodes 4 et 5","img/cm1/184.webp"],["Périodes 4 et 5","img/cm1/185.webp"],["Périodes 4 et 5","img/cm1/186.webp"],["Périodes 4 et 5","img/cm1/187.webp"],["Périodes 4 et 5","img/cm1/188.webp"],["Périodes 4 et 5","img/cm1/189.webp"]],"cm2":[["Période 1","img/cm2/001.webp"],["Période 1","img/cm2/002.webp"],["Période 1","img/cm2/003.webp"],["Période 1","img/cm2/004.webp"],["Période 1","img/cm2/005.webp"],["Période 1","img/cm2/006.webp"],["Période 1","img/cm2/007.webp"],["Période 1","img/cm2/008.webp"],["Période 1","img/cm2/009.webp"],["Période 1","img/cm2/010.webp"],["Période 1","img/cm2/011.webp"],["Période 1","img/cm2/012.webp"],["Période 1","img/cm2/013.webp"],["Période 1","img/cm2/014.webp"],["Période 1","img/cm2/015.webp"],["Période 1","img/cm2/016.webp"],["Période 1","img/cm2/017.webp"],["Période 1","img/cm2/018.webp"],["Période 1","img/cm2/019.webp"],["Période 1","img/cm2/020.webp"],["Période 1","img/cm2/021.webp"],["Période 1","img/cm2/022.webp"],["Période 1","img/cm2/023.webp"],["Période 1","img/cm2/024.webp"],["Période 1","img/cm2/025.webp"],["Période 1","img/cm2/026.webp"],["Période 1","img/cm2/027.webp"],["Période 1","img/cm2/028.webp"],["Période 1","img/cm2/029.webp"],["Période 1","img/cm2/030.webp"],["Période 1","img/cm2/031.webp"],["Période 1","img/cm2/032.webp"],["Période 1","img/cm2/033.webp"],["Période 1","img/cm2/034.webp"],["Période 1","img/cm2/035.webp"],["Période 1","img/cm2/036.webp"],["Période 1","img/cm2/037.webp"],["Période 1","img/cm2/038.webp"],["Période 1","img/cm2/039.webp"],["Période 2","img/cm2/040.webp"],["Période 2","img/cm2/041.webp"],["Période 2","img/cm2/042.webp"],["Période 2","img/cm2/043.webp"],["Période 2","img/cm2/044.webp"],["Période 2","img/cm2/045.webp"],["Période 2","img/cm2/046.webp"],["Période 2","img/cm2/047.webp"],["Période 2","img/cm2/048.webp"],["Période 2","img/cm2/049.webp"],["Période 2","img/cm2/050.webp"],["Période 2","img/cm2/051.webp"],["Période 2","img/cm2/052.webp"],["Période 2","img/cm2/053.webp"],["Période 2","img/cm2/054.webp"],["Période 2","img/cm2/055.webp"],["Période 2","img/cm2/056.webp"],["Période 2","img/cm2/057.webp"],["Période 2","img/cm2/058.webp"],["Période 2","img/cm2/059.webp"],["Période 2","img/cm2/060.webp"],["Période 2","img/cm2/061.webp"],["Période 2","img/cm2/062.webp"],["Période 2","img/cm2/063.webp"],["Période 2","img/cm2/064.webp"],["Période 2","img/cm2/065.webp"],["Période 2","img/cm2/066.webp"],["Période 2","img/cm2/067.webp"],["Période 2","img/cm2/068.webp"],["Période 2","img/cm2/069.webp"],["Période 2","img/cm2/070.webp"],["Période 2","img/cm2/071.webp"],["Période 2","img/cm2/072.webp"],["Période 2","img/cm2/073.webp"],["Période 2","img/cm2/074.webp"],["Période 2","img/cm2/075.webp"],["Période 2","img/cm2/076.webp"],["Période 2","img/cm2/077.webp"],["Période 2","img/cm2/078.webp"],["Période 2","img/cm2/079.webp"],["Période 2","img/cm2/080.webp"],["Période 2","img/cm2/081.webp"],["Période 3","img/cm2/082.webp"],["Période 3","img/cm2/083.webp"],["Période 3","img/cm2/084.webp"],["Période 3","img/cm2/085.webp"],["Période 3","img/cm2/086.webp"],["Période 3","img/cm2/087.webp"],["Période 3","img/cm2/088.webp"],["Période 3","img/cm2/089.webp"],["Période 3","img/cm2/090.webp"],["Période 3","img/cm2/091.webp"],["Période 3","img/cm2/092.webp"],["Période 3","img/cm2/093.webp"],["Période 3","img/cm2/094.webp"],["Période 3","img/cm2/095.webp"],["Période 3","img/cm2/096.webp"],["Période 3","img/cm2/097.webp"],["Période 3","img/cm2/098.webp"],["Période 3","img/cm2/099.webp"],["Période 3","img/cm2/100.webp"],["Période 3","img/cm2/101.webp"],["Période 3","img/cm2/102.webp"],["Période 3","img/cm2/103.webp"],["Période 3","img/cm2/104.webp"],["Période 3","img/cm2/105.webp"],["Période 3","img/cm2/106.webp"],["Période 3","img/cm2/107.webp"],["Période 3","img/cm2/108.webp"],["Période 3","img/cm2/109.webp"],["Période 3","img/cm2/110.webp"],["Période 3","img/cm2/111.webp"],["Période 3","img/cm2/112.webp"],["Période 3","img/cm2/113.webp"],["Période 3","img/cm2/114.webp"],["Période 3","img/cm2/115.webp"],["Période 3","img/cm2/116.webp"],["Période 4","img/cm2/117.webp"],["Période 4","img/cm2/118.webp"],["Période 4","img/cm2/119.webp"],["Période 4","img/cm2/120.webp"],["Période 4","img/cm2/121.webp"],["Période 4","img/cm2/122.webp"],["Période 4","img/cm2/123.webp"],["Période 4","img/cm2/124.webp"],["Période 4","img/cm2/125.webp"],["Période 4","img/cm2/126.webp"],["Période 4","img/cm2/127.webp"],["Période 4","img/cm2/128.webp"],["Période 4","img/cm2/129.webp"],["Période 4","img/cm2/130.webp"],["Période 4","img/cm2/131.webp"],["Période 4","img/cm2/132.webp"],["Période 4","img/cm2/133.webp"],["Période 4","img/cm2/134.webp"],["Période 4","img/cm2/135.webp"],["Période 4","img/cm2/136.webp"],["Période 4","img/cm2/137.webp"],["Période 4","img/cm2/138.webp"],["Période 4","img/cm2/139.webp"],["Période 4","img/cm2/140.webp"],["Période 4","img/cm2/141.webp"],["Période 4","img/cm2/142.webp"],["Période 4","img/cm2/143.webp"],["Période 4","img/cm2/144.webp"],["Période 4","img/cm2/145.webp"],["Période 4","img/cm2/146.webp"],["Période 4","img/cm2/147.webp"],["Période 4","img/cm2/148.webp"],["Période 4","img/cm2/149.webp"],["Période 4","img/cm2/150.webp"],["Période 4","img/cm2/151.webp"],["Période 4","img/cm2/152.webp"],["Période 4","img/cm2/153.webp"],["Période 4","img/cm2/154.webp"],["Période 4","img/cm2/155.webp"],["Période 4","img/cm2/156.webp"],["Période 4","img/cm2/157.webp"]]};
 const LS_KEY="flashmath-state-v3",LS_G="flashmath-groupes";
 const $=id=>document.getElementById(id);
@@ -378,7 +394,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const defaults=()=>({v:4,ks:.8,kc:.85,ke:1,eh:58,sp:50,steps:DEFAULT_STEPS.slice(),mondayStep:MONDAY_STEP_DEFAULT,mondayOn:true,respShift:0,
   cm1:24,cm2:21,history:[],dateText:null,dateFor:null,title:null,updated:0,
   hidden:{d:"",t:[]},vacations:clone(VACATIONS_DEFAULT),holidays:HOLIDAYS_DEFAULT.slice(),
-  timer:{durs:[3,5,10],endDay:{1:"09:05",2:"09:05",3:"09:05",4:"09:05",5:"09:05"},sound:true},added:{cm1:[],cm2:[]},subPin:"",rules:{},reserve:[],stepsHist:[],abFlip:false});
+  timer:{durs:[3,5,10],endDay:{1:"09:05",2:"09:05",3:"09:05",4:"09:05",5:"09:05"},sound:true},added:{cm1:[],cm2:[]},subPin:"",rules:{},reserve:[],off:[],stepsHist:[],abFlip:false});
 function migrate(st){
   if(Array.isArray(st.steps)) st.steps=st.steps.map(t=>t.trim()==="Observe tes réussites et tes erreurs."?"Observe tes réussites et tes erreurs dans le cahier du jour.":t);
   if(!st.added||typeof st.added!=="object")st.added={cm1:[],cm2:[]};
@@ -389,9 +405,14 @@ function migrate(st){
   delete st.timer.ends;
   if(!st.rules||typeof st.rules!=="object")st.rules={};
   if(!Array.isArray(st.reserve))st.reserve=[];
+  if(!Array.isArray(st.off))st.off=[];
   if(!Array.isArray(st.stepsHist))st.stepsHist=[];
   /* règle demandée : semaine B, pas de révision des mots de dictée jeudi et vendredi (posée une fois) */
   if(!st.rulesSeeded){const t=(st.steps||[]).find(x=>x.trim()===DICTEE);if(t&&!st.rules[t])st.rules[t]={A:ALLD.slice(),B:[1,2,3]};st.rulesSeeded=true;}
+  /* 5.1 : la consigne du premier jour de la semaine rejoint la liste (place 2, règle « premier jour seulement »), une seule fois */
+  if(!st.mondaySeeded){const m=st.mondayStep??MONDAY_STEP_DEFAULT;
+    if(m&&m.trim()&&!st.steps.includes(m)&&!st.reserve.includes(m)){st.steps.splice(Math.min(1,st.steps.length),0,m);st.rules[m]={A:ALLD.slice(),B:ALLD.slice(),first:true};if(st.mondayOn===false)st.off.push(m);}
+    st.mondaySeeded=true;}
   delete st.consignes;st.v=4;
   return st;
 }
@@ -471,7 +492,7 @@ function renderHeader(){
 function titleToday(){const t=state.titleDay;return t&&t.d===todayKey()?(t.t||""):"";}
 function readHashTitle(){
   const m=/^#titre=(.*)$/.exec(location.hash||"");if(!m)return;
-  let t="";try{t=decodeURIComponent(m[1]).trim();}catch(e){}
+  let t="";try{t=decodeURIComponent(m[1]).trim();}catch(e){}if(!t)return;
   state.titleDay={d:todayKey(),t};stamp("titleDay");save();
   try{history.replaceState(history.state,"",location.pathname+location.search);}catch(e){}
   renderHeader();scheduleAlign();
@@ -523,27 +544,19 @@ document.querySelectorAll(".sz button").forEach(b=>b.onclick=()=>{
 /* ---------- Consignes du jour ----------
    ✕ masque la consigne pour aujourd'hui seulement (state.hidden, daté).
    Les consignes permanentes se modifient dans Réglages. */
-const MONDAY_KEY="__lundi__";
 let justAdded=-1;
-function stepShownOn(txt,d){const r=state.rules[txt];if(!r)return true;const days=r[weekAB(d)];return !Array.isArray(days)||days.includes(d.getDay());}
+function stepShownOn(txt,d){if(state.off.includes(txt))return false;const r=state.rules[txt];if(!r)return true;if(r.first&&!isFirstSchoolDayOfWeek(d))return false;const days=r[weekAB(d)];return !Array.isArray(days)||days.includes(d.getDay());}
 function stepsFor(d){
-  const out=state.steps.filter(t=>t&&t.trim()&&stepShownOn(t,d));
-  if(state.mondayOn!==false&&isFirstSchoolDayOfWeek(d))out.splice(Math.min(1,out.length),0,state.mondayStep??MONDAY_STEP_DEFAULT);
-  return out;
-}
-function ruleSummary(r){
-  if(!r)return "Tous les jours";
-  const f=w=>{const a=r[w]||ALLD;return a.length===5?"tous les jours":a.length?DAYS.filter(([n])=>a.includes(n)).map(x=>x[1]).join(" "):"jamais";};
-  const a=f("A"),b=f("B");
-  return a===b?(a==="tous les jours"?"Tous les jours":"Sem. A et B : "+a):"Sem. A : "+a+" · Sem. B : "+b;
+  return state.steps.filter(t=>t&&t.trim()&&stepShownOn(t,d));
 }
 /* changer le texte d'une consigne : sa règle suit */
-function setStepText(i,t){
-  const old=state.steps[i];state.steps[i]=t;
+function setStepText(i,t,arch){
+  const arr=arch?state.reserve:state.steps,old=arr[i];arr[i]=t;
   if(old!==t&&old&&state.rules[old]){
     if(!state.rules[t])state.rules[t]=state.rules[old];
     if(!state.steps.includes(old)&&!state.reserve.includes(old))delete state.rules[old];
   }
+  if(old!==t&&old&&t&&state.off.includes(old))state.off=state.off.map(x=>x===old?t:x);
 }
 /* liste du jour gardée (une par jour, 40 dernières) */
 function snapSteps(){
@@ -552,25 +565,22 @@ function snapSteps(){
   if(last&&last.d===d&&!last.fix)last.s=L;else H.push({d,s:L});
   while(H.length>40)H.shift();
 }
-function stepsChanged(){stamp("steps","rules","reserve","stepsHist");snapSteps();}
+function stepsChanged(){stamp("steps","rules","reserve","off","stepsHist");snapSteps();}
 function hiddenToday(){return state.hidden.d===todayKey()?state.hidden.t:[];}
 function hideToday(key){state.hidden={d:todayKey(),t:[...hiddenToday(),key]};save();renderSteps(true);
   toast("Consigne masquée pour aujourd'hui");}
-function stepItem(txt,i,monday){
-  const li=document.createElement("li");if(monday)li.className="monday";else li.dataset.i=i;
+function stepItem(txt,i){
+  const li=document.createElement("li");li.dataset.i=i;
   const span=document.createElement("span");span.className="step-txt";span.contentEditable=isSub()?"false":"true";span.spellcheck=false;span.textContent=txt;
-  span.addEventListener("input",()=>{if(monday){state.mondayStep=span.textContent;stamp("mondayStep");}else{setStepText(i,span.textContent);stepsChanged();}save();});
+  span.addEventListener("input",()=>{setStepText(i,span.textContent);stepsChanged();save();});
   span.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();span.blur();}});
   li.append(span);
-  if(monday){const tag=document.createElement("span");tag.className="tag";tag.textContent="lundi";li.append(tag);}
-  else{
-    const drag=document.createElement("button");drag.className="drag";drag.textContent="⠿";
-    drag.setAttribute("aria-label","Glisser pour déplacer la consigne « "+txt+" » (ou flèches haut et bas)");
-    dragSetup(drag,li);li.append(drag);
-  }
+  const drag=document.createElement("button");drag.className="drag";drag.textContent="⠿";
+  drag.setAttribute("aria-label","Glisser pour déplacer la consigne « "+txt+" » (ou flèches haut et bas)");
+  dragSetup(drag,li);li.append(drag);
   const del=document.createElement("button");del.className="del";del.textContent="✕";
   del.setAttribute("aria-label","Masquer la consigne « "+txt+" » pour aujourd'hui");del.title="Masquer pour aujourd'hui";
-  del.onclick=()=>hideToday(monday?MONDAY_KEY:span.textContent);
+  del.onclick=()=>hideToday(span.textContent);
   li.append(del);
   return li;
 }
@@ -579,22 +589,17 @@ function renderSteps(force){
   if(!force&&box.contains(document.activeElement))return;
   box.innerHTML="";
   const hid=hiddenToday(),ref=refDay();
-  const showMonday=state.mondayOn!==false&&isFirstSchoolDayOfWeek(new Date())&&!hid.includes(MONDAY_KEY);
-  let first=true;
   state.steps.forEach((txt,i)=>{
     if(txt&&hid.includes(txt))return;
     if(!(txt&&txt.trim())&&justAdded!==i)return;   // ligne vide : seulement juste après « + Ajouter »
     if(txt&&!stepShownOn(txt,ref))return;          // règle jours / semaine A-B
-    box.append(stepItem(txt,i,false));
-    if(showMonday&&first)box.append(stepItem(state.mondayStep??MONDAY_STEP_DEFAULT,-1,true));
-    first=false;
+    box.append(stepItem(txt,i));
   });
-  if(showMonday&&first)box.append(stepItem(state.mondayStep??MONDAY_STEP_DEFAULT,-1,true));
   const n=hid.length;$("unhide").hidden=!n;$("unhide").textContent="↺ Réafficher les consignes masquées ("+n+")";
 }
 $("unhide").onclick=()=>{state.hidden={d:"",t:[]};save();renderSteps(true);toast("Consignes réaffichées");};
 function commitOrder(){
-  const vis=[...$("steps").querySelectorAll("li:not(.monday)")].map(li=>+li.dataset.i);
+  const vis=[...$("steps").querySelectorAll("li")].map(li=>+li.dataset.i);
   const slots=vis.slice().sort((a,b)=>a-b),n=state.steps.slice();
   slots.forEach((pos,k)=>n[pos]=state.steps[vis[k]]);   // les consignes masquées gardent leur place
   state.steps=n;stepsChanged();save();
@@ -607,7 +612,7 @@ function dragSetup(handle,li){
     const mv=ev=>{
       const el=document.elementFromPoint(ev.clientX,ev.clientY);
       const t=el&&el.closest?el.closest("#steps li"):null;
-      if(!t||t===li||t.classList.contains("monday"))return;
+      if(!t||t===li)return;
       const r=t.getBoundingClientRect();
       if(ev.clientY<r.top+r.height/2)box.insertBefore(li,t);else box.insertBefore(li,t.nextSibling);
     };
@@ -622,14 +627,14 @@ function dragSetup(handle,li){
   });
   handle.addEventListener("keydown",e=>{
     const d=e.key==="ArrowDown"?1:e.key==="ArrowUp"?-1:0;if(!d)return;e.preventDefault();
-    const items=[...$("steps").querySelectorAll("li:not(.monday)")],k=items.indexOf(li),j=k+d;
+    const items=[...$("steps").querySelectorAll("li")],k=items.indexOf(li),j=k+d;
     if(j<0||j>=items.length)return;
     const a=+items[k].dataset.i,b=+items[j].dataset.i;
     [state.steps[a],state.steps[b]]=[state.steps[b],state.steps[a]];stepsChanged();save();renderSteps(true);
     $("steps").querySelector('li[data-i="'+b+'"] .drag')?.focus();
   });
 }
-$("addStep").onclick=()=>{state.steps.push("");justAdded=state.steps.length-1;stepsChanged();save();renderSteps(true);const t=$("steps").querySelectorAll("li:not(.monday) .step-txt");t[t.length-1]?.focus();};
+$("addStep").onclick=()=>{state.steps.push("");justAdded=state.steps.length-1;stepsChanged();save();renderSteps(true);const t=$("steps").querySelectorAll("li .step-txt");t[t.length-1]?.focus();};
 
 /* ---------- Exercices ----------
    Images de base : fichiers publiés img/cm1/NNN.webp. Ajouts par photo : stock d'images de l'artéfact,
@@ -684,6 +689,14 @@ $("zoom").onclick=()=>$("zoom").classList.remove("show");
 $("date").addEventListener("input",()=>{state.dateText=$("date").textContent;state.dateFor=todayKey();save();});
 $("title").addEventListener("input",()=>{state.titleDay={d:todayKey(),t:$("title").textContent};stamp("titleDay");save();});
 ["date","title"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur();}}));
+/* v4.9 : titre venu de Classe par copier-coller (l'adresse #titre= n'arrive pas toujours à la page) */
+function setTitleText(t){t=String(t||"").replace(/\s+/g," ").trim();if(!t)return false;$("title").textContent=t;state.titleDay={d:todayKey(),t};stamp("titleDay");save();scheduleAlign();return true;}
+$("title").addEventListener("paste",e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData("text");document.execCommand("insertText",false,String(t).replace(/\s+/g," "));});
+$("pasteTitle").onclick=async()=>{
+  let t="";try{t=await navigator.clipboard.readText();}catch(e){}
+  if(setTitleText(t)){toast("Titre de Classe collé");return;}
+  $("title").focus();toast("Rien à coller : copie d'abord le titre dans Classe, puis touche Ctrl + V ici.",4000);
+};
 
 /* ---------- Plein écran ---------- */
 const root=document.documentElement;
@@ -736,7 +749,7 @@ const T={end:0,left:0,total:0,run:false,iv:null,lock:null,ac:null};
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s>=3600?Math.floor(s/3600)+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60):Math.floor(s/60)+":"+pad(s%60);};
 const showHM=t=>(+t.slice(0,2))+":"+t.slice(3);
 /* réglages partagés entre appareils : chacun a sa date, le plus récent gagne */
-const SETK=["titleDay","timer","steps","mondayStep","mondayOn","vacations","holidays","subPin","rules","reserve","stepsHist","abFlip"];
+const SETK=["titleDay","timer","steps","mondayStep","mondayOn","vacations","holidays","subPin","rules","reserve","off","stepsHist","abFlip"];
 /* Alerte : un autre appareil a écrit avec une ancienne version (pas de numéro, ou réglages perdus sans fusion) */
 const LS_V="flashmath-version-depuis";
 function vOlder(v){const a=String(v||"0").split(".").map(Number),b=VERSION.split(".").map(Number);for(let i=0;i<Math.max(a.length,b.length);i++)if((a[i]||0)!==(b[i]||0))return (a[i]||0)<(b[i]||0);return false;}
@@ -864,7 +877,64 @@ $("setClose").onclick=()=>history.back();
 addEventListener("popstate",()=>{if(!$("settings").hidden)closeSettings();});
 const LS_SEC="flashmath-sections";
 function secState(){try{return JSON.parse(localStorage.getItem(LS_SEC))||{consignes:true};}catch(e){return {consignes:true};}}
-let openRule=null,prevSel=null;
+/* 5.0 : annuler, œil, glisser dans la liste des consignes (réglages) */
+const UNDO=[];
+function pushUndo(){UNDO.push(clone({steps:state.steps,reserve:state.reserve,rules:state.rules,off:state.off}));if(UNDO.length>40)UNDO.shift();}
+function undoSteps(){const u=UNDO.pop();if(!u){toast("Rien à annuler");return;}Object.assign(state,u);stepsChanged();save();renderSettings();renderSteps(true);toast("Annulé");}
+function eyeToggle(g,i){
+  if(g==="r"){const t=state.reserve[i];state.reserve.splice(i,1);state.off=state.off.filter(x=>x!==t);state.steps.push(t);toast("Consigne remise dans la liste et affichée");return;}
+  const t=state.steps[i];if(!t||!t.trim())return;
+  if(state.off.includes(t)){state.off=state.off.filter(x=>x!==t);toast("Consigne affichée sur le tableau");}
+  else{state.off.push(t);toast("Consigne masquée du tableau (elle reste dans la liste)");}
+}
+const EYE=on=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'+(on?'':'<path d="M3 3l18 18"/>')+'</svg>';
+function stepRow(t,i,arch){
+  const r=state.rules[t],off=!arch&&state.off.includes(t),real=t&&t.trim(),g=arch?"r":"a",shown=!arch&&!off,open=real&&t===openRule;
+  const pills=w=>`<div class="days"><b>Sem. ${w}</b>${DAYS.map(([n,l])=>`<button class="pill" data-act="pill" data-g="${g}" data-i="${i}" data-w="${w}" data-n="${n}" aria-pressed="${(r&&r[w]?r[w]:ALLD).includes(n)}" aria-label="${["","lundi","mardi","mercredi","jeudi","vendredi"][n]}, semaine ${w}">${l}</button>`).join("")}</div>`;
+  return `<div class="step-set${arch?" arch":""}${off?" off":""}" data-i="${i}"><div class="row">
+    <button class="mini sdrag" aria-label="Glisser pour déplacer la consigne (ou flèches haut et bas)" title="Glisser pour déplacer">⠿</button>
+    <button class="mini eye" data-act="eye" data-g="${g}" data-i="${i}" aria-pressed="${shown}" aria-label="${arch?"Remettre dans la liste et afficher":shown?"Affichée sur le tableau : masquer":"Masquée : afficher sur le tableau"}" title="${arch?"Archivée : remettre dans la liste et afficher":shown?"Affichée sur le tableau (toucher pour masquer)":"Masquée du tableau (toucher pour afficher)"}">${EYE(shown)}</button>
+    <input class="grow" data-f="step" data-g="${g}" data-i="${i}" value="${esc(t)}" placeholder="Nouvelle consigne">
+    ${real?`<button class="mini gear${r?" on":""}" data-act="ruleToggle" data-g="${g}" data-i="${i}" aria-expanded="${open}" aria-label="Jours et semaines" title="Jours et semaines">⚙</button>`:""}
+    <button class="mini danger" data-act="${arch?"resDel":"delStep"}" data-i="${i}" data-k="${i}" aria-label="${arch?"Supprimer définitivement":"Archiver"}" title="${arch?"Supprimer définitivement":"Archiver (rien n'est perdu)"}">${arch?"🗑":"✕"}</button></div>
+    ${open?`<div class="freq">${pills("A")}${pills("B")}<label class="row first"><input type="checkbox" data-f="first" data-g="${g}" data-i="${i}" ${r&&r.first?"checked":""}><span>Seulement le premier jour de classe de la semaine</span></label></div>`:""}</div>`;
+}
+function commitSetOrder(box){
+  const rows=[...box.querySelectorAll(".step-set")].map(r=>+r.dataset.i),arch=box.id==="setArch";
+  if(rows.every((v,k)=>v===k)){renderSettings();return;}
+  pushUndo();const arr=arch?state.reserve:state.steps,n=rows.map(i=>arr[i]);
+  if(arch)state.reserve=n;else state.steps=n;
+  stepsChanged();save();renderSettings();
+}
+$("setBody").addEventListener("pointerdown",e=>{
+  const h=e.target.closest?e.target.closest(".sdrag"):null;if(!h||(e.pointerType==="mouse"&&e.button!==0))return;
+  const row=h.closest(".step-set"),box=row.parentElement,sc=$("setBody").closest(".panel-in");
+  e.preventDefault();row.classList.add("moving");document.body.classList.add("sorting");row.style.pointerEvents="none";
+  const mv=ev=>{
+    const el=document.elementFromPoint(ev.clientX,ev.clientY),t=el&&el.closest?el.closest(".step-set"):null;
+    if(t&&t!==row&&t.parentElement===box){const r=t.getBoundingClientRect();box.insertBefore(row,ev.clientY<r.top+r.height/2?t:t.nextSibling);}
+    const s=sc.getBoundingClientRect();if(ev.clientY<s.top+60)sc.scrollTop-=16;else if(ev.clientY>s.bottom-60)sc.scrollTop+=16;
+  };
+  let done=false;
+  const up=()=>{if(done)return;done=true;removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);
+    row.classList.remove("moving");document.body.classList.remove("sorting");row.style.pointerEvents="";commitSetOrder(box);};
+  addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up);
+});
+$("setBody").addEventListener("keydown",e=>{
+  const h=e.target.closest?e.target.closest(".sdrag"):null;if(!h)return;
+  const d=e.key==="ArrowDown"?1:e.key==="ArrowUp"?-1:0;if(!d)return;e.preventDefault();
+  const row=h.closest(".step-set"),box=row.parentElement,rows=[...box.querySelectorAll(".step-set")],k=rows.indexOf(row),j=k+d;
+  if(j<0||j>=rows.length)return;
+  box.insertBefore(row,d>0?rows[j].nextSibling:rows[j]);commitSetOrder(box);
+  $("setBody").querySelectorAll((box.id==="setArch"?"#setArch":"#setActive")+" .sdrag")[j]?.focus();
+});
+$("setBody").addEventListener("focusout",e=>{if(e.target.dataset&&e.target.dataset.u)delete e.target.dataset.u;});
+document.addEventListener("keydown",e=>{   // Ctrl+Z dans les réglages (hors champ de texte, où l'annulation du texte reste normale)
+  if($("settings").hidden||!(e.ctrlKey||e.metaKey)||e.shiftKey||String(e.key).toLowerCase()!=="z")return;
+  const t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
+  e.preventDefault();undoSteps();
+});
+let prevSel=null,openRule=null;
 const dLabel=d=>{const s=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});return s.charAt(0).toUpperCase()+s.slice(1);};
 function previewHTML(v){const L=stepsFor(parseYmd(v));return L.length?L.map(t=>"<li>"+esc(t)+"</li>").join(""):"<li>Aucune consigne ce jour-là.</li>";}
 function renderSettings(){
@@ -876,30 +946,21 @@ function renderSettings(){
   if(!prevSel||!days.some(d=>ymd(d)===prevSel))prevSel=days[0]?ymd(days[0]):ymd(new Date());
   const cur=JSON.stringify(state.steps.filter(t=>t&&t.trim()));
   const hist=state.stepsHist.map((h,k)=>({h,k})).reverse();
-  const stepRows=state.steps.map((t,i)=>{
-    const r=state.rules[t],op=t&&t===openRule;
-    return `<div class="step-set"><div class="row"><input class="grow" data-f="step" data-i="${i}" value="${esc(t)}" placeholder="Nouvelle consigne">
-      <button class="mini" data-act="stepUp" data-i="${i}" aria-label="Monter">↑</button>
-      <button class="mini danger" data-act="delStep" data-i="${i}" aria-label="Ranger dans la réserve" title="Ranger dans la réserve">✕</button></div>
-      ${t&&t.trim()?`<button class="rulebtn" data-act="ruleToggle" data-i="${i}" aria-expanded="${op}">📅 ${esc(ruleSummary(r))} ${op?"▴":"▾"}</button>`:""}
-      ${op?["A","B"].map(w=>`<div class="days"><b>Sem. ${w}</b>${DAYS.map(([n,l])=>`<button class="pill" data-act="pill" data-i="${i}" data-w="${w}" data-n="${n}" aria-pressed="${(r&&r[w]?r[w]:ALLD).includes(n)}">${l}</button>`).join("")}</div>`).join(""):""}
-    </div>`;}).join("");
+  const stepRows=state.steps.map((t,i)=>stepRow(t,i,false)).join("");
+  const archRows=state.reserve.map((t,k)=>stepRow(t,k,true)).join("");
   $("setBody").innerHTML=`
   <div class="row" style="margin-bottom:10px"><button class="btn" data-act="openAll">Tout déplier</button><button class="btn" data-act="closeAll">Tout replier</button></div>
   ${sec("consignes","Consignes de chaque jour",`
-    <p class="hint">Sur l'écran, ✕ masque une consigne pour la journée. Ici, ✕ la range dans la réserve (rien n'est perdu). Touche 📅 pour choisir ses jours et ses semaines.</p>
+    <p class="hint">⠿ glisse pour changer l'ordre. L'œil affiche la consigne sur le tableau ou la masque (elle reste ici). ⚙ règle les jours et les semaines. ✕ l'archive, 🗑 (dans les archivées) la supprime. Sur l'écran de classe, ✕ la masque seulement pour la journée.</p>
+    <div class="row"><button class="btn" data-act="undo">↶ Annuler (Ctrl+Z)</button></div>
     <div class="row"><span class="abtag">Semaine ${weekAB(refDay())}</span><span class="grow hint">${isSchoolDay(new Date())?"cette semaine":"semaine du prochain jour de classe"}</span><button class="btn" data-act="abFlip">⇄ Inverser A et B</button></div>
-    ${stepRows}
+    <div id="setActive" class="sec">${stepRows}</div>
     <button class="btn" data-act="addStep">+ Ajouter une consigne</button>
-    <label class="row"><input type="checkbox" data-f="mondayOn" ${state.mondayOn!==false?"checked":""}><span class="grow">Consigne du premier jour de la semaine</span></label>
-    <input class="full" data-f="mondayStep" value="${esc(state.mondayStep??MONDAY_STEP_DEFAULT)}">
+    <details data-sec="arch" ${open.arch?"open":""}><summary>🗄 Archivées (${state.reserve.length})</summary><div id="setArch" class="sec">${archRows||'<p class="hint">Vide. Une consigne archivée avec ✕ arrive ici ; l\'œil la remet dans la liste.</p>'}</div></details>
     <h4>Aperçu d'un jour</h4>
     <select data-f="prevDay" aria-label="Jour à prévisualiser">${days.map(d=>`<option value="${ymd(d)}" ${ymd(d)===prevSel?"selected":""}>${dLabel(d)} · semaine ${weekAB(d)}</option>`).join("")}</select>
     <ol class="preview" id="prevList">${previewHTML(prevSel)}</ol>
-    <h4>Réserve (${state.reserve.length})</h4>
-    ${state.reserve.length?state.reserve.map((t,k)=>`<div class="row"><span class="grow">${esc(t)}</span>
-      <button class="mini" data-act="resBack" data-k="${k}" aria-label="Remettre « ${esc(t)} » dans la liste" title="Remettre dans la liste">↩</button>
-      <button class="mini danger" data-act="resDel" data-k="${k}" aria-label="Effacer définitivement">✕</button></div>`).join(""):`<p class="hint">Vide. Une consigne retirée de la liste arrive ici.</p>`}
+
     <details><summary>Listes des jours passés (${hist.length})</summary>
       <p class="hint">La liste est gardée chaque jour où tu la changes (40 dernières). En remettant une liste, les consignes actuelles absentes vont dans la réserve.</p>
       ${hist.map(({h,k})=>`<div class="row"><span class="grow"><b>${esc(dLabel(parseYmd(h.d)))}</b> · ${h.s.length} consigne${h.s.length>1?"s":""}<span class="histtxt">${esc(h.s.join(" · "))}</span></span>
@@ -953,8 +1014,7 @@ $("setBody").addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||!d.da
   const o=secState();o[d.dataset.sec]=d.open;try{localStorage.setItem(LS_SEC,JSON.stringify(o));}catch(x){}},true);
 $("setBody").addEventListener("input",e=>{
   const el=e.target,f=el.dataset.f,k=+el.dataset.k;if(!f)return;
-  if(f==="step"){setStepText(+el.dataset.i,el.value);stepsChanged();save();}
-  else if(f==="mondayStep"){state.mondayStep=el.value;stamp("mondayStep");save();}
+  if(f==="step"){if(!el.dataset.u){pushUndo();el.dataset.u="1";}setStepText(+el.dataset.i,el.value,el.dataset.g==="r");stepsChanged();save();}
   else if(f==="gNames"){G.groups[k].n=el.value.split(",").map(s=>s.trim()).filter(Boolean);saveG();}
   else if(f==="gColor"){G.groups[k].c=el.value;saveG();}
   else if(f==="durs"){state.timer.durs=el.value.split(/[,; ]+/).filter(Boolean).map(Number).filter(n=>n>0&&n<=120).slice(0,6);stamp("timer");save();renderTimerButtons();}
@@ -963,7 +1023,11 @@ $("setBody").addEventListener("input",e=>{
 });
 $("setBody").addEventListener("change",e=>{
   const el=e.target,f=el.dataset.f,k=+el.dataset.k;if(!f)return;
-  if(f==="mondayOn"){state.mondayOn=el.checked;stamp("mondayOn");save();}
+  if(f==="first"){pushUndo();const t=(el.dataset.g==="r"?state.reserve:state.steps)[+el.dataset.i];
+    const r=state.rules[t]?clone(state.rules[t]):{A:ALLD.slice(),B:ALLD.slice()};r.A=r.A||ALLD.slice();r.B=r.B||ALLD.slice();
+    if(el.checked)r.first=true;else delete r.first;
+    if(r.A.length===5&&r.B.length===5&&!r.first)delete state.rules[t];else state.rules[t]=r;
+    stepsChanged();save();renderSettings();}
   else if(f==="sound"){state.timer.sound=el.checked;stamp("timer");save();}
   else if(f==="weekGroup"){state.respShift=(state.respShift||0)+(+el.value-groupIndexToday());save();toast("Groupe de la semaine changé");}
   else if(f==="vacA"){state.vacations[k][0]=el.value;stamp("vacations");save();}
@@ -975,22 +1039,22 @@ $("setBody").addEventListener("change",e=>{
 $("setBody").addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;
   const a=b.dataset.act,k=+b.dataset.k,i=+b.dataset.i;
-  const redo=()=>{if(["addStep","stepUp","delStep","resBack","resDel","histRestore","pill"].includes(a))stepsChanged();if(/Vac|resetCal/.test(a))stamp("vacations");if(/Hol|resetCal/.test(a))stamp("holidays");save();renderSettings();};
-  if(a==="addStep"){state.steps.push("");redo();const ins=$("setBody").querySelectorAll('[data-f="step"]');ins[ins.length-1]?.focus();}
-  else if(a==="stepUp"&&i>0){[state.steps[i-1],state.steps[i]]=[state.steps[i],state.steps[i-1]];redo();}
-  else if(a==="delStep"){const t=state.steps[i];state.steps.splice(i,1);const real=t&&t.trim();if(real&&!state.reserve.includes(t))state.reserve.unshift(t);redo();toast(real?"Consigne rangée dans la réserve":"Ligne vide retirée");}
-  else if(a==="resBack"){const t=state.reserve[k];state.reserve.splice(k,1);state.steps.push(t);redo();toast("Consigne remise dans la liste");}
-  else if(a==="resDel")confirmBtn(b,"Effacer ?",()=>{const t=state.reserve[k];state.reserve.splice(k,1);if(!state.steps.includes(t))delete state.rules[t];redo();toast("Consigne effacée");});
+  const redo=()=>{if(["addStep","delStep","resDel","histRestore","pill","eye"].includes(a))stepsChanged();if(/Vac|resetCal/.test(a))stamp("vacations");if(/Hol|resetCal/.test(a))stamp("holidays");save();renderSettings();};
+  if(a==="undo")undoSteps();
+  else if(a==="addStep"){pushUndo();state.steps.push("");redo();const ins=$("setBody").querySelectorAll('#setActive [data-f="step"]');ins[ins.length-1]?.focus();}
+  else if(a==="eye"){pushUndo();eyeToggle(b.dataset.g,i);redo();}
+  else if(a==="delStep"){pushUndo();const t=state.steps[i];state.steps.splice(i,1);const real=t&&t.trim();if(real){state.off=state.off.filter(x=>x!==t);if(!state.reserve.includes(t))state.reserve.unshift(t);}redo();toast(real?"Consigne archivée":"Ligne vide retirée");}
+  else if(a==="resDel")confirmBtn(b,"Supprimer ?",()=>{pushUndo();const t=state.reserve[k];state.reserve.splice(k,1);if(!state.steps.includes(t))delete state.rules[t];state.off=state.off.filter(x=>x!==t);redo();toast("Consigne supprimée");});
   else if(a==="histRestore")confirmBtn(b,"Remplacer ?",()=>{
-    const h=state.stepsHist[k],H=state.stepsHist,last=H[H.length-1];
+    pushUndo();const h=state.stepsHist[k],H=state.stepsHist,last=H[H.length-1];
     if(last&&last.d===ymd(new Date()))last.fix=true;           // la liste d'aujourd'hui reste dans l'historique
     state.steps.filter(t=>t&&t.trim()&&!h.s.includes(t)&&!state.reserve.includes(t)).forEach(t=>state.reserve.unshift(t));
-    state.reserve=state.reserve.filter(t=>!h.s.includes(t));state.steps=h.s.slice();redo();toast("Liste remise ; les autres consignes sont dans la réserve");});
-  else if(a==="ruleToggle"){const t=state.steps[i];openRule=openRule===t?null:t;renderSettings();}
-  else if(a==="pill"){const t=state.steps[i],w=b.dataset.w,n=+b.dataset.n;
+    state.reserve=state.reserve.filter(t=>!h.s.includes(t));state.steps=h.s.slice();redo();toast("Liste remise ; les autres consignes sont archivées");});
+  else if(a==="ruleToggle"){const t=(b.dataset.g==="r"?state.reserve:state.steps)[i];openRule=openRule===t?null:t;renderSettings();}
+  else if(a==="pill"){pushUndo();const t=(b.dataset.g==="r"?state.reserve:state.steps)[i],w=b.dataset.w,n=+b.dataset.n;
     const r=state.rules[t]?clone(state.rules[t]):{A:ALLD.slice(),B:ALLD.slice()};r.A=r.A||ALLD.slice();r.B=r.B||ALLD.slice();
     r[w]=r[w].includes(n)?r[w].filter(x=>x!==n):[...r[w],n].sort();
-    if(r.A.length===5&&r.B.length===5)delete state.rules[t];else state.rules[t]=r;redo();}
+    if(r.A.length===5&&r.B.length===5&&!r.first)delete state.rules[t];else state.rules[t]=r;redo();}
   else if(a==="abFlip"){state.abFlip=!state.abFlip;stamp("abFlip");save();renderSettings();toast("Cette semaine est maintenant une semaine "+weekAB(refDay()));}
   else if(a==="openAll"||a==="closeAll")$("setBody").querySelectorAll("details[data-sec]").forEach(d=>d.open=a==="openAll");
   else if(a==="endCopy"){const t=state.timer.endDay[1]||"09:05";[1,2,3,4,5].forEach(n=>state.timer.endDay[n]=t);delete state.timer.endToday;

@@ -19,7 +19,7 @@ Licence : CC BY-NC-SA 4.0.
 | Correcteur de calcul posé (ceintures Charivari) | https://xaviergougaud1-netizen.github.io/outils-classe/correcteur/ | 2.6.0 |
 | Ateliers de problèmes (corrigés Accès Maths CM1 et CM2) | https://xaviergougaud1-netizen.github.io/outils-classe/problemes/ | 2.2.0 |
 | Mes problèmes (édition libre des Ateliers) | https://xaviergougaud1-netizen.github.io/outils-classe/problemes/?libre | 2.2.0 |
-| Flash maths (exercices en photo du collègue) | https://xaviergougaud1-netizen.github.io/outils-classe/flash/ | 4.8 |
+| Flash maths (exercices en photo du collègue) | https://xaviergougaud1-netizen.github.io/outils-classe/flash/ | 5.1 |
 | Fiches Claires | https://xaviergougaud1-netizen.github.io/outils-classe/fiches-claires/ | 1.11 |
 | Groupes (groupes de travail, rôles, minuteur) | https://xaviergougaud1-netizen.github.io/outils-classe/groupes/ | 1.10.0 |
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
@@ -52,6 +52,7 @@ Licence : CC BY-NC-SA 4.0.
 4. Ajouter une ligne dans « Nouveautés ».
 
 ## Nouveautés
+- 2026-11-30 · Flash maths 5.1 : réglages des consignes refaits (glisser ⠿, œil afficher/masquer, archivées dans la même liste, ⚙ jours et semaines A/B, annuler Ctrl+Z), consigne du premier jour de la semaine devenue une consigne comme les autres, bouton « Titre de Classe ».
 - 2026-11-29 · Dictées adaptées 2.9.0 : les mots à apprendre sont toujours au singulier (liste, bandeaux, fiches) ; la fiche reconnaît toujours la forme du texte (animal ↔ animaux). Un mot est singularisé quand son pluriel est clair dans le texte (déterminant pluriel avant) ou donné par la liste de la leçon.
 - 2026-11-29 · Parcours élève 0.8.0 : guide « Ajouter un élève » en 5 étapes (détection des doublons, création du dossier en un coup, voyant de complétude, alerte dossier d'origine à demander).
 - 2026-11-29 · Parcours élève 0.7.0 : entretiens avec l'élève (conflit, confidence, médiation) avec notes, autre élève relié, fiche de réflexion jointe, compteurs par type et par période P1 à P5, alerte à seuil réglable, bloc d'accueil.

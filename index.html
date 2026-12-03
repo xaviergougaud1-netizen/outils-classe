@@ -98,7 +98,7 @@ footer a{color:var(--encre-douce)}
 <div id="toast" class="toast" role="status"></div>
 <script src="commun/ma-classe.js"></script>
 <script>
-const VERSION = "1.4.0";
+const VERSION = "1.5.0";
 const MAIL = "xavier.gougaud@ac-nantes.fr";
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -112,6 +112,7 @@ const OUTILS = [
   {id: "fiches", url: "fiches-claires/", ico: "📄", c: "var(--outil-fiches)", titre: "Fiches Claires", texte: "Transforme une page d’exercices (photo, PDF, texte) en fiche claire : version lisible, version dys, fiche réponses. Projection en volets, PDF pour le cahier."},
   {id: "groupes", url: "groupes/", ico: "🔀", c: "var(--outil-groupes)", titre: "Groupes", texte: "Des groupes de travail équilibrés selon tes critères (niveaux, copains, élèves à séparer, rôles), à projeter avec un minuteur."},
   {id: "dictees", url: "dictees/", ico: "✍️", c: "var(--outil-dictees)", titre: "Dictées adaptées", texte: "Tes dictées (texte, mots, règle…), adaptées pour chaque élève : mots à écrire ou à choisir, fiches, dictée en ligne, cycle et devoirs."},
+  {id: "contacts", url: "orienter/#contacts", ico: "📇", c: "#B03A48", titre: "Contacts de l’école", texte: "Qui appeler dans une école : IEN, RASED de ta commune, santé scolaire, PMI, DSDEN, mairie, gendarmerie. Appeler, écrire, copier, annuaire à imprimer."},
   {id: "plan", url: "plan/", ico: "🪑", c: "var(--outil-plan)", titre: "Plan de classe", texte: "Dessine ta salle, puis place les élèves selon tes règles (séparer, tutorat, mixité, places imposées). Projection et impression."}
 ];
 const BIENTOT = [];

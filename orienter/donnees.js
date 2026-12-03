@@ -69,10 +69,10 @@ const PROS = [
     ordo: "Accès direct", cout: "rembourse", coutTxt: "Remboursé par l'Assurance maladie et la mutuelle.", delai: "Quelques jours à quelques semaines",
     famille: "Le médecin de votre enfant est la première personne à voir. Apportez-lui le courrier de l'école : il pourra prescrire les bilans utiles.",
     parler: "Toujours passer par le médecin : c'est lui qui oriente, pas l'école." },
-  { id: "pmi", cat: "sante", nom: "PMI (protection maternelle et infantile)", court: "Enfants de 0 à 6 ans",
+  { id: "pmi", cat: "ecole", nom: "PMI (protection maternelle et infantile)", court: "Enfants de 0 à 6 ans",
     sert: "Service du Département pour les enfants de moins de 6 ans : bilan de santé en maternelle (vers 3-4 ans) à l'école, consultations gratuites, dépistages, orientation.",
     quand: ["Inquiétude en maternelle", "Famille sans médecin traitant", "Bilan de santé de moyenne section"],
-    acces: ["La famille appelle le centre médico-social de son secteur", "Ou l'école en parle au médecin de PMI lors du bilan en maternelle"],
+    acces: ["La famille appelle l'espace départemental des solidarités (EDS) de son secteur", "Ou l'école en parle au médecin de PMI lors du bilan en maternelle"],
     ordo: "Accès direct", cout: "gratuit", coutTxt: "Gratuit.", delai: "Variable",
     famille: "La PMI accueille gratuitement les enfants de moins de 6 ans pour des consultations et des bilans.",
     parler: "" },
@@ -370,17 +370,33 @@ const AIDES = [
   "Bilan de santé de la PMI ou visite du médecin scolaire"
 ];
 
+// Rubriques de l'onglet Contacts (modifiables dans Réglages). imp : dans l'annuaire imprimé.
+const GROUPES_DEFAUT = [
+  { id: "ecole", nom: "École et circonscription", couleur: "#2453C7", picto: "ecole", imp: true },
+  { id: "rased", nom: "RASED : aides spécialisées", couleur: "#7C3AED", picto: "groupe", imp: true },
+  { id: "sante", nom: "Santé scolaire et PMI", couleur: "#0F8F6C", picto: "sante", imp: true },
+  { id: "social", nom: "Aide aux familles", couleur: "#0E7490", picto: "coeur", imp: true },
+  { id: "protection", nom: "Protection de l'enfance et DSDEN", couleur: "#B42318", picto: "bouclier", imp: true },
+  { id: "soins", nom: "Soins et structures du secteur", couleur: "#D97706", picto: "structure", imp: true },
+  { id: "commune", nom: "Mairie et sécurité", couleur: "#475569", picto: "ecole", imp: true },
+  { id: "ortho", nom: "Orthophonistes et neuropsychologues", couleur: "#A21CAF", picto: "bulle", imp: false }
+];
+// Rubrique d'une coordonnée qui n'en a pas encore (appareils installés avant la version 1.4)
+const GRP_DE_PRO = { cmp: "soins", pco: "soins", camsp: "soins", cmpp: "soins", eds: "social", laep: "social", ortho: "ortho", neuropsy: "ortho" };
+// Communes de la circonscription (filtre « Ma commune » de l'onglet Contacts)
+const COMMUNES = ["Abbaretz", "Blain", "Bouvron", "Fay-de-Bretagne", "Héric", "La Chevallerais", "La Grigonnais", "Le Gavre", "Notre-Dame-des-Landes", "Nozay", "Saffré", "Treffieux", "Vay", "Vigneux-de-Bretagne"];
+
 // Coordonnées locales par défaut (modifiables dans Réglages)
 // verifie : date de vérification (AAAA-MM-JJ ou AAAA-MM). depuis : version des réglages où la fiche a été ajoutée
 // (la migration ajoute aux appareils déjà installés les fiches plus récentes que leurs réglages, sans rien effacer).
 const CONTACTS_DEFAUT = [
-  { pro: "cmp", nom: "CMPEA Blain (EPSYLAN)", adresse: "15, rue Pierre Morin, 44130 Blain", tel: "02 40 79 86 80", mail: "", verifie: "2026-11" },
-  { pro: "eds", nom: "Espace départemental des solidarités Blain-Nozay", adresse: "3 bis, rue Charles de Gaulle, 44130 Blain", tel: "02 40 79 11 01", mail: "", verifie: "2026-11", depuis: 2 },
-  { pro: "laep", nom: "LAEP Les P'tites Graines", adresse: "6, rue du Moulin, 44130 Blain", tel: "", mail: "laep.lesptitesgraines@gmail.com", verifie: "2026-11", depuis: 2 },
-  { pro: "laep", nom: "LAEP Le Sablier (Département, enfants de 0 à 4 ans)", adresse: "16, rue Charles Perron, 44100 Nantes (Dervallières). Mardi et jeudi 15h-18h, mercredi 9h30-12h et 15h-18h", tel: "02 40 43 82 66", mail: "", verifie: "2026-11", depuis: 2 },
-  { pro: "pco", nom: "PCO TND 44 Ouest (APAJH 44)", adresse: "51, rue François-René de Chateaubriand, 44600 Saint-Nazaire", tel: "02 40 70 98 08", mail: "pcotndouest@apajh44.org", verifie: "2026-11" },
-  { pro: "camsp", nom: "CAMSP Kerbrun (APAJH 44)", adresse: "51, rue François-René de Chateaubriand, 44600 Saint-Nazaire", tel: "", mail: "contact-kerbrun@apajh44.org", verifie: "2026-11" },
-  { pro: "cmpp", nom: "CMPP Kerbrun (APAJH 44)", adresse: "51, rue François-René de Chateaubriand, 44600 Saint-Nazaire", tel: "", mail: "contact-kerbrun@apajh44.org", verifie: "2026-11" },
+  { pro: "cmp", grp: "soins", nom: "CMPEA Blain (EPSYLAN)", role: "Centre médico-psychologique enfants et adolescents : souffrance, comportement, émotions", adresse: "15, rue Pierre Morin, 44130 Blain", tel: "02 40 79 86 80", mail: "", horaires: "Lun., mar., jeu., ven. 8h30-12h45 et 13h30-17h ; mer. 8h30-12h45 et 13h30-16h30", verifie: "2026-12-03" },
+  { pro: "eds", grp: "social", nom: "Espace départemental des solidarités Blain-Nozay", role: "Travailleur social : écoute, aides aux familles, porte d'entrée vers les autres services", adresse: "3 bis, rue Charles de Gaulle, 44130 Blain", tel: "02 40 79 11 01", mail: "", horaires: "Lun., mer., jeu., ven. 9h-12h15 et 14h-17h15 ; mar. 14h-17h15", verifie: "2026-12-03", depuis: 2 },
+  { pro: "laep", grp: "social", role: "Lieu d'accueil enfants-parents", nom: "LAEP Les P'tites Graines", adresse: "6, rue du Moulin, 44130 Blain", tel: "", mail: "laep.lesptitesgraines@gmail.com", verifie: "2026-11", depuis: 2 },
+  { pro: "laep", grp: "social", role: "Lieu d'accueil enfants-parents (0 à 4 ans)", nom: "LAEP Le Sablier (Département, enfants de 0 à 4 ans)", adresse: "16, rue Charles Perron, 44100 Nantes (Dervallières). Mardi et jeudi 15h-18h, mercredi 9h30-12h et 15h-18h", tel: "02 40 43 82 66", mail: "", verifie: "2026-11", depuis: 2 },
+  { pro: "pco", grp: "soins", role: "Plateforme de coordination et d'orientation (troubles du neurodéveloppement)", nom: "PCO TND 44 Ouest (APAJH 44)", adresse: "51, rue François-René de Chateaubriand, 44600 Saint-Nazaire", tel: "02 40 70 98 08", mail: "pcotndouest@apajh44.org", verifie: "2026-11" },
+  { pro: "camsp", grp: "soins", role: "Centre d'action médico-sociale précoce (0 à 6 ans)", nom: "CAMSP Kerbrun (APAJH 44)", adresse: "51, rue François-René de Chateaubriand, 44600 Saint-Nazaire", tel: "", mail: "contact-kerbrun@apajh44.org", verifie: "2026-11" },
+  { pro: "cmpp", grp: "soins", role: "Centre médico-psycho-pédagogique (difficultés scolaires et psychologiques)", nom: "CMPP Kerbrun (APAJH 44)", adresse: "51, rue François-René de Chateaubriand, 44600 Saint-Nazaire", tel: "", mail: "contact-kerbrun@apajh44.org", verifie: "2026-11" },
   // Orthophonistes autour de Blain (tableau de Xavier du 18 novembre 2026 ; disponibilités à confirmer)
   { pro: "ortho", nom: "Hélène Bureau-Maurice", adresse: "13, rue de Nantes, 44130 Blain", tel: "06 61 62 86 03", mail: "", verifie: "2026-11-18", depuis: 3 },
   { pro: "ortho", nom: "Camille Dabriou", adresse: "13, rue de Nantes, 44130 Blain", tel: "06 13 99 45 30", mail: "", verifie: "2026-11-18", depuis: 3 },
@@ -403,8 +419,42 @@ const CONTACTS_DEFAUT = [
   { pro: "neuropsy", nom: "Coralie Rastel", adresse: "5, rue des Troènes, bâtiment KPLA, 44600 Saint-Nazaire. À partir du 30 novembre 2026 : Espace Santé, 8, place de la Mairie, 44117 Saint-André-des-Eaux", tel: "06 31 42 47 77", mail: "", note: "Même cabinet que Coline Larmet-Burgeot. Vérifier le lieu au moment du rendez-vous.", site: "https://www.psychologue-neuropsychologue44.fr/", verifie: "2026-11-21", depuis: 3 },
   { pro: "neuropsy", nom: "Lyla Rigoulot", adresse: "1, rue d'Argentré, 44000 Nantes", tel: "07 82 70 12 44", mail: "neuropsychologuelylarigoulot@gmail.com", note: "Bilans jusqu'à 16 ans et 11 mois, avec tests attentionnels et exécutifs.", site: "https://www.lyla-rigoulot-neuropsychologue.fr/", verifie: "2026-11-21", depuis: 3 },
   { pro: "neuropsy", nom: "Pierre Martineau", adresse: "16, impasse des Dunes, 44300 Nantes", tel: "07 85 99 54 12", mail: "pierre.martineau@neuropsychologue-44.fr", note: "Bilans enfants et adolescents, dont questionnement TDAH ou difficultés scolaires.", site: "https://www.neuropsychologue-44.fr/le-bilan/", verifie: "2026-11-21", depuis: 3 },
-  { pro: "neuropsy", nom: "Morgane Kpalma", adresse: "14 bis, boulevard des Trois Croix, 35000 Rennes", tel: "06 18 74 06 49", mail: "", note: "Enfants à partir de 6 ans, bilans attentionnels et TDAH.", site: "https://perfactive.fr/neuropsychologue/rennes/morgane-kpalma", verifie: "2026-11-21", depuis: 3 }
+  { pro: "neuropsy", nom: "Morgane Kpalma", adresse: "14 bis, boulevard des Trois Croix, 35000 Rennes", tel: "06 18 74 06 49", mail: "", note: "Enfants à partir de 6 ans, bilans attentionnels et TDAH.", site: "https://perfactive.fr/neuropsychologue/rennes/morgane-kpalma", verifie: "2026-11-21", depuis: 3 },
+  // ---------- Ajouts de la version 4 (onglet Contacts) : données de Xavier du 3 décembre 2026 ----------
+  // grp : rubrique de l'onglet Contacts · role : « pour quoi l'appeler » · horaires · communes : [] = toutes, ["*"] = toutes aussi ; sinon la liste des communes concernées
+  // cle : repère interne (ien, ctss) utilisé par l'onglet Protéger
+  // École et circonscription
+  { grp: "ecole", cle: "ien", nom: "Appoline Vilain, IEN de la circonscription", role: "Inspectrice de l'Éducation nationale : situation grave, avis, signalement", adresse: "", tel: "", mail: "", verifie: "2026-12-03", depuis: 4 },
+  { grp: "ecole", nom: "Tiphaine Le Thuaut, conseillère pédagogique (CPC)", role: "Conseil pédagogique, accompagnement des équipes", adresse: "", tel: "", mail: "tiphaine.le-thuaut@ac-nantes.fr", verifie: "2026-12-03", depuis: 4 },
+  { grp: "ecole", nom: "Sophie Guirriec", role: "Circonscription (fonction à préciser)", adresse: "", tel: "", mail: "sophie.guirriec@ac-nantes.fr", verifie: "2026-12-03", depuis: 4 },
+  { grp: "ecole", nom: "M. Durand, enseignant référent", role: "Enseignant référent (MDPH) : PPS, GEVA-Sco, équipe de suivi de la scolarisation (ESS)", adresse: "", tel: "", mail: "erpu-sect15@ac-nantes.fr", note: "Boîte du secteur 15.", verifie: "2026-12-03", depuis: 4 },
+  { grp: "ecole", nom: "PIAL (pôle inclusif d'accompagnement localisé)", role: "Demandes et suivi des AESH", adresse: "", tel: "", mail: "pial.0440308w@ac-nantes.fr", verifie: "2026-12-03", depuis: 4 },
+  // RASED (composition communiquée par le RASED ; la commune choisie dans Contacts filtre l'affichage)
+  { pro: "psyen", grp: "rased", nom: "RASED de Nozay-Blain (boîte commune)", role: "Demande d'aide au RASED, rendez-vous avec la psychologue", adresse: "", tel: "", mail: "rased.nozay@ac-nantes.fr", verifie: "2026-12-03", depuis: 4 },
+  { pro: "rasede", grp: "rased", nom: "Estelle Lucas", role: "Enseignante spécialisée, aide à dominante pédagogique (maître E)", adresse: "", tel: "", mail: "", communes: ["Abbaretz", "Héric", "La Grigonnais", "Notre-Dame-des-Landes", "Nozay", "Saffré", "Treffieux", "Vay"], verifie: "2026-12-03", depuis: 4 },
+  { pro: "rasede", grp: "rased", nom: "Florence Beulé", role: "Enseignante spécialisée, aide à dominante pédagogique (maître E)", adresse: "", tel: "", mail: "florence.beule1@ac-nantes.fr", communes: ["Blain", "Bouvron", "Fay-de-Bretagne", "La Chevallerais", "Le Gavre", "Vigneux-de-Bretagne"], verifie: "2026-12-03", depuis: 4 },
+  { pro: "rasedg", grp: "rased", nom: "Mélanie Ropert", role: "Enseignante spécialisée, aide à dominante relationnelle (maître G)", adresse: "", tel: "", mail: "", communes: ["*"], note: "Intervient dans toutes les communes.", verifie: "2026-12-03", depuis: 4 },
+  { pro: "psyen", grp: "rased", nom: "Jéhanne Monfort", role: "Psychologue de l'Éducation nationale", adresse: "", tel: "", mail: "jehanne.monfort@ac-nantes.fr", communes: ["Abbaretz", "Blain", "Bouvron", "Fay-de-Bretagne", "La Chevallerais", "La Grigonnais", "Le Gavre", "Nozay", "Saffré", "Treffieux", "Vay"], note: "Boîte du RASED : rased.nozay@ac-nantes.fr", verifie: "2026-12-03", depuis: 4 },
+  { pro: "psyen", grp: "rased", nom: "Solène Lucchi", role: "Psychologue de l'Éducation nationale", adresse: "", tel: "", mail: "solene.lucchi@ac-nantes.fr", communes: ["Héric", "Notre-Dame-des-Landes"], note: "Boîte du RASED : 44rased.orvault@ac-nantes.fr", verifie: "2026-12-03", depuis: 4 },
+  { pro: "psyen", grp: "rased", nom: "Pascale Menou", role: "Psychologue de l'Éducation nationale", adresse: "", tel: "", mail: "irased-coueron@ac-nantes.fr", communes: ["Vigneux-de-Bretagne"], verifie: "2026-12-03", depuis: 4 },
+  // Santé scolaire et PMI
+  { pro: "medscol", grp: "sante", nom: "Centre médico-scolaire de Blain", role: "Médecin et infirmière de l'Éducation nationale : PAI, PAP, visites, avis médical", adresse: "17, route Waldeck Rousseau, 44130 Blain", tel: "06 27 94 40 20", mail: "cms.blain@ac-nantes.fr", verifie: "2026-12-03", depuis: 4 },
+  { pro: "medscol", grp: "sante", nom: "Dr Marie Guiselin, médecin de l'Éducation nationale", role: "Avis médical, PAI, PAP, lien avec les médecins de la famille", adresse: "", tel: "", mail: "Marie.Guiselin@ac-nantes.fr", verifie: "2026-12-03", depuis: 4 },
+  { pro: "infscol", grp: "sante", nom: "Alexandra Couëdel, infirmière scolaire", role: "Infirmière puéricultrice de l'Éducation nationale : dépistages, conseils de santé. Intervient aussi dans les écoles du secteur", adresse: "Collège Alice Milliat, Blain", tel: "02 40 79 01 33", mail: "infirmerie.alicemilliat@ac-nantes.fr", verifie: "2026-12-03", depuis: 4 },
+  { pro: "pmi", grp: "sante", nom: "PMI de Blain (espace départemental des solidarités)", role: "Enfants de 0 à 6 ans : bilan de santé en maternelle, consultations gratuites", adresse: "3 bis, rue Charles de Gaulle, 44130 Blain", tel: "02 40 79 11 01", mail: "", horaires: "Lun., mer., jeu., ven. 9h-12h15 et 14h-17h15 ; mar. 14h-17h15", note: "Même numéro que l'espace départemental des solidarités. Ce numéro va changer : à revérifier.", verifie: "2026-12-03", depuis: 4 },
+  // Protection de l'enfance et DSDEN
+  { grp: "protection", cle: "ctss", nom: "Valérie Gusse, conseillère technique de service social (DSDEN 44)", role: "Service social en faveur des élèves : situation d'un élève, d'une famille, d'un adulte en difficulté", adresse: "DSDEN de Loire-Atlantique, 8, rue du Général Margueritte, BP 72616, 44326 Nantes cedex 3", tel: "02 51 81 69 25", mail: "", note: "Secrétariat : Alexa Chaigneau.", verifie: "2026-12-03", depuis: 4 },
+  { grp: "protection", nom: "Standard de la DSDEN de Loire-Atlantique", role: "Standard de la direction des services départementaux de l'Éducation nationale", adresse: "8, rue du Général Margueritte, BP 72616, 44326 Nantes cedex 3", tel: "02 40 37 37 37", mail: "", verifie: "2026-12-03", depuis: 4 },
+  // Soins et structures du secteur
+  { grp: "soins", nom: "IME de Blain", role: "Institut médico-éducatif (orientation par la MDPH)", adresse: "30, rue de la Goupillais, 44130 Blain", tel: "02 40 79 02 65", mail: "", horaires: "Lun., mar., jeu., ven. 8h30-12h15 et 13h15-16h30 ; mer. 8h30-12h30", verifie: "2026-12-03", depuis: 4 },
+  // Mairie et sécurité de Blain
+  { grp: "commune", nom: "Mairie de Blain", role: "Accueil de la mairie (service scolaire, périscolaire)", adresse: "2, rue Charles de Gaulle, CS 90001, 44130 Blain", tel: "02 40 79 00 08", mail: "", horaires: "Lun. au mer. 8h30-12h15 et 13h30-17h30 ; jeu. 8h30-12h15 ; ven. 8h30-12h15 et 13h30-17h ; sam. 9h-12h (état civil seulement). Varie en juillet et août.", communes: ["Blain"], verifie: "2026-12-03", depuis: 4 },
+  { grp: "commune", nom: "Lieutenant Ogereau, gendarmerie", role: "Gendarmerie : contact de proximité, sécurité autour de l'école", adresse: "", tel: "06 22 15 36 71", mail: "mickael.ogerau@gendarmerie.interieur.gouv.fr", communes: ["Blain"], verifie: "2026-12-03", depuis: 4 },
+  { grp: "commune", nom: "Communauté de brigades de Blain (gendarmerie)", role: "Gendarmerie de Blain", adresse: "", tel: "02 40 79 00 17", mail: "cob.blain@gendarmerie.interieur.gouv.fr", communes: ["Blain"], verifie: "2026-12-03", depuis: 4 },
+  { grp: "commune", nom: "Police municipale de Blain", role: "Sécurité autour de l'école, circulation", adresse: "", tel: "", mail: "policemunicipale@ville-blain.fr", note: "Agents : Nathalie Chapeau, Emmanuel Pedrono, Nathalie Cojo.", communes: ["Blain"], verifie: "2026-12-03", depuis: 4 }
 ];
+
+CONTACTS_DEFAUT.forEach(function (c) { if (!c.grp) c.grp = GRP_DE_PRO[c.pro] || "ecole"; });
 
 // Se former : sections (titre, couleur, contenu HTML simple)
 const FORMATION = [

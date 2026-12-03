@@ -5,10 +5,11 @@ Fiche d'identité
   Rôle : aider les enseignants et le directeur à savoir vers qui orienter un élève, comment soutenir sa famille et que faire quand il est peut-être en danger (rencontre, IP, signalement).
   Quand : avant ou après une rencontre avec la famille, en conseil de cycle, pour préparer une équipe éducative, face à une inquiétude pour la sécurité d'un enfant.
   Où : ordinateur de l'école ou de la maison, téléphone. Page publique sur GitHub Pages, sans compte.
-  Écran n° 1 : le répertoire des professionnels, avec la prise en charge visible d'un coup d'œil.
+  Écran n° 1 : le répertoire des professionnels, avec la prise en charge visible d'un coup d'œil. Onglet Contacts : « qui appeler » en un geste (adresse directe : orienter/#contacts).
   Ce qu'il ne fait pas : pas de dossier d'élève, pas de diagnostic, ne transmet rien (l'IP se fait sur le formulaire en ligne du Département), pas de compte rendu d'équipe éducative (skill compte-rendu-equipe-educative).
 Version : voir VERSION (une seule constante)
 Historique :
+  - 1.4.0 (2026-12-03) Onglet Contacts (annuaire de l'école : IEN, CPC, enseignant référent, PIAL, RASED par commune, santé scolaire, PMI, DSDEN, structures, mairie, gendarmerie) avec appeler / écrire / copier, épingles, recherche, filtre par commune et annuaire A4 à imprimer. PMI rangée dans « À l'école ». Réglages : contacts avec rubrique, rôle, horaires, communes ; rubriques modifiables ; fiches du répertoire modifiables, masquables, déplaçables, et fiches ajoutées par soi. IEN et conseillère technique de Protéger lus dans Contacts. Migration v4 (rien n'est effacé).
   - 1.3.1 (2026-11-22) Fiche « Équipe de suivi de la scolarisation (ESS) » à côté de l'équipe éducative (différence EE/ESS, GEVA-Sco première demande et réexamen) ; ESS dans la liste des aides déjà mises en place.
   - 1.3.0 (2026-11-21) Nouveau nom « Boussole élève ». Onglet Protéger : que faire (urgence, signalement, IP, rester attentif), comparer, recueillir la parole, rédiger une IP (en mémoire seulement, rien n'est enregistré), contacts (CRIP 44, parquet de Nantes, 119), textes de loi et sources. Date de vérification sur chaque fiche et chaque contact, rappel au-delà d'un an. Orthophonistes et neuropsychologues du secteur ajoutés (migration v3 : ajout aux appareils déjà installés, sans rien effacer). Fiche « Enfant en danger : que faire » à imprimer.
   - 1.2.0 (2026-11-21) Répertoire : catégories « Soutien aux parents » (LAEP, espace départemental des solidarités, TISF, AED, avec l'accord des parents) et « Mesures du juge des enfants » (AEMO, MJIE). Question « famille démunie ». Se former : section aides administratives / judiciaires. Coordonnées EDS Blain-Nozay et LAEP (Les P'tites Graines, Le Sablier) ajoutées aux réglages existants. Fiche familles : section « Pour vous, les parents » (3 pages).
@@ -206,6 +207,25 @@ table.tab th[scope=row]{color:var(--encre-douce);white-space:nowrap}
 .contact .verif{margin-top:4px}
 .mot-repere{background:var(--warn-bg);color:var(--warn-fg);border-radius:var(--arrondi-m);padding:8px 10px;margin:6px 0;font-size:15px}
 .ok-msg{background:var(--ok-bg);color:var(--ok-fg);border-radius:var(--arrondi-m);padding:8px 10px;font-size:15px}
+/* Contacts */
+.cc{background:var(--surface);border:1px solid var(--trait);border-left:6px solid var(--c);border-radius:var(--arrondi-l);padding:12px 14px;display:grid;gap:6px;align-content:start}
+.cc-t{display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
+.cc-t b{line-height:1.3}
+.cc .court{color:var(--encre-douce);font-size:14px}
+.cc-l{display:flex;gap:8px;align-items:flex-start;font-size:15px}
+.cc-l svg.i{width:18px;height:18px;margin-top:2px;color:var(--encre-douce)}
+.cc-b{margin-top:4px}
+.cc-m{font-size:13px;color:var(--encre-douce);overflow-wrap:anywhere}
+.etoile{flex:none;width:44px;height:44px;margin:-6px -8px 0 0;border:0;background:none;border-radius:var(--arrondi-m);color:var(--encre-douce);cursor:pointer;display:grid;place-items:center}
+.etoile[aria-pressed=true]{color:var(--attention)}
+.etoile[aria-pressed=true] svg{fill:currentColor}
+.barre-contacts{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px}
+.barre-contacts .champ{margin:0;min-width:150px;flex:1;max-width:360px}
+details.plus-contacts>summary{list-style:none;cursor:pointer;margin-bottom:8px}
+details.plus-contacts>summary::-webkit-details-marker{display:none}
+.ligne-fiche{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.mini-aide{font-size:14px;color:var(--encre-douce);margin:0 0 10px}
+@media (max-width:520px){nav.bas button{font-size:10.5px}nav.bas button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 #impression{display:none}
 
 @media print{
@@ -223,6 +243,10 @@ table.tab th[scope=row]{color:var(--encre-douce);white-space:nowrap}
 .fiche .pastilles div{flex:1;border-radius:10px;padding:10px;text-align:center;font-weight:700;font-size:16px}
 .fiche .g{background:#E3F2E8;color:#1E6B3A}.fiche .b{background:#E3EBFD;color:#173A94}.fiche .o{background:#FDF0DC;color:#8A4B00}.fiche .r{background:#FBE4E2;color:#9B1C14}
 .fiche h2{font-size:17px;color:#1F3864;margin:16px 0 6px}
+.fiche table.ann{border-collapse:collapse;width:100%;font-size:12px;margin-bottom:6px}
+.fiche table.ann th,.fiche table.ann td{border:1px solid #B8C2D6;padding:4px 6px;text-align:left;vertical-align:top}
+.fiche table.ann th{background:#F2F5FA}
+.fiche table.ann tr{page-break-inside:avoid}
 .fiche .cadre{border-left:5px solid #2E5597;background:#F2F5FA;padding:10px 14px;margin-top:10px}
 </style></head><body>
 <div class="app">
@@ -238,7 +262,7 @@ table.tab th[scope=row]{color:var(--encre-douce);white-space:nowrap}
 <script src="donnees.js"></script>
 <script>
 "use strict";
-const VERSION = "1.3.1";
+const VERSION = "1.4.0";
 const CLE_R = "orienter-reglages", CLE_B = "orienter-brouillon", CLE_SEC = "orienter-sections";
 
 /* ---------- Pictogrammes (style Lucide) ---------- */
@@ -275,27 +299,45 @@ const P = {
   info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
   lien:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   bouclier:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  etoile:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  horloge:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  haut:'<path d="m18 15-6-6-6 6"/>',
+  bas:'<path d="m6 9 6 6 6-6"/>',
   tel:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>'
 };
 function ic(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(P[n]||"")+'</svg>'}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 
 /* ---------- Données de l'appareil ---------- */
-function defautR(){return{v:3,theme:"auto",expire:30,ecole:{nom:"École primaire Andrée Chedid",ville:"Blain",circo:"Circonscription de Blain-Nozay",adresse:"",tel:"",mail:"",directeur:"Xavier Gougaud"},contacts:JSON.parse(JSON.stringify(CONTACTS_DEFAUT)),prot:{ien:{nom:"",tel:"",mail:""},ctss:{nom:"",tel:"",mail:""}}}}
+function copie(x){return JSON.parse(JSON.stringify(x))}
+function defautR(){return{v:4,theme:"auto",expire:30,commune:"Blain",ecole:{nom:"École primaire Andrée Chedid",ville:"Blain",circo:"Circonscription de Blain-Nozay",adresse:"",tel:"",mail:"",directeur:"Xavier Gougaud"},contacts:copie(CONTACTS_DEFAUT),groupes:copie(GROUPES_DEFAUT),fiches:{},fichesPerso:[],prot:{ien:{nom:"",tel:"",mail:""},ctss:{nom:"",tel:"",mail:""}}}}
 function defautB(){return{v:1,savedAt:0,eleve:{prenom:"",nom:"",naissance:"",classe:"",enseignant:""},rencontre:"",niveau:"",domaines:[],rep:{},aides:{},autresAides:"",obs:"",persiste:true}}
 function migrerR(d){var r=defautR();if(!d||typeof d!=="object")return r;r.theme=d.theme||r.theme;if(typeof d.expire==="number")r.expire=d.expire;r.ecole=Object.assign(r.ecole,d.ecole||{});
+  var vAvant=typeof d.v==="number"?d.v:1;
   if(d.prot&&typeof d.prot==="object"){r.prot.ien=Object.assign(r.prot.ien,d.prot.ien||{});r.prot.ctss=Object.assign(r.prot.ctss,d.prot.ctss||{})}
-  if(Array.isArray(d.contacts)){r.contacts=d.contacts;var vAvant=typeof d.v==="number"?d.v:1;
+  if(typeof d.commune==="string")r.commune=d.commune;
+  if(Array.isArray(d.groupes)&&d.groupes.length)r.groupes=d.groupes;
+  if(d.fiches&&typeof d.fiches==="object")r.fiches=d.fiches;
+  if(Array.isArray(d.fichesPerso))r.fichesPerso=d.fichesPerso;
+  if(Array.isArray(d.contacts)){r.contacts=d.contacts;
     // Ajoute les fiches apparues depuis la version des réglages de l'appareil, sans doublon ni effacement
     var noms=r.contacts.map(function(x){return(x.nom||"").toLowerCase()});
-    CONTACTS_DEFAUT.forEach(function(c){if((c.depuis||1)>vAvant&&noms.indexOf(c.nom.toLowerCase())<0)r.contacts.push(JSON.parse(JSON.stringify(c)))})}
+    CONTACTS_DEFAUT.forEach(function(c){if((c.depuis||1)>vAvant&&noms.indexOf(c.nom.toLowerCase())<0)r.contacts.push(copie(c))});
+    // Version 4 : complète les anciennes coordonnées (rubrique, rôle, horaires) sans écraser ce que tu as saisi
+    if(vAvant<4)CONTACTS_DEFAUT.forEach(function(c){var x=r.contacts.find(function(y){return(y.nom||"").toLowerCase()===c.nom.toLowerCase()});if(x)["grp","role","horaires","communes","cle"].forEach(function(k){if(c[k]!==undefined&&x[k]===undefined)x[k]=copie(c[k])})});
+    r.contacts.forEach(function(c){if(!c.grp)c.grp=GRP_DE_PRO[c.pro]||"ecole"});
+    // IEN et conseillère technique : ce qui était saisi dans l'ancien réglage « Contacts pour protéger » passe dans Contacts
+    if(vAvant<4)["ien","ctss"].forEach(function(k){var o=d.prot&&d.prot[k],c=r.contacts.find(function(x){return x.cle===k});if(c&&o){if(o.tel&&!c.tel)c.tel=o.tel;if(o.mail&&!c.mail)c.mail=o.mail;if(o.nom&&(c.nom||"").indexOf(o.nom)<0)c.note=(c.note?c.note+" ":"")+"Saisi avant : "+o.nom+"."}})}
   return r}
 function migrerB(d){var b=defautB();if(!d||typeof d!=="object")return b;Object.keys(b).forEach(function(k){if(d[k]!==undefined)b[k]=d[k]});b.eleve=Object.assign(defautB().eleve,d.eleve||{});return b}
 function lire(cle,migrer){try{var t=localStorage.getItem(cle);return migrer(t?JSON.parse(t):null)}catch(e){try{localStorage.setItem(cle+"-secours",localStorage.getItem(cle))}catch(x){}return migrer(null)}}
 function ecrire(cle,val){try{localStorage.setItem(cle,JSON.stringify(val))}catch(e){toast("Enregistrement impossible sur cet appareil")}}
 
-const S={vue:"repertoire",filtre:"tous",cherche:"",q:{etape:"niveau",i:0},p:{page:"accueil",rep:{}},ip:ipVide(),annul:[],refaire:[]};
+const S={vue:"repertoire",filtre:"tous",cherche:"",chercheC:"",fg:"tous",q:{etape:"niveau",i:0},p:{page:"accueil",rep:{}},ip:ipVide(),annul:[],refaire:[]};
 let R=lire(CLE_R,migrerR);
+appliquerFiches();
 let B=lire(CLE_B,migrerB);
 let SEC={};try{SEC=JSON.parse(localStorage.getItem(CLE_SEC))||{}}catch(e){SEC={}}
 
@@ -323,9 +365,9 @@ function ordoCls(o){if(/Sans ordonnance|Accès direct/.test(o))return"ok";if(/Vi
 function badges(p){var c=COUTS[p.cout];return '<span class="badge '+c.cls+'">'+esc(c.txt)+'</span><span class="badge '+ordoCls(p.ordo)+'">'+esc(p.ordo)+'</span>'}
 
 /* ---------- Navigation ---------- */
-const ONGLETS=[["repertoire","Répertoire","annuaire"],["questions","Questions","boussole"],["courrier","Courrier","fichier"],["proteger","Protéger","bouclier"],["former","Se former","former"],["reglages","Réglages","reglages"]];
+const ONGLETS=[["repertoire","Répertoire","annuaire"],["contacts","Contacts","tel"],["questions","Questions","boussole"],["courrier","Courrier","fichier"],["proteger","Protéger","bouclier"],["former","Se former","former"],["reglages","Réglages","reglages"]];
 function aller(vue,q,p){S.vue=vue;if(q)S.q=q;if(p)S.p=p;history.pushState({vue:S.vue,q:S.q,p:S.p},"","#"+vue);rendre();window.scrollTo(0,0)}
-addEventListener("popstate",function(e){var st=e.state||{};S.vue=st.vue||"repertoire";if(st.q)S.q=st.q;S.p=st.p||{page:"accueil",rep:{}};rendre()});
+addEventListener("popstate",function(e){var st=e.state||{},h=location.hash.slice(1);S.vue=st.vue||(VUES[h]?h:"repertoire");if(st.q)S.q=st.q;S.p=st.p||{page:"accueil",rep:{}};rendre()});
 
 function rendreCadre(){
   var t=ONGLETS.find(function(o){return o[0]===S.vue});
@@ -337,13 +379,86 @@ function rendreCadre(){
   document.getElementById("nav").innerHTML=ONGLETS.map(function(o){return '<button data-tab="'+o[0]+'" '+(S.vue===o[0]?'aria-current="page"':"")+'>'+ic(o[2])+'<span>'+o[1]+'</span></button>'}).join("");
 }
 
+/* ---------- Contacts ---------- */
+function norm(x){return String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function groupeDe(c){return R.groupes.find(function(g){return g.id===c.grp})||R.groupes[0]}
+function pseudoFixes(){return PROTEGER.contacts.map(function(c){return{fixe:true,grp:"protection",nom:c.nom,role:c.detail,tel:c.tel,mail:c.mail,liens:c.liens,verifie:PROTEGER.verifie}})}
+function carteContact(c,i,g){
+  var h='<div class="cc" style="--c:'+g.couleur+'"><div class="cc-t"><div><b>'+esc(c.nom||"Sans nom")+'</b>'+(c.role?'<div class="court">'+esc(c.role)+'</div>':"")+'</div>'+(i>=0?'<button class="etoile" data-act="fav" data-i="'+i+'" aria-pressed="'+!!c.fav+'" aria-label="Épingler en haut" title="Épingler en haut">'+ic("etoile")+'</button>':"")+'</div>';
+  if(c.horaires)h+='<div class="cc-l">'+ic("horloge")+'<span>'+esc(c.horaires)+'</span></div>';
+  if(c.adresse)h+='<div class="cc-l">'+ic("pin")+'<span>'+esc(c.adresse)+' · <a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.adresse)+'" target="_blank" rel="noopener">Plan</a></span></div>';
+  if(c.note)h+='<div class="cc-l">'+ic("info")+'<span>'+esc(c.note)+'</span></div>';
+  var b="";
+  if(c.tel)b+='<a class="btn plein" href="tel:'+esc(c.tel.replace(/\s/g,""))+'">'+ic("tel")+esc(c.tel)+'</a>';
+  if(c.mail)b+='<a class="btn doux" href="mailto:'+esc(c.mail)+'">'+ic("mail")+'Écrire</a>'+(i>=0?'<button class="btn petit" data-act="copier-contact" data-i="'+i+'">'+ic("copier")+'<span>Copier</span></button>':"");
+  if(!c.tel&&!c.mail)b='<span class="muted">Coordonnées à compléter dans Réglages › Contacts.</span>';
+  h+='<div class="rangee cc-b">'+b+'</div>';
+  if(c.mail)h+='<div class="cc-m">'+esc(c.mail)+'</div>';
+  (c.liens||[]).forEach(function(l){h+='<div class="cc-l">'+ic("lien")+'<a href="'+esc(l.u)+'" target="_blank" rel="noopener">'+esc(l.t)+'</a></div>'});
+  if(c.verifie)h+='<div class="verif" style="margin:0">Vérifié : '+esc(fmtVerif(c.verifie))+(vieux(c.verifie)?' · à revérifier':'')+'</div>';
+  return h+'</div>';
+}
+function vueContacts(){
+  var q=norm(S.chercheC.trim()),E=R.ecole;
+  var h=urgencesHTML(true);
+  h+='<div class="barre-contacts"><div class="champ"><label for="commune">Ma commune</label><select id="commune"><option value="">Toutes les communes</option>'+COMMUNES.map(function(c){return '<option '+(R.commune===c?"selected":"")+'>'+esc(c)+'</option>'}).join("")+'</select></div><button class="btn" data-act="imprimer-ann" title="Imprimer l\'annuaire (A4)" aria-label="Imprimer l\'annuaire">'+ic("imprimer")+'Imprimer</button></div>';
+  h+='<p class="mini-aide">Le RASED, la mairie et la gendarmerie suivent ta commune. Touche ★ pour épingler un contact en haut.</p>';
+  h+='<div class="recherche">'+ic("chercher")+'<input id="cherche-c" type="search" placeholder="Chercher : nom, fonction, téléphone…" value="'+esc(S.chercheC)+'" aria-label="Chercher un contact"></div>';
+  var gs=R.groupes.filter(function(g){return !g.cache});
+  h+='<div class="puces" role="group" aria-label="Filtrer par rubrique">'+[{id:"tous",nom:"Tous"}].concat(gs).map(function(g){return '<button class="puce" data-fg="'+g.id+'" aria-pressed="'+(S.fg===g.id)+'">'+esc(g.nom)+'</button>'}).join("")+'</div>';
+  var tous=[];
+  R.contacts.forEach(function(c,i){if(!(c.nom||c.tel||c.mail||c.adresse)||!visibleCommune(c))return;var g=groupeDe(c);if(!g||g.cache)return;tous.push({c:c,i:i,g:g})});
+  pseudoFixes().forEach(function(c){var g=R.groupes.find(function(x){return x.id==="protection"&&!x.cache});if(g)tous.push({c:c,i:-1,g:g})});
+  tous=tous.filter(function(o){
+    if(S.fg!=="tous"&&o.g.id!==S.fg)return false;
+    if(!q)return true;
+    var t=norm([o.c.nom,o.c.role,o.c.tel,o.c.mail,o.c.adresse,o.c.note,o.c.horaires,o.g.nom].join(" "));
+    return q.split(/\s+/).every(function(m){return t.indexOf(m)>=0})});
+  var n=0;
+  // Mon école
+  if(!q&&S.fg==="tous"){
+    if(E.tel||E.mail||E.adresse){h+='<div class="groupe-titre"><span class="tuile p" style="background:var(--outil-orienter)">'+ic("ecole")+'</span>Mon école</div><div class="cartes">'+carteContact({nom:E.nom,role:E.directeur?"Direction : "+E.directeur:"",adresse:E.adresse,tel:E.tel,mail:E.mail},-1,{couleur:"#B03A48"})+'</div>';n++}
+    else h+='<div class="note" style="margin:8px 0">'+ic("info")+' Ajoute le téléphone et le courriel de ton école dans Réglages › École : ils apparaîtront ici.</div>'}
+  // Épinglés
+  var fav=tous.filter(function(o){return o.c.fav});
+  if(fav.length){n+=fav.length;h+='<div class="groupe-titre"><span class="tuile p" style="background:var(--attention)">'+ic("etoile")+'</span>Épinglés</div><div class="cartes">'+fav.map(function(o){return carteContact(o.c,o.i,o.g)}).join("")+'</div>'}
+  gs.forEach(function(g){
+    var l=tous.filter(function(o){return o.g.id===g.id&&!o.c.fav});if(!l.length)return;n+=l.length;
+    var cartes=l.map(function(o){return carteContact(o.c,o.i,o.g)}).join("");
+    h+='<div class="groupe-titre"><span class="tuile p" style="background:'+g.couleur+'">'+ic(g.picto)+'</span>'+esc(g.nom)+' <span class="badge neutre">'+l.length+'</span></div>';
+    h+=(l.length>8&&!q&&S.fg==="tous")?'<details class="plus-contacts"><summary class="btn doux">Voir les '+l.length+' contacts</summary><div class="cartes">'+cartes+'</div></details>':'<div class="cartes">'+cartes+'</div>'});
+  if(!n)h+='<div class="vide">Aucun contact. Essaie un autre mot, ou ajoute-en dans Réglages › Contacts.</div>';
+  return h;
+}
+function annuaireHTML(){
+  var E=R.ecole,h='<div class="fiche"><div class="ent">'+esc(E.nom)+' · '+esc(E.ville)+'</div><h1>Annuaire des contacts</h1><p>'+(R.commune?'Commune : '+esc(R.commune)+' · ':"")+'imprimé le '+new Date().toLocaleDateString("fr-FR")+'. Vérifier les numéros avant de s\'y fier : ils changent.</p>';
+  R.groupes.forEach(function(g){
+    if(g.cache||g.imp===false)return;
+    var l=R.contacts.filter(function(c){return c.grp===g.id&&visibleCommune(c)&&(c.nom||c.tel||c.mail)});
+    if(g.id==="protection")l=l.concat(pseudoFixes());
+    if(!l.length)return;
+    h+='<h2>'+esc(g.nom)+'</h2><table class="ann"><tr><th>Qui</th><th>Pour quoi</th><th>Téléphone</th><th>Courriel</th></tr>'+l.map(function(c){return '<tr><td><b>'+esc(c.nom)+'</b></td><td>'+esc(c.role||"")+(c.horaires?'<br>Horaires : '+esc(c.horaires):"")+(c.adresse?'<br>'+esc(c.adresse):"")+'</td><td>'+esc(c.tel||"")+'</td><td>'+esc(c.mail||"")+'</td></tr>'}).join("")+'</table>'});
+  return h+'</div>';
+}
+/* Fiches du répertoire : modifications de l'utilisateur (R.fiches) et fiches ajoutées (R.fichesPerso) appliquées à PROS */
+function appliquerFiches(){
+  for(var i=PROS.length-1;i>=0;i--)if(PROS[i]._perso)PROS.splice(i,1);
+  PROS.forEach(function(p){if(!p._base)p._base={cat:p.cat,nom:p.nom,court:p.court,sert:p.sert};var o=R.fiches[p.id]||{};
+    p.cat=cat(o.cat)?o.cat:p._base.cat;p.nom=o.nom||p._base.nom;p.court=o.court!==undefined&&o.court!==""?o.court:p._base.court;p.sert=o.sert||p._base.sert;p.cache=!!o.cache});
+  R.fichesPerso.forEach(function(f){var c=COUTS[f.cout]?f.cout:"gratuit";
+    PROS.push({id:f.id,_perso:true,cat:cat(f.cat)?f.cat:"ecole",nom:f.nom||"Sans nom",court:f.court||"",sert:f.sert||"",quand:[],acces:(f.acces||"").split("\n").map(function(x){return x.trim()}).filter(Boolean),ordo:f.ordo||"Accès direct",cout:c,coutTxt:f.coutTxt||COUTS[c].txt+".",delai:"",famille:"",parler:"",verifie:f.verifie||"",cache:!!f.cache})})
+}
+
 /* ---------- Répertoire ---------- */
-function contactsDe(id){return R.contacts.filter(function(c){return c.pro===id&&(c.nom||c.tel||c.adresse)})}
+function visibleCommune(c){var cm=c.communes;if(!cm||!cm.length||!R.commune)return true;return cm.indexOf("*")>=0||cm.indexOf(R.commune)>=0}
+function contactsDe(id){return R.contacts.filter(function(c){return c.pro===id&&(c.nom||c.tel||c.adresse||c.mail)&&visibleCommune(c)})}
 function htmlContact(c){
   var t='<div class="contact"><b>'+esc(c.nom)+'</b>';
   if(c.adresse)t+='<br>'+esc(c.adresse);
   if(c.tel)t+='<br><a href="tel:'+esc(c.tel.replace(/\s/g,""))+'">'+esc(c.tel)+'</a>';
   if(c.mail)t+='<br><a href="mailto:'+esc(c.mail)+'">'+esc(c.mail)+'</a>';
+  if(c.role)t+='<br><span class="muted">'+esc(c.role)+'</span>';
+  if(c.horaires)t+='<br><span class="muted">Horaires : '+esc(c.horaires)+'</span>';
   if(c.note)t+='<br><span class="muted">'+esc(c.note)+'</span>';
   if(c.site)t+='<br><a href="'+esc(c.site)+'" target="_blank" rel="noopener">Site</a>';
   if(c.verifie)t+='<div class="verif">Vérifié : '+esc(fmtVerif(c.verifie))+(vieux(c.verifie)?' · à revérifier':'')+'</div>';
@@ -376,6 +491,7 @@ function vueRepertoire(){
   h+='<div class="puces" role="group" aria-label="Filtrer">'+[["tous","Tous"]].concat(CATEGORIES.map(function(c){return[c.id,c.nom]})).concat([["gratuit","Gratuit"]]).map(function(f){return '<button class="puce" data-filtre="'+f[0]+'" aria-pressed="'+(S.filtre===f[0])+'">'+f[1]+'</button>'}).join("")+'</div>';
   var q=S.cherche.trim().toLowerCase();
   var liste=PROS.filter(function(p){
+    if(p.cache)return false;
     if(S.filtre==="gratuit"&&p.cout!=="gratuit")return false;
     if(S.filtre!=="tous"&&S.filtre!=="gratuit"&&p.cat!==S.filtre)return false;
     if(!q)return true;
@@ -490,7 +606,7 @@ function vueCourrier(){
   return h;
 }
 function champ(k,l,v,type){return '<div class="champ"><label for="f-'+k+'">'+l+'</label><input id="f-'+k+'" type="'+(type||"text")+'" data-eleve="'+k+'" value="'+esc(v)+'" autocomplete="off"></div>'}
-function sec(id,titre,couleur,picto,corps,extra){var ouvert=SEC[id]!==undefined?SEC[id]:(id==="c-eleve"||id==="r-ecole"||id==="f-parcours"||id==="ip-motifs"||id==="ip-faits"||id==="r-prot");return '<details class="sec" data-sec="'+id+'" style="--c:'+couleur+'" '+(ouvert?"open":"")+'><summary><span class="tuile p" style="background:'+couleur+'">'+ic(picto)+'</span>'+titre+(extra||"")+'</summary><div class="int">'+corps+'</div></details>'}
+function sec(id,titre,couleur,picto,corps,extra){var ouvert=SEC[id]!==undefined?SEC[id]:(id==="c-eleve"||id==="r-ecole"||id==="f-parcours"||id==="ip-motifs"||id==="ip-faits");return '<details class="sec" data-sec="'+id+'" style="--c:'+couleur+'" '+(ouvert?"open":"")+'><summary><span class="tuile p" style="background:'+couleur+'">'+ic(picto)+'</span>'+titre+(extra||"")+'</summary><div class="int">'+corps+'</div></details>'}
 function majApercu(){var a=document.getElementById("apercu");if(a)a.innerHTML=lettreHTML()}
 
 /* ---------- Vérification des informations ---------- */
@@ -503,7 +619,7 @@ function rappelVerif(){
   if(vieux(VERIFICATION.date))msg.push("Les informations du répertoire ont été vérifiées en "+fmtVerif(VERIFICATION.date)+", il y a plus d'un an.");
   if(vieux(PROTEGER.verifie))msg.push("Les démarches de l'onglet Protéger ont été vérifiées le "+fmtVerif(PROTEGER.verifie)+", il y a plus d'un an.");
   var n=R.contacts.filter(function(c){return vieux(c.verifie)}).length;
-  if(n)msg.push(n+" coordonnée"+(n>1?"s ont":" a")+" plus d'un an (Réglages › Coordonnées).");
+  if(n)msg.push(n+" coordonnée"+(n>1?"s ont":" a")+" plus d'un an (Réglages › Contacts).");
   if(!msg.length)return"";
   return '<div class="note" style="margin-bottom:12px">'+ic("info")+' <b>À revérifier.</b> '+msg.map(esc).join(" ")+' Demande à Claude de refaire la vérification sur les sources officielles.</div>';
 }
@@ -569,9 +685,9 @@ function issueHTML(id,i,nsp){
 function vueContactsP(){
   var h='<h2>Contacts</h2><div class="cartes">'+PROTEGER.contacts.map(function(c){
     return '<div class="contact"><b>'+esc(c.nom)+'</b>'+(c.tel?'<br><a href="tel:'+esc(c.tel.replace(/\s/g,""))+'">'+esc(c.tel)+'</a>':"")+(c.mail?'<br><a href="mailto:'+esc(c.mail)+'">'+esc(c.mail)+'</a>':"")+'<br><span class="muted">'+esc(c.detail)+'</span>'+(c.liens||[]).map(function(l){return '<br><a href="'+esc(l.u)+'" target="_blank" rel="noopener">'+esc(l.t)+'</a>'}).join("")+'<div class="verif">Vérifié : '+esc(fmtVerif(PROTEGER.verifie))+'</div></div>'}).join("");
-  [["ien","IEN de la circonscription"],["ctss","Conseiller technique de service social (DSDEN)"]].forEach(function(k){var c=R.prot[k[0]];
-    h+='<div class="contact"><b>'+k[1]+'</b>'+(c.nom||c.tel||c.mail?(c.nom?'<br>'+esc(c.nom):"")+(c.tel?'<br><a href="tel:'+esc(c.tel.replace(/\s/g,""))+'">'+esc(c.tel)+'</a>':"")+(c.mail?'<br><a href="mailto:'+esc(c.mail)+'">'+esc(c.mail)+'</a>':""):'<br><span class="muted">À renseigner dans Réglages › Contacts pour protéger.</span>')+'</div>'});
-  return h+'</div><div class="rangee" style="margin-top:12px"><button class="btn" data-act="p-reglages">'+ic("reglages")+'Modifier les contacts de la circonscription</button></div>';
+  [["ien","IEN de la circonscription"],["ctss","Conseillère technique de service social (DSDEN)"]].forEach(function(k){var c=R.contacts.find(function(x){return x.cle===k[0]});
+    h+='<div class="contact"><b>'+k[1]+'</b>'+(c&&(c.tel||c.mail||c.nom)?(c.nom?'<br>'+esc(c.nom):"")+(c.tel?'<br><a href="tel:'+esc(c.tel.replace(/\s/g,""))+'">'+esc(c.tel)+'</a>':"")+(c.mail?'<br><a href="mailto:'+esc(c.mail)+'">'+esc(c.mail)+'</a>':"")+(!c.tel&&!c.mail?'<br><span class="muted">Téléphone et courriel à renseigner dans Réglages › Contacts.</span>':""):'<br><span class="muted">À renseigner dans Réglages › Contacts.</span>')+'</div>'});
+  return h+'</div><div class="rangee" style="margin-top:12px"><button class="btn" data-act="p-reglages">'+ic("reglages")+'Modifier ces contacts</button></div>';
 }
 function champIp(k,titre,aide,rows){return '<div class="champ"><label for="ip-'+k+'">'+titre+'</label><p class="muted" style="margin:0 0 6px;font-size:14px">'+aide+'</p><textarea id="ip-'+k+'" data-ip="'+k+'" rows="'+(rows||4)+'">'+esc(S.ip[k])+'</textarea></div>'}
 function vueRediger(){
@@ -629,28 +745,52 @@ function vueFormer(){
 }
 
 /* ---------- Réglages ---------- */
+function selectOpts(opts,val){return opts.map(function(o){return '<option value="'+esc(o[0])+'" '+(o[0]===val?"selected":"")+'>'+esc(o[1])+'</option>'}).join("")}
 function editeurContacts(opts){
-  var h="",ordre=opts.map(function(o){return o[0]});
-  ordre.forEach(function(id){
-    var l=[];R.contacts.forEach(function(c,i){if(c.pro===id)l.push(i)});if(!l.length)return;
-    h+='<h4 style="margin:14px 0 6px">'+esc((pro(id)||{nom:id}).nom)+' <span class="muted" style="font-weight:400">('+l.length+')</span></h4>';
+  var h="",ids=R.groupes.map(function(g){return g.id}),gopts=R.groupes.map(function(g){return[g.id,g.nom]}),popts=[["","Aucune fiche"]].concat(opts);
+  R.groupes.concat([{id:"?",nom:"Sans rubrique connue"}]).forEach(function(g){
+    var l=[];R.contacts.forEach(function(c,i){if(g.id==="?"?ids.indexOf(c.grp)<0:c.grp===g.id)l.push(i)});if(!l.length)return;
+    h+='<h4 style="margin:14px 0 6px">'+esc(g.nom)+' <span class="muted" style="font-weight:400">('+l.length+')</span></h4>';
     l.forEach(function(i){var c=R.contacts[i];
-      h+='<details class="ligne-contact" data-ci="'+i+'"'+(S.ouvreContact===i?" open":"")+'><summary><b>'+esc(c.nom||"Sans nom")+'</b>'+(c.verifie?' <span class="verif" style="display:inline">· vérifié : '+esc(fmtVerif(c.verifie))+(vieux(c.verifie)?" · à revérifier":"")+'</span>':"")+'</summary><div class="grille2" style="margin-top:8px"><div class="champ"><label>Pour</label><select data-contact="'+i+'" data-k="pro">'+opts.map(function(o){return '<option value="'+o[0]+'" '+(o[0]===c.pro?"selected":"")+'>'+esc(o[1])+'</option>'}).join("")+'</select></div>'+
-        [["nom","Nom"],["adresse","Adresse"],["tel","Téléphone"],["mail","Courriel"],["site","Site internet"],["note","Remarque"],["verifie","Vérifié le (AAAA-MM-JJ)"]].map(function(k){return '<div class="champ"><label>'+k[1]+'</label><input data-contact="'+i+'" data-k="'+k[0]+'" value="'+esc(c[k[0]]||"")+'"></div>'}).join("")+
-        '</div><div class="rangee"><button class="btn petit" data-act="verif-contact" data-i="'+i+'">'+ic("ok")+'Vérifié aujourd\'hui</button><button class="btn petit danger" data-act="suppr-contact" data-i="'+i+'">'+ic("poubelle")+'Supprimer</button></div></details>'});
+      h+='<details class="ligne-contact" data-ci="'+i+'"'+(S.ouvreContact===i?" open":"")+'><summary><b>'+esc(c.nom||"Sans nom")+'</b>'+(c.verifie?' <span class="verif" style="display:inline">· vérifié : '+esc(fmtVerif(c.verifie))+(vieux(c.verifie)?" · à revérifier":"")+'</span>':"")+'</summary><div class="grille2" style="margin-top:8px">'+
+        '<div class="champ"><label>Rubrique de l\'onglet Contacts</label><select data-contact="'+i+'" data-k="grp">'+selectOpts(gopts,c.grp)+'</select></div>'+
+        '<div class="champ"><label>Fiche du répertoire (où il apparaît « Près de chez nous »)</label><select data-contact="'+i+'" data-k="pro">'+selectOpts(popts,c.pro||"")+'</select></div>'+
+        [["nom","Nom"],["role","Pour quoi l'appeler"],["adresse","Adresse"],["tel","Téléphone"],["mail","Courriel"],["horaires","Horaires"],["communes","Communes concernées (vide ou « Toutes » = toutes)"],["site","Site internet"],["note","Remarque"],["verifie","Vérifié le (AAAA-MM-JJ)"]].map(function(k){var v=c[k[0]]||"";if(k[0]==="communes")v=(c.communes||[]).map(function(x){return x==="*"?"Toutes":x}).join(", ");return '<div class="champ"><label>'+k[1]+'</label><input data-contact="'+i+'" data-k="'+k[0]+'" value="'+esc(v)+'"></div>'}).join("")+
+        '</div><label class="coche"><input type="checkbox" data-contact="'+i+'" data-k="fav" '+(c.fav?"checked":"")+'><span>Épingler en haut de l\'onglet Contacts</span></label><div class="rangee"><button class="btn petit" data-act="verif-contact" data-i="'+i+'">'+ic("ok")+'Vérifié aujourd\'hui</button><button class="btn petit danger" data-act="suppr-contact" data-i="'+i+'">'+ic("poubelle")+'Supprimer</button></div></details>'});
   });
   return h;
+}
+const PICTOS_GRP=[["ecole","École"],["groupe","Personnes"],["sante","Santé"],["coeur","Cœur"],["bouclier","Protection"],["structure","Structure"],["bulle","Bulle"],["tel","Téléphone"],["fichier","Document"]];
+function editeurGroupes(){
+  return R.groupes.map(function(g,i){
+    return '<details class="ligne-contact"><summary><b>'+esc(g.nom)+'</b>'+(g.cache?' <span class="badge neutre">masquée</span>':"")+'</summary><div class="grille2" style="margin-top:8px"><div class="champ"><label>Nom de la rubrique</label><input data-grp="'+i+'" data-k="nom" value="'+esc(g.nom)+'"></div><div class="champ"><label>Couleur</label><input type="color" data-grp="'+i+'" data-k="couleur" value="'+esc(g.couleur||"#2453C7")+'" style="min-height:44px;padding:2px"></div><div class="champ"><label>Pictogramme</label><select data-grp="'+i+'" data-k="picto">'+selectOpts(PICTOS_GRP,g.picto)+'</select></div></div>'+
+      '<label class="coche"><input type="checkbox" data-grp="'+i+'" data-k="afficher" '+(g.cache?"":"checked")+'><span>Afficher cette rubrique dans Contacts</span></label><label class="coche"><input type="checkbox" data-grp="'+i+'" data-k="imp" '+(g.imp===false?"":"checked")+'><span>L\'inclure dans l\'annuaire imprimé</span></label>'+
+      '<div class="rangee"><button class="btn petit" data-act="grp-haut" data-i="'+i+'" '+(i?"":"disabled")+'>'+ic("haut")+'Monter</button><button class="btn petit" data-act="grp-bas" data-i="'+i+'" '+(i<R.groupes.length-1?"":"disabled")+'>'+ic("bas")+'Descendre</button><button class="btn petit danger" data-act="grp-suppr" data-i="'+i+'">'+ic("poubelle")+'Supprimer</button></div></details>'}).join("");
+}
+function editeurFiches(){
+  var cats=CATEGORIES.map(function(c){return[c.id,c.nom]}),couts=Object.keys(COUTS).map(function(k){return[k,COUTS[k].txt]});
+  return PROS.map(function(p){var perso=!!p._perso,o=perso?R.fichesPerso.find(function(f){return f.id===p.id})||{}:R.fiches[p.id]||{};
+    return '<details class="ligne-contact" data-fiche-id="'+p.id+'"'+(S.ouvreFiche===p.id?" open":"")+'><summary><b>'+esc(p.nom)+'</b> <span class="muted">· '+esc(cat(p.cat).nom)+'</span>'+(p.cache?' <span class="badge neutre">masquée</span>':"")+(perso?' <span class="badge info">ajoutée</span>':"")+'</summary><div class="grille2" style="margin-top:8px">'+
+      '<div class="champ"><label>Rangée dans</label><select data-fiche="'+p.id+'" data-k="cat">'+selectOpts(cats,p.cat)+'</select></div>'+
+      '<div class="champ"><label>Nom</label><input data-fiche="'+p.id+'" data-k="nom" value="'+esc(p.nom)+'"></div>'+
+      '<div class="champ"><label>Sous-titre</label><input data-fiche="'+p.id+'" data-k="court" value="'+esc(p.court)+'"></div>'+
+      (perso?'<div class="champ"><label>Coût</label><select data-fiche="'+p.id+'" data-k="cout">'+selectOpts(couts,p.cout)+'</select></div><div class="champ"><label>Ordonnance ou accès</label><input data-fiche="'+p.id+'" data-k="ordo" value="'+esc(p.ordo)+'"></div><div class="champ"><label>Précision sur le coût</label><input data-fiche="'+p.id+'" data-k="coutTxt" value="'+esc(o.coutTxt||"")+'"></div>':"")+
+      '</div><div class="champ"><label>À quoi ça sert</label><textarea data-fiche="'+p.id+'" data-k="sert">'+esc(p.sert)+'</textarea></div>'+
+      (perso?'<div class="champ"><label>Comment y aller (une étape par ligne)</label><textarea data-fiche="'+p.id+'" data-k="acces">'+esc(o.acces||"")+'</textarea></div>':"")+
+      '<label class="coche"><input type="checkbox" data-fiche="'+p.id+'" data-k="cache" '+(p.cache?"checked":"")+'><span>Masquer cette fiche du répertoire</span></label><div class="rangee">'+
+      (perso?'<button class="btn petit danger" data-act="fiche-suppr" data-id="'+p.id+'">'+ic("poubelle")+'Supprimer</button>':'<button class="btn petit" data-act="fiche-reinit" data-id="'+p.id+'">'+ic("annuler")+'Rétablir l\'original</button>')+'</div></details>'}).join("");
 }
 function vueReglages(){
   var E=R.ecole;
   var h='<div class="outils-sec"><button class="btn petit" data-act="tout" data-v="1">Tout déplier</button><button class="btn petit" data-act="tout" data-v="0">Tout replier</button></div>';
   h+=sec("r-ecole","École (en-tête du courrier)","#2453C7","ecole",'<div class="grille2">'+[["nom","Nom de l'école"],["circo","Circonscription"],["ville","Ville"],["directeur","Directeur ou directrice"],["adresse","Adresse"],["tel","Téléphone"],["mail","Courriel"]].map(function(x){return '<div class="champ"><label>'+x[1]+'</label><input data-ecole="'+x[0]+'" value="'+esc(E[x[0]])+'"></div>'}).join("")+'</div>',"");
   var opts=PROS.filter(function(p){return p.cat!=="dispositif"&&p.cat!=="justice"}).map(function(p){return[p.id,p.nom]});
-  h+=sec("r-contacts","Coordonnées près de chez nous","#7C3AED","tel",'<p class="muted">Elles s\'affichent dans les fiches du répertoire et sur les fiches pour les familles. Touche une fiche pour la modifier.</p>'+editeurContacts(opts)+'<button class="btn doux" data-act="ajout-contact">'+ic("plus")+'Ajouter des coordonnées</button>',R.contacts.length?'<span class="badge info compte">'+R.contacts.length+'</span>':"");
-  h+=sec("r-prot","Contacts pour protéger","#B42318","bouclier",'<p class="muted">Ils s\'affichent dans Protéger › Contacts.</p>'+[["ien","IEN de la circonscription"],["ctss","Conseiller technique de service social (DSDEN)"]].map(function(k){var c=R.prot[k[0]];return '<h4>'+k[1]+'</h4><div class="grille2">'+[["nom","Nom"],["tel","Téléphone"],["mail","Courriel"]].map(function(f){return '<div class="champ"><label>'+f[1]+'</label><input data-prot="'+k[0]+'" data-k="'+f[0]+'" value="'+esc(c[f[0]])+'"></div>'}).join("")+'</div>'}).join(""),"");
+  h+=sec("r-contacts","Contacts (onglet Contacts et « Près de chez nous »)","#7C3AED","tel",'<p class="muted">Touche un contact pour le modifier : rubrique, rôle, horaires, communes concernées. Les nouveaux numéros des collègues s\'ajoutent ici.</p>'+editeurContacts(opts)+'<button class="btn doux" data-act="ajout-contact">'+ic("plus")+'Ajouter un contact</button>',R.contacts.length?'<span class="badge info compte">'+R.contacts.length+'</span>':"");
+  h+=sec("r-grp","Rubriques de l\'onglet Contacts","#0E7490","groupe",'<p class="muted">Renomme, colore, déplace ou masque les rubriques, ou crée les tiennes (« Mairie », « Associations »…).</p>'+editeurGroupes()+'<button class="btn doux" data-act="grp-ajout">'+ic("plus")+'Ajouter une rubrique</button>',"");
+  h+=sec("r-fiches","Fiches du répertoire","#2453C7","annuaire",'<p class="muted">Change une fiche de catégorie (par exemple la PMI), corrige son texte, masque-la, ou ajoute une fiche pour un service local. Une fiche modifiée peut toujours être rétablie.</p>'+editeurFiches()+'<button class="btn doux" data-act="fiche-ajout">'+ic("plus")+'Ajouter une fiche</button>',"");
   h+=sec("r-brouillon","Brouillon du courrier","#B03A48","fichier",'<div class="champ"><label for="expire">Effacer automatiquement le brouillon après</label><select id="expire">'+[[7,"7 jours"],[30,"30 jours"],[90,"90 jours"],[0,"Jamais"]].map(function(o){return '<option value="'+o[0]+'" '+(R.expire===o[0]?"selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></div><p class="muted">Le brouillon contient des informations sur un élève : le garder le moins longtemps possible.</p><button class="btn danger" data-act="effacer-b">'+ic("poubelle")+'Effacer le brouillon maintenant</button>',"");
   h+=sec("r-app","Apparence","#64748B","reglages",'<div class="champ"><label for="th">Thème</label><select id="th"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div>',"");
-  h+=sec("r-sauv","Sauvegarde des réglages","#0F8F6C","telecharger",'<p class="muted">Pour copier les réglages (école, coordonnées) sur un autre appareil ou chez un collègue. Le brouillon n\'est pas inclus.</p><div class="rangee"><button class="btn" data-act="export">'+ic("telecharger")+'Exporter</button><label class="btn">'+ic("plus")+'Importer<input type="file" accept=".json" id="imp" hidden></label><button class="btn danger" data-act="reinit">Remettre les réglages d\'origine</button></div>',"");
+  h+=sec("r-sauv","Sauvegarde des réglages","#0F8F6C","telecharger",'<p class="muted">Pour copier les réglages (école, contacts, rubriques, fiches) sur un autre appareil ou chez un collègue. Le brouillon n\'est pas inclus.</p><div class="rangee"><button class="btn" data-act="export">'+ic("telecharger")+'Exporter</button><label class="btn">'+ic("plus")+'Importer<input type="file" accept=".json" id="imp" hidden></label><button class="btn danger" data-act="reinit">Remettre les réglages d\'origine</button></div>',"");
   h+=sec("r-info","À propos","#475166","info",'<p>Boussole élève, version '+VERSION+'. Répertoire vérifié en '+esc(fmtVerif(VERIFICATION.date))+' ('+esc(VERIFICATION.sources.join(", "))+'). Onglet Protéger vérifié le '+esc(fmtVerif(PROTEGER.verifie))+' (sources dans Protéger › Après, et pour toi). Les prises en charge et les procédures peuvent évoluer : en cas de doute, vérifier. Un rappel s\'affiche dans le Répertoire quand une vérification a plus d\'un an.</p><p class="muted">Raccourcis : Ctrl+Z annule, Ctrl+Maj+Z rétablit. Dans « Questions » : O, N, S.</p>',"");
   return h;
 }
@@ -671,18 +811,20 @@ function ficheFamille(id){
 }
 
 /* ---------- Rendu ---------- */
-const VUES={repertoire:vueRepertoire,questions:vueQuestions,courrier:vueCourrier,proteger:vueProteger,former:vueFormer,reglages:vueReglages};
+const VUES={repertoire:vueRepertoire,contacts:vueContacts,questions:vueQuestions,courrier:vueCourrier,proteger:vueProteger,former:vueFormer,reglages:vueReglages};
 function rendre(){
   rendreCadre();
   document.getElementById("vue").innerHTML=VUES[S.vue]();
   var th=document.getElementById("th");if(th)th.value=R.theme;
+  var cc=document.getElementById("cherche-c");if(cc){cc.oninput=function(){S.chercheC=cc.value;var pos=cc.selectionStart;rendre();var n=document.getElementById("cherche-c");n.focus();n.setSelectionRange(pos,pos)}}
   var ch=document.getElementById("cherche");if(ch){ch.oninput=function(){S.cherche=ch.value;var pos=ch.selectionStart;rendre();var n=document.getElementById("cherche");n.focus();n.setSelectionRange(pos,pos)}}
 }
 
 /* ---------- Événements ---------- */
 document.addEventListener("click",function(ev){
-  var t=ev.target.closest("[data-tab],[data-act],[data-filtre]");if(!t)return;
+  var t=ev.target.closest("[data-tab],[data-act],[data-filtre],[data-fg]");if(!t)return;
   if(t.dataset.tab){aller(t.dataset.tab);return}
+  if(t.dataset.fg){S.fg=t.dataset.fg;rendre();return}
   if(t.dataset.filtre){S.filtre=t.dataset.filtre;rendre();return}
   var a=t.dataset.act,v=t.dataset.v;
   if(a==="annuler")annuler();
@@ -703,9 +845,21 @@ document.addEventListener("click",function(ev){
   else if(a==="word")telechargerWord();
   else if(a==="copier")copierTexte();
   else if(a==="tout"){document.querySelectorAll("details.sec").forEach(function(d){d.open=v==="1";SEC[d.dataset.sec]=v==="1"});try{localStorage.setItem(CLE_SEC,JSON.stringify(SEC))}catch(e){}}
-  else if(a==="ajout-contact"){R.contacts.push({pro:"cmp",nom:"",adresse:"",tel:"",mail:"",verifie:new Date().toISOString().slice(0,10)});sauverR();SEC["r-contacts"]=true;S.ouvreContact=R.contacts.length-1;rendre()}
+  else if(a==="ajout-contact"){R.contacts.push({grp:R.groupes[0].id,nom:"",role:"",adresse:"",tel:"",mail:"",verifie:new Date().toISOString().slice(0,10)});sauverR();SEC["r-contacts"]=true;S.ouvreContact=R.contacts.length-1;rendre()}
   else if(a==="suppr-contact"){var c=R.contacts[+t.dataset.i];if(confirm("Supprimer les coordonnées « "+(c.nom||"sans nom")+" » ?")){R.contacts.splice(+t.dataset.i,1);sauverR();rendre()}}
   else if(a==="export")exporter();
+  else if(a==="fav"){var cf=R.contacts[+t.dataset.i];cf.fav=!cf.fav;sauverR();rendre();toast(cf.fav?"Épinglé en haut":"Désépinglé")}
+  else if(a==="copier-contact"){var cm=R.contacts[+t.dataset.i];if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cm.mail).then(function(){toast("Courriel copié")},function(){repli(cm.mail)});else repli(cm.mail)}
+  else if(a==="imprimer-ann")imprimer(annuaireHTML());
+  else if(a==="grp-ajout"){R.groupes.push({id:"g"+Date.now().toString(36),nom:"Nouvelle rubrique",couleur:"#0F8F6C",picto:"groupe",imp:true});sauverR();SEC["r-grp"]=true;rendre()}
+  else if(a==="grp-haut"||a==="grp-bas"){var gi=+t.dataset.i,gj=a==="grp-haut"?gi-1:gi+1;if(gj>=0&&gj<R.groupes.length){var tmp=R.groupes[gi];R.groupes[gi]=R.groupes[gj];R.groupes[gj]=tmp;sauverR();SEC["r-grp"]=true;rendre()}}
+  else if(a==="grp-suppr"){var gg=R.groupes[+t.dataset.i],nbc=R.contacts.filter(function(c){return c.grp===gg.id}).length;
+    if(R.groupes.length<2){toast("Il faut garder au moins une rubrique");return}
+    if(nbc){toast("Cette rubrique contient "+nbc+" contact"+(nbc>1?"s":"")+" : déplace-les d'abord, ou masque la rubrique.");return}
+    if(confirm("Supprimer la rubrique « "+gg.nom+" » ?")){R.groupes.splice(+t.dataset.i,1);sauverR();rendre()}}
+  else if(a==="fiche-ajout"){var nid="perso-"+Date.now().toString(36);R.fichesPerso.push({id:nid,cat:"ecole",nom:"Nouvelle fiche",court:"",sert:"",cout:"gratuit",ordo:"Accès direct",coutTxt:"",acces:""});appliquerFiches();sauverR();SEC["r-fiches"]=true;S.ouvreFiche=nid;rendre()}
+  else if(a==="fiche-suppr"){var fp=R.fichesPerso.find(function(f){return f.id===t.dataset.id});if(fp&&confirm("Supprimer la fiche « "+fp.nom+" » ?")){R.fichesPerso=R.fichesPerso.filter(function(f){return f.id!==t.dataset.id});appliquerFiches();sauverR();rendre()}}
+  else if(a==="fiche-reinit"){delete R.fiches[t.dataset.id];appliquerFiches();sauverR();SEC["r-fiches"]=true;rendre();toast("Fiche rétablie")}
   else if(a==="p-page")aller("proteger",null,{page:v,rep:S.p.rep||{}});
   else if(a==="p-rep"){var nr=Object.assign({},S.p.rep);nr[t.dataset.id]=v;aller("proteger",null,{page:"arbre",rep:nr})}
   else if(a==="p-prec"){var A=PROTEGER.arbre,pr=Object.assign({},S.p.rep),k2=A.length-1;while(k2>=0&&!pr[A[k2].id])k2--;if(k2>=0)delete pr[A[k2].id];aller("proteger",null,{page:"arbre",rep:pr})}
@@ -714,7 +868,7 @@ document.addEventListener("click",function(ev){
   else if(a==="ip-copier")copierIp();
   else if(a==="ip-effacer"){if(!ipRempli()){toast("Le texte est déjà vide");return}if(confirm("Effacer tout le texte de l'IP ? Il n'est enregistré nulle part : il sera perdu.")){S.ip=ipVide();rendre();toast("Texte effacé")}}
   else if(a==="verif-contact"){var cc=R.contacts[+t.dataset.i];cc.verifie=new Date().toISOString().slice(0,10);sauverR();S.ouvreContact=+t.dataset.i;rendre();toast("Date de vérification mise à jour")}
-  else if(a==="reinit"){if(confirm("Remettre l'école et les coordonnées d'origine ? Tes modifications seront perdues.")){R=defautR();sauverR();theme();rendre();toast("Réglages d'origine remis")}}
+  else if(a==="reinit"){if(confirm("Remettre l'école, les contacts, les rubriques et les fiches d'origine ? Tes modifications seront perdues.")){R=defautR();appliquerFiches();sauverR();theme();rendre();toast("Réglages d'origine remis")}}
 });
 document.addEventListener("change",function(ev){
   var t=ev.target;
@@ -725,9 +879,18 @@ document.addEventListener("change",function(ev){
   else if(t.dataset.ipradio){S.ip.parents=t.dataset.ipradio;rendre()}
   else if(t.id==="th"){R.theme=t.value;sauverR();theme()}
   else if(t.id==="expire"){R.expire=+t.value;sauverR();rendre()}
+  else if(t.id==="commune"){R.commune=t.value;sauverR();rendre()}
+  else if(t.dataset.contact!==undefined&&t.type==="checkbox"){R.contacts[+t.dataset.contact][t.dataset.k]=t.checked;sauverR()}
   else if(t.dataset.contact!==undefined&&t.tagName==="SELECT"){R.contacts[+t.dataset.contact][t.dataset.k]=t.value;sauverR()}
-  else if(t.id==="imp"&&t.files[0]){t.files[0].text().then(function(x){R=migrerR(JSON.parse(x));sauverR();theme();rendre();toast("Réglages importés")}).catch(function(){toast("Fichier illisible")})}
+  else if(t.dataset.grp!==undefined&&(t.type==="checkbox"||t.tagName==="SELECT"||t.type==="color")){var gx=R.groupes[+t.dataset.grp];
+    if(t.dataset.k==="afficher")gx.cache=!t.checked;else if(t.dataset.k==="imp")gx.imp=t.checked;else gx[t.dataset.k]=t.value;sauverR()}
+  else if(t.dataset.fiche!==undefined&&(t.type==="checkbox"||t.tagName==="SELECT")){majFiche(t.dataset.fiche,t.dataset.k,t.type==="checkbox"?t.checked:t.value)}
+  else if(t.id==="imp"&&t.files[0]){t.files[0].text().then(function(x){R=migrerR(JSON.parse(x));appliquerFiches();sauverR();theme();rendre();toast("Réglages importés")}).catch(function(){toast("Fichier illisible")})}
 });
+function majFiche(id,k,v){
+  var f=R.fichesPerso.find(function(x){return x.id===id});
+  if(f)f[k]=v;else{R.fiches[id]=R.fiches[id]||{};if(v===""||v===false)delete R.fiches[id][k];else R.fiches[id][k]=v}
+  appliquerFiches();sauverR()}
 var dernierAvant=0;
 document.addEventListener("input",function(ev){
   var t=ev.target;
@@ -736,7 +899,11 @@ document.addEventListener("input",function(ev){
   else if(t.dataset.ecole){R.ecole[t.dataset.ecole]=t.value;sauverR()}
   else if(t.dataset.ip){S.ip[t.dataset.ip]=t.value;majIp()}
   else if(t.dataset.prot){R.prot[t.dataset.prot][t.dataset.k]=t.value;sauverR()}
+  else if(t.type==="checkbox"&&(t.dataset.contact!==undefined||t.dataset.fiche!==undefined||t.dataset.grp!==undefined)){}
+  else if(t.dataset.contact!==undefined&&t.dataset.k==="communes"){R.contacts[+t.dataset.contact].communes=t.value.split(",").map(function(x){x=x.trim();return /^toutes?$/i.test(x)?"*":x}).filter(Boolean);sauverR()}
   else if(t.dataset.contact!==undefined){R.contacts[+t.dataset.contact][t.dataset.k]=t.value;sauverR()}
+  else if(t.dataset.grp!==undefined&&t.dataset.k==="nom"){R.groupes[+t.dataset.grp].nom=t.value;sauverR()}
+  else if(t.dataset.fiche!==undefined){majFiche(t.dataset.fiche,t.dataset.k,t.value)}
 });
 document.addEventListener("toggle",function(ev){var d=ev.target;if(d.dataset&&d.dataset.sec){SEC[d.dataset.sec]=d.open;try{localStorage.setItem(CLE_SEC,JSON.stringify(SEC))}catch(e){}}},true);
 document.addEventListener("keydown",function(ev){

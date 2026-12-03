@@ -263,7 +263,7 @@ details.plus-contacts>summary::-webkit-details-marker{display:none}
 <script src="donnees.js"></script>
 <script>
 "use strict";
-const VERSION = "1.5.0";
+const VERSION = "1.5.1";
 const CLE_R = "orienter-reglages", CLE_B = "orienter-brouillon", CLE_SEC = "orienter-sections";
 
 /* ---------- Pictogrammes (style Lucide) ---------- */
@@ -320,7 +320,11 @@ function numsDe(c){var l=[];if(c.tel)l.push([c.tel,"Fixe","tel"]);if(c.mobile)l.
 function lienTel(n){return "tel:"+String(n).replace(/[\s.]/g,"")}
 function defautR(){return{v:5,theme:"auto",expire:30,commune:"Blain",ecole:{nom:"École primaire Andrée Chedid",ville:"Blain",circo:"Circonscription de Blain-Nozay",adresse:"",tel:"",mail:"",directeur:"Xavier Gougaud"},contacts:copie(CONTACTS_DEFAUT).map(function(c){rangerTel(c);return c}),groupes:copie(GROUPES_DEFAUT),fiches:{},fichesPerso:[],prot:{ien:{nom:"",tel:"",mail:""},ctss:{nom:"",tel:"",mail:""}}}}
 function defautB(){return{v:1,savedAt:0,eleve:{prenom:"",nom:"",naissance:"",classe:"",enseignant:""},rencontre:"",niveau:"",domaines:[],rep:{},aides:{},autresAides:"",obs:"",persiste:true}}
-function migrerR(d){var r=defautR();if(!d||typeof d!=="object")return r;r.theme=d.theme||r.theme;if(typeof d.expire==="number")r.expire=d.expire;r.ecole=Object.assign(r.ecole,d.ecole||{});
+function lienMail(m){var mode=R.messagerie||"auto";if(mode==="auto")mode=(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?"appli":"gmail");
+  if(mode==="gmail")return "https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(m);
+  if(mode==="outlook")return "https://outlook.office.com/mail/deeplink/compose?to="+encodeURIComponent(m);
+  return "mailto:"+m}
+function migrerR(d){var r=defautR();if(!d||typeof d!=="object")return r;r.theme=d.theme||r.theme;if(typeof d.messagerie==="string")r.messagerie=d.messagerie;if(typeof d.expire==="number")r.expire=d.expire;r.ecole=Object.assign(r.ecole,d.ecole||{});
   var vAvant=typeof d.v==="number"?d.v:1;
   if(d.prot&&typeof d.prot==="object"){r.prot.ien=Object.assign(r.prot.ien,d.prot.ien||{});r.prot.ctss=Object.assign(r.prot.ctss,d.prot.ctss||{})}
   if(typeof d.commune==="string")r.commune=d.commune;
@@ -399,7 +403,7 @@ function carteContact(c,i,g){
   if(c.note)h+='<div class="cc-l">'+ic("info")+'<span>'+esc(c.note)+'</span></div>';
   var b="";
   numsDe(c).forEach(function(x){b+='<a class="btn plein" href="'+esc(lienTel(x[0]))+'" aria-label="'+x[1]+' '+esc(x[0])+'">'+ic(x[2])+esc(x[0])+'</a>'});
-  if(c.mail)b+='<a class="btn doux" href="mailto:'+esc(c.mail)+'">'+ic("mail")+'Écrire</a>'+(i>=0?'<button class="btn petit" data-act="copier-contact" data-i="'+i+'">'+ic("copier")+'<span>Copier</span></button>':"");
+  if(c.mail)b+='<a class="btn doux" href="'+esc(lienMail(c.mail))+'" target="_blank" rel="noopener">'+ic("mail")+'Écrire</a>'+(i>=0?'<button class="btn petit" data-act="copier-contact" data-i="'+i+'">'+ic("copier")+'<span>Copier</span></button>':"");
   if(!c.tel&&!c.mobile&&!c.mail)b='<span class="muted">Coordonnées à compléter dans Réglages › Contacts.</span>';
   h+='<div class="rangee cc-b">'+b+'</div>';
   if(c.mail)h+='<div class="cc-m">'+esc(c.mail)+'</div>';
@@ -693,9 +697,9 @@ function issueHTML(id,i,nsp){
 }
 function vueContactsP(){
   var h='<h2>Contacts</h2><div class="cartes">'+PROTEGER.contacts.map(function(c){
-    return '<div class="contact"><b>'+esc(c.nom)+'</b>'+(c.tel?'<br><a href="tel:'+esc(c.tel.replace(/\s/g,""))+'">'+esc(c.tel)+'</a>':"")+(c.mail?'<br><a href="mailto:'+esc(c.mail)+'">'+esc(c.mail)+'</a>':"")+'<br><span class="muted">'+esc(c.detail)+'</span>'+(c.liens||[]).map(function(l){return '<br><a href="'+esc(l.u)+'" target="_blank" rel="noopener">'+esc(l.t)+'</a>'}).join("")+'<div class="verif">Vérifié : '+esc(fmtVerif(PROTEGER.verifie))+'</div></div>'}).join("");
+    return '<div class="contact"><b>'+esc(c.nom)+'</b>'+(c.tel?'<br><a href="tel:'+esc(c.tel.replace(/\s/g,""))+'">'+esc(c.tel)+'</a>':"")+(c.mail?'<br><a href="'+esc(lienMail(c.mail))+'" target="_blank" rel="noopener">'+esc(c.mail)+'</a>':"")+'<br><span class="muted">'+esc(c.detail)+'</span>'+(c.liens||[]).map(function(l){return '<br><a href="'+esc(l.u)+'" target="_blank" rel="noopener">'+esc(l.t)+'</a>'}).join("")+'<div class="verif">Vérifié : '+esc(fmtVerif(PROTEGER.verifie))+'</div></div>'}).join("");
   [["ien","IEN de la circonscription"],["ctss","Conseillère technique de service social (DSDEN)"]].forEach(function(k){var c=R.contacts.find(function(x){return x.cle===k[0]});
-    h+='<div class="contact"><b>'+k[1]+'</b>'+(c&&(c.tel||c.mobile||c.mail||c.nom)?(c.nom?'<br>'+esc(c.nom):"")+numsDe(c).map(function(x){return '<br><a href="'+esc(lienTel(x[0]))+'">'+esc(x[0])+'</a>'}).join("")+(c.mail?'<br><a href="mailto:'+esc(c.mail)+'">'+esc(c.mail)+'</a>':"")+(!c.tel&&!c.mobile&&!c.mail?'<br><span class="muted">Téléphone et courriel à renseigner dans Réglages › Contacts.</span>':""):'<br><span class="muted">À renseigner dans Réglages › Contacts.</span>')+'</div>'});
+    h+='<div class="contact"><b>'+k[1]+'</b>'+(c&&(c.tel||c.mobile||c.mail||c.nom)?(c.nom?'<br>'+esc(c.nom):"")+numsDe(c).map(function(x){return '<br><a href="'+esc(lienTel(x[0]))+'">'+esc(x[0])+'</a>'}).join("")+(c.mail?'<br><a href="'+esc(lienMail(c.mail))+'" target="_blank" rel="noopener">'+esc(c.mail)+'</a>':"")+(!c.tel&&!c.mobile&&!c.mail?'<br><span class="muted">Téléphone et courriel à renseigner dans Réglages › Contacts.</span>':""):'<br><span class="muted">À renseigner dans Réglages › Contacts.</span>')+'</div>'});
   return h+'</div><div class="rangee" style="margin-top:12px"><button class="btn" data-act="p-reglages">'+ic("reglages")+'Modifier ces contacts</button></div>';
 }
 function champIp(k,titre,aide,rows){return '<div class="champ"><label for="ip-'+k+'">'+titre+'</label><p class="muted" style="margin:0 0 6px;font-size:14px">'+aide+'</p><textarea id="ip-'+k+'" data-ip="'+k+'" rows="'+(rows||4)+'">'+esc(S.ip[k])+'</textarea></div>'}
@@ -798,6 +802,7 @@ function vueReglages(){
   h+=sec("r-grp","Rubriques de l\'onglet Contacts","#0E7490","groupe",'<p class="muted">Renomme, colore, déplace ou masque les rubriques, ou crée les tiennes (« Mairie », « Associations »…).</p>'+editeurGroupes()+'<button class="btn doux" data-act="grp-ajout">'+ic("plus")+'Ajouter une rubrique</button>',"");
   h+=sec("r-fiches","Fiches du répertoire","#2453C7","annuaire",'<p class="muted">Change une fiche de catégorie (par exemple la PMI), corrige son texte, masque-la, ou ajoute une fiche pour un service local. Une fiche modifiée peut toujours être rétablie.</p>'+editeurFiches()+'<button class="btn doux" data-act="fiche-ajout">'+ic("plus")+'Ajouter une fiche</button>',"");
   h+=sec("r-brouillon","Brouillon du courrier","#B03A48","fichier",'<div class="champ"><label for="expire">Effacer automatiquement le brouillon après</label><select id="expire">'+[[7,"7 jours"],[30,"30 jours"],[90,"90 jours"],[0,"Jamais"]].map(function(o){return '<option value="'+o[0]+'" '+(R.expire===o[0]?"selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></div><p class="muted">Le brouillon contient des informations sur un élève : le garder le moins longtemps possible.</p><button class="btn danger" data-act="effacer-b">'+ic("poubelle")+'Effacer le brouillon maintenant</button>',"");
+  h+=sec("r-mess","Écrire à un contact","#0E7490","mail",'<div class="champ"><label for="messagerie">Le bouton « Écrire » ouvre</label><select id="messagerie"><option value="auto">Automatique (appli sur téléphone, Gmail sur ordinateur)</option><option value="appli">Mon appli de messagerie</option><option value="gmail">Gmail (navigateur)</option><option value="outlook">Outlook (navigateur)</option></select></div><p class="muted">Si « Écrire » ne fait rien, choisis Gmail ou Outlook. Le bouton « Copier » donne toujours l\'adresse.</p>',"");
   h+=sec("r-app","Apparence","#64748B","reglages",'<div class="champ"><label for="th">Thème</label><select id="th"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div>',"");
   h+=sec("r-sauv","Sauvegarde des réglages","#0F8F6C","telecharger",'<p class="muted">Pour copier les réglages (école, contacts, rubriques, fiches) sur un autre appareil ou chez un collègue. Le brouillon n\'est pas inclus.</p><div class="rangee"><button class="btn" data-act="export">'+ic("telecharger")+'Exporter</button><label class="btn">'+ic("plus")+'Importer<input type="file" accept=".json" id="imp" hidden></label><button class="btn danger" data-act="reinit">Remettre les réglages d\'origine</button></div>',"");
   h+=sec("r-info","À propos","#475166","info",'<p>Boussole élève, version '+VERSION+'. Répertoire vérifié en '+esc(fmtVerif(VERIFICATION.date))+' ('+esc(VERIFICATION.sources.join(", "))+'). Onglet Protéger vérifié le '+esc(fmtVerif(PROTEGER.verifie))+' (sources dans Protéger › Après, et pour toi). Les prises en charge et les procédures peuvent évoluer : en cas de doute, vérifier. Un rappel s\'affiche dans le Répertoire quand une vérification a plus d\'un an.</p><p class="muted">Raccourcis : Ctrl+Z annule, Ctrl+Maj+Z rétablit. Dans « Questions » : O, N, S.</p>',"");
@@ -824,7 +829,7 @@ const VUES={repertoire:vueRepertoire,contacts:vueContacts,questions:vueQuestions
 function rendre(){
   rendreCadre();
   document.getElementById("vue").innerHTML=VUES[S.vue]();
-  var th=document.getElementById("th");if(th)th.value=R.theme;
+  var th=document.getElementById("th");if(th)th.value=R.theme;var ms=document.getElementById("messagerie");if(ms)ms.value=R.messagerie||"auto";
   var cc=document.getElementById("cherche-c");if(cc){cc.oninput=function(){S.chercheC=cc.value;var pos=cc.selectionStart;rendre();var n=document.getElementById("cherche-c");n.focus();n.setSelectionRange(pos,pos)}}
   var ch=document.getElementById("cherche");if(ch){ch.oninput=function(){S.cherche=ch.value;var pos=ch.selectionStart;rendre();var n=document.getElementById("cherche");n.focus();n.setSelectionRange(pos,pos)}}
 }
@@ -887,6 +892,7 @@ document.addEventListener("change",function(ev){
   else if(t.dataset.ipmotif!==undefined){if(t.checked)S.ip.motifs[t.dataset.ipmotif]=true;else delete S.ip.motifs[t.dataset.ipmotif];majIp()}
   else if(t.dataset.ipradio){S.ip.parents=t.dataset.ipradio;rendre()}
   else if(t.id==="th"){R.theme=t.value;sauverR();theme()}
+  else if(t.id==="messagerie"){R.messagerie=t.value;sauverR();toast("Enregistré")}
   else if(t.id==="expire"){R.expire=+t.value;sauverR();rendre()}
   else if(t.id==="commune"){R.commune=t.value;sauverR();rendre()}
   else if(t.dataset.contact!==undefined&&t.type==="checkbox"){R.contacts[+t.dataset.contact][t.dataset.k]=t.checked;sauverR()}

@@ -426,7 +426,7 @@ const CONTACTS_DEFAUT = [
   // École et circonscription
   { grp: "ecole", cle: "ien", nom: "Appoline Vilain, IEN de la circonscription", role: "Inspectrice de l'Éducation nationale : situation grave, avis, signalement", adresse: "", tel: "", mail: "", verifie: "2026-12-03", depuis: 4 },
   { grp: "ecole", nom: "Tiphaine Le Thuaut, conseillère pédagogique (CPC)", role: "Conseil pédagogique, accompagnement des équipes", adresse: "", tel: "", mail: "tiphaine.le-thuaut@ac-nantes.fr", verifie: "2026-12-03", depuis: 4 },
-  { grp: "ecole", nom: "Sophie Guirriec", role: "Circonscription (fonction à préciser)", adresse: "", tel: "", mail: "sophie.guirriec@ac-nantes.fr", verifie: "2026-12-03", depuis: 4 },
+  { grp: "ecole", nom: "Sophie Guirriec, conseillère pédagogique (CPC)", role: "Conseil pédagogique, accompagnement des équipes", adresse: "", tel: "", mail: "sophie.guirriec@ac-nantes.fr", verifie: "2026-12-03", depuis: 4 },
   { grp: "ecole", nom: "M. Durand, enseignant référent", role: "Enseignant référent (MDPH) : PPS, GEVA-Sco, équipe de suivi de la scolarisation (ESS)", adresse: "", tel: "", mail: "erpu-sect15@ac-nantes.fr", note: "Boîte du secteur 15.", verifie: "2026-12-03", depuis: 4 },
   { grp: "ecole", nom: "PIAL (pôle inclusif d'accompagnement localisé)", role: "Demandes et suivi des AESH", adresse: "", tel: "", mail: "pial.0440308w@ac-nantes.fr", verifie: "2026-12-03", depuis: 4 },
   // RASED (composition communiquée par le RASED ; la commune choisie dans Contacts filtre l'affichage)

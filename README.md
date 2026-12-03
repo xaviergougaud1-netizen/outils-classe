@@ -24,7 +24,7 @@ Licence : CC BY-NC-SA 4.0.
 | Groupes (groupes de travail, rôles, minuteur) | https://xaviergougaud1-netizen.github.io/outils-classe/groupes/ | 1.10.0 |
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
-| Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.4.0 |
+| Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
 | Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.8.0 |
 
 ## Organisation
@@ -52,6 +52,7 @@ Licence : CC BY-NC-SA 4.0.
 4. Ajouter une ligne dans « Nouveautés ».
 
 ## Nouveautés
+- 2026-12-04 · Boussole élève 1.5.0 : deux numéros par contact (fixe et portable, deux boutons Appeler ; les 06 / 07 déjà saisis passent seuls dans « portable »). Nouveaux contacts : ERUN (Audrey Ragot), PREV (Benjamin Boureau), animatrice départementale OCCE 44 (Pauline Papin), SESSAD Nord, et une rubrique « Pays de Blain Communauté » (service transports, centre aquatique Canal Forêt). Migration sans perte.
 - 2026-12-03 · Boussole élève 1.4.0 + portail 1.5.0 : onglet **Contacts** (IEN, CPC, enseignant référent, PIAL, RASED par commune, santé scolaire, PMI, DSDEN, structures, mairie, gendarmerie ; appeler / écrire / copier, épingles, recherche, annuaire A4 à imprimer), tuile « Contacts de l'école » dans le portail, PMI rangée dans « À l'école ». Réglages : contacts avec rubrique, rôle, horaires et communes ; rubriques modifiables ; fiches du répertoire modifiables, masquables, déplaçables et ajoutables. Migration sans perte des réglages de l'appareil.
 - 2026-11-29 · Dictées adaptées 2.9.0 : les mots à apprendre sont toujours au singulier (liste, bandeaux, fiches) ; la fiche reconnaît toujours la forme du texte (animal ↔ animaux). Un mot est singularisé quand son pluriel est clair dans le texte (déterminant pluriel avant) ou donné par la liste de la leçon.
 - 2026-11-29 · Parcours élève 0.8.0 : guide « Ajouter un élève » en 5 étapes (détection des doublons, création du dossier en un coup, voyant de complétude, alerte dossier d'origine à demander).

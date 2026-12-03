@@ -379,6 +379,7 @@ const GROUPES_DEFAUT = [
   { id: "protection", nom: "Protection de l'enfance et DSDEN", couleur: "#B42318", picto: "bouclier", imp: true },
   { id: "soins", nom: "Soins et structures du secteur", couleur: "#D97706", picto: "structure", imp: true },
   { id: "commune", nom: "Mairie et sécurité", couleur: "#475569", picto: "ecole", imp: true },
+  { id: "ccpb", nom: "Pays de Blain Communauté : transports, piscine", couleur: "#4D7C0F", picto: "structure", imp: true, depuis: 5 },
   { id: "ortho", nom: "Orthophonistes et neuropsychologues", couleur: "#A21CAF", picto: "bulle", imp: false }
 ];
 // Rubrique d'une coordonnée qui n'en a pas encore (appareils installés avant la version 1.4)
@@ -451,7 +452,14 @@ const CONTACTS_DEFAUT = [
   { grp: "commune", nom: "Mairie de Blain", role: "Accueil de la mairie (service scolaire, périscolaire)", adresse: "2, rue Charles de Gaulle, CS 90001, 44130 Blain", tel: "02 40 79 00 08", mail: "", horaires: "Lun. au mer. 8h30-12h15 et 13h30-17h30 ; jeu. 8h30-12h15 ; ven. 8h30-12h15 et 13h30-17h ; sam. 9h-12h (état civil seulement). Varie en juillet et août.", communes: ["Blain"], verifie: "2026-12-03", depuis: 4 },
   { grp: "commune", nom: "Lieutenant Ogereau, gendarmerie", role: "Gendarmerie : contact de proximité, sécurité autour de l'école", adresse: "", tel: "06 22 15 36 71", mail: "mickael.ogerau@gendarmerie.interieur.gouv.fr", communes: ["Blain"], verifie: "2026-12-03", depuis: 4 },
   { grp: "commune", nom: "Communauté de brigades de Blain (gendarmerie)", role: "Gendarmerie de Blain", adresse: "", tel: "02 40 79 00 17", mail: "cob.blain@gendarmerie.interieur.gouv.fr", communes: ["Blain"], verifie: "2026-12-03", depuis: 4 },
-  { grp: "commune", nom: "Police municipale de Blain", role: "Sécurité autour de l'école, circulation", adresse: "", tel: "", mail: "policemunicipale@ville-blain.fr", note: "Agents : Nathalie Chapeau, Emmanuel Pedrono, Nathalie Cojo.", communes: ["Blain"], verifie: "2026-12-03", depuis: 4 }
+  { grp: "commune", nom: "Police municipale de Blain", role: "Sécurité autour de l'école, circulation", adresse: "", tel: "", mail: "policemunicipale@ville-blain.fr", note: "Agents : Nathalie Chapeau, Emmanuel Pedrono, Nathalie Cojo.", communes: ["Blain"], verifie: "2026-12-03", depuis: 4 },
+  // ---------- Ajouts de la version 5 : données de Xavier du 4 décembre 2026 ----------
+  { grp: "ecole", nom: "Audrey Ragot, enseignante référente aux usages du numérique (ERUN)", role: "Usages du numérique, pour les circonscriptions de Blain-Nozay et de Châteaubriant-Derval", adresse: "", tel: "", mobile: "06 25 78 30 79", mail: "audrey-bea.ragot@ac-nantes.fr", verifie: "2026-12-04", depuis: 5 },
+  { grp: "ecole", nom: "Benjamin Boureau, professeur relais enfants du voyage (PREV)", role: "Scolarisation des enfants du voyage (équipe départementale 44), pour les circonscriptions de Pontchâteau, Blain-Nozay, Donges-Savenay et Couëron", adresse: "", tel: "", mail: "benjamin.boureau@ac-nantes.fr", verifie: "2026-12-04", depuis: 5 },
+  { grp: "ecole", nom: "Pauline Papin, animatrice pédagogique départementale (OCCE 44)", role: "Animation pédagogique départementale", adresse: "21, rue Émile Péhant, 44000 Nantes", tel: "02 40 46 93 93", mobile: "06 33 37 57 32", mail: "", site: "https://ad44.occe.coop/", verifie: "2026-12-04", depuis: 5 },
+  { grp: "soins", nom: "SESSAD Nord (ADAPEI 44), secrétariat", role: "Service d'éducation spéciale et de soins à domicile", adresse: "", tel: "02 28 05 00 25", mail: "sessadnord@adapei44.asso.fr", horaires: "Lun., mar., jeu. 8h30-12h30 et 13h30-17h30 ; mer., ven. 8h30-12h30 et 13h30-16h30", verifie: "2026-12-04", depuis: 5 },
+  { grp: "ccpb", nom: "Karen Olivero, service transports (Pays de Blain Communauté)", role: "Service transports", adresse: "29, route du Château d'eau, 44130 Blain", tel: "02 40 79 16 51", mail: "karen.olivero@paysdeblain.fr", note: "Boîte du service : transports@paysdeblain.fr", verifie: "2026-12-04", depuis: 5 },
+  { grp: "ccpb", nom: "Centre aquatique Canal Forêt", role: "Pôle équipements sportifs, centre aquatique (équipe d'accueil)", adresse: "10, boulevard de Bretagne, 44130 Blain", tel: "02 28 05 39 01", mail: "mns@paysdeblain.fr", verifie: "2026-12-04", depuis: 5 }
 ];
 
 CONTACTS_DEFAUT.forEach(function (c) { if (!c.grp) c.grp = GRP_DE_PRO[c.pro] || "ecole"; });

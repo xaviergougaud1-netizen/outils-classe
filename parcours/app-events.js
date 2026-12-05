@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.35.0";
+const VERSION="0.36.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -34,7 +34,6 @@ async function sauver(el){
     await modifier(t,+id,c,val,"modification");
     if(t==="Suivis"&&c==="Etat"&&val==="Préconisé"&&!par(t,+id).Date_preconisation)await modifier(t,+id,"Date_preconisation",aujSec(),"date du suivi");
     if(t==="Suivis"&&c==="Type"){const pr=par("Professionnels",par(t,+id).Professionnel);if(pr&&norm(pr.Type)!==norm(val))await modifier(t,+id,"Professionnel",0,"professionnel")}
-    if(c==="Auteur")lsSet("parcours-auteur",val);
     toast("✓ Enregistré");
     if(k==="date"||k==="choice"||k==="ref"||k==="freq"||t==="Eleves"||(t==="Suivis"&&c==="Lien")||(t==="Creneaux"&&!(OUT.mem["cr"+id]=false)))rendre();
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
@@ -71,8 +70,8 @@ async function action(a,el){
     case"ajout-suivi":await ajouter("Suivis",{Eleve:S.id,Etat:"Préconisé",Date_preconisation:aujSec()},"suivi");return rendre();
     case"nouveau-pro":S.nouveauPro=!S.nouveauPro;return rendre();
     case"creer-parcours-an":await ajouter("Parcours",{Eleve:S.id,Annee:el.dataset.an,Classe:par("Eleves",S.id).Classe||"",Enseignant:enseignantsDe(par("Eleves",S.id).Classe).join(", ")},"parcours");return rendre();
-    case"ajout-entretien":{const id=await ajouter("Entretiens",{Eleve:S.id,Date:aujSec(),Type:"Conflit entre élèves",Auteur:lsGet("parcours-auteur","")},"entretien");OUT.mem["e"+id]=true;return rendre()}
-    case"ajout-rencontre":{const id=await ajouter("Rencontres",{Eleve:S.id,Date:aujSec(),Type:"Entretien avec les parents",Auteur:lsGet("parcours-auteur","")},"rencontre");OUT.mem["r"+id]=true;return rendre()}
+    case"ajout-entretien":{const id=await ajouter("Entretiens",{Eleve:S.id,Date:aujSec(),Type:"Conflit entre élèves"},"entretien");OUT.mem["e"+id]=true;return rendre()}
+    case"ajout-rencontre":{const id=await ajouter("Rencontres",{Eleve:S.id,Date:aujSec(),Type:"Entretien avec les parents"},"rencontre");OUT.mem["r"+id]=true;return rendre()}
     case"ajout-mdph":{const id=await ajouter("MDPH",{Eleve:S.id,Date_notification:aujSec(),Enseignant_referent:await referentEcole()},"notification MDPH");OUT.mem["edm"+id]=true;return rendre()}
     case"ajout-pai":{const id=await ajouter("PAI",{Eleve:S.id,Date:aujSec()},"PAI");OUT.mem["edp"+id]=true;return rendre()}
     case"tout-deplier":case"tout-replier":["listes","classes","reunions","alertes","periodes","accueil","droits","import","install","apropos"].forEach(k=>OUT.ouverts[k]=a==="tout-deplier");lsSet("parcours-ui",OUT.ouverts);return rendre();
@@ -158,7 +157,7 @@ setInterval(()=>{if(!G||!S.pret||document.hidden)return;const a=document.activeE
   G.ready({requiredAccess:"full"});
   try{
     const presentes=await tablesPresentes();
-    if(["Eleves","Parcours","Reglages"].every(n=>presentes.has(n))){await detecterDroits();await charger();await chargerPJ();S.pret=true;S.maj=(await manquant()).length>0;lireHash()}
+    if(["Eleves","Parcours","Reglages"].every(n=>presentes.has(n))){await detecterDroits();await charger();await chargerPJ();S.pret=true;S.maj=await aMettreAJour();lireHash()}
     else{S.vue="reglages";OUT.ouverts.install=true}
     rendre();verifierVersion();
   }catch(e){$("app").innerHTML=`<div class="carte"><p>Je n'arrive pas à lire le document. Dans le panneau de droite de Grist, mets <b>« Accès complet au document »</b>.</p><p class="aide">${esc(e&&e.message||e)}</p></div>`}

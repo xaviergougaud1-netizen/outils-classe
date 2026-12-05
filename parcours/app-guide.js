@@ -68,7 +68,7 @@ async function creerDossier(){
   const acts=[["AddRecord","Parcours",null,p]];
   if(v.flags.includes("PAI"))acts.push(["AddRecord","PAI",null,{Eleve:el.id}]);
   if(v.mdph)acts.push(["AddRecord","MDPH",null,{Eleve:el.id}]);
-  if(v.accueil)acts.push(["AddRecord","Rencontres",null,{Eleve:el.id,Date:enSecondes(v.accueilDate)||Math.floor(aujourdhui().getTime()/1000),Type:"Entretien avec les parents",Dit:v.accueilNote,Auteur:lsGet("parcours-auteur","")}]);
+  if(v.accueil)acts.push(["AddRecord","Rencontres",null,{Eleve:el.id,Date:enSecondes(v.accueilDate)||Math.floor(aujourdhui().getTime()/1000),Type:"Entretien avec les parents",Dit:v.accueilNote}]);
   for(const t of v.suivis)acts.push(["AddRecord","Suivis",null,{Eleve:el.id,Type:t,Etat:"En cours"}]);
   await envoyer(acts);await charger();
   const neufs=Object.fromEntries(tabs.map(t=>[t,T[t].filter(r=>!avant[t].has(r.id)).map(r=>r.id)]));

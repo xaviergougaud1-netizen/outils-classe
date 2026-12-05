@@ -1,8 +1,8 @@
 /* Création par cases (RDV parents, entretiens, suivis extérieurs) et élèves concernés par un entretien avec leur rôle. */
 async function creerAvecType(kind,val){
-  const aut=lsGet("parcours-auteur",""),id0=S.id;
-  if(kind==="rencontres"){const id=await ajouter("Rencontres",{Eleve:id0,Date:aujSec(),Type:val,Auteur:aut,Presents_cases:["L",...presentsParDefaut(par("Eleves",id0))]},"rencontre");OUT.mem["r"+id]=true;OUT.mem["edr"+id]=true}
-  else if(kind==="entretiens"){const id=await ajouter("Entretiens",{Eleve:id0,Date:aujSec(),Type:val,Auteur:aut},"entretien");OUT.mem["e"+id]=true;OUT.mem["ede"+id]=true}
+  const id0=S.id;
+  if(kind==="rencontres"){const id=await ajouter("Rencontres",{Eleve:id0,Date:aujSec(),Type:val,Presents_cases:["L",...presentsParDefaut(par("Eleves",id0))]},"rencontre");OUT.mem["r"+id]=true;OUT.mem["edr"+id]=true}
+  else if(kind==="entretiens"){const id=await ajouter("Entretiens",{Eleve:id0,Date:aujSec(),Type:val},"entretien");OUT.mem["e"+id]=true;OUT.mem["ede"+id]=true}
   else if(kind==="suivis"){const id=await ajouter("Suivis",{Eleve:id0,Type:val==="__libre"?"":val,Etat:"Préconisé",Date_preconisation:aujSec()},"suivi extérieur");OUT.mem["s"+id]=true;OUT.mem["eds"+id]=true}
   S.nouveau=null;rendre();
 }
@@ -130,7 +130,7 @@ async function ajouterNote(eid){
   if(!txt){if(t)t.focus();return toast("Écris d'abord le commentaire")}
   const jour=d&&d.value?Math.floor(Date.parse(d.value+"T00:00:00Z")/1000):aujourdhuiSec();
   const imp=!!(document.getElementById("note-imp")||{}).checked;
-  await ajouter("Notes",{Eleve:+eid,Date:jour,Texte:txt,Important:imp,Auteur:lsGet("parcours-auteur","")},"commentaire");
+  await ajouter("Notes",{Eleve:+eid,Date:jour,Texte:txt,Important:imp},"commentaire");
   toast("✓ Commentaire enregistré");rendre();const n=document.getElementById("note-txt");if(n)n.focus();
 }
 document.addEventListener("click",async ev=>{
@@ -203,7 +203,7 @@ async function cocherPreco(rid,p,ech){
     if(ech==="periode"){const pp="P"+Math.min(5,periodeDe(aujourdhuiSec())+1);v={Echeance_type:"Période",Periode:pp,Echeance:echeanceRappel("Période",null,pp)}}
     if(ech==="date"){const d=(document.getElementById("preco-date")||{}).value;if(!d)return toast("Choisis d'abord la date");v={Echeance_type:"Jour",Echeance:Math.floor(Date.parse(d+"T00:00:00Z")/1000)}}
     const aut=lsGet("parcours-auteur","");
-    await ajouter("Rappels",{Eleve:r.Eleve,Texte:`${p} (préconisé le ${fr(r.Date)}) : où en est la famille ?`,Source:"Rencontres:"+rid,Responsable:aut,Auteur:aut,...v},"rappel de préconisation");
+    await ajouter("Rappels",{Eleve:r.Eleve,Texte:`${p} (préconisé le ${fr(r.Date)}) : où en est la famille ?`,Source:"Rencontres:"+rid,Responsable:aut,...v},"rappel de préconisation");
   }
   const ts=TYPE_SUIVI_PRECO(p);
   if(ts&&!deEleve("Suivis",r.Eleve).some(s=>s.Type===ts&&!/terminé|arrêté/i.test(s.Etat||"")))
@@ -303,4 +303,17 @@ document.addEventListener("click",ev=>{
   const b=ev.target.closest("[data-edition],[data-pro-fiche]");if(!b)return;
   if(b.dataset.edition){const k="ed"+b.dataset.edition;OUT.mem[k]=!OUT.mem[k];return rendre()}
   S.proFiche=S.proFiche===b.dataset.proFiche?null:b.dataset.proFiche;rendre();
+});
+
+/* Créneaux (jour et heure) d'un suivi en cours */
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-sc-plus],[data-sc-sup]");if(!b)return;
+  try{
+    if(b.dataset.scPlus){
+      if(!(await tablesPresentes()).has("SuiviCreneaux"))return toast("Il faut d'abord « Mettre à jour maintenant » (par le directeur)");
+      const id=await ajouter("SuiviCreneaux",{Suivi:+b.dataset.scPlus,Jour:"",Debut:"",Fin:""},"créneau du suivi");
+      await rendre();const i=document.querySelector(`[data-t=SuiviCreneaux][data-id="${id}"]`);if(i)i.focus();return;
+    }
+    if(b.dataset.scSup){await supprimer("SuiviCreneaux",+b.dataset.scSup,"créneau retiré");toast("Retiré (↶ Annuler)");return rendre()}
+  }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });

@@ -59,7 +59,7 @@ document.addEventListener("click",async ev=>{
     if(b.dataset.pasRub){const k=b.dataset.pasRub;P.rub.has(k)?P.rub.delete(k):P.rub.add(k);return rendre()}
     if(b.dataset.pasTrace){
       const noms=RUB_PASSAGE.filter(([k])=>P.rub.has(k)).map(x=>x[1]).join(", ");
-      await ajouter("Rencontres",{Eleve:P.id,Date:aujourdhuiSec(),Type:"Autre",Presents:MODELES_PASSAGE[P.modele][0],Resume:`Fiche de passage remise (${P.annee}${P.suivante?" vers "+P.suivante:""}). Rubriques transmises : ${noms}.`,Auteur:lsGet("parcours-auteur","")},"remise de la fiche de passage");
+      await ajouter("Rencontres",{Eleve:P.id,Date:aujourdhuiSec(),Type:"Autre",Presents:MODELES_PASSAGE[P.modele][0],Resume:`Fiche de passage remise (${P.annee}${P.suivante?" vers "+P.suivante:""}). Rubriques transmises : ${noms}.`},"remise de la fiche de passage");
       toast("✓ Remise notée dans les rencontres")}
   }catch(e){toast("⚠ "+(e&&e.message||e))}
 });

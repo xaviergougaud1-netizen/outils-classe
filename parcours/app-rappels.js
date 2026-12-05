@@ -43,11 +43,11 @@ async function majRappel(id,vals,etiquette){
 }
 async function creerRappel(v){
   const auteur=lsGet("parcours-auteur","");
-  const id=await ajouter("Rappels",{Eleve:0,Texte:"",Echeance_type:"Semaine",Echeance:secDe(finSemaine(aujourdhui())),Responsable:auteur,Auteur:auteur,...v},"rappel");
+  const id=await ajouter("Rappels",{Eleve:0,Texte:"",Echeance_type:"Semaine",Echeance:secDe(finSemaine(aujourdhui())),Responsable:auteur,...v},"rappel");
   OUT.mem["rap"+id]=true;rendre();
 }
 function suivante(r){
-  const base={Eleve:r.Eleve||0,Texte:r.Texte,Responsable:r.Responsable,Suivi:r.Suivi||0,Source:r.Source||"",Note:r.Note,Repetition:r.Repetition,Auteur:r.Auteur,Fait:false};
+  const base={Eleve:r.Eleve||0,Texte:r.Texte,Responsable:r.Responsable,Suivi:r.Suivi||0,Source:r.Source||"",Note:r.Note,Repetition:r.Repetition,Fait:false};
   const d=versDate(r.Echeance)||aujourdhui();
   if(r.Repetition==="Chaque semaine"){const t=r.Echeance_type==="Jour"?"Jour":"Semaine";return {...base,Echeance_type:t,Echeance:r.Echeance+7*86400}}
   if(r.Repetition==="Chaque mois"){
@@ -64,6 +64,7 @@ async function basculerFait(id){
   const avant=new Set(T.Rappels.map(x=>x.id));
   if(fait&&r.Repetition)acts.push(["AddRecord","Rappels",null,suivante(r)]);
   await envoyer(acts);
+  if(fait)await rafraichirAuto("Rappels",id,"Fait_par");
   let neuf=null;if(acts.length>1){await charger();neuf=T.Rappels.find(x=>!avant.has(x.id))}
   PILE.push({label:"rappel fait",undo:async()=>{Object.assign(par("Rappels",id),old);const a=[["UpdateRecord","Rappels",id,old]];if(neuf)a.push(["RemoveRecord","Rappels",neuf.id]);await envoyer(a);if(neuf)T.Rappels=T.Rappels.filter(x=>x.id!==neuf.id)}});
   majBoutonAnnuler();
@@ -90,7 +91,7 @@ function carteRappel(r,montrerEleve=true){
    <details class="sous" data-mem="rap${r.id}" ${ouvert?"open":""}><summary><b>${esc(r.Texte||"(rappel à compléter)")}</b><br><span class="aide">${resume}</span></summary>
    ${champs("Rappels",r,F_RAP)}${champEcheance(r)}
    <div class="actions noprint" style="margin-top:8px">${PREF.theta?`<a class="btn petit" href="${esc(lienTheta(r))}" target="_blank" rel="noopener" title="Prépare la tâche dans Thêta, avec les initiales de l'élève seulement">➕ Thêta</a>`:""}${SUP("Rappels",r.id)}</div>
-   ${r.Auteur?`<p class="aide" style="margin:6px 0 0">Noté par ${esc(r.Auteur)}${r.Fait&&r.Date_fait?" · fait le "+fr(r.Date_fait):""}</p>`:""}</details></div>`;
+   ${(()=>{const L=[r.Auteur?"Noté par "+esc(r.Auteur):"",r.Fait&&(r.Date_fait||r.Fait_par)?"fait"+(r.Date_fait?" le "+fr(r.Date_fait):"")+(r.Fait_par?" par "+esc(r.Fait_par):""):""].filter(Boolean);return L.length?`<p class="aide" style="margin:6px 0 0">${L.join(" · ")}</p>`:""})()}</details></div>`;
 }
 function groupesRappels(L){
   const t=aujourdhuiSec(),fs=secDe(finSemaine(aujourdhui())),fm=secDe(finMois(aujourdhui()));

@@ -1,7 +1,7 @@
 /* Parcours élève : couche données (lecture / écriture Grist), dates, annulation, installation.
    Aucune donnée n'est conservée ici : tout vient du document Grist. */
 let G=null;                       // API Grist
-const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","Participants","Classes","Notes","Rappels","AESH","Creneaux","MDPH","PAI","Reglages"];
+const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","Participants","Classes","Notes","Rappels","AESH","Creneaux","SuiviCreneaux","MDPH","PAI","Reglages"];
 const T={};                       // T.Eleves = [{id, Nom, ...}]
 let ATT={};                       // pièces jointes : id -> nom de fichier
 const $=id=>document.getElementById(id);
@@ -199,10 +199,18 @@ const reglageNb=(cle,def)=>{const n=parseFloat(reglage(cle,def));return isNaN(n)
 const PILE=[];
 function majLocal(table,id,col,val){const r=par(table,id);if(r)r[col]=val}
 async function envoyer(actions){return G.docApi.applyUserActions(actions)}
+/* Colonnes « auteur » remplies par Grist : après une action qui les déclenche, on relit la table pour les afficher.
+   Le nom du compte ainsi lu sert aussi à reconnaître « mes » rappels. */
+const AUTO_DEPS={"Suivis.Bilan_date":"Bilan_par","Rappels.Fait":"Fait_par"};
+const AUTO_TABLES=new Set(SCHEMA.filter(t=>t.cols.some(c=>c.auto)).map(t=>t.id));
+async function rafraichirAuto(table,id,col){
+  try{T[table]=lignes(await G.docApi.fetchTable(table));const r=par(table,id);if(r&&r[col])lsSet("parcours-auteur",r[col])}catch(e){}
+}
 async function modifier(table,id,col,val,etiquette){
   const r=par(table,id);const ancien=r?r[col]:null;
   majLocal(table,id,col,val);
   await envoyer([["UpdateRecord",table,id,{[col]:val}]]);
+  if(AUTO_DEPS[table+"."+col])await rafraichirAuto(table,id,AUTO_DEPS[table+"."+col]);
   PILE.push({label:etiquette||"modification",undo:async()=>{majLocal(table,id,col,ancien);await envoyer([["UpdateRecord",table,id,{[col]:ancien}]])}});
   majBoutonAnnuler();
 }
@@ -210,6 +218,7 @@ async function ajouter(table,valeurs,etiquette){
   const res=await envoyer([["AddRecord",table,null,valeurs]]);
   let id=res&&res.retValues&&res.retValues[0];
   if(id==null){await charger();id=Math.max(...T[table].map(r=>r.id))}else{T[table].push({id,...valeurs})}
+  if(AUTO_TABLES.has(table))await rafraichirAuto(table,id,"Auteur");
   PILE.push({label:etiquette||"ajout",undo:async()=>{await envoyer([["RemoveRecord",table,id]]);T[table]=T[table].filter(r=>r.id!==id)}});
   majBoutonAnnuler();return id;
 }
@@ -237,14 +246,29 @@ async function chargerGrist(){
   }
   return null;
 }
-const colonne=c=>{const o={id:c.id,type:c.type,label:c.label,isFormula:false};if(c.choices)o.widgetOptions=JSON.stringify({choices:LISTES[c.choices]});return o};
+const colonne=c=>{const o={id:c.id,type:c.type,label:c.label,isFormula:false};if(c.choices)o.widgetOptions=JSON.stringify({choices:LISTES[c.choices]});if(c.auto){o.formula=AUTO_FORMULE;o.recalcWhen=0}return o};
 async function tablesPresentes(){const m=await G.docApi.fetchTable("_grist_Tables");return new Set(m.tableId)}
 async function etatColonnes(){
   const Tb=await G.docApi.fetchTable("_grist_Tables"),C=await G.docApi.fetchTable("_grist_Tables_column"),m={};
   (C.id||[]).forEach((id,i)=>{const t=Tb.tableId[Tb.id.indexOf(C.parentId[i])];(m[t]=m[t]||{})[C.colId[i]]=C.widgetOptions?C.widgetOptions[i]:""});
   return m;
 }
+/* Colonnes « auteur » : Grist les remplit lui-même (formule de déclenchement sur les nouvelles lignes, ou quand la colonne surveillée change). */
+async function etatAuto(){
+  const Tb=await G.docApi.fetchTable("_grist_Tables"),C=await G.docApi.fetchTable("_grist_Tables_column"),m={},ref={};
+  (C.id||[]).forEach((id,i)=>{const t=Tb.tableId[Tb.id.indexOf(C.parentId[i])];(ref[t]=ref[t]||{})[C.colId[i]]=id;(m[t]=m[t]||{})[C.colId[i]]={formula:C.formula?C.formula[i]:"",isFormula:C.isFormula?C.isFormula[i]:false,recalcWhen:C.recalcWhen?C.recalcWhen[i]:0,deps:C.recalcDeps?liste(C.recalcDeps[i]):[]}});
+  return {m,ref};
+}
+async function autoAReprendre(){
+  const {m,ref}=await etatAuto(),o=[];
+  for(const t of SCHEMA)for(const c of t.cols){
+    if(!c.auto||!m[t.id]||!m[t.id][c.id])continue;const e=m[t.id][c.id],dep=c.auto===true?[]:[ref[t.id][c.auto]];
+    if(e.isFormula||e.formula!==AUTO_FORMULE||e.recalcWhen!==0||JSON.stringify(e.deps)!==JSON.stringify(dep))o.push({t:t.id,c,dep,auto:true});
+  }
+  return o;
+}
 async function manquant(){const m=await etatColonnes(),o=[];for(const t of SCHEMA){if(!m[t.id]){o.push({t:t.id,c:{id:"*",label:"table à créer"}});continue}for(const c of t.cols)if(!(c.id in m[t.id]))o.push({t:t.id,c})}return o}
+async function aMettreAJour(){return (await manquant()).length+(await autoAReprendre()).length>0}
 async function installer(log){
   const presentes=await tablesPresentes();
   for(const t of SCHEMA){
@@ -263,6 +287,8 @@ async function installer(log){
     }catch(e){log("• Annuaire : non rempli ("+(e&&e.message||e)+"). Tu pourras ajouter les professionnels à la main.")}
   }
   for(const {t,c} of await manquant()){const {id,...info}=colonne(c);await envoyer([["AddColumn",t,id,info]]);log(`✓ ${t} : colonne « ${c.label} » ajoutée.`)}
+  try{for(const {t,c,dep} of await autoAReprendre()){await envoyer([["ModifyColumn",t,c.id,{isFormula:false,formula:AUTO_FORMULE,recalcWhen:0,recalcDeps:dep.length?["L",...dep]:null}]]);log(`✓ ${t} : « ${c.label} » se remplit tout seul avec le nom du compte.`)}}
+  catch(e){log("• Auteur automatique : non réglé ("+(e&&e.message||e)+"). Sans gravité, les anciennes notes restent telles quelles.")}
   const m=await etatColonnes();
   for(const g of MIGRATIONS){const w=m[g.table]&&m[g.table][g.col];if(w&&w.includes(g.si)){await envoyer([["ModifyColumn",g.table,g.col,{widgetOptions:JSON.stringify({choices:LISTES[g.choices]})}]]);log(`✓ ${g.table} : liste « ${g.col} » mise à jour.`)}}
   await afficherNoms(log);

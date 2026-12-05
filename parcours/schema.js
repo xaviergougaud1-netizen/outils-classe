@@ -28,6 +28,8 @@ const LISTES = {
   motifs_depart: ["Passage au collège", "Déménagement", "Changement d'école", "Autre"]
 };
 
+// Colonnes « auteur » : remplies par Grist lui-même à la création (formule de déclenchement), jamais saisies dans le widget.
+const AUTO_FORMULE = "user.Name or user.Email";
 const SCHEMA = [
   { id: "Eleves", cols: [
     { id: "Nom", type: "Text", label: "Nom" },
@@ -108,7 +110,14 @@ const SCHEMA = [
     { id: "Troubles", type: "ChoiceList", label: "Troubles identifiés au bilan", choices: "troubles" },
     { id: "Troubles_plausibles", type: "ChoiceList", label: "Troubles seulement plausibles (les autres sont diagnostiqués)", choices: "troubles" },
     { id: "CR", type: "Attachments", label: "Compte rendu (fichier)" },
-    { id: "Lien", type: "Text", label: "Lien vers le fichier (Nuage)" }
+    { id: "Lien", type: "Text", label: "Lien vers le fichier (Nuage)" },
+    { id: "Bilan_par", type: "Text", label: "Bilan saisi par", auto: "Bilan_date" }
+  ]},
+  { id: "SuiviCreneaux", cols: [
+    { id: "Suivi", type: "Ref:Suivis", label: "Suivi", visible: "Type" },
+    { id: "Jour", type: "Text", label: "Jour" },
+    { id: "Debut", type: "Text", label: "Début (hh:mm)" },
+    { id: "Fin", type: "Text", label: "Fin (hh:mm)" }
   ]},
   { id: "Rencontres", cols: [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
@@ -122,7 +131,7 @@ const SCHEMA = [
     { id: "Decisions", type: "Text", label: "Décisions et préconisations" },
     { id: "Resume", type: "Text", label: "Résumé du bilan" },
     { id: "CR", type: "Attachments", label: "Compte rendu joint" },
-    { id: "Auteur", type: "Text", label: "Auteur" }
+    { id: "Auteur", type: "Text", label: "Noté par", auto: true }
   ]},
   { id: "Entretiens", cols: [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
@@ -134,7 +143,7 @@ const SCHEMA = [
     { id: "Role", type: "Choice", label: "Rôle de l'élève dans la situation", choices: "roles_conflit" },
     { id: "Suites_cases", type: "ChoiceList", label: "Suites données (cases)", choices: "suites_entretien" },
     { id: "Fiche", type: "Attachments", label: "Fiche de réflexion" },
-    { id: "Auteur", type: "Text", label: "Auteur" }
+    { id: "Auteur", type: "Text", label: "Noté par", auto: true }
   ]},
   { id: "Participants", cols: [
     { id: "Entretien", type: "Ref:Entretiens", label: "Entretien", visible: "Type" },
@@ -151,7 +160,7 @@ const SCHEMA = [
     { id: "Date", type: "Date", label: "Date" },
     { id: "Texte", type: "Text", label: "Commentaire" },
     { id: "Important", type: "Bool", label: "Important (toujours en premier)" },
-    { id: "Auteur", type: "Text", label: "Noté par" }
+    { id: "Auteur", type: "Text", label: "Noté par", auto: true }
   ]},
   { id: "Rappels", cols: [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève (facultatif)", visible: "Nom" },
@@ -166,7 +175,8 @@ const SCHEMA = [
     { id: "Repetition", type: "Choice", label: "Répétition", choices: "repetition" },
     { id: "Fait", type: "Bool", label: "Fait" },
     { id: "Date_fait", type: "Date", label: "Fait le" },
-    { id: "Auteur", type: "Text", label: "Auteur" }
+    { id: "Fait_par", type: "Text", label: "Fait par", auto: "Fait" },
+    { id: "Auteur", type: "Text", label: "Noté par", auto: true }
   ]},
   { id: "AESH", cols: [
     { id: "Prenom", type: "Text", label: "Prénom" },
@@ -194,14 +204,16 @@ const SCHEMA = [
     { id: "Nom_AESH", type: "Text", label: "Nom de l'AESH" },
     { id: "AESH", type: "Ref:AESH", label: "AESH", visible: "Prenom" },
     { id: "Enseignant_referent", type: "Ref:Professionnels", label: "Enseignant référent", visible: "Nom" },
-    { id: "Note", type: "Text", label: "Note" }
+    { id: "Note", type: "Text", label: "Note" },
+    { id: "Auteur", type: "Text", label: "Ouvert par", auto: true }
   ]},
   { id: "PAI", cols: [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
     { id: "Date", type: "Date", label: "Date" },
     { id: "Renouvellement", type: "Date", label: "À renouveler le" },
     { id: "Motif", type: "ChoiceList", label: "Motif du PAI", choices: "motifs_pai" },
-    { id: "Note", type: "Text", label: "Note" }
+    { id: "Note", type: "Text", label: "Note" },
+    { id: "Auteur", type: "Text", label: "Ouvert par", auto: true }
   ]},
   { id: "Reglages", cols: [
     { id: "Cle", type: "Text", label: "Réglage" },

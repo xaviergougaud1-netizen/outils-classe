@@ -78,6 +78,8 @@ function lecture(row,defs){
   const L=defs.map(d=>[d.label,valeurLecture(row,d)]).filter(x=>x[1]);
   return L.length?`<dl class="lecture">${L.map(([l,v])=>`<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join("")}</dl>`:`<p class="aide" style="margin:4px 0">Rien de rempli : touche « Modifier ».</p>`;
 }
+/* Auteur : donné par Grist à la création (nom du compte), en lecture seule ; seul le propriétaire du document peut le corriger. */
+const champAuteur=(table,r,label="Noté par",col="Auteur")=>PROPRIO===true?champ(table,r,{c:col,kind:"text",label:label+" (corrigeable par le directeur seulement)"}):(r[col]?`<p class="aide" style="margin:6px 0 0">${esc(label)} ${esc(r[col])}</p>`:"");
 const SUP=(table,id,txt)=>!peutSupprimer()?"":`<button type="button" class="btn petit danger" data-sup="${table}:${id}">${txt||"Supprimer"}</button>`;
 
 /* ---------- Définitions des champs ---------- */

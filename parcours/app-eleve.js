@@ -25,10 +25,24 @@ function preconisations(id){
   for(const s of deEleve("Suivis",id))if(s.Etat==="Préconisé")o.push(`Suivi ${nomSuivi(s)||"à préciser"} préconisé le ${fr(s.Date_preconisation)}`);
   return o;
 }
+/* Jour et heure d'un suivi en cours : un ou plusieurs créneaux (ex. mardi 16 h 30–17 h 15, jeudi 8 h). */
+const JOURS_SUIVI=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+const heureFr=h=>{const m=minutes(h);return m==null?"":Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padStart(2,"0"):"")};
+const creneauxSuivi=s=>(T.SuiviCreneaux||[]).filter(c=>c.Suivi===s.id).sort((a,b)=>JOURS_SUIVI.indexOf(a.Jour)-JOURS_SUIVI.indexOf(b.Jour)||(minutes(a.Debut)||0)-(minutes(b.Debut)||0));
+const texteCreneau=c=>[c.Jour,c.Debut?(c.Fin?`${heureFr(c.Debut)}–${heureFr(c.Fin)}`:heureFr(c.Debut)):""].filter(Boolean).join(" ");
+const creneauxTexte=s=>creneauxSuivi(s).map(texteCreneau).filter(Boolean).join(", ");
+function blocCreneauxSuivi(s){
+  const L=creneauxSuivi(s);
+  return `<div class="ch large" style="margin-top:8px"><span class="lab">Jour et heure</span>${L.map(c=>`<div class="cren-suivi">
+    <select data-t="SuiviCreneaux" data-id="${c.id}" data-c="Jour" data-k="choice" aria-label="Jour"><option value="">Jour…</option>${[...new Set([...JOURS_SUIVI,c.Jour].filter(Boolean))].map(j=>`<option ${j===c.Jour?"selected":""}>${esc(j)}</option>`).join("")}</select>
+    <input type="time" data-t="SuiviCreneaux" data-id="${c.id}" data-c="Debut" data-k="text" value="${esc(c.Debut||"")}" aria-label="Début"> <span class="aide">à</span> <input type="time" data-t="SuiviCreneaux" data-id="${c.id}" data-c="Fin" data-k="text" value="${esc(c.Fin||"")}" aria-label="Fin">
+    ${peutSupprimer()?`<button type="button" class="lien-sup noprint" data-sc-sup="${c.id}" title="Retirer ce créneau">✕</button>`:""}</div>`).join("")}
+   <button type="button" class="btn petit noprint" data-sc-plus="${s.id}">+ ${L.length?"Un autre créneau":"Ajouter le jour et l'heure"}</button></div>`;
+}
 function ligneSuivi(s){
   const bil=s.Bilan_date?`<br><span class="aide">Bilan du ${fr(s.Bilan_date)}${liste(s.Troubles).length?" : "+esc(liste(s.Troubles).join(", ")):""}</span>`:"",fic=(liste(s.CR).length?" 📎":"")+(s.Lien?" 🔗":"");
   const pr=par("Professionnels",s.Professionnel);
-  return `<p style="margin:0 0 8px"><b>${esc(nomSuivi(s)||"Suivi à préciser")}</b>${fic} · ${esc(s.Etat||"")}${s.Etat==="Préconisé"?` le ${fr(s.Date_preconisation)}`:s.Debut?` depuis le ${fr(s.Debut)}`:""}${s.Frequence?` · ${esc(s.Frequence)}`:""}${s.Fin&&(s.Etat==="Terminé"||s.Etat==="Arrêté")?` · ${s.Etat.toLowerCase()} le ${fr(s.Fin)}`:""}${pr?`<br>${contact(pr)}`:""}${s.Note?`<br><span class="aide">${esc(s.Note)}</span>`:""}${bil}</p>`;
+  return `<p style="margin:0 0 8px"><b>${esc(nomSuivi(s)||"Suivi à préciser")}</b>${fic} · ${esc(s.Etat||"")}${s.Etat==="Préconisé"?` le ${fr(s.Date_preconisation)}`:s.Debut?` depuis le ${fr(s.Debut)}`:""}${s.Frequence?` · ${esc(s.Frequence)}`:""}${creneauxTexte(s)?` · ${esc(creneauxTexte(s))}`:""}${s.Fin&&(s.Etat==="Terminé"||s.Etat==="Arrêté")?` · ${s.Etat.toLowerCase()} le ${fr(s.Fin)}`:""}${pr?`<br>${contact(pr)}`:""}${s.Note?`<br><span class="aide">${esc(s.Note)}</span>`:""}${bil}</p>`;
 }
 /* Dernier entretien avec l'élève (conflit, confidence…) : date, type, suites. Les notes restent dans l'onglet Entretiens et ne s'impriment pas avec la fiche. */
 function carteDernierEntretien(e){
@@ -65,7 +79,7 @@ function recapEleve(e,dansFiche){
 /* Commentaires rapides : une zone de saisie datée (aujourd'hui par défaut), en tête du Résumé. */
 function blocNotesRapides(e){
   const tri=(a,b)=>(b.Date||0)-(a.Date||0)||b.id-a.id,N=deEleve("Notes",e.id),imp=N.filter(n=>n.Important).sort(tri),L=N.filter(n=>!n.Important).sort(tri),vus=L.slice(0,5),reste=L.slice(5);
-  const ligne=n=>OUT.mem["n"+n.id]?`<div class="note-rapide">${champs("Notes",n,[{c:"Date",kind:"date",label:"Date"},{c:"Texte",kind:"area",rows:2,label:"Commentaire"},{c:"Important",kind:"bool",label:"⚠ Important : toujours en premier"}])}<div class="actions"><button class="btn petit" data-note-fermer="${n.id}">Terminé</button>${SUP("Notes",n.id)}</div></div>`
+  const ligne=n=>OUT.mem["n"+n.id]?`<div class="note-rapide">${champs("Notes",n,[{c:"Date",kind:"date",label:"Date"},{c:"Texte",kind:"area",rows:2,label:"Commentaire"},{c:"Important",kind:"bool",label:"⚠ Important : toujours en premier"}])}${champAuteur("Notes",n)}<div class="actions"><button class="btn petit" data-note-fermer="${n.id}">Terminé</button>${SUP("Notes",n.id)}</div></div>`
     :`<div class="note-rapide${n.Important?" important":""}">${n.Important?"⚠ ":""}<button type="button" class="lien-cren" data-note-ouvrir="${n.id}" title="Modifier">${fr(n.Date)}</button>${n.Auteur?` <span class="aide">${esc(n.Auteur)}</span>`:""}<br>${esc(n.Texte||"").replace(/\n/g,"<br>")}</div>`;
   return `<div class="carte"><h3>Commentaires</h3>
    <div class="noprint saisie-note"><textarea id="note-txt" rows="2" placeholder="Note rapidement un commentaire… (Ctrl+Entrée pour enregistrer)"></textarea>
@@ -159,10 +173,10 @@ function carteSuivi(s){
   const k="s"+s.id,ed=enEdition(k)||!s.Type;
   const nom=pr?`<button type="button" class="lien-cren" data-pro-fiche="${s.id}|${pr.id}" title="Voir sa fiche">${esc(pr.Nom)}</button>`:esc(s.Nom_libre||"");
   const tete=`<div class="entete-eleve" data-ancre="s${s.id}"><span><b>${esc(s.Type||"Suivi à préciser")}</b>${nom?` · ${nom}`:""}</span>${ed&&!s.Type?"":btnEdition(k)}</div>${pr?contact(pr):""}${S.proFiche===s.id+"|"+(pr&&pr.id)?ficheSpecialiste(pr):""}`;
-  if(ed)return `<div class="carte">${tete}${champs("Suivis",s,defs.slice(0,1))}${choixNomPro(s)}${champs("Suivis",s,defs.slice(1))}${reunionsDuSuivi(s)}${blocBilan(s)}${blocFichiers(s)}${modelesRappel(s)}<div class="noprint">${SUP("Suivis",s.id)}</div></div>`;
+  if(ed)return `<div class="carte">${tete}${champs("Suivis",s,defs.slice(0,1))}${choixNomPro(s)}${champs("Suivis",s,defs.slice(1))}${etat==="En cours"||creneauxSuivi(s).length?blocCreneauxSuivi(s):""}${reunionsDuSuivi(s)}${blocBilan(s)}${blocFichiers(s)}${modelesRappel(s)}<div class="noprint">${SUP("Suivis",s.id)}</div></div>`;
   const coches=liste(s.Troubles),pj=puces("Suivis",s,"CR"),ok=/^https?:\/\//i.test(String(s.Lien||"").trim());
-  return `<div class="carte">${tete}${lecture(s,defs.slice(1))}
-   ${s.Bilan_date?`<dl class="lecture"><div><dt>Bilan</dt><dd>${fr(s.Bilan_date)}${coches.length?"<br>"+coches.map(t=>`<span class="pastille ${statutTrouble(s,t)==="plausible"?"orange":""}">${esc(t)} · ${statutTrouble(s,t)}</span>`).join(" "):""}</dd></div></dl>`:`<div class="noprint" style="margin-top:6px"><button type="button" class="btn petit plein" data-bilan="${s.id}">✓ Bilan effectué</button></div>`}
+  return `<div class="carte">${tete}${lecture(s,defs.slice(1))}${creneauxTexte(s)?`<dl class="lecture"><div><dt>Jour et heure</dt><dd>${esc(creneauxTexte(s)).replace(/, /g,"<br>")}</dd></div></dl>`:""}
+   ${s.Bilan_date?`<dl class="lecture"><div><dt>Bilan</dt><dd>${fr(s.Bilan_date)}${s.Bilan_par?` <span class="aide">· saisi par ${esc(s.Bilan_par)}</span>`:""}${coches.length?"<br>"+coches.map(t=>`<span class="pastille ${statutTrouble(s,t)==="plausible"?"orange":""}">${esc(t)} · ${statutTrouble(s,t)}</span>`).join(" "):""}</dd></div></dl>`:`<div class="noprint" style="margin-top:6px"><button type="button" class="btn petit plein" data-bilan="${s.id}">✓ Bilan effectué</button></div>`}
    ${pj||ok?`<div class="pj" style="margin-top:6px">${pj}${ok?`<a class="btn petit" href="${esc(s.Lien.trim())}" target="_blank" rel="noopener">🔗 Ouvrir le lien</a>`:""}</div>`:""}
    ${reunionsDuSuivi(s)}${modelesRappel(s)}</div>`;
 }
@@ -175,7 +189,7 @@ function blocBilan(s){
   if(!s.Bilan_date)return `<div class="noprint" style="margin-top:8px"><button type="button" class="btn petit plein" data-bilan="${s.id}">✓ Bilan effectué</button></div>`;
   const L=troublesListe(),autres=liste(s.Troubles).filter(t=>!L.includes(t));
   return `<div class="sous-bloc" style="margin-top:10px;padding-top:8px;border-top:1px solid #e3e3e3"><h4 style="margin:0 0 6px">Bilan</h4>
-   ${champ("Suivis",s,{c:"Bilan_date",kind:"date",label:"Bilan effectué le"})}
+   ${champ("Suivis",s,{c:"Bilan_date",kind:"date",label:"Bilan effectué le"})}${champAuteur("Suivis",s,"Bilan saisi par","Bilan_par")}
    ${(()=>{const coches=liste(s.Troubles);if(!coches.length&&OUT.mem["tr"+s.id]!==false)OUT.mem["tr"+s.id]=true;const ouvert=!coches.length||OUT.mem["tr"+s.id];
      if(!ouvert)return `<div class="ch large">${lignesStatut(s,coches)}<div class="chips"> <button type="button" class="btn petit noprint" data-tr-ouvrir="${s.id}">Modifier les troubles</button></div></div>`;
      return lignesStatut(s,coches)+champ("Suivis",s,{c:"Troubles",kind:"chips",label:coches.length?"Cocher ou décocher un trouble":"Troubles identifiés",get choices(){return [...L,...autres]}})+`<div class="noprint" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input data-trouble-txt="${s.id}" placeholder="Autre trouble…" style="flex:1;min-width:180px"><button type="button" class="btn petit" data-trouble-add="${s.id}" title="Ajoute ce trouble à la liste de l'école et le coche ici">+ Ajouter à la liste</button>${coches.length?`<button type="button" class="btn petit plein" data-tr-fermer="${s.id}">Terminé</button>`:""}</div>`})()}</div>`;
@@ -207,7 +221,7 @@ function blocPresents(r,autre){
 function champsRencontre(r){
   const vis=reunionChamps(),autre=!!(r.Presents||OUT.mem["pa"+r.id]);
   const opt=CHAMPS_REUNION.filter(([c])=>vis.includes(c)||String(r[c]||"").trim()).map(([c,l])=>({c,kind:"area",label:l,rows:c==="Dit"?5:3}));
-  return champs("Rencontres",r,[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.type_rencontre},{c:"Auteur",kind:"text",label:"Auteur"}])
+  return champs("Rencontres",r,[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.type_rencontre}])+champAuteur("Rencontres",r)
    +blocPresents(r,autre)
    +blocPreconisations(r)
    +champs("Rencontres",r,[...opt,{c:"Resume",kind:"area",label:"Résumé",rows:5}]);
@@ -256,7 +270,7 @@ function zoneDepot(t,r,c,photo){
    <button type="button" class="lien-aide noprint" ${t==="Suivis"?`data-pj-suivi="${r.id}"`:`data-act="aide-pj" data-id="${r.id}"`}>Ça ne marche pas ? Joindre par Grist</button>`;
 }
 function aidePJ(r,table="Rencontres",col="Compte rendu joint"){return `<div class="aidepj noprint"><p><b>Pour joindre un fichier (3 gestes) :</b></p><ol><li>Dans le menu de gauche de Grist, ouvre <b>Données source</b>, puis la table <b>${table}</b>.</li><li>Trouve la ligne du <b>${fr(r.Date)}</b> (${esc(nomEleve(par("Eleves",r.Eleve)))}) et dépose ton fichier dans la colonne <b>${col}</b>.</li><li>Reviens ici et touche <b>Actualiser</b>.</li></ol><button class="btn petit plein" data-act="actualiser">Actualiser</button></div>`}
-const F_ENT=[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.types_entretien},{c:"Auteur",kind:"text",label:"Auteur"}];
+const F_ENT=[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.types_entretien}];
 const NOMS_P=["P1","P2","P3","P4","P5"];
 function blocCompteurs(c){
   const types=Object.entries(c.parType).map(([t,n])=>`<span class="pastille">${esc(t)} <b>${n}</b></span>`).join(" ");
@@ -294,7 +308,7 @@ function lectureEntretien(r,e){
 }
 function carteEntretien(r,e){
   const noms=nomsParticipants(r),p=periodeDe(r.Date),ouvert=!!OUT.mem["e"+r.id],suites=liste(r.Suites_cases);
-  return `<details class="carte" data-mem="e${r.id}" ${ouvert?"open":""}><summary>${fr(r.Date)} · ${esc(r.Type||"Entretien")}${r.Role?` · ${esc(r.Role.toLowerCase())}`:""}${p?` · P${p}`:""}${noms.length?` · avec ${esc(noms.join(", "))}`:""}${suites.length?` · ${esc(suites.join(", ").toLowerCase())}`:""}${liste(r.Fiche).length?" · 📎":""} <span class="aide">${esc(r.Auteur||"")}</span></summary>${enEdition("e"+r.id)?`<div class="actions noprint" style="justify-content:flex-end">${btnEdition("e"+r.id)}</div>${champs("Entretiens",r,F_ENT)}
+  return `<details class="carte" data-mem="e${r.id}" ${ouvert?"open":""}><summary>${fr(r.Date)} · ${esc(r.Type||"Entretien")}${r.Role?` · ${esc(r.Role.toLowerCase())}`:""}${p?` · P${p}`:""}${noms.length?` · avec ${esc(noms.join(", "))}`:""}${suites.length?` · ${esc(suites.join(", ").toLowerCase())}`:""}${liste(r.Fiche).length?" · 📎":""} <span class="aide">${esc(r.Auteur||"")}</span></summary>${enEdition("e"+r.id)?`<div class="actions noprint" style="justify-content:flex-end">${btnEdition("e"+r.id)}</div>${champs("Entretiens",r,F_ENT)}${champAuteur("Entretiens",r)}
    ${champ("Entretiens",r,{c:"Role",kind:"seg",label:`Rôle de ${e.Prenom||"l'élève"} dans la situation`,get choices(){return rolesConflit()}})}
    ${blocParticipants(r)}
    ${champ("Entretiens",r,{c:"Note",kind:"area",rows:5,label:"Ce qui a été dit (reste factuel et bref)"})}
@@ -322,7 +336,7 @@ function ongletMdph(e){
   return `<div class="carte noprint"><button class="btn plein" data-act="ajout-mdph">+ Notification MDPH</button> <button class="btn" data-act="ajout-pai">+ PAI</button></div>`
    +(()=>{const C=(T.Creneaux||[]).filter(c=>c.Eleve===e.id);if(!C.length)return "";const J=joursEcole(),tot=C.reduce((x,c)=>x+heuresSem(c),0);
       return `<div class="carte"><h3>Accompagnement AESH prévu <span class="aide">${+tot.toFixed(2)} h par semaine</span></h3>${J.map(j=>{const L=C.filter(c=>c.Jour===j).sort((x,y)=>MOMENTS.findIndex(m=>m[0]===momentDe(x))-MOMENTS.findIndex(m=>m[0]===momentDe(y)));return L.length?`<p style="margin:0 0 4px"><b>${esc(j)}</b> : ${L.map(c=>`${esc((MOMENTS.find(m=>m[0]===momentDe(c))||["",""])[1].toLowerCase())}${c.Semaine?" (semaine "+esc(c.Semaine)+")":""}${precisionCren(c)?" ("+esc(precisionCren(c))+")":""} avec ${esc(nomAesh(par("AESH",c.AESH))||"?")}`).join(" · ")}</p>`:""}).join("")}<p class="aide noprint" style="margin:4px 0 0"><a href="#aesh" data-nav="aesh">Modifier dans la page AESH</a></p></div>`})()
-   +M.map(m=>`<div class="carte"><h3>Notification MDPH ${badgeMdph(m,t)}</h3>${!m.Enseignant_referent&&nomReferent()?`<p class="aide noprint" style="margin:0 0 6px">Enseignant référent vide. <button type="button" class="btn petit" data-ref-defaut="${m.id}">Mettre ${esc(nomReferent())}</button></p>`:""}${btnEdition("m"+m.id)}${enEdition("m"+m.id)?champs("MDPH",m,m.Nom_AESH?[...F_MDPH,{c:"Nom_AESH",kind:"text",label:"Nom de l'AESH (ancienne saisie)"}]:F_MDPH):lecture(m,m.Nom_AESH&&!m.AESH?[...F_MDPH,{c:"Nom_AESH",kind:"text",label:"AESH"}]:F_MDPH)}<p class="aide noprint" style="margin:6px 0 0">${(T.AESH||[]).length?"":"Aucune AESH dans la liste. "}<a href="#aesh" data-nav="aesh">${(T.AESH||[]).length?"Voir les AESH de l'école":"Ajouter les AESH de l'école"}</a></p>${rappelsLies("MDPH",m)}${enEdition("m"+m.id)?`<div class="noprint">${SUP("MDPH",m.id)}</div>`:""}</div>`).join("")
-   +P.map(p=>`<div class="carte"><h3>PAI ${btnEdition("p"+p.id)}</h3>${enEdition("p"+p.id)?champs("PAI",p,F_PAI):lecture(p,F_PAI)}${p.Renouvellement?"":`<p class="aide" style="margin:6px 0 0">Sans date saisie : à renouveler à la rentrée suivante, le <b>${fr(renouvPai(p))}</b>.</p>`}${enEdition("p"+p.id)?`<div class="noprint actions">${SUP("PAI",p.id)}</div>`:""}</div>`).join("")
+   +M.map(m=>`<div class="carte"><h3>Notification MDPH ${badgeMdph(m,t)}</h3>${!m.Enseignant_referent&&nomReferent()?`<p class="aide noprint" style="margin:0 0 6px">Enseignant référent vide. <button type="button" class="btn petit" data-ref-defaut="${m.id}">Mettre ${esc(nomReferent())}</button></p>`:""}${btnEdition("m"+m.id)}${enEdition("m"+m.id)?champs("MDPH",m,m.Nom_AESH?[...F_MDPH,{c:"Nom_AESH",kind:"text",label:"Nom de l'AESH (ancienne saisie)"}]:F_MDPH):lecture(m,m.Nom_AESH&&!m.AESH?[...F_MDPH,{c:"Nom_AESH",kind:"text",label:"AESH"}]:F_MDPH)}${champAuteur("MDPH",m,"Ouvert par")}<p class="aide noprint" style="margin:6px 0 0">${(T.AESH||[]).length?"":"Aucune AESH dans la liste. "}<a href="#aesh" data-nav="aesh">${(T.AESH||[]).length?"Voir les AESH de l'école":"Ajouter les AESH de l'école"}</a></p>${rappelsLies("MDPH",m)}${enEdition("m"+m.id)?`<div class="noprint">${SUP("MDPH",m.id)}</div>`:""}</div>`).join("")
+   +P.map(p=>`<div class="carte"><h3>PAI ${btnEdition("p"+p.id)}</h3>${enEdition("p"+p.id)?champs("PAI",p,F_PAI):lecture(p,F_PAI)}${champAuteur("PAI",p,"Ouvert par")}${p.Renouvellement?"":`<p class="aide" style="margin:6px 0 0">Sans date saisie : à renouveler à la rentrée suivante, le <b>${fr(renouvPai(p))}</b>.</p>`}${enEdition("p"+p.id)?`<div class="noprint actions">${SUP("PAI",p.id)}</div>`:""}</div>`).join("")
    +(M.length||P.length?"":`<div class="carte"><p class="aide">Rien de noté.</p></div>`);
 }

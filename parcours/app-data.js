@@ -86,7 +86,15 @@ const isoJour=d=>(d||new Date()).toISOString().slice(0,10);
 const nomReferent=()=>String(reglage("enseignant_referent","")).trim();
 const proReferent=()=>{const n=norm(nomReferent());return n?(T.Professionnels||[]).find(p=>norm(p.Nom||"")===n||norm(`${p.Prenom||""} ${p.Nom||""}`)===n):null};
 async function referentEcole(){if(!nomReferent())return 0;const p=proReferent();return p?p.id:await ajouter("Professionnels",{Type:"Enseignant référent",Nom:nomReferent()},"enseignant référent")}
-const presentsListe=()=>listeReg("presents_reunion",LISTES.presents_reunion);
+/* Présents proposés : la base (enseignant, parents) ; en équipe éducative et en ESS, les professionnels ; AESH en ESS ; ATSEM pour un élève de maternelle. */
+const estMaternelle=e=>/\b(T?PS|MS|GS)\b|maternelle/i.test(`${e&&e.Classe||""} ${e&&e.Niveau||""}`);
+function presentsListe(r){
+  const L=[...listeReg("presents_reunion",LISTES.presents_reunion)],t=r&&r.Type||"",e=r&&par("Eleves",r.Eleve);
+  if(t==="ESS"||/éducative/i.test(t))L.push(...listeReg("presents_ee_ess",["Orthophoniste","Psychomotricienne","Ergothérapeute"]));
+  if(t==="ESS")L.push("AESH");
+  if(estMaternelle(e))L.push("ATSEM");
+  return [...new Set(L)];
+}
 /* Réunions : champs facultatifs affichés (réglage commun) ; un champ déjà rempli reste toujours visible. */
 const CHAMPS_REUNION=[["Important","À retenir : information importante"],["Dit","Ce qui a été dit"]];
 const preconisationsListe=()=>listeReg("preconisations_reunion",LISTES.preconisations_reunion);

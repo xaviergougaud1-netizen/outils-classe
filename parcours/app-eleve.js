@@ -145,7 +145,7 @@ function champsRencontre(r){
   const vis=reunionChamps(),autre=!!(r.Presents||OUT.mem["pa"+r.id]);
   const opt=CHAMPS_REUNION.filter(([c])=>vis.includes(c)||String(r[c]||"").trim()).map(([c,l])=>({c,kind:"area",label:l,rows:c==="Dit"?5:3}));
   return champs("Rencontres",r,[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.type_rencontre},{c:"Auteur",kind:"text",label:"Auteur"}])
-   +`<div class="ch large" style="margin-top:8px"><span class="lab">Présents</span><div class="chips">${presentsListe().map(p=>`<button type="button" class="chip" data-presence="${r.id}|${esc(p)}" aria-pressed="${liste(r.Presents_cases).includes(p)}">${esc(p)}</button>`).join("")}<button type="button" class="chip" data-presence-autre="${r.id}" aria-pressed="${autre}">Autre</button></div>
+   +`<div class="ch large" style="margin-top:8px"><span class="lab">Présents</span><div class="chips">${[...presentsListe(r),...liste(r.Presents_cases).filter(x=>!presentsListe(r).includes(x))].map(p=>`<button type="button" class="chip" data-presence="${r.id}|${esc(p)}" aria-pressed="${liste(r.Presents_cases).includes(p)}">${esc(p)}</button>`).join("")}<button type="button" class="chip" data-presence-autre="${r.id}" aria-pressed="${autre}">Autre</button></div>
      ${autre?champ("Rencontres",r,{c:"Presents",kind:"text",label:"Autres présents (psychologue, enseignant référent…)"}):""}</div>`
    +blocPreconisations(r)
    +champs("Rencontres",r,[...opt,{c:"Resume",kind:"area",label:"Résumé",rows:5}]);

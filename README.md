@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.25.0 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.26.0 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -64,6 +64,7 @@ Licence : CC BY-NC-SA 4.0.
 - 2026-12-05 · Parcours élève 0.12.2 : bouton « 🏠 Accueil » toujours présent dans la barre du haut (Alt+H).
 - 2026-12-05 · Parcours élève 0.12.3 : classes repliées par défaut sur l'accueil (état gardé pendant la session).
 - 2026-12-05 · Parcours élève 0.13.0 : PAI (motifs à cocher dont Asthme, bouton « à renouveler à la rentrée prochaine », alerte de la rentrée du 1er juillet à la mi-septembre, ligne dans le calendrier).
+- 2026-12-05 · Parcours élève 0.26.0 : présents d’une réunion selon le type : en équipe éducative et ESS, orthophoniste, psychomotricienne, ergothérapeute (réglable) ; AESH en ESS ; ATSEM pour un élève de maternelle.
 - 2026-12-05 · Parcours élève 0.25.0 : enseignant référent de l’école dans les Réglages (Patrick Durand), prérempli dans chaque nouvelle notification MDPH et mis en un toucher sur les anciennes ; ajouté à l’annuaire s’il n’y est pas.
 - 2026-12-05 · Parcours élève 0.24.0 : réunions : « Décisions et préconisations » en cases à cocher (dossier MDPH conseillé ou en cours, orthophoniste, ergothérapeute, psychomotricité, PCO, médecin de PMI, médecin scolaire, PAP ; liste réglable) + précisions ; chaque case cochée propose un rappel (1 mois, période prochaine, autre date ou aucun) ; ortho, ergo, psychomotricité créent aussi le suivi extérieur « préconisé ». Commentaires : case « ⚠ Important » qui les garde en premier.
 - 2026-12-05 · Parcours élève 0.23.0 : réunions (RDV parents, équipe éducative, ESS) allégées : présents à cocher (enseignant, père, mère, autre avec saisie), seul le résumé à saisir, simple « + À faire » ; « À retenir », « Ce qui a été dit », « Décisions » et les modèles d’À faire se remettent dans Réglages › Fiche des réunions (un champ déjà rempli reste visible).

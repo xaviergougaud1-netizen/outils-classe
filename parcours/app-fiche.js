@@ -123,3 +123,24 @@ document.addEventListener("click",ev=>{
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-ln-ouvrir]");if(!b)return;OUT.mem["ln"+b.dataset.lnOuvrir]=true;rendre();const i=document.querySelector(`[data-t=Suivis][data-id="${b.dataset.lnOuvrir}"][data-c=Lien]`);if(i)i.focus()});
 /* Menu ⋯ de la fiche : se ferme quand on touche ailleurs. */
 document.addEventListener("click",ev=>{for(const m of document.querySelectorAll(".menu-plus[open]"))if(!m.contains(ev.target))m.open=false});
+
+/* Commentaires rapides du Résumé. */
+async function ajouterNote(eid){
+  const t=document.getElementById("note-txt"),d=document.getElementById("note-date"),txt=(t&&t.value||"").trim();
+  if(!txt){if(t)t.focus();return toast("Écris d'abord le commentaire")}
+  const jour=d&&d.value?Math.floor(Date.parse(d.value+"T00:00:00Z")/1000):aujourdhuiSec();
+  await ajouter("Notes",{Eleve:+eid,Date:jour,Texte:txt,Auteur:lsGet("parcours-auteur","")},"commentaire");
+  toast("✓ Commentaire enregistré");rendre();const n=document.getElementById("note-txt");if(n)n.focus();
+}
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-note-ajout],[data-note-ouvrir],[data-note-fermer]");if(!b)return;
+  try{
+    if(b.dataset.noteAjout)return await ajouterNote(b.dataset.noteAjout);
+    if(b.dataset.noteOuvrir){OUT.mem["n"+b.dataset.noteOuvrir]=true;return rendre()}
+    if(b.dataset.noteFermer){OUT.mem["n"+b.dataset.noteFermer]=false;return rendre()}
+  }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
+});
+document.addEventListener("keydown",ev=>{
+  if(ev.target.id!=="note-txt"||ev.key!=="Enter"||!(ev.ctrlKey||ev.metaKey))return;
+  ev.preventDefault();const b=document.querySelector("[data-note-ajout]");if(b)ajouterNote(b.dataset.noteAjout).catch(e=>toast("⚠ "+(e&&e.message||e)));
+});

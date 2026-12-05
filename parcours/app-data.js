@@ -1,7 +1,7 @@
 /* Parcours élève : couche données (lecture / écriture Grist), dates, annulation, installation.
    Aucune donnée n'est conservée ici : tout vient du document Grist. */
 let G=null;                       // API Grist
-const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","Participants","Rappels","AESH","Creneaux","MDPH","PAI","Reglages"];
+const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","Participants","Notes","Rappels","AESH","Creneaux","MDPH","PAI","Reglages"];
 const T={};                       // T.Eleves = [{id, Nom, ...}]
 let ATT={};                       // pièces jointes : id -> nom de fichier
 const $=id=>document.getElementById(id);
@@ -81,6 +81,7 @@ function momentDe(c){if(c.Moment)return c.Moment;const d=minutes(c.Debut);if(d==
 const heuresSem=c=>dureeH(c)*(c.Semaine==="A"||c.Semaine==="B"?0.5:1);
 const voitSemaine=(c,sem)=>!sem||!c.Semaine||c.Semaine===sem;
 const dureeH=c=>{const a=minutes(c.Debut),b=minutes(c.Fin);if(a!=null&&b!=null&&b>a)return (b-a)/60;const [x,y]=horairesMoments()[momentDe(c)]||[];return x!=null&&y>x?(y-x)/60:0};
+const isoJour=d=>(d||new Date()).toISOString().slice(0,10);
 const troublesListe=()=>listeReg("troubles",LISTES.troubles);
 const nomAesh=a=>a?[a.Prenom,a.Nom].filter(Boolean).join(" ")||"AESH sans nom":"";
 /* Supprimer une AESH : ses élèves restent, le lien vers elle est retiré (annulable). */

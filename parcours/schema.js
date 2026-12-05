@@ -134,6 +134,12 @@ const SCHEMA = [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève concerné", visible: "Nom" },
     { id: "Role", type: "Choice", label: "Rôle", choices: "roles_conflit" }
   ]},
+  { id: "Notes", cols: [
+    { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
+    { id: "Date", type: "Date", label: "Date" },
+    { id: "Texte", type: "Text", label: "Commentaire" },
+    { id: "Auteur", type: "Text", label: "Noté par" }
+  ]},
   { id: "Rappels", cols: [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève (facultatif)", visible: "Nom" },
     { id: "Texte", type: "Text", label: "À faire" },

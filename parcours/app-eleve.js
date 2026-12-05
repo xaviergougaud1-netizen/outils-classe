@@ -42,9 +42,19 @@ function carteDernierEntretien(e){
    <details class="sous" data-mem="cpt${e.id}" ${OUT.mem["cpt"+e.id]?"open":""}><summary>${c.total} entretien${c.total>1?"s":""} cette année${c.conflits?` dont ${c.conflits} de conflit`:""} : compteurs</summary>${blocCompteurs(c)}</details>
    <p class="noprint" style="margin:6px 0 0"><a href="#" data-onglet="entretiens">Voir les entretiens</a></p></div>`;
 }
+/* Commentaires rapides : une zone de saisie datée (aujourd'hui par défaut), en tête du Résumé. */
+function blocNotesRapides(e){
+  const L=deEleve("Notes",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0)||b.id-a.id),vus=L.slice(0,5),reste=L.slice(5);
+  const ligne=n=>OUT.mem["n"+n.id]?`<div class="note-rapide">${champs("Notes",n,[{c:"Date",kind:"date",label:"Date"},{c:"Texte",kind:"area",rows:2,label:"Commentaire"}])}<div class="actions"><button class="btn petit" data-note-fermer="${n.id}">Terminé</button>${SUP("Notes",n.id)}</div></div>`
+    :`<div class="note-rapide"><button type="button" class="lien-cren" data-note-ouvrir="${n.id}" title="Modifier">${fr(n.Date)}</button>${n.Auteur?` <span class="aide">${esc(n.Auteur)}</span>`:""}<br>${esc(n.Texte||"").replace(/\n/g,"<br>")}</div>`;
+  return `<div class="carte"><h3>Commentaires</h3>
+   <div class="noprint saisie-note"><textarea id="note-txt" rows="2" placeholder="Note rapidement un commentaire… (Ctrl+Entrée pour enregistrer)"></textarea>
+    <div class="actions"><label class="ch" style="margin:0">Date <input type="date" id="note-date" value="${isoJour(aujourdhui())}"></label><button class="btn plein" data-note-ajout="${e.id}">Enregistrer</button></div></div>
+   ${vus.map(ligne).join("")}${reste.length?`<details class="sous"><summary>${reste.length} commentaire${reste.length>1?"s":""} plus ancien${reste.length>1?"s":""}</summary>${reste.map(ligne).join("")}</details>`:""}</div>`;
+}
 function ongletResume(e){
   const an=anneeScolaire(),p=parcoursAnnee(e.id,an),t=aujourdhui();
-  let h=`<div class="carte"><h3>Dernière réunion ou RDV parents</h3>`;
+  let h=blocNotesRapides(e)+`<div class="carte"><h3>Dernière réunion ou RDV parents</h3>`;
   const r=deEleve("Rencontres",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
   if(r){
     h+=`<p><b>${fr(r.Date)}</b> · ${esc(r.Type||"Rencontre")}${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}${r.Presents?`<br><span class="aide">Présents : ${esc(r.Presents)}</span>`:""}</p>`

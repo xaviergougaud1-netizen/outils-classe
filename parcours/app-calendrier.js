@@ -9,7 +9,7 @@ function evenementsCal(){
     const id=el.id,ms=deEleve("MDPH",id).filter(m=>versDate(m.Fin)).sort((a,b)=>b.Fin-a.Fin);
     if(ms[0])ajoute("mdph",ms[0].Fin,id,"Fin de notification MDPH");
     const pai=deEleve("PAI",id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
-    if(pai&&pai.Renouvellement)ajoute("pai",pai.Renouvellement,id,"PAI à renouveler");
+    if(pai)ajoute("pai",renouvPai(pai),id,"PAI à renouveler");
     const p=parcoursAnnee(id,anneeScolaire());
     if(deEleve("MDPH",id).some(m=>mdphActif(m,t))||(p&&p.PPS)){
       const dern=deEleve("Rencontres",id).filter(r=>r.Type==="ESS").map(r=>versDate(r.Date)).filter(Boolean).sort((a,b)=>b-a)[0];
@@ -60,7 +60,4 @@ document.addEventListener("click",ev=>{
   if(b.dataset.calMode){S.calMode=b.dataset.calMode;return rendre()}
   const k=b.dataset.calK,a=S.calKinds||Object.keys(K_CAL);S.calKinds=a.includes(k)?a.filter(x=>x!==k):[...a,k];rendre();
 });
-document.addEventListener("click",async ev=>{
-  const b=ev.target.closest("[data-pai-rentree]");if(!b)return;
-  try{await modifier("PAI",+b.dataset.paiRentree,"Renouvellement",Math.floor(Date.UTC(anneeDebut()+1,8,1)/1000),"renouvellement du PAI");toast("✓ À renouveler le 1er septembre de la rentrée prochaine");rendre()}catch(e){toast("⚠ "+(e&&e.message||e))}
-});
+

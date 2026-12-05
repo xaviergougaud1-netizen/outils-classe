@@ -27,7 +27,7 @@ function corpsPassage(P){
   }
   if(R.has("sante")){
     const pais=deEleve("PAI",P.id).sort((a,b)=>(b.Date||0)-(a.Date||0)),m=deEleve("MDPH",P.id).filter(x=>mdphActif(x,aujourdhui()));
-    const L=[p.PAI||pais.length?`PAI${pais[0]&&pais[0].Renouvellement?` (à renouveler le ${fr(pais[0].Renouvellement)})`:""}`:"",p.PPS?"PPS":"",p.PPRE?"PPRE":"",p.PAP?"PAP":""].filter(Boolean);
+    const L=[p.PAI||pais.length?`PAI${pais[0]?` (à renouveler le ${fr(renouvPai(pais[0]))})`:""}`:"",p.PPS?"PPS":"",p.PPRE?"PPRE":"",p.PAP?"PAP":""].filter(Boolean);
     const M=m.map(x=>[(Array.isArray(x.Nature)?x.Nature.slice(1).join(", "):""),x.Quotite_AESH?x.Quotite_AESH+" h/sem"+(x.AESH&&par("AESH",x.AESH)?" avec "+nomAesh(par("AESH",x.AESH)):""):"",x.Fin?"jusqu'au "+fr(x.Fin):""].filter(Boolean).join(" · ")).filter(Boolean);
     B.push(`<h3>Dispositifs</h3>${L.length||M.length?`<p>${L.map(esc).join(" · ")}</p>${M.length?`<ul>${M.map(x=>`<li>MDPH : ${esc(x)}</li>`).join("")}</ul>`:""}`:`<p class="aide">Aucun dispositif noté.</p>`}`);
   }

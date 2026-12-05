@@ -78,7 +78,10 @@ const F_RADIE=[{c:"Depart",kind:"date",label:"Date de radiation"},{c:"Motif_depa
 const F_RENC=[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.type_rencontre},{c:"Auteur",kind:"text",label:"Auteur"},{c:"Presents",kind:"text",label:"Présents"},{c:"Important",kind:"area",label:"À retenir : information importante",rows:3},{c:"Dit",kind:"area",label:"Ce qui a été dit",rows:5},{c:"Decisions",kind:"area",label:"Décisions et préconisations",rows:3},{c:"Resume",kind:"area",label:"Résumé du bilan (quelques lignes)",rows:4}];
 const F_MDPH=[{c:"Nature",kind:"chips",label:"Nature de la notification",choices:LISTES.nature_mdph},{c:"Date_notification",kind:"date",label:"Notifiée le"},{c:"Debut",kind:"date",label:"Début"},{c:"Fin",kind:"date",label:"Jusqu'au"},{c:"Quotite_AESH",kind:"num",label:"Quotité AESH (h/semaine)"},{c:"AESH",kind:"ref",refTable:"AESH",label:"AESH (liste de l'école)"},{c:"Enseignant_referent",kind:"ref",refTable:"Professionnels",label:"Enseignant référent"},{c:"Note",kind:"area",label:"Note",rows:2}];
 const motifsPai=()=>{const l=String(reglage("motifs_pai","")||"").split(/[;\n]/).map(x=>x.trim()).filter(Boolean);return l.length?l:LISTES.motifs_pai};
-const F_PAI=[{c:"Date",kind:"date",label:"Date du PAI"},{c:"Renouvellement",kind:"date",label:"À renouveler le"},{c:"Motif",kind:"chips",label:"Motif du PAI",get choices(){return motifsPai()}},{c:"Note",kind:"area",label:"Note",rows:2}];
+/* Un PAI se renouvelle par défaut à la rentrée suivante (1er septembre de l'année scolaire qui suit sa date) ; une date saisie l'emporte. */
+function rentreeApres(sec){const d=versDate(sec)||aujourdhui(),an=+anneeScolaire(d).slice(0,4);return Math.floor(Date.UTC(an+1,8,1)/1000)}
+const renouvPai=p=>p?(p.Renouvellement||rentreeApres(p.Date)):null;
+const F_PAI=[{c:"Date",kind:"date",label:"Date du PAI"},{c:"Renouvellement",kind:"date",label:"À renouveler le (vide = rentrée suivante)"},{c:"Motif",kind:"chips",label:"Motif du PAI",get choices(){return motifsPai()}},{c:"Note",kind:"area",label:"Note",rows:2}];
 /* Du 1er juillet à la mi-septembre : les PAI à renouveler pour la rentrée sont signalés (dates réglables). */
 function fenetrePaiRentree(t){
   const md=(k,def)=>{const [m,d]=String(reglage(k,def)||def).split("-").map(Number);return Date.UTC(t.getUTCFullYear(),(m||1)-1,d||1)};
@@ -98,8 +101,7 @@ function alertes(){
       else if(f>=t&&f<=plusMois(t,mMdph)&&!ms.some(x=>x!==m&&(!versDate(x.Fin)||versDate(x.Fin)>f)))A.push({k:"mdph",n:1,e:id,txt:`Notification MDPH jusqu'au ${fr(m.Fin)} : penser au renouvellement`})}
     const pai=deEleve("PAI",id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
     const fen=fenetrePaiRentree(t),enJuillet=t.getTime()>=fen.debut&&t.getTime()<=fen.fin;
-    if(pai&&enJuillet&&!pai.Renouvellement)A.push({k:"pai",n:1,e:id,txt:"PAI : date de renouvellement à fixer pour la rentrée"});
-    else if(pai&&pai.Renouvellement){const r=versDate(pai.Renouvellement);if(r<t)A.push({k:"pai",n:0,e:id,txt:`PAI à renouveler (échu le ${fr(pai.Renouvellement)})`});else if(enJuillet&&r.getTime()<=fen.fin)A.push({k:"pai",n:1,e:id,txt:`PAI à renouveler pour la rentrée (avant le ${fr(pai.Renouvellement)})`});else if(r<=plusMois(t,mPai))A.push({k:"pai",n:1,e:id,txt:`PAI à renouveler avant le ${fr(pai.Renouvellement)}`})}
+    if(pai){const rv=renouvPai(pai),r=versDate(rv);if(r<t)A.push({k:"pai",n:0,e:id,txt:`PAI à renouveler (échu le ${fr(rv)})`});else if(enJuillet&&r.getTime()<=fen.fin)A.push({k:"pai",n:1,e:id,txt:`PAI à renouveler pour la rentrée (avant le ${fr(rv)})`});else if(r<=plusMois(t,mPai))A.push({k:"pai",n:1,e:id,txt:`PAI à renouveler avant le ${fr(rv)}`})}
     const p=parcoursAnnee(id,anneeScolaire());
     if(ms.some(m=>mdphActif(m,t))||(p&&p.PPS)){
       const dern=deEleve("Rencontres",id).filter(r=>r.Type==="ESS").map(r=>versDate(r.Date)).filter(Boolean).sort((a,b)=>b-a)[0];
@@ -127,7 +129,7 @@ function detailFiltre(id,f){
   if(f==="SUIVRE"){const e=par("Eleves",id),pr=prochainRappel(id);return [e.Motif_suivi,pr?`rappel : ${pr.Texte||""} (${libelleEcheance(pr)})`:""].filter(Boolean).join(" · ")}
   if(f==="MDPH")return deEleve("MDPH",id).filter(m=>mdphActif(m,t)).map(m=>`${liste(m.Nature).join(", ")||"Notification"}${m.Fin?` jusqu'au ${fr(m.Fin)}`:""}${m.Quotite_AESH?` · AESH ${m.Quotite_AESH} h/sem.`:""}`).join(" ; ");
   if(f==="TROUBLES")return [...new Set(deEleve("Suivis",id).flatMap(s=>liste(s.Troubles)))].join(", ");
-  if(f==="PAI"){const p=deEleve("PAI",id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];return p&&p.Renouvellement?`à renouveler le ${fr(p.Renouvellement)}`:""}
+  if(f==="PAI"){const p=deEleve("PAI",id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];return p?`à renouveler le ${fr(renouvPai(p))}`:""}
   return "";
 }
 const nomSuivi=s=>{const pr=par("Professionnels",s.Professionnel);return [s.Type,pr?pr.Nom:s.Nom_libre].filter(Boolean).join(" · ")};

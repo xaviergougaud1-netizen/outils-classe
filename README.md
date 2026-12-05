@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.27.0 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.28.0 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -64,6 +64,7 @@ Licence : CC BY-NC-SA 4.0.
 - 2026-12-05 · Parcours élève 0.12.2 : bouton « 🏠 Accueil » toujours présent dans la barre du haut (Alt+H).
 - 2026-12-05 · Parcours élève 0.12.3 : classes repliées par défaut sur l'accueil (état gardé pendant la session).
 - 2026-12-05 · Parcours élève 0.13.0 : PAI (motifs à cocher dont Asthme, bouton « à renouveler à la rentrée prochaine », alerte de la rentrée du 1er juillet à la mi-septembre, ligne dans le calendrier).
+- 2026-12-05 · Parcours élève 0.28.0 : depuis le Résumé, la dernière réunion et le dernier entretien s’ouvrent d’un clic ; un professionnel coché présent à une réunion crée son suivi extérieur (« En cours ») s’il n’existe pas, ou renseigne son nom s’il manquait ; chaque suivi affiche « Vu / Préconisé en ESS le … », cliquable.
 - 2026-12-05 · Parcours élève 0.27.0 : présents : derrière orthophoniste, psychomotricienne, ergothérapeute, AESH et ATSEM, choix de la personne (celle de l’élève d’abord, puis l’annuaire, la liste des AESH ou les ATSEM de l’école réglées) ou « sans préciser ».
 - 2026-12-05 · Parcours élève 0.26.0 : présents d’une réunion selon le type : en équipe éducative et ESS, orthophoniste, psychomotricienne, ergothérapeute (réglable) ; AESH en ESS ; ATSEM pour un élève de maternelle.
 - 2026-12-05 · Parcours élève 0.25.0 : enseignant référent de l’école dans les Réglages (Patrick Durand), prérempli dans chaque nouvelle notification MDPH et mis en un toucher sur les anciennes ; ajouté à l’annuaire s’il n’y est pas.

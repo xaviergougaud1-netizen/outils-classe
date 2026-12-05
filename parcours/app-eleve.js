@@ -36,7 +36,7 @@ function carteDernierEntretien(e){
   if(!r&&c.total)return `<div class="carte noprint"><h3>Entretiens avec l'élève</h3><p style="margin:0">Cité(e) dans ${c.cites.length} conflit${c.cites.length>1?"s":""} d'autres élèves cette année.</p>${blocCompteurs(c)}<p class="noprint" style="margin:6px 0 0"><a href="#" data-onglet="entretiens">Voir les entretiens</a></p></div>`;
   if(!r)return `<div class="carte noprint"><h3>Entretiens avec l'élève</h3><p class="aide">Aucun entretien avec l'élève noté. <a href="#" data-onglet="entretiens">En noter un</a></p></div>`;
   const noms=participantsDe(r),j=Math.max(0,Math.round((aujourdhui().getTime()/1000-r.Date)/86400)),suites=liste(r.Suites_cases);
-  return `<div class="carte noprint"><h3>Entretiens avec l'élève</h3><p style="margin:0">Dernier : <b>${fr(r.Date)}</b> <span class="aide">(${j===0?"aujourd'hui":j===1?"hier":"il y a "+j+" jours"})</span> · ${esc(r.Type||"Entretien")}${r.Role?` · ${esc(e.Prenom||"l'élève")} : <b>${esc(r.Role.toLowerCase())}</b>`:""}${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}</p>
+  return `<div class="carte noprint"><h3>Entretiens avec l'élève</h3><p style="margin:0">Dernier : <button type="button" class="lien-cren" data-voir="entretiens|${r.id}" title="Ouvrir cet entretien">${fr(r.Date)}</button> <span class="aide">(${j===0?"aujourd'hui":j===1?"hier":"il y a "+j+" jours"})</span> · ${esc(r.Type||"Entretien")}${r.Role?` · ${esc(e.Prenom||"l'élève")} : <b>${esc(r.Role.toLowerCase())}</b>`:""}${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}</p>
    ${noms.length?`<p style="margin:6px 0 0">Avec ${noms.map(p=>{const x=par("Eleves",p.eleve);return x?`<a href="#eleve/${x.id}" data-nav="eleve/${x.id}">${esc(nomEleve(x))}</a>${p.role?` (${esc(p.role.toLowerCase())})`:""}`:""}).filter(Boolean).join(", ")}</p>`:""}
    ${suites.length||r.Suites?`<p style="margin:6px 0 0"><b>Suites</b> ${suites.map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")}${r.Suites?`<br>${esc(r.Suites).replace(/\n/g,"<br>")}`:""}</p>`:""}
    <details class="sous" data-mem="cpt${e.id}" ${OUT.mem["cpt"+e.id]?"open":""}><summary>${c.total} entretien${c.total>1?"s":""} cette année${c.conflits?` dont ${c.conflits} de conflit`:""} : compteurs</summary>${blocCompteurs(c)}</details>
@@ -57,7 +57,7 @@ function ongletResume(e){
   let h=blocNotesRapides(e)+`<div class="carte"><h3>Dernière réunion ou RDV parents</h3>`;
   const r=deEleve("Rencontres",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
   if(r){
-    h+=`<p><b>${fr(r.Date)}</b> · ${esc(r.Type||"Rencontre")}${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}${(()=>{const pr=[...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", ");return pr})()?`<br><span class="aide">Présents : ${esc([...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", "))}</span>`:""}</p>`
+    h+=`<p><button type="button" class="lien-cren" data-voir="rencontres|${r.id}" title="Ouvrir cette réunion">${fr(r.Date)} · ${esc(r.Type||"Rencontre")}</button>${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}${(()=>{const pr=[...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", ");return pr})()?`<br><span class="aide">Présents : ${esc([...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", "))}</span>`:""}</p>`
      +(r.Important?`<div class="important"><b>À retenir</b><br>${esc(r.Important).replace(/\n/g,"<br>")}</div>`:"")
      +(r.Decisions||liste(r.Preconisations).length?`<p><b>Décisions et préconisations</b><br>${liste(r.Preconisations).map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")}${r.Decisions&&liste(r.Preconisations).length?"<br>":""}${esc(r.Decisions||"").replace(/\n/g,"<br>")}</p>`:"")
      +(r.Resume?`<p><b>Résumé du bilan</b><br>${esc(r.Resume).replace(/\n/g,"<br>")}</p>`:"")
@@ -106,6 +106,13 @@ function ongletParcours(e){
   return h+blocParcours(p,"pg",false)+`<div class="carte noprint">${SUP("Parcours",p.id,"Supprimer ce parcours "+S.annee)}</div>`;
 }
 function typesSuivi(cur){const vus=new Set(),o=[];for(const t of [...LISTES.types_suivi_base,...T.Professionnels.map(p=>p.Type).filter(Boolean),cur]){if(!t)continue;const k=norm(t);if(!vus.has(k)){vus.add(k);o.push(t)}}return o.sort((a,b)=>a.localeCompare(b,"fr"))}
+/* Réunions où ce suivi a été préconisé ou où le professionnel était présent (« Vu en ESS le … »), cliquables. */
+const racineSuivi=t=>norm(t||"").slice(0,8);
+function reunionsDuSuivi(s){
+  const rac=racineSuivi(s.Type);if(!rac||rac.length<5)return "";
+  const L=deEleve("Rencontres",s.Eleve).map(r=>{const pres=liste(r.Presents_cases).some(x=>racineSuivi(x)===rac),pre=liste(r.Preconisations).some(x=>racineSuivi(x)===rac);return pres||pre?{r,quoi:pres?"Vu":"Préconisé"}:null}).filter(Boolean).sort((a,b)=>(b.r.Date||0)-(a.r.Date||0));
+  return L.length?`<p class="aide" style="margin:8px 0 0">${L.map(({r,quoi})=>`<button type="button" class="lien-cren" data-voir="rencontres|${r.id}">${quoi} en ${esc(typeCourt(r))} le ${fr(r.Date)}</button>`).join(" · ")}</p>`:"";
+}
 function carteSuivi(s){
   const pr=par("Professionnels",s.Professionnel),etat=s.Etat||"",L=s.Type?T.Professionnels.filter(p=>norm(p.Type)===norm(s.Type)):[];
   const defs=[{c:"Type",kind:"choice",label:"Type de suivi",choices:typesSuivi(s.Type)}];
@@ -114,7 +121,7 @@ function carteSuivi(s){
   if(["En cours","Terminé","Arrêté"].includes(etat))defs.push({c:"Debut",kind:"date",label:"Début"});
   if(etat==="Terminé"||etat==="Arrêté")defs.push({c:"Fin",kind:"date",label:etat==="Arrêté"?"Arrêté le":"Terminé le"});
   defs.push({c:"Frequence",kind:"freq",label:"Fréquence"},{c:"Note",kind:"area",label:"Note",rows:2});
-  return `<div class="carte"><div class="entete-eleve"><b>${esc(nomSuivi(s)||"Suivi")}</b>${contact(pr)}</div>${champs("Suivis",s,defs)}${blocBilan(s)}${blocFichiers(s)}${modelesRappel(s)}<div class="noprint">${SUP("Suivis",s.id)}</div></div>`;
+  return `<div class="carte"><div class="entete-eleve"><b>${esc(nomSuivi(s)||"Suivi")}</b>${contact(pr)}</div>${champs("Suivis",s,defs)}${reunionsDuSuivi(s)}${blocBilan(s)}${blocFichiers(s)}${modelesRappel(s)}<div class="noprint">${SUP("Suivis",s.id)}</div></div>`;
 }
 /* Bilan : un bouton, puis la date et les troubles à cocher (liste commune, réglable, complétable sur place). */
 function blocBilan(s){

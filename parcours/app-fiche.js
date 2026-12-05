@@ -146,13 +146,30 @@ document.addEventListener("keydown",ev=>{
   ev.preventDefault();const b=document.querySelector("[data-note-ajout]");if(b)ajouterNote(b.dataset.noteAjout).catch(e=>toast("⚠ "+(e&&e.message||e)));
 });
 
+/* Un professionnel présent à une réunion : son suivi extérieur est créé (« En cours ») s'il n'existe pas, et son nom renseigné s'il manquait. */
+async function suiviDepuisPresent(r,role,nom){
+  const ts=TYPE_SUIVI_PRECO(role);if(!ts)return;
+  const pro=nom?(T.Professionnels||[]).find(p=>p.Nom===nom&&racineSuivi(p.Type)===racineSuivi(ts)):null;
+  const s=deEleve("Suivis",r.Eleve).find(x=>racineSuivi(x.Type)===racineSuivi(ts)&&!/terminé|arrêté/i.test(x.Etat||""));
+  if(!s){await ajouter("Suivis",{Eleve:r.Eleve,Type:ts,Etat:"En cours",Professionnel:pro?pro.id:0,Note:`Présent(e) en ${typeCourt(r)} le ${fr(r.Date)}`},"suivi extérieur");toast(`✓ Suivi « ${ts} » ajouté dans Suivi extérieur`)}
+  else if(pro&&!s.Professionnel){await modifier("Suivis",s.id,"Professionnel",pro.id,"professionnel du suivi");toast(`✓ ${nom} indiqué dans le suivi`)}
+}
+/* Depuis le Résumé ou un suivi : ouvrir directement la réunion ou l'entretien. */
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-voir]");if(!b)return;
+  const [onglet,id]=b.dataset.voir.split("|"),pre=onglet==="rencontres"?"r":"e",x=par(onglet==="rencontres"?"Rencontres":"Entretiens",+id);if(!x)return;
+  OUT.mem[pre+id]=true;if(onglet==="entretiens")S.anneeEnt=anneeScolaire(versDate(x.Date)||undefined);
+  aller(`eleve/${x.Eleve}/${onglet}`);
+  setTimeout(()=>{const d=document.querySelector(`[data-mem="${pre}${id}"]`);if(d)d.scrollIntoView({behavior:"smooth",block:"start"})},80);
+});
 /* Réunions : présents à cocher, « Autre », réglages des champs affichés. */
 document.addEventListener("click",async ev=>{
   const b=ev.target.closest("[data-presence],[data-presence-autre],[data-pres-qui],[data-pres-qui-annuler]");if(!b)return;
   try{
     if(b.dataset.presQuiAnnuler){S.presChoix=null;return rendre()}
     if(b.dataset.presQui!=null&&S.presChoix){const [id,...rest]=S.presChoix.split("|"),p=rest.join("|"),r=par("Rencontres",+id),cur=liste(r.Presents_cases);
-      S.presChoix=null;await modifier("Rencontres",+id,"Presents_cases",["L",...cur,b.dataset.presQui?p+SEP_PRES+b.dataset.presQui:p],"présents");return rendre()}
+      S.presChoix=null;await modifier("Rencontres",+id,"Presents_cases",["L",...cur,b.dataset.presQui?p+SEP_PRES+b.dataset.presQui:p],"présents");
+      await suiviDepuisPresent(r,p,b.dataset.presQui);return rendre()}
     if(b.dataset.presenceAutre){const id=b.dataset.presenceAutre,r=par("Rencontres",+id);
       if(r.Presents){OUT.mem["pa"+id]=true}else OUT.mem["pa"+id]=!OUT.mem["pa"+id];rendre();
       const i=document.querySelector(`[data-t=Rencontres][data-id="${id}"][data-c=Presents]`);if(i&&OUT.mem["pa"+id])i.focus();return}
@@ -160,7 +177,7 @@ document.addEventListener("click",async ev=>{
     const f=cur.find(x=>x===p||x.startsWith(p+SEP_PRES));
     if(f){S.presChoix=null;await modifier("Rencontres",+id,"Presents_cases",["L",...cur.filter(x=>x!==f)],"présents");return rendre()}
     if(roleAChoisir(p)){S.presChoix=id+"|"+p;return rendre()}
-    await modifier("Rencontres",+id,"Presents_cases",["L",...cur,p],"présents");rendre();
+    await modifier("Rencontres",+id,"Presents_cases",["L",...cur,p],"présents");await suiviDepuisPresent(r,p,"");rendre();
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });
 document.addEventListener("change",async ev=>{

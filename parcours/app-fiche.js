@@ -60,3 +60,34 @@ document.addEventListener("change",ev=>{
   try{localStorage.setItem("parcours-forcer-suppr",c.checked?"1":"0")}catch(e){}
   rendre();
 });
+
+/* 0.17 : bilan d'un suivi extérieur, troubles ajoutés à la liste, fichier joint, AESH. */
+async function ajouterTrouble(sid,txt){
+  txt=txt.trim();if(!txt)return toast("Écris d'abord le trouble");
+  const L=troublesListe();
+  if(!L.some(t=>norm(t)===norm(txt))){
+    const r=(T.Reglages||[]).find(x=>x.Cle==="troubles"),val=[...L,txt].join("; ");
+    if(r)await modifier("Reglages",r.id,"Valeur",val,"liste des troubles");else await ajouter("Reglages",{Cle:"troubles",Valeur:val},"liste des troubles");
+  }
+  const s=par("Suivis",sid),cur=liste(s.Troubles),nom=troublesListe().find(t=>norm(t)===norm(txt))||txt;
+  if(!cur.includes(nom))await modifier("Suivis",sid,"Troubles",["L",...cur,nom],"trouble coché");
+  toast("✓ « "+nom+" » ajouté");rendre();
+}
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-bilan],[data-trouble-add],[data-pj-suivi],[data-aesh-add]");if(!b)return;
+  try{
+    if(b.dataset.bilan){
+      const s=par("Suivis",+b.dataset.bilan),d=aujourdhuiSec();
+      await modifier("Suivis",s.id,"Bilan_date",d,"bilan effectué");
+      if(/orthophon/i.test(s.Type||"")){const p=parcoursAnnee(s.Eleve,anneeScolaire());if(p&&!p.Bilan_ortho_realise)await modifier("Parcours",p.id,"Bilan_ortho_realise",true,"bilan ortho réalisé")}
+      toast("✓ Bilan noté : coche les troubles identifiés");return rendre();
+    }
+    if(b.dataset.troubleAdd){const i=document.querySelector(`[data-trouble-txt="${b.dataset.troubleAdd}"]`);return await ajouterTrouble(+b.dataset.troubleAdd,i?i.value:"")}
+    if(b.dataset.pjSuivi){const k="s"+b.dataset.pjSuivi;S.aidePJ=S.aidePJ===k?null:k;return rendre()}
+    if(b.dataset.aeshAdd){const id=await ajouter("AESH",{Prenom:"",Nom:""},"nouvelle AESH");OUT.mem["ae"+id]=true;rendre();const i=document.querySelector(`[data-t=AESH][data-id="${id}"][data-c=Prenom]`);if(i)i.focus();return}
+  }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
+});
+document.addEventListener("keydown",ev=>{
+  const i=ev.target.closest&&ev.target.closest("[data-trouble-txt]");if(!i||ev.key!=="Enter")return;
+  ev.preventDefault();ajouterTrouble(+i.dataset.troubleTxt,i.value).catch(e=>toast("⚠ "+(e&&e.message||e)));
+});

@@ -1,7 +1,7 @@
 /* Fiche de passage : une page A4 pour l'enseignant suivant (ou la famille, un professionnel).
    Les rubriques se cochent à chaque impression ; les entretiens avec l'élève et leurs notes ne sont jamais repris.
    Rien n'est stocké, sauf la trace de remise (une rencontre « Autre ») si on la demande. */
-const RUB_PASSAGE=[["parcours","Parcours et points d'appui"],["amenagements","Aménagements en classe"],["suivis","Suivis et aides"],["sante","PAI, MDPH, PPS, AESH (santé)"],["vigilance","Points de vigilance (texte libre)"]];
+const RUB_PASSAGE=[["parcours","Parcours et points d'appui"],["amenagements","Aménagements en classe"],["suivis","Suivis et aides"],["sante","PAI, MDPH, PPS, AESH (santé)"],["troubles","Troubles identifiés aux bilans (santé)"],["vigilance","Points de vigilance (texte libre)"]];
 const MODELES_PASSAGE={interne:["Enseignant de l'année suivante",["parcours","amenagements","suivis","sante","vigilance"]],externe:["Famille ou professionnel de santé",["parcours","amenagements","suivis","vigilance"]]};
 const passageEtat=id=>{
   if(!S.passage||S.passage.id!==id){const e=par("Eleves",id),an=anneeScolaire();
@@ -28,8 +28,12 @@ function corpsPassage(P){
   if(R.has("sante")){
     const pais=deEleve("PAI",P.id).sort((a,b)=>(b.Date||0)-(a.Date||0)),m=deEleve("MDPH",P.id).filter(x=>mdphActif(x,aujourdhui()));
     const L=[p.PAI||pais.length?`PAI${pais[0]&&pais[0].Renouvellement?` (à renouveler le ${fr(pais[0].Renouvellement)})`:""}`:"",p.PPS?"PPS":"",p.PPRE?"PPRE":"",p.PAP?"PAP":""].filter(Boolean);
-    const M=m.map(x=>[(Array.isArray(x.Nature)?x.Nature.slice(1).join(", "):""),x.Quotite_AESH?x.Quotite_AESH+" h/sem":"",x.Fin?"jusqu'au "+fr(x.Fin):""].filter(Boolean).join(" · ")).filter(Boolean);
+    const M=m.map(x=>[(Array.isArray(x.Nature)?x.Nature.slice(1).join(", "):""),x.Quotite_AESH?x.Quotite_AESH+" h/sem"+(x.AESH&&par("AESH",x.AESH)?" avec "+nomAesh(par("AESH",x.AESH)):""):"",x.Fin?"jusqu'au "+fr(x.Fin):""].filter(Boolean).join(" · ")).filter(Boolean);
     B.push(`<h3>Dispositifs</h3>${L.length||M.length?`<p>${L.map(esc).join(" · ")}</p>${M.length?`<ul>${M.map(x=>`<li>MDPH : ${esc(x)}</li>`).join("")}</ul>`:""}`:`<p class="aide">Aucun dispositif noté.</p>`}`);
+  }
+  if(R.has("troubles")){
+    const Bs=deEleve("Suivis",P.id).filter(s=>s.Bilan_date||liste(s.Troubles).length).sort((a,b)=>(b.Bilan_date||0)-(a.Bilan_date||0));
+    B.push(`<h3>Troubles identifiés aux bilans</h3>${Bs.length?`<ul>${Bs.map(s=>`<li>${esc(liste(s.Troubles).join(", ")||"Bilan sans trouble noté")} <span class="aide">${esc(s.Type||"bilan")}${s.Bilan_date?" · "+fr(s.Bilan_date):""}</span></li>`).join("")}</ul>`:`<p class="aide">Aucun bilan noté.</p>`}`);
   }
   if(R.has("vigilance"))B.push(`<h3>Points de vigilance</h3><p id="pv-vig" style="white-space:pre-wrap">${esc(P.vigilance)||'<span class="aide">(à compléter)</span>'}</p>`);
   return B.join("");

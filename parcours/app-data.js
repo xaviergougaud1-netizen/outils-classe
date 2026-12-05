@@ -1,7 +1,7 @@
 /* Parcours élève : couche données (lecture / écriture Grist), dates, annulation, installation.
    Aucune donnée n'est conservée ici : tout vient du document Grist. */
 let G=null;                       // API Grist
-const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","Participants","Rappels","MDPH","PAI","Reglages"];
+const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","Participants","Rappels","AESH","MDPH","PAI","Reglages"];
 const T={};                       // T.Eleves = [{id, Nom, ...}]
 let ATT={};                       // pièces jointes : id -> nom de fichier
 const $=id=>document.getElementById(id);
@@ -67,6 +67,16 @@ function periodeDe(sec){
 /* Compteurs d'entretiens d'un élève pour une année : les siens + les conflits où il est cité comme « autre élève ». */
 function listeReg(cle,def){const l=String(reglage(cle,"")||"").split(/[;\n]/).map(x=>x.trim()).filter(Boolean);return l.length?l:def}
 const rolesConflit=()=>listeReg("roles_conflit",LISTES.roles_conflit),suitesEntretien=()=>listeReg("suites_entretien",LISTES.suites_entretien);
+const troublesListe=()=>listeReg("troubles",LISTES.troubles);
+const nomAesh=a=>a?[a.Prenom,a.Nom].filter(Boolean).join(" ")||"AESH sans nom":"";
+/* Supprimer une AESH : ses élèves restent, le lien vers elle est retiré (annulable). */
+async function supprimerAesh(id){
+  const a=par("AESH",id),copie={...a};delete copie.id;const lies=(T.MDPH||[]).filter(m=>m.AESH===id).map(m=>m.id);
+  const acts=[];if(lies.length)acts.push(["BulkUpdateRecord","MDPH",lies,{AESH:lies.map(()=>0)}]);acts.push(["RemoveRecord","AESH",id]);
+  await envoyer(acts);await charger();
+  PILE.push({label:"suppression d'une AESH",undo:async()=>{const r=await envoyer([["AddRecord","AESH",null,copie]]);const nid=r&&r.retValues&&r.retValues[0];if(nid&&lies.length)await envoyer([["BulkUpdateRecord","MDPH",lies,{AESH:lies.map(()=>nid)}]]);await charger()}});
+  majBoutonAnnuler();
+}
 const estAgresseur=role=>norm(role||"")==="agresseur";
 /* Élèves concernés par un entretien (table Participants) ; un ancien « Autre élève » sans rôle est repris tel quel. */
 function participantsDe(r){

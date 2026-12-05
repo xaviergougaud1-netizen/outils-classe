@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.16.1 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.17.0 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -64,6 +64,7 @@ Licence : CC BY-NC-SA 4.0.
 - 2026-12-05 · Parcours élève 0.12.2 : bouton « 🏠 Accueil » toujours présent dans la barre du haut (Alt+H).
 - 2026-12-05 · Parcours élève 0.12.3 : classes repliées par défaut sur l'accueil (état gardé pendant la session).
 - 2026-12-05 · Parcours élève 0.13.0 : PAI (motifs à cocher dont Asthme, bouton « à renouveler à la rentrée prochaine », alerte de la rentrée du 1er juillet à la mi-septembre, ligne dans le calendrier).
+- 2026-12-05 · Parcours élève 0.17.0 : suivi extérieur : bouton « Bilan effectué » (date + troubles à cocher, liste réglable et complétable ; coche « Bilan ortho réalisé »), compte rendu joint ou lien Nuage ; liste « Troubles (bilan) » à l’accueil ; rubrique facultative dans la fiche de passage ; page « AESH de l’école » (qui accompagne qui, heures notifiées, élèves sans AESH attribuée) et choix de l’AESH dans la notification MDPH ; « Accueil » efface la recherche. Nouvelle table AESH (« Mettre à jour maintenant »).
 - 2026-12-05 · Parcours élève 0.16.1 : les boutons de suppression (🗑, Supprimer…, ✕ participant, effacement du dossier) sont masqués pour les éditeurs ; le propriétaire est détecté (lecture des règles d’accès) ; section Réglages « Droits de suppression » avec case de secours.
 - 2026-12-05 · Parcours élève 0.16.0 : corbeille 🗑 sur chaque élève de la liste d’une classe et bouton « Supprimer l’élève » sur la fiche (même suppression définitive qu’avant, validée en deux temps) ; « Supprimer la classe » : les élèves passent « Sans classe », aucun dossier effacé, Ctrl+Z annule.
 - 2026-12-05 · Parcours élève 0.15.0 : à l’accueil, une petite pastille par classe sous la recherche ; toucher une classe affiche ses élèves, retoucher la referme.

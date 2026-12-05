@@ -11,6 +11,7 @@ const LISTES = {
   frequence: ["1 fois par semaine", "2 fois par semaine", "1 fois tous les 15 jours"],
   types_suivi_base: ["Orthophoniste", "Orthoptiste", "Ergothérapeute", "Psychomotricien", "Psychologue", "Neuropsychologue", "CMP", "CMPP"],
   type_rencontre: ["Entretien avec les parents", "Équipe éducative", "ESS", "Autre"],
+  troubles: ["Trouble du langage oral", "Trouble du langage écrit (dyslexie, dysorthographie)", "Trouble des fonctions numériques (dyscalculie)", "Trouble de la coordination (dyspraxie)", "Trouble graphomoteur (dysgraphie)", "Trouble de l'attention (TDAH)", "Trouble du spectre de l'autisme", "Trouble de la communication et des interactions", "Bégaiement", "Trouble de l'oralité alimentaire", "Trouble visuo-spatial"],
   motifs_pai: ["Asthme", "Allergie alimentaire", "Diabète", "Épilepsie", "Autre"],
   nature_mdph: ["AESH individuelle", "AESH mutualisée", "Matériel pédagogique adapté", "ULIS", "SESSAD", "Transport", "Autre"],
   amenagements: ["Temps majoré", "Police adaptée", "Ordinateur", "Lecture des consignes", "Place près du tableau", "Fiche à compléter", "Pauses", "Secrétaire / scripteur"],
@@ -97,7 +98,11 @@ const SCHEMA = [
     { id: "Debut", type: "Date", label: "Début" },
     { id: "Fin", type: "Date", label: "Fin" },
     { id: "Frequence", type: "Text", label: "Fréquence" },
-    { id: "Note", type: "Text", label: "Note" }
+    { id: "Note", type: "Text", label: "Note" },
+    { id: "Bilan_date", type: "Date", label: "Bilan effectué le" },
+    { id: "Troubles", type: "ChoiceList", label: "Troubles identifiés au bilan", choices: "troubles" },
+    { id: "CR", type: "Attachments", label: "Compte rendu (fichier)" },
+    { id: "Lien", type: "Text", label: "Lien vers le fichier (Nuage)" }
   ]},
   { id: "Rencontres", cols: [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
@@ -142,6 +147,12 @@ const SCHEMA = [
     { id: "Date_fait", type: "Date", label: "Fait le" },
     { id: "Auteur", type: "Text", label: "Auteur" }
   ]},
+  { id: "AESH", cols: [
+    { id: "Prenom", type: "Text", label: "Prénom" },
+    { id: "Nom", type: "Text", label: "Nom" },
+    { id: "Quotite", type: "Numeric", label: "Temps de travail (h/semaine)" },
+    { id: "Note", type: "Text", label: "Note" }
+  ]},
   { id: "MDPH", cols: [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
     { id: "Nature", type: "ChoiceList", label: "Nature de la notification", choices: "nature_mdph" },
@@ -150,6 +161,7 @@ const SCHEMA = [
     { id: "Fin", type: "Date", label: "Fin" },
     { id: "Quotite_AESH", type: "Numeric", label: "Quotité AESH (h/semaine)" },
     { id: "Nom_AESH", type: "Text", label: "Nom de l'AESH" },
+    { id: "AESH", type: "Ref:AESH", label: "AESH", visible: "Prenom" },
     { id: "Enseignant_referent", type: "Ref:Professionnels", label: "Enseignant référent", visible: "Nom" },
     { id: "Note", type: "Text", label: "Note" }
   ]},
@@ -180,6 +192,7 @@ const REGLAGES_DEFAUT = [
   ["periode_P5", "05-03"],
   ["annee_fin", "07-04"],
   ["rappel_jours", "7"],
+  ["troubles", "Trouble du langage oral; Trouble du langage écrit (dyslexie, dysorthographie); Trouble des fonctions numériques (dyscalculie); Trouble de la coordination (dyspraxie); Trouble graphomoteur (dysgraphie); Trouble de l'attention (TDAH); Trouble du spectre de l'autisme; Trouble de la communication et des interactions; Bégaiement; Trouble de l'oralité alimentaire; Trouble visuo-spatial"],
   ["motifs_pai", "Asthme; Allergie alimentaire; Diabète; Épilepsie; Autre"],
   ["pai_rappel_debut", "07-01"],
   ["pai_rappel_fin", "09-15"],

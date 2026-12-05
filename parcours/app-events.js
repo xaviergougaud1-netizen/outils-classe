@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.16.1";
+const VERSION="0.17.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -36,7 +36,7 @@ async function sauver(el){
     if(t==="Suivis"&&c==="Type"){const pr=par("Professionnels",par(t,+id).Professionnel);if(pr&&norm(pr.Type)!==norm(val))await modifier(t,+id,"Professionnel",0,"professionnel")}
     if(c==="Auteur")lsSet("parcours-auteur",val);
     toast("✓ Enregistré");
-    if(k==="date"||k==="choice"||k==="ref"||k==="freq"||t==="Eleves")rendre();
+    if(k==="date"||k==="choice"||k==="ref"||k==="freq"||t==="Eleves"||(t==="Suivis"&&c==="Lien"))rendre();
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 }
 async function recharger(){try{await charger();await chargerPJ();rendre()}catch(e){toast("Je n'arrive pas à relire le document")}}
@@ -104,6 +104,7 @@ document.addEventListener("click",async ev=>{
       if(!b.dataset.conf){b.dataset.conf="1";b.dataset.txt=b.textContent;b.textContent="Oui, supprimer";setTimeout(()=>{b.dataset.conf="";b.textContent=b.dataset.txt},4000);return}
       const [t,id]=b.dataset.sup.split(":");
       if(t==="Eleves")return await supprimerEleve(+id);
+      if(t==="AESH"){await supprimerAesh(+id);toast("AESH retirée de la liste (↶ Annuler pour la remettre)");return rendre()}
       if(t==="Entretiens"){await supprimerEntretien(+id);toast("Supprimé (↶ Annuler pour le remettre)");return rendre()}
       await supprimer(t,+id);toast("Supprimé (↶ Annuler pour le remettre)");rendre();
     }

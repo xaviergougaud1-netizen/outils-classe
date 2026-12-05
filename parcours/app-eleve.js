@@ -135,7 +135,7 @@ function carteRencontre(r,e){
   const parcours=p?`<details class="sous" data-mem="rp${r.id}" ${OUT.mem["rp"+r.id]?"open":""}><summary>Parcours ${an} : mêmes cases que l'onglet Parcours, à remplir au fil de la rencontre</summary>${blocParcours(p,"rg"+r.id+"-",true)}</details>`:`<div class="noprint" style="margin-top:8px"><button class="btn petit" data-act="creer-parcours-an" data-an="${an}">Créer le parcours ${an} pour le remplir ici</button></div>`;
   return `<details class="carte" data-mem="r${r.id}" ${ouvert?"open":""}><summary>${fr(r.Date)} · ${esc(r.Type||"Rencontre")} <span class="aide">${esc(r.Auteur||"")}</span></summary>${champs("Rencontres",r,F_RENC)}
    <div class="ch large" style="margin-top:8px"><span class="lab">Compte rendu joint</span><div class="pj">${puces("Rencontres",r,"CR")||`<span class="aide">Aucun</span>`}</div>
-   ${zoneDepot("Rencontres",r,"CR")}${S.aidePJ===r.id?aidePJ(r):""}</div>${parcours}<div class="noprint" style="margin-top:8px">${SUP("Rencontres",r.id)}</div></details>`;
+   ${zoneDepot("Rencontres",r,"CR")}${S.aidePJ===r.id?aidePJ(r):""}</div>${rappelsLies("Rencontres",r)}${parcours}<div class="noprint" style="margin-top:8px">${SUP("Rencontres",r.id)}</div></details>`;
 }
 function ongletRencontres(e){
   const L=deEleve("Rencontres",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0));
@@ -188,6 +188,7 @@ function carteEntretien(r,e){
    ${champ("Entretiens",r,{c:"Note",kind:"area",rows:5,label:"Ce qui a été dit (reste factuel et bref)"})}
    ${champ("Entretiens",r,{c:"Suites_cases",kind:"chips",label:"Suites données",get choices(){return suitesEntretien()}})}
    ${champ("Entretiens",r,{c:"Suites",kind:"area",rows:2,label:"Précisions sur les suites (vigilance, accord de la famille…)"})}
+   ${rappelsLies("Entretiens",r)}
    <div class="ch large" style="margin-top:8px"><span class="lab">Fiche de réflexion</span><div class="pj">${puces("Entretiens",r,"Fiche")||`<span class="aide">Aucune</span>`}</div>
    ${zoneDepot("Entretiens",r,"Fiche",true)}${S.aidePJ===r.id?aidePJ(r,"Entretiens","Fiche de réflexion"):""}</div>
    <div class="noprint" style="margin-top:8px">${SUP("Entretiens",r.id)}</div></details>`;
@@ -209,7 +210,7 @@ function ongletMdph(e){
   return `<div class="carte noprint"><button class="btn plein" data-act="ajout-mdph">+ Notification MDPH</button> <button class="btn" data-act="ajout-pai">+ PAI</button></div>`
    +(()=>{const C=(T.Creneaux||[]).filter(c=>c.Eleve===e.id);if(!C.length)return "";const J=joursEcole(),tot=C.reduce((x,c)=>x+dureeH(c),0);
       return `<div class="carte"><h3>Accompagnement AESH prévu <span class="aide">${+tot.toFixed(2)} h par semaine</span></h3>${J.map(j=>{const L=C.filter(c=>c.Jour===j).sort((x,y)=>(minutes(x.Debut)||0)-(minutes(y.Debut)||0));return L.length?`<p style="margin:0 0 4px"><b>${esc(j)}</b> : ${L.map(c=>`${esc(c.Debut)}–${esc(c.Fin)} avec ${esc(nomAesh(par("AESH",c.AESH))||"?")}`).join(" · ")}</p>`:""}).join("")}<p class="aide noprint" style="margin:4px 0 0"><a href="#aesh" data-nav="aesh">Modifier dans la page AESH</a></p></div>`})()
-   +M.map(m=>`<div class="carte"><h3>Notification MDPH ${badgeMdph(m,t)}</h3>${champs("MDPH",m,m.Nom_AESH?[...F_MDPH,{c:"Nom_AESH",kind:"text",label:"Nom de l'AESH (ancienne saisie)"}]:F_MDPH)}<p class="aide noprint" style="margin:6px 0 0">${(T.AESH||[]).length?"":"Aucune AESH dans la liste. "}<a href="#aesh" data-nav="aesh">${(T.AESH||[]).length?"Voir les AESH de l'école":"Ajouter les AESH de l'école"}</a></p><div class="noprint">${SUP("MDPH",m.id)}</div></div>`).join("")
+   +M.map(m=>`<div class="carte"><h3>Notification MDPH ${badgeMdph(m,t)}</h3>${champs("MDPH",m,m.Nom_AESH?[...F_MDPH,{c:"Nom_AESH",kind:"text",label:"Nom de l'AESH (ancienne saisie)"}]:F_MDPH)}<p class="aide noprint" style="margin:6px 0 0">${(T.AESH||[]).length?"":"Aucune AESH dans la liste. "}<a href="#aesh" data-nav="aesh">${(T.AESH||[]).length?"Voir les AESH de l'école":"Ajouter les AESH de l'école"}</a></p>${rappelsLies("MDPH",m)}<div class="noprint">${SUP("MDPH",m.id)}</div></div>`).join("")
    +P.map(p=>`<div class="carte"><h3>PAI</h3>${champs("PAI",p,F_PAI)}${p.Renouvellement?"":`<p class="aide" style="margin:6px 0 0">Sans date saisie : à renouveler à la rentrée suivante, le <b>${fr(renouvPai(p))}</b>.</p>`}<div class="noprint actions">${SUP("PAI",p.id)}</div></div>`).join("")
    +(M.length||P.length?"":`<div class="carte"><p class="aide">Rien de noté.</p></div>`);
 }

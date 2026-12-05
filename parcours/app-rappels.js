@@ -47,7 +47,7 @@ async function creerRappel(v){
   OUT.mem["rap"+id]=true;rendre();
 }
 function suivante(r){
-  const base={Eleve:r.Eleve||0,Texte:r.Texte,Responsable:r.Responsable,Suivi:r.Suivi||0,Note:r.Note,Repetition:r.Repetition,Auteur:r.Auteur,Fait:false};
+  const base={Eleve:r.Eleve||0,Texte:r.Texte,Responsable:r.Responsable,Suivi:r.Suivi||0,Source:r.Source||"",Note:r.Note,Repetition:r.Repetition,Auteur:r.Auteur,Fait:false};
   const d=versDate(r.Echeance)||aujourdhui();
   if(r.Repetition==="Chaque semaine"){const t=r.Echeance_type==="Jour"?"Jour":"Semaine";return {...base,Echeance_type:t,Echeance:r.Echeance+7*86400}}
   if(r.Repetition==="Chaque mois"){
@@ -121,6 +121,19 @@ function sectionRappelsEleve(e){
    <div class="actions noprint"><button class="btn petit plein" data-rap-nouveau="${e.id}">+ Rappel</button></div>
    ${faits.length?`<details class="sous"><summary>Faits (${faits.length})</summary>${faits.slice(0,10).map(r=>carteRappel(r,false)).join("")}</details>`:""}</div>`;
 }
+/* À faire lié à une carte (RDV parents, EE, ESS, entretien élève, notification MDPH) : rappels de cette carte + modèles en un toucher. */
+const MOD_DEF={Rencontres:["rappel_modeles_reunion","Envoyer le compte rendu à la famille; Programmer la prochaine {type}; Relancer la famille; Transmettre les décisions à l'équipe"],
+ Entretiens:["rappel_modeles_entretien","Revoir l'élève; Informer la famille; Vérifier que la réparation est faite; Faire le point avec l'enseignant"],
+ MDPH:["rappel_modeles_mdph","Préparer le dossier de renouvellement; Programmer l'ESS; Contacter l'enseignant référent"]};
+const modelesDe=t=>String(reglage(MOD_DEF[t][0],MOD_DEF[t][1])).split(";").map(x=>x.trim()).filter(Boolean);
+const typeCourt=r=>r.Type==="ESS"?"ESS":/éducative/i.test(r.Type||"")?"équipe éducative":/parents/i.test(r.Type||"")?"rencontre avec les parents":"réunion";
+const TITRE_LIES={Rencontres:"À faire après cette réunion",Entretiens:"À faire après cet entretien",MDPH:"À faire pour ce dossier"};
+function rappelsLies(t,r){
+  const k=t+":"+r.id,L=(T.Rappels||[]).filter(x=>x.Source===k),ouv=L.filter(x=>!x.Fait),faits=L.filter(x=>x.Fait);
+  return `<div class="ch large" style="margin-top:10px"><span class="lab">${TITRE_LIES[t]}</span>
+   ${ouv.map(x=>carteRappel(x,false)).join("")}${faits.length?`<details class="sous"><summary>Faits (${faits.length})</summary>${faits.map(x=>carteRappel(x,false)).join("")}</details>`:""}
+   <div class="noprint modeles">${modelesDe(t).map((m,i)=>`<button type="button" class="chip" data-rap-lie="${k}:${i}">${esc(m.replace(/\{type\}/g,typeCourt(r)))}</button>`).join("")}<button type="button" class="btn petit plein" data-rap-lie="${k}:-1">+ Autre</button></div></div>`;
+}
 function modelesRappel(s){
   const mod=String(reglage("rappel_modeles","")).split(";").map(x=>x.trim()).filter(Boolean);if(!mod.length)return "";
   return `<div class="noprint modeles"><span class="aide">Rappel : </span>${mod.map((m,i)=>`<button type="button" class="chip" data-rap-modele="${s.id}:${i}">${esc(m.replace(/\{type\}/g,(s.Type||"").toLowerCase()).replace(/\{pro\}/g,"…"))}</button>`).join("")}</div>`;
@@ -158,13 +171,14 @@ function vueTableau(){
 
 /* ---------- Événements ---------- */
 document.addEventListener("click",async ev=>{
-  const b=ev.target.closest("[data-rap-fait],[data-rap-type],[data-rap-nouveau],[data-rap-modele],[data-rap-mes],[data-tri]");if(!b)return;
+  const b=ev.target.closest("[data-rap-fait],[data-rap-type],[data-rap-nouveau],[data-rap-modele],[data-rap-lie],[data-rap-mes],[data-tri]");if(!b)return;
   const d=b.dataset;
   try{
     if(d.rapFait)return basculerFait(+d.rapFait);
     if(d.rapNouveau!==undefined)return creerRappel(+d.rapNouveau?{Eleve:+d.rapNouveau}:{});
     if(d.rapMes!==undefined){S.rappelsMes=d.rapMes==="1";return rendre()}
     if(d.tri){const c=d.tri;S.tri=S.tri&&S.tri.c===c?{c,d:-S.tri.d}:{c,d:1};return rendre()}
+    if(d.rapLie){const [t,rid,i]=d.rapLie.split(":"),r=par(t,+rid),mem={Rencontres:"r",Entretiens:"e"}[t];if(mem)OUT.mem[mem+rid]=true;return creerRappel({Eleve:r.Eleve,Source:t+":"+rid,Texte:+i<0?"":(modelesDe(t)[+i]||"").replace(/\{type\}/g,typeCourt(r))})}
     if(d.rapModele){const [sid,i]=d.rapModele.split(":"),s=par("Suivis",+sid);return creerRappel({Eleve:s.Eleve,Suivi:s.id,Texte:texteModele(s,+i)})}
     if(d.rapType){
       const [id,t]=d.rapType.split(":"),r=par("Rappels",+id),base=versDate(r.Echeance)||aujourdhui();let e=null,p=r.Periode||"";

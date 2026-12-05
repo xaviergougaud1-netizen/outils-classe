@@ -94,14 +94,15 @@ function carteRappel(r,montrerEleve=true){
 }
 function groupesRappels(L){
   const t=aujourdhuiSec(),fs=secDe(finSemaine(aujourdhui())),fm=secDe(finMois(aujourdhui()));
-  const G=[["En retard",[]],["Cette semaine",[]],["Ce mois-ci",[]],["Plus tard",[]],["Sans échéance",[]]];
-  for(const r of L){const i=!r.Echeance?4:r.Echeance<t?0:r.Echeance<=fs?1:r.Echeance<=fm?2:3;G[i][1].push(r)}
+  /* Le point de la semaine : aujourd'hui, cette semaine, la semaine prochaine, le reste du mois. */
+  const G=[["En retard",[]],["Aujourd'hui",[]],["Cette semaine",[]],["Semaine prochaine",[]],["Reste du mois",[]],["Plus tard",[]],["Sans échéance",[]]];
+  for(const r of L){const e=r.Echeance,i=!e?6:e<t?0:e<t+86400?1:e<=fs?2:e<=fs+7*86400?3:e<=fm?4:5;G[i][1].push(r)}
   return G.filter(g=>g[1].length);
 }
 const choixMes=()=>`<span class="chips"><button type="button" class="chip" data-rap-mes="0" aria-pressed="${!S.rappelsMes}">Tous</button><button type="button" class="chip" data-rap-mes="1" aria-pressed="${!!S.rappelsMes}">Mes rappels</button></span>`;
 
 function blocRappelsAccueil(){
-  const L=rappelsVisibles(),G=groupesRappels(L).filter(g=>g[0]==="En retard"||g[0]==="Cette semaine"),n=G.reduce((a,g)=>a+g[1].length,0);
+  const L=rappelsVisibles(),vend=[5,6,0].includes(aujourdhui().getUTCDay()),G=groupesRappels(L).filter(g=>["En retard","Aujourd'hui","Cette semaine"].includes(g[0])||(vend&&g[0]==="Semaine prochaine")),n=G.reduce((a,g)=>a+g[1].length,0);
   return `<div class="carte"><div class="entete-eleve"><h3 style="margin:0">À faire <span class="pastille ${L.some(enRetard)?"rouge":"orange"}">${rappelsOuverts().length}</span></h3><span class="noprint">${choixMes()}</span></div>
    ${G.map(g=>`<h4 class="grp ${g[0]==="En retard"?"retard":""}">${g[0]}</h4>${g[1].slice(0,8).map(r=>carteRappel(r)).join("")}`).join("")||`<p class="aide">${L.length?"Rien d'urgent cette semaine.":"Aucun rappel."}</p>`}
    <div class="actions noprint" style="margin-top:8px"><button class="btn petit plein" data-rap-nouveau="0">+ Rappel</button><a class="btn petit" href="#calendrier" data-nav="calendrier">Calendrier</a><a class="btn petit" href="#rappels" data-nav="rappels">Tous les rappels${L.length>n?` (${L.length})`:""}</a></div></div>`;
@@ -109,7 +110,7 @@ function blocRappelsAccueil(){
 function vueRappels(){
   const L=rappelsVisibles(),faits=(T.Rappels||[]).filter(r=>r.Fait&&(!S.rappelsMes||estMien(r))).sort((a,b)=>(b.Date_fait||0)-(a.Date_fait||0));
   return `<div class="carte"><div class="entete-eleve"><h2 style="margin:0">À faire</h2><span class="noprint">${choixMes()}</span></div>
-   <p class="aide noprint">Chaque rappel a une échéance : un jour, une semaine, un mois ou une période scolaire. Touche le rond pour le cocher ; un rappel répétitif se recrée tout seul.</p>
+   <p class="aide noprint">Le point de la semaine : en retard, aujourd'hui, cette semaine, la semaine prochaine et le reste du mois. Chaque rappel a une échéance : un jour, une semaine, un mois ou une période scolaire. Touche le rond pour le cocher ; un rappel répétitif se recrée tout seul.</p>
    <div class="actions noprint"><button class="btn plein" data-rap-nouveau="0">+ Nouveau rappel</button><a class="btn" href="#calendrier" data-nav="calendrier">Calendrier des échéances</a></div></div>`
    +(groupesRappels(L).map(g=>`<div class="carte"><h3 class="grp ${g[0]==="En retard"?"retard":""}">${g[0]} <span class="aide">${g[1].length}</span></h3>${g[1].map(r=>carteRappel(r)).join("")}</div>`).join("")||`<div class="carte"><p class="aide">Aucun rappel à faire.</p></div>`)
    +(faits.length?`<details class="carte"><summary>Faits récemment <span class="aide">${faits.length}</span></summary>${faits.slice(0,20).map(r=>carteRappel(r)).join("")}</details>`:"");

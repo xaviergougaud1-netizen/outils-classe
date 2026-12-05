@@ -144,7 +144,8 @@ function barre(){
   const dl=S.dernierListe||"accueil",nomListe=dl.startsWith("liste/")?(FILTRES.find(f=>f[0]===dl.slice(6))||[])[1]:"";
   const retour=`<a class="btn petit" href="#accueil" data-nav="accueil" title="Retour à l'accueil (raccourci : Alt+H)" aria-label="Accueil">🏠 <span class="mot">Accueil</span></a>${S.vue!=="accueil"&&nomListe?`<a class="btn petit" href="#${dl}" data-nav="${dl}">← Liste ${esc(nomListe)}</a>`:""}`;
   const maj=S.maj?`<div class="bandeau noprint">Le document a besoin d'une petite mise à jour (nouvelles colonnes). Rien n'est supprimé. <button class="btn petit plein" data-act="maj-doc">Mettre à jour maintenant</button></div>`:"";
-  return maj+`<div class="barre noprint">${retour}<span class="titre"></span>
+  const nv=S.versionEnLigne?`<div class="bandeau noprint">La version ${esc(S.versionEnLigne)} est en ligne, mais cet appareil affiche encore la ${VERSION}. <button class="btn petit plein" data-act="recharger-page">Recharger</button><br><span class="aide">Si rien ne change : ferme l'onglet ou l'appli et rouvre le document, ou vide le cache du navigateur pour xaviergougaud1-netizen.github.io.</span></div>`:"";
+  return maj+nv+`<div class="barre noprint">${retour}<span class="titre"></span>
    ${PREF.pastilleRappels?(()=>{const n=rappelsBientot();return `<a class="btn petit" href="#rappels" data-nav="rappels" title="Rappels en retard ou à faire bientôt" aria-label="À faire">📋 <span class="mot">À faire</span> <span class="pastille ${n.some(enRetard)?"rouge":"orange"}">${n.length}</span></a>`})():""}
    <button class="btn petit" id="btn-annuler" data-act="annuler" aria-label="Annuler (Ctrl+Z)" title="Annuler (Ctrl+Z)">↶ <span class="mot">Annuler</span></button>
    <a class="btn petit" href="#reglages" data-nav="reglages" aria-label="Réglages" title="Réglages">⚙ <span class="mot">Réglages</span></a></div>`;

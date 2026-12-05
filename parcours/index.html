@@ -9,6 +9,7 @@ Fiche d'identité
   Ce qu'il ne fait pas : PPRE / PAP / PPS officiels (le LPI), annuaire pour orienter et informations préoccupantes (Boussole élève, dossier orienter/), rédaction des comptes rendus (skill compte-rendu-equipe-educative).
 Version : voir VERSION dans app-events.js (une seule constante)
 Historique :
+  - 0.21.0 (2026-12-05) Rappels groupés en point de la semaine (Aujourd'hui, Semaine prochaine, Reste du mois). Anti-cache : version.json lu sans cache au démarrage et au retour sur l'onglet, rechargement unique avec ?v=…, scripts chargés avec ?v=VERSION (outil de publication : même numéro dans VERSION, version.json et index.html).
   - 0.20.0 (2026-12-05) AESH : emploi du temps en 4 moments par jour (Creneaux.Moment, horaires réglables moments_aesh), plusieurs élèves par case, précision, semaines A/B (Creneaux.Semaine), PDF A4 paysage. À faire liés aux réunions, entretiens et notifications MDPH (Rappels.Source).
   - 0.19.0 (2026-12-05) Allègement : cartes vides masquées, rubriques rares du Parcours repliées, troubles cochés seuls, une carte Entretiens, bilan ortho noté une fois, un bloc Fichiers, onglets sur deux lignes et barre en icônes au téléphone, menu ⋯ sur la fiche, boutons près de la recherche, réglages regroupés (Avancé en bas). Code découpé par écran : app-accueil, app-eleve, app-aesh, app-reglages.
   - 0.18.0 (2026-12-05) Pièces jointes envoyées depuis le widget (glisser, choisir, photo) : getAccessToken({readOnly:false}) puis POST /attachments.
@@ -109,6 +110,6 @@ pre{white-space:pre-wrap;background:var(--surface-2);border:1px solid var(--trai
 </main></header>
 <main><div id="horsgrist" class="bandeau" hidden>Cette page est faite pour s'ouvrir <b>dans Grist</b> (widget personnalisé). Ouverte seule, elle ne peut rien faire.</div><div id="app"></div></main>
 <div id="toast" role="status"></div>
-<script src="schema.js"></script><script src="app-data.js"></script><script src="app-ui.js"></script><script src="app-accueil.js"></script><script src="app-eleve.js"></script><script src="app-aesh.js"></script><script src="app-reglages.js"></script><script src="app-import.js"></script><script src="app-guide.js"></script><script src="app-rappels.js"></script><script src="app-purge.js"></script><script src="app-calendrier.js"></script><script src="app-passage.js"></script><script src="app-fiche.js"></script><script src="app-events.js"></script>
+<script src="schema.js?v=0.21.0"></script><script src="app-data.js?v=0.21.0"></script><script src="app-ui.js?v=0.21.0"></script><script src="app-accueil.js?v=0.21.0"></script><script src="app-eleve.js?v=0.21.0"></script><script src="app-aesh.js?v=0.21.0"></script><script src="app-reglages.js?v=0.21.0"></script><script src="app-import.js?v=0.21.0"></script><script src="app-guide.js?v=0.21.0"></script><script src="app-rappels.js?v=0.21.0"></script><script src="app-purge.js?v=0.21.0"></script><script src="app-calendrier.js?v=0.21.0"></script><script src="app-passage.js?v=0.21.0"></script><script src="app-fiche.js?v=0.21.0"></script><script src="app-events.js?v=0.21.0"></script>
 </body>
 </html>

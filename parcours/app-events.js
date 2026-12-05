@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.20.0";
+const VERSION="0.21.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -77,6 +77,7 @@ async function action(a,el){
     case"ajout-pai":await ajouter("PAI",{Eleve:S.id,Date:aujSec()},"PAI");return rendre();
     case"tout-deplier":case"tout-replier":["listes","alertes","periodes","accueil","droits","import","install","apropos"].forEach(k=>OUT.ouverts[k]=a==="tout-deplier");lsSet("parcours-ui",OUT.ouverts);return rendre();
     case"aide-pj":S.aidePJ=S.aidePJ===+el.dataset.id?null:+el.dataset.id;return rendre();
+    case"recharger-page":{const u=new URL(location.href);u.searchParams.set("v",S.versionEnLigne+"-"+Date.now());location.replace(u.toString());return}
     case"actualiser":await recharger();toast("✓ À jour");return;
     case"maj-doc":try{await installer(()=>{});await charger();S.maj=false;toast("✓ Document à jour")}catch(x){toast("⚠ Mise à jour impossible : "+(x&&x.message||x))}return rendre();
     case"installer":{
@@ -135,6 +136,18 @@ document.addEventListener("keydown",ev=>{
 document.addEventListener("toggle",ev=>{const m=ev.target.dataset&&ev.target.dataset.mem;if(m)OUT.mem[m]=ev.target.open;const s=ev.target.dataset&&ev.target.dataset.sec;if(s){OUT.ouverts[s]=ev.target.open;lsSet("parcours-ui",OUT.ouverts)}},true);
 window.addEventListener("popstate",()=>{lireHash();rendre()});
 /* Rafraîchissement doux : un collègue a pu modifier le document */
+/* Mise à jour de l'outil : le téléphone garde souvent l'ancienne version en cache.
+   On lit version.json sans cache ; si une version plus récente est en ligne, on recharge une fois avec ?v=… (nouvelle adresse = fichiers neufs). */
+async function verifierVersion(){
+  try{
+    const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;
+    const v=(await r.json()).version;if(!v||v===VERSION)return;
+    const cle="parcours-maj-"+v;let deja=false;try{deja=sessionStorage.getItem(cle)==="1";sessionStorage.setItem(cle,"1")}catch(e){}
+    if(!deja){const u=new URL(location.href);u.searchParams.set("v",v);location.replace(u.toString());return}
+    S.versionEnLigne=v;rendre();
+  }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)verifierVersion()});
 setInterval(()=>{if(!G||!S.pret||document.hidden)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;recharger()},30000);
 
 (async function(){
@@ -147,6 +160,6 @@ setInterval(()=>{if(!G||!S.pret||document.hidden)return;const a=document.activeE
     const presentes=await tablesPresentes();
     if(["Eleves","Parcours","Reglages"].every(n=>presentes.has(n))){await detecterDroits();await charger();await chargerPJ();S.pret=true;S.maj=(await manquant()).length>0;lireHash()}
     else{S.vue="reglages";OUT.ouverts.install=true}
-    rendre();
+    rendre();verifierVersion();
   }catch(e){$("app").innerHTML=`<div class="carte"><p>Je n'arrive pas à lire le document. Dans le panneau de droite de Grist, mets <b>« Accès complet au document »</b>.</p><p class="aide">${esc(e&&e.message||e)}</p></div>`}
 })();

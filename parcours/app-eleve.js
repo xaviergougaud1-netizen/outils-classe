@@ -44,13 +44,13 @@ function carteDernierEntretien(e){
 }
 /* Commentaires rapides : une zone de saisie datée (aujourd'hui par défaut), en tête du Résumé. */
 function blocNotesRapides(e){
-  const L=deEleve("Notes",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0)||b.id-a.id),vus=L.slice(0,5),reste=L.slice(5);
-  const ligne=n=>OUT.mem["n"+n.id]?`<div class="note-rapide">${champs("Notes",n,[{c:"Date",kind:"date",label:"Date"},{c:"Texte",kind:"area",rows:2,label:"Commentaire"}])}<div class="actions"><button class="btn petit" data-note-fermer="${n.id}">Terminé</button>${SUP("Notes",n.id)}</div></div>`
-    :`<div class="note-rapide"><button type="button" class="lien-cren" data-note-ouvrir="${n.id}" title="Modifier">${fr(n.Date)}</button>${n.Auteur?` <span class="aide">${esc(n.Auteur)}</span>`:""}<br>${esc(n.Texte||"").replace(/\n/g,"<br>")}</div>`;
+  const tri=(a,b)=>(b.Date||0)-(a.Date||0)||b.id-a.id,N=deEleve("Notes",e.id),imp=N.filter(n=>n.Important).sort(tri),L=N.filter(n=>!n.Important).sort(tri),vus=L.slice(0,5),reste=L.slice(5);
+  const ligne=n=>OUT.mem["n"+n.id]?`<div class="note-rapide">${champs("Notes",n,[{c:"Date",kind:"date",label:"Date"},{c:"Texte",kind:"area",rows:2,label:"Commentaire"},{c:"Important",kind:"bool",label:"⚠ Important : toujours en premier"}])}<div class="actions"><button class="btn petit" data-note-fermer="${n.id}">Terminé</button>${SUP("Notes",n.id)}</div></div>`
+    :`<div class="note-rapide${n.Important?" important":""}">${n.Important?"⚠ ":""}<button type="button" class="lien-cren" data-note-ouvrir="${n.id}" title="Modifier">${fr(n.Date)}</button>${n.Auteur?` <span class="aide">${esc(n.Auteur)}</span>`:""}<br>${esc(n.Texte||"").replace(/\n/g,"<br>")}</div>`;
   return `<div class="carte"><h3>Commentaires</h3>
    <div class="noprint saisie-note"><textarea id="note-txt" rows="2" placeholder="Note rapidement un commentaire… (Ctrl+Entrée pour enregistrer)"></textarea>
-    <div class="actions"><label class="ch" style="margin:0">Date <input type="date" id="note-date" value="${isoJour(aujourdhui())}"></label><button class="btn plein" data-note-ajout="${e.id}">Enregistrer</button></div></div>
-   ${vus.map(ligne).join("")}${reste.length?`<details class="sous"><summary>${reste.length} commentaire${reste.length>1?"s":""} plus ancien${reste.length>1?"s":""}</summary>${reste.map(ligne).join("")}</details>`:""}</div>`;
+    <div class="actions"><label class="ch" style="margin:0">Date <input type="date" id="note-date" value="${isoJour(aujourdhui())}"></label><label class="ch" style="margin:0"><input type="checkbox" id="note-imp"> ⚠ Important</label><button class="btn plein" data-note-ajout="${e.id}">Enregistrer</button></div></div>
+   ${imp.map(ligne).join("")}${vus.map(ligne).join("")}${reste.length?`<details class="sous"><summary>${reste.length} commentaire${reste.length>1?"s":""} plus ancien${reste.length>1?"s":""}</summary>${reste.map(ligne).join("")}</details>`:""}</div>`;
 }
 function ongletResume(e){
   const an=anneeScolaire(),p=parcoursAnnee(e.id,an),t=aujourdhui();
@@ -59,9 +59,9 @@ function ongletResume(e){
   if(r){
     h+=`<p><b>${fr(r.Date)}</b> · ${esc(r.Type||"Rencontre")}${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}${(()=>{const pr=[...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", ");return pr})()?`<br><span class="aide">Présents : ${esc([...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", "))}</span>`:""}</p>`
      +(r.Important?`<div class="important"><b>À retenir</b><br>${esc(r.Important).replace(/\n/g,"<br>")}</div>`:"")
-     +(r.Decisions?`<p><b>Décisions et préconisations</b><br>${esc(r.Decisions).replace(/\n/g,"<br>")}</p>`:"")
+     +(r.Decisions||liste(r.Preconisations).length?`<p><b>Décisions et préconisations</b><br>${liste(r.Preconisations).map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")}${r.Decisions&&liste(r.Preconisations).length?"<br>":""}${esc(r.Decisions||"").replace(/\n/g,"<br>")}</p>`:"")
      +(r.Resume?`<p><b>Résumé du bilan</b><br>${esc(r.Resume).replace(/\n/g,"<br>")}</p>`:"")
-     +(!r.Important&&!r.Decisions&&!r.Resume?`<p class="aide">Rien de rempli pour cette réunion.</p>`:"")
+     +(!r.Important&&!r.Decisions&&!liste(r.Preconisations).length&&!r.Resume?`<p class="aide">Rien de rempli pour cette réunion.</p>`:"")
      +`<p class="noprint"><a href="#" data-onglet="rencontres">Voir tous les RDV parents et réunions</a></p>`;
   }else h+=`<p class="aide">Aucune réunion ou RDV parents noté. <a href="#" data-onglet="rencontres">En noter un</a></p>`;
   h+=`</div>`;
@@ -147,7 +147,21 @@ function champsRencontre(r){
   return champs("Rencontres",r,[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.type_rencontre},{c:"Auteur",kind:"text",label:"Auteur"}])
    +`<div class="ch large" style="margin-top:8px"><span class="lab">Présents</span><div class="chips">${presentsListe().map(p=>`<button type="button" class="chip" data-presence="${r.id}|${esc(p)}" aria-pressed="${liste(r.Presents_cases).includes(p)}">${esc(p)}</button>`).join("")}<button type="button" class="chip" data-presence-autre="${r.id}" aria-pressed="${autre}">Autre</button></div>
      ${autre?champ("Rencontres",r,{c:"Presents",kind:"text",label:"Autres présents (psychologue, enseignant référent…)"}):""}</div>`
+   +blocPreconisations(r)
    +champs("Rencontres",r,[...opt,{c:"Resume",kind:"area",label:"Résumé",rows:5}]);
+}
+/* Décisions et préconisations : cases à cocher ; chaque case cochée propose un rappel (1 mois, période prochaine, autre date ou aucun). */
+function blocPreconisations(r){
+  const L=preconisationsListe(),coches=liste(r.Preconisations),autres=coches.filter(x=>!L.includes(x)),choix=S.preco&&S.preco.startsWith(r.id+"|")?S.preco.slice(String(r.id).length+1):null;
+  const pp=Math.min(5,periodeDe(aujourdhuiSec())+1);
+  return `<div class="ch large" style="margin-top:8px"><span class="lab">Décisions et préconisations</span>
+   <div class="chips">${[...L,...autres].map(p=>`<button type="button" class="chip" data-preco="${r.id}|${esc(p)}" aria-pressed="${coches.includes(p)}">${esc(p)}</button>`).join("")}</div>
+   ${choix?`<div class="choix-cren noprint" style="margin-top:6px"><b>${esc(choix)}</b> : rappel à faire<div class="chips" style="margin-top:6px">
+     <button type="button" class="chip" data-preco-ech="mois">Dans 1 mois</button><button type="button" class="chip" data-preco-ech="periode">Période prochaine (P${pp})</button>
+     <span class="ch" style="margin:0"><input type="date" id="preco-date" aria-label="Autre date"> <button type="button" class="chip" data-preco-ech="date">Autre date</button></span>
+     <button type="button" class="chip" data-preco-ech="aucun">Pas de rappel</button><button type="button" class="lien-aide" data-preco-ech="annuler">Annuler</button></div>
+     ${/orthophon|ergo|psychomot/i.test(choix)?`<p class="aide" style="margin:6px 0 0">Le suivi extérieur « préconisé » sera aussi créé.</p>`:""}</div>`:""}
+   ${champ("Rencontres",r,{c:"Decisions",kind:"area",rows:3,label:"Précisions"})}</div>`;
 }
 function carteRencontre(r,e){
   const an=anneeScolaire(versDate(r.Date)||undefined),p=parcoursAnnee(e.id,an),ouvert=!!OUT.mem["r"+r.id];

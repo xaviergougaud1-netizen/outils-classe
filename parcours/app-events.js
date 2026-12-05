@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.23.0";
+const VERSION="0.24.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -97,7 +97,7 @@ document.addEventListener("click",async ev=>{
     if(b.dataset.pref){const [a,k]=b.dataset.pref.split(":");return prefAction(a,k)}
     if(b.dataset.onglet){ev.preventDefault();return aller(`eleve/${S.id}/${b.dataset.onglet}`)}
     if(b.dataset.act)return await action(b.dataset.act,b);
-    if(b.hasAttribute("data-tog"))return basculer(b,v=>!v,nv=>{b.setAttribute("aria-pressed",nv);if(b.dataset.c==="A_suivre")rendre()});
+    if(b.hasAttribute("data-tog"))return basculer(b,v=>!v,nv=>{b.setAttribute("aria-pressed",nv);if(b.dataset.c==="A_suivre"||b.dataset.t==="Notes")rendre()});
     if(b.hasAttribute("data-seg"))return basculer(b,v=>v===b.dataset.val?"":b.dataset.val,nv=>b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.val===nv)));
     if(b.hasAttribute("data-chip"))return basculer(b,v=>{const l=liste(v);return ["L",...(l.includes(b.dataset.val)?l.filter(x=>x!==b.dataset.val):[...l,b.dataset.val])]},nv=>b.setAttribute("aria-pressed",nv.includes(b.dataset.val)));
     if(b.dataset.pj){ev.preventDefault();const u=await lienPJ(+b.dataset.pj);window.open(u,"_blank");return}

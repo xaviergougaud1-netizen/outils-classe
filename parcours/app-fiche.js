@@ -129,7 +129,8 @@ async function ajouterNote(eid){
   const t=document.getElementById("note-txt"),d=document.getElementById("note-date"),txt=(t&&t.value||"").trim();
   if(!txt){if(t)t.focus();return toast("Écris d'abord le commentaire")}
   const jour=d&&d.value?Math.floor(Date.parse(d.value+"T00:00:00Z")/1000):aujourdhuiSec();
-  await ajouter("Notes",{Eleve:+eid,Date:jour,Texte:txt,Auteur:lsGet("parcours-auteur","")},"commentaire");
+  const imp=!!(document.getElementById("note-imp")||{}).checked;
+  await ajouter("Notes",{Eleve:+eid,Date:jour,Texte:txt,Important:imp,Auteur:lsGet("parcours-auteur","")},"commentaire");
   toast("✓ Commentaire enregistré");rendre();const n=document.getElementById("note-txt");if(n)n.focus();
 }
 document.addEventListener("click",async ev=>{
@@ -163,4 +164,39 @@ document.addEventListener("change",async ev=>{
     else await ecrireReglage("reunion_modeles_afaire",c.checked?"1":"0");
     toast("✓ Réglage enregistré pour toute l'équipe");rendre();
   }catch(e){toast("⚠ "+(e&&e.message||e))}
+});
+
+/* Préconisations d'une réunion : cocher → choisir l'échéance du rappel ; ortho, ergo, psychomotricité → suivi extérieur « préconisé ». */
+const TYPE_SUIVI_PRECO=p=>/orthophon/i.test(p)?"Orthophoniste":/ergo/i.test(p)?"Ergothérapeute":/psychomot/i.test(p)?"Psychomotricien":"";
+async function cocherPreco(rid,p,ech){
+  const r=par("Rencontres",rid),cur=liste(r.Preconisations);
+  if(!cur.includes(p))await modifier("Rencontres",rid,"Preconisations",["L",...cur,p],"préconisation");
+  if(ech!=="aucun"){
+    let v={Echeance_type:"Jour",Echeance:secDe(plusMois(aujourdhui(),1))};
+    if(ech==="periode"){const pp="P"+Math.min(5,periodeDe(aujourdhuiSec())+1);v={Echeance_type:"Période",Periode:pp,Echeance:echeanceRappel("Période",null,pp)}}
+    if(ech==="date"){const d=(document.getElementById("preco-date")||{}).value;if(!d)return toast("Choisis d'abord la date");v={Echeance_type:"Jour",Echeance:Math.floor(Date.parse(d+"T00:00:00Z")/1000)}}
+    const aut=lsGet("parcours-auteur","");
+    await ajouter("Rappels",{Eleve:r.Eleve,Texte:`${p} (préconisé le ${fr(r.Date)}) : où en est la famille ?`,Source:"Rencontres:"+rid,Responsable:aut,Auteur:aut,...v},"rappel de préconisation");
+  }
+  const ts=TYPE_SUIVI_PRECO(p);
+  if(ts&&!deEleve("Suivis",r.Eleve).some(s=>s.Type===ts&&!/terminé|arrêté/i.test(s.Etat||"")))
+    await ajouter("Suivis",{Eleve:r.Eleve,Type:ts,Etat:"Préconisé",Date_preconisation:r.Date||aujourdhuiSec(),Note:"Préconisé en "+(r.Type||"réunion").toLowerCase()},"suivi préconisé");
+  S.preco=null;toast(ech==="aucun"?"✓ Coché":"✓ Coché, rappel créé"+(ts?" et suivi extérieur ajouté":""));rendre();
+}
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-preco],[data-preco-ech]");if(!b)return;
+  try{
+    if(b.dataset.preco){
+      const [rid,...rest]=b.dataset.preco.split("|"),p=rest.join("|"),r=par("Rencontres",+rid),cur=liste(r.Preconisations);
+      if(!cur.includes(p)){S.preco=b.dataset.preco;return rendre()}
+      await modifier("Rencontres",+rid,"Preconisations",["L",...cur.filter(x=>x!==p)],"préconisation retirée");
+      const rap=(T.Rappels||[]).filter(x=>x.Source==="Rencontres:"+rid&&!x.Fait&&String(x.Texte||"").startsWith(p+" (préconisé"));
+      if(rap.length&&peutSupprimer()){await envoyer([["BulkRemoveRecord","Rappels",rap.map(x=>x.id)]]);await charger();toast("Décoché, rappel retiré")}
+      else toast(rap.length?"Décoché (le rappel reste : coche-le « fait » si besoin)":"Décoché");
+      return rendre();
+    }
+    const ech=b.dataset.precoEch;if(!S.preco)return;
+    if(ech==="annuler"){S.preco=null;return rendre()}
+    const [rid,...rest]=S.preco.split("|");await cocherPreco(+rid,rest.join("|"),ech);
+  }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });

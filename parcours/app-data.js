@@ -84,7 +84,8 @@ const dureeH=c=>{const a=minutes(c.Debut),b=minutes(c.Fin);if(a!=null&&b!=null&&
 const isoJour=d=>(d||new Date()).toISOString().slice(0,10);
 const presentsListe=()=>listeReg("presents_reunion",LISTES.presents_reunion);
 /* Réunions : champs facultatifs affichés (réglage commun) ; un champ déjà rempli reste toujours visible. */
-const CHAMPS_REUNION=[["Important","À retenir : information importante"],["Dit","Ce qui a été dit"],["Decisions","Décisions et préconisations"]];
+const CHAMPS_REUNION=[["Important","À retenir : information importante"],["Dit","Ce qui a été dit"]];
+const preconisationsListe=()=>listeReg("preconisations_reunion",LISTES.preconisations_reunion);
 const reunionChamps=()=>String(reglage("reunion_champs","")).split(";").map(x=>x.trim()).filter(Boolean);
 const troublesListe=()=>listeReg("troubles",LISTES.troubles);
 const nomAesh=a=>a?[a.Prenom,a.Nom].filter(Boolean).join(" ")||"AESH sans nom":"";

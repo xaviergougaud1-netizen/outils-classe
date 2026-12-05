@@ -10,6 +10,7 @@ const LISTES = {
   etat_suivi: ["Préconisé", "En cours", "Terminé", "Arrêté"],
   frequence: ["1 fois par semaine", "2 fois par semaine", "1 fois tous les 15 jours"],
   types_suivi_base: ["Orthophoniste", "Orthoptiste", "Ergothérapeute", "Psychomotricien", "Psychologue", "Neuropsychologue", "CMP", "CMPP"],
+  preconisations_reunion: ["Dossier MDPH conseillé", "Dossier MDPH en cours", "Orthophoniste", "Ergothérapeute", "Psychomotricité", "PCO", "Médecin de PMI", "Médecin scolaire", "PAP"],
   presents_reunion: ["Enseignant", "Père", "Mère"],
   type_rencontre: ["Entretien avec les parents", "Équipe éducative", "ESS", "Autre"],
   troubles: ["Trouble développemental du langage (TDL)", "Trouble spécifique des apprentissages avec déficit en lecture", "Trouble spécifique des apprentissages avec déficit de l'expression écrite", "Trouble spécifique des apprentissages avec déficit du calcul", "Trouble de l'écriture (lisibilité, lenteur)", "Trouble développemental de la coordination (TDC)", "Trouble du déficit de l'attention avec ou sans hyperactivité (TDAH)", "Trouble du spectre de l'autisme (TSA)", "Trouble de la communication sociale (pragmatique)", "Trouble des sons de la parole", "Bégaiement (trouble de la fluence)", "Trouble des fonctions visuo-spatiales", "Trouble de l'oralité alimentaire", "Trouble du développement intellectuel (TDI)"],
@@ -112,6 +113,7 @@ const SCHEMA = [
     { id: "Type", type: "Choice", label: "Type", choices: "type_rencontre" },
     { id: "Presents_cases", type: "ChoiceList", label: "Présents", choices: "presents_reunion" },
     { id: "Presents", type: "Text", label: "Autres présents" },
+    { id: "Preconisations", type: "ChoiceList", label: "Décisions et préconisations (cases)", choices: "preconisations_reunion" },
     { id: "Dit", type: "Text", label: "Ce qui a été dit" },
     { id: "Important", type: "Text", label: "À retenir (information importante)" },
     { id: "Decisions", type: "Text", label: "Décisions et préconisations" },
@@ -140,6 +142,7 @@ const SCHEMA = [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
     { id: "Date", type: "Date", label: "Date" },
     { id: "Texte", type: "Text", label: "Commentaire" },
+    { id: "Important", type: "Bool", label: "Important (toujours en premier)" },
     { id: "Auteur", type: "Text", label: "Noté par" }
   ]},
   { id: "Rappels", cols: [
@@ -216,6 +219,7 @@ const REGLAGES_DEFAUT = [
   ["rappel_modeles_mdph", "Préparer le dossier de renouvellement; Programmer l'ESS; Contacter l'enseignant référent"],
   ["rappel_modeles_reunion", "Envoyer le compte rendu à la famille; Programmer la prochaine {type}; Relancer la famille; Transmettre les décisions à l'équipe"],
   ["moments_aesh", "08:45-10:15; 10:30-11:45; 13:30-14:45; 15:00-16:15"],
+  ["preconisations_reunion", "Dossier MDPH conseillé; Dossier MDPH en cours; Orthophoniste; Ergothérapeute; Psychomotricité; PCO; Médecin de PMI; Médecin scolaire; PAP"],
   ["presents_reunion", "Enseignant; Père; Mère"],
   ["reunion_champs", ""],
   ["reunion_modeles_afaire", "0"],

@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.12.1";
+const VERSION="0.12.2";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -125,6 +125,7 @@ document.addEventListener("submit",async ev=>{
 document.addEventListener("keydown",ev=>{
   const typ=/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName);
   if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="z"&&!typ){ev.preventDefault();annuler()}
+  else if(ev.altKey&&ev.key.toLowerCase()==="h"){ev.preventDefault();aller("accueil")}
   else if(ev.key==="/"&&!typ&&S.vue==="accueil"){const r=$("recherche");if(r){ev.preventDefault();r.focus()}}
 });
 document.addEventListener("toggle",ev=>{const m=ev.target.dataset&&ev.target.dataset.mem;if(m)OUT.mem[m]=ev.target.open;const s=ev.target.dataset&&ev.target.dataset.sec;if(s){OUT.ouverts[s]=ev.target.open;lsSet("parcours-ui",OUT.ouverts)}},true);

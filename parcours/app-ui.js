@@ -128,7 +128,7 @@ function pastilles(id){
 /* ---------- Écrans ---------- */
 function barre(){
   const dl=S.dernierListe||"accueil",nomListe=dl.startsWith("liste/")?(FILTRES.find(f=>f[0]===dl.slice(6))||[])[1]:"";
-  const retour=S.vue!=="accueil"?`<a class="btn petit" href="#${dl}" data-nav="${dl}">← ${nomListe?"Liste "+esc(nomListe):"Accueil"}</a>`:"";
+  const retour=`<a class="btn petit" href="#accueil" data-nav="accueil" title="Retour à l'accueil (raccourci : Alt+H)">🏠 Accueil</a>${S.vue!=="accueil"&&nomListe?`<a class="btn petit" href="#${dl}" data-nav="${dl}">← Liste ${esc(nomListe)}</a>`:""}`;
   const maj=S.maj?`<div class="bandeau noprint">Le document a besoin d'une petite mise à jour (nouvelles colonnes). Rien n'est supprimé. <button class="btn petit plein" data-act="maj-doc">Mettre à jour maintenant</button></div>`:"";
   return maj+`<div class="barre noprint">${retour}<span class="titre"></span>
    ${PREF.pastilleRappels?(()=>{const n=rappelsBientot();return `<a class="btn petit" href="#rappels" data-nav="rappels" title="Rappels en retard ou à faire bientôt">À faire <span class="pastille ${n.some(enRetard)?"rouge":"orange"}">${n.length}</span></a>`})():""}

@@ -13,6 +13,8 @@ const LISTES = {
   type_rencontre: ["Entretien avec les parents", "Équipe éducative", "ESS", "Autre"],
   nature_mdph: ["AESH individuelle", "AESH mutualisée", "Matériel pédagogique adapté", "ULIS", "SESSAD", "Transport", "Autre"],
   amenagements: ["Temps majoré", "Police adaptée", "Ordinateur", "Lecture des consignes", "Place près du tableau", "Fiche à compléter", "Pauses", "Secrétaire / scripteur"],
+  echeance_type: ["Jour", "Semaine", "Mois", "Période"],
+  repetition: ["Chaque semaine", "Chaque mois", "Chaque période"],
   types_entretien: ["Conflit entre élèves", "Confidence", "Régulation / médiation", "Comportement", "Autre"],
   statut: ["Présent", "Archivé"],
   dossier_origine: ["Reçu", "À demander", "Sans objet"],
@@ -34,7 +36,9 @@ const SCHEMA = [
     { id: "Destination", type: "Text", label: "École ou établissement d'accueil" },
     { id: "Arrivee", type: "Date", label: "Date d'arrivée" },
     { id: "Ecole_origine", type: "Text", label: "École d'origine" },
-    { id: "Dossier_origine", type: "Choice", label: "Dossier de l'école d'origine", choices: "dossier_origine" }
+    { id: "Dossier_origine", type: "Choice", label: "Dossier de l'école d'origine", choices: "dossier_origine" },
+    { id: "A_suivre", type: "Bool", label: "À suivre" },
+    { id: "Motif_suivi", type: "Text", label: "Pourquoi suivre cet élève" }
   ]},
   { id: "Professionnels", cols: [
     { id: "Type", type: "Text", label: "Type" },
@@ -114,6 +118,20 @@ const SCHEMA = [
     { id: "Fiche", type: "Attachments", label: "Fiche de réflexion" },
     { id: "Auteur", type: "Text", label: "Auteur" }
   ]},
+  { id: "Rappels", cols: [
+    { id: "Eleve", type: "Ref:Eleves", label: "Élève (facultatif)", visible: "Nom" },
+    { id: "Texte", type: "Text", label: "À faire" },
+    { id: "Echeance_type", type: "Choice", label: "Échéance : type", choices: "echeance_type" },
+    { id: "Echeance", type: "Date", label: "Échéance (au plus tard le)" },
+    { id: "Periode", type: "Text", label: "Période scolaire" },
+    { id: "Responsable", type: "Text", label: "Responsable" },
+    { id: "Suivi", type: "Ref:Suivis", label: "Suivi concerné", visible: "Type" },
+    { id: "Note", type: "Text", label: "Note" },
+    { id: "Repetition", type: "Choice", label: "Répétition", choices: "repetition" },
+    { id: "Fait", type: "Bool", label: "Fait" },
+    { id: "Date_fait", type: "Date", label: "Fait le" },
+    { id: "Auteur", type: "Text", label: "Auteur" }
+  ]},
   { id: "MDPH", cols: [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
     { id: "Nature", type: "ChoiceList", label: "Nature de la notification", choices: "nature_mdph" },
@@ -148,7 +166,10 @@ const REGLAGES_DEFAUT = [
   ["periode_P2", "11-02"],
   ["periode_P3", "01-04"],
   ["periode_P4", "03-08"],
-  ["periode_P5", "05-03"]
+  ["periode_P5", "05-03"],
+  ["annee_fin", "07-04"],
+  ["rappel_jours", "7"],
+  ["rappel_modeles", "Relancer la famille pour le suivi {type}; Téléphoner à {pro}; Demander un compte rendu à {pro}"]
 ];
 
 // Retouches de colonnes déjà installées : appliquées une seule fois, seulement si l'ancien réglage est encore là.

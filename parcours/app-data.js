@@ -1,7 +1,7 @@
 /* Parcours élève : couche données (lecture / écriture Grist), dates, annulation, installation.
    Aucune donnée n'est conservée ici : tout vient du document Grist. */
 let G=null;                       // API Grist
-const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","MDPH","PAI","Reglages"];
+const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","Rappels","MDPH","PAI","Reglages"];
 const T={};                       // T.Eleves = [{id, Nom, ...}]
 let ATT={};                       // pièces jointes : id -> nom de fichier
 const $=id=>document.getElementById(id);
@@ -24,6 +24,28 @@ function lignes(raw){const ids=raw.id||[];return ids.map((id,i)=>{const o={id};f
 async function charger(){
   for(const n of TABLES){try{T[n]=lignes(await G.docApi.fetchTable(n))}catch(e){T[n]=[]}} // une table pas encore créée (ancien document) = vide
   if(typeof lirePref==="function")PREF=lirePref();
+}
+/* Dates des rappels : jour, semaine (jusqu'au dimanche), mois (jusqu'à la fin du mois) ou période scolaire. */
+const JOUR_MS=86400000,secDe=d=>Math.floor(d.getTime()/1000);
+const finSemaine=d=>new Date(d.getTime()+(6-(d.getUTCDay()+6)%7)*JOUR_MS);
+const finMois=d=>new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0));
+const ajouteMois=(d,n)=>{const m=d.getUTCMonth()+n,y=d.getUTCFullYear()+Math.floor(m/12),mm=((m%12)+12)%12;return new Date(Date.UTC(y,mm,Math.min(d.getUTCDate(),new Date(Date.UTC(y,mm+1,0)).getUTCDate())))};
+const anneeDebut=()=>+anneeScolaire().slice(0,4);
+function debutPeriode(p,an){
+  if(p===1)return new Date(Date.UTC(an,8,1));
+  const [mm,jj]=String(reglage("periode_P"+p,"")).split("-").map(Number);if(!mm||!jj)return null;
+  return new Date(Date.UTC(mm>=8?an:an+1,mm-1,jj));
+}
+function finPeriode(p,an){
+  if(p>=5){const [mm,jj]=String(reglage("annee_fin","07-04")).split("-").map(Number);return new Date(Date.UTC(an+1,(mm||7)-1,jj||4))}
+  const x=debutPeriode(p+1,an);return x?new Date(x.getTime()-JOUR_MS):null;
+}
+function echeanceRappel(type,valeur,periode){
+  if(type==="Jour")return enSecondes(valeur);
+  if(type==="Semaine"){const x=valeur&&versDate(enSecondes(valeur));return x?secDe(finSemaine(x)):null}
+  if(type==="Mois"){const [y,m]=String(valeur||"").split("-").map(Number);return y?secDe(new Date(Date.UTC(y,m,0))):null}
+  if(type==="Période"){const f=finPeriode(+String(periode||"").replace("P",""),anneeDebut());return f?secDe(f):null}
+  return null;
 }
 /* Périodes scolaires : P1 = rentrée, puis P2 à P5 commencent aux dates « mois-jour » des Réglages. */
 function periodeDe(sec){

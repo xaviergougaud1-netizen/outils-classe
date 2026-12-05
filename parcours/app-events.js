@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.8.0";
+const VERSION="0.9.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -10,6 +10,7 @@ function prefAction(a,k){
   else if(a==="liste")bascule(PREF.listes,k);
   else if(a==="alerte")bascule(PREF.alertes,k);
   else if(a==="pastille")bascule(PREF.pastilles,k);
+  else if(a==="opt")PREF[k]=!PREF[k];
   else if(a==="reset")PREF=structuredClone(PREF_DEF);
   rendre();enregistrerPref();
 }

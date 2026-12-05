@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.13.0 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.13.1 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -64,6 +64,7 @@ Licence : CC BY-NC-SA 4.0.
 - 2026-12-05 · Parcours élève 0.12.2 : bouton « 🏠 Accueil » toujours présent dans la barre du haut (Alt+H).
 - 2026-12-05 · Parcours élève 0.12.3 : classes repliées par défaut sur l'accueil (état gardé pendant la session).
 - 2026-12-05 · Parcours élève 0.13.0 : PAI (motifs à cocher dont Asthme, bouton « à renouveler à la rentrée prochaine », alerte de la rentrée du 1er juillet à la mi-septembre, ligne dans le calendrier).
+- 2026-12-05 · Parcours élève 0.13.1 : fiche élève plus claire (« Suivi extérieur », « RDV parents », « Dernière réunion ou RDV parents ») et dernier entretien avec l'élève dans le Résumé (sans les notes, hors impression).
 - 2026-11-29 · Parcours élève 0.7.0 : entretiens avec l'élève (conflit, confidence, médiation) avec notes, autre élève relié, fiche de réflexion jointe, compteurs par type et par période P1 à P5, alerte à seuil réglable, bloc d'accueil.
 - 2026-11-29 · Parcours élève 0.6.0 : import des élèves depuis ONDE (CSV ou copier-coller, lu dans le navigateur, aperçu avant écriture, pas de doublon, changement de classe, parcours de l'année, radiation proposée), élèves « radiés » avec motif.
 - 2026-11-28 · Dictées adaptées 2.8.1 (2.7 et 2.8 comprises) : la liste « Mots à apprendre » est complétée seule jusqu'au plus grand nombre de mots réglé (mots repérés « auto », ✕ pour les retirer, sans reproposer un mot déjà appris dans une dictée précédente) ; une dictée sans aucun mot n'est pas complétée. Dans Classe, l'ordre suit les listes des leçons (dictees-hf.json, fichier de Classe, pas dans ce dépôt).

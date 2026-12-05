@@ -175,7 +175,7 @@ function vueAccueil(){
   return ordreBlocs().filter(vis).map(k=>B[k]()).join("")+liste;
 }
 function contact(pr){if(!pr)return "";return `<span class="aide">${esc(pr.Type||"")}${pr.Telephone?` · <a href="tel:${esc(pr.Telephone.replace(/\s/g,""))}">${esc(pr.Telephone)}</a>`:""}${pr.Mail?` · <a href="mailto:${esc(pr.Mail)}">${esc(pr.Mail)}</a>`:""}</span>`}
-const ONGLETS=[["resume","Résumé"],["parcours","Parcours"],["suivis","Suivis"],["rencontres","Rencontres"],["entretiens","Entretiens élève"],["mdph","MDPH et PAI"]];
+const ONGLETS=[["resume","Résumé"],["parcours","Parcours"],["suivis","Suivi extérieur"],["rencontres","RDV parents"],["entretiens","Entretiens élève"],["mdph","MDPH et PAI"]];
 function vueEleve(){
   const e=par("Eleves",S.id);if(!e)return `<div class="carte"><p>Élève introuvable.</p></div>`;
   let h=`<div class="carte"><div class="entete-eleve"><div><h2 style="margin:0">${esc(nomEleve(e))}</h2><span class="aide">${esc(e.Classe||"Sans classe")}${e.Naissance?` · né(e) le ${fr(e.Naissance)} (${age(e.Naissance)})`:""}${e.Arrivee?` · arrivé(e) le ${fr(e.Arrivee)}${e.Ecole_origine?" de "+esc(e.Ecole_origine):""}`:""}${e.Statut==="Archivé"?` · radié${e.Depart?" le "+fr(e.Depart):""}${e.Motif_depart?" ("+esc(e.Motif_depart)+")":""}`:""}</span></div>
@@ -203,9 +203,18 @@ function ligneSuivi(s){
   const pr=par("Professionnels",s.Professionnel);
   return `<p style="margin:0 0 8px"><b>${esc(nomSuivi(s)||"Suivi à préciser")}</b> · ${esc(s.Etat||"")}${s.Etat==="Préconisé"?` le ${fr(s.Date_preconisation)}`:s.Debut?` depuis le ${fr(s.Debut)}`:""}${s.Frequence?` · ${esc(s.Frequence)}`:""}${s.Fin&&(s.Etat==="Terminé"||s.Etat==="Arrêté")?` · ${s.Etat.toLowerCase()} le ${fr(s.Fin)}`:""}${pr?`<br>${contact(pr)}`:""}${s.Note?`<br><span class="aide">${esc(s.Note)}</span>`:""}</p>`;
 }
+/* Dernier entretien avec l'élève (conflit, confidence…) : date, type, suites. Les notes restent dans l'onglet Entretiens et ne s'impriment pas avec la fiche. */
+function carteDernierEntretien(e){
+  const L=(T.Entretiens||[]).filter(r=>r.Eleve===e.id).sort((a,b)=>(b.Date||0)-(a.Date||0)),r=L[0],an=anneeScolaire(),c=entretiensEleve(e.id,an);
+  if(!r)return `<div class="carte noprint"><h3>Dernier entretien avec l'élève</h3><p class="aide">Aucun entretien avec l'élève noté. <a href="#" data-onglet="entretiens">En noter un</a></p></div>`;
+  const autre=r.Autre_eleve?par("Eleves",r.Autre_eleve):null,j=Math.max(0,Math.round((aujourdhui().getTime()/1000-r.Date)/86400));
+  return `<div class="carte noprint"><h3>Dernier entretien avec l'élève</h3><p style="margin:0"><b>${fr(r.Date)}</b> <span class="aide">(${j===0?"aujourd'hui":j===1?"hier":"il y a "+j+" jours"})</span> · ${esc(r.Type||"Entretien")}${autre?` · avec <a href="#eleve/${autre.id}" data-nav="eleve/${autre.id}">${esc(nomEleve(autre))}</a>`:""}${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}</p>
+   ${r.Suites?`<p style="margin:6px 0 0"><b>Suites</b><br>${esc(r.Suites).replace(/\n/g,"<br>")}</p>`:""}
+   <p class="aide" style="margin:6px 0 0">${c.total} entretien${c.total>1?"s":""} cette année${c.conflits?` dont ${c.conflits} de conflit`:""} · <a href="#" data-onglet="entretiens">Voir les entretiens</a></p></div>`;
+}
 function ongletResume(e){
   const an=anneeScolaire(),p=parcoursAnnee(e.id,an),t=aujourdhui();
-  let h=`<div class="carte"><h3>Dernière réunion</h3>`;
+  let h=`<div class="carte"><h3>Dernière réunion ou RDV parents</h3>`;
   const r=deEleve("Rencontres",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
   if(r){
     h+=`<p><b>${fr(r.Date)}</b> · ${esc(r.Type||"Rencontre")}${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}${r.Presents?`<br><span class="aide">Présents : ${esc(r.Presents)}</span>`:""}</p>`
@@ -213,13 +222,14 @@ function ongletResume(e){
      +(r.Decisions?`<p><b>Décisions et préconisations</b><br>${esc(r.Decisions).replace(/\n/g,"<br>")}</p>`:"")
      +(r.Resume?`<p><b>Résumé du bilan</b><br>${esc(r.Resume).replace(/\n/g,"<br>")}</p>`:"")
      +(!r.Important&&!r.Decisions&&!r.Resume?`<p class="aide">Rien de rempli pour cette réunion.</p>`:"")
-     +`<p class="noprint"><a href="#" data-onglet="rencontres">Voir toutes les rencontres</a></p>`;
-  }else h+=`<p class="aide">Aucune réunion notée. <a href="#" data-onglet="rencontres">En noter une</a></p>`;
+     +`<p class="noprint"><a href="#" data-onglet="rencontres">Voir tous les RDV parents et réunions</a></p>`;
+  }else h+=`<p class="aide">Aucune réunion ou RDV parents noté. <a href="#" data-onglet="rencontres">En noter un</a></p>`;
   h+=`</div>`;
+  h+=carteDernierEntretien(e);
   const pre=preconisations(e.id);
   h+=`<div class="carte"><h3>Préconisations en cours</h3>${pre.length?`<ul style="margin:0;padding-left:20px">${pre.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="aide">Aucune préconisation en attente.</p>`}</div>`;
   const su=deEleve("Suivis",e.id),vivants=su.filter(s=>s.Etat!=="Terminé"&&s.Etat!=="Arrêté"),finis=su.filter(s=>s.Etat==="Terminé"||s.Etat==="Arrêté");
-  h+=`<div class="carte"><h3>Suivis</h3>${vivants.map(ligneSuivi).join("")||`<p class="aide">Aucun suivi en cours.</p>`}${finis.length?`<details class="sous"><summary>Suivis terminés ou arrêtés (${finis.length})</summary>${finis.map(ligneSuivi).join("")}</details>`:""}</div>`;
+  h+=`<div class="carte"><h3>Suivi extérieur</h3>${vivants.map(ligneSuivi).join("")||`<p class="aide">Aucun suivi extérieur en cours.</p>`}${finis.length?`<details class="sous"><summary>Suivis extérieurs terminés ou arrêtés (${finis.length})</summary>${finis.map(ligneSuivi).join("")}</details>`:""}</div>`;
   const ms=deEleve("MDPH",e.id).sort((a,b)=>(b.Debut||0)-(a.Debut||0)),pai=deEleve("PAI",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
   if(ms.length||pai){h+=`<div class="carte"><h3>MDPH et PAI</h3>`+ms.map(m=>`<p style="margin:0 0 8px">${badgeMdph(m,t)} ${liste(m.Nature).map(esc).join(", ")||"Notification"}${m.Fin?` jusqu'au <b>${fr(m.Fin)}</b>`:""}${m.Quotite_AESH?` · AESH <b>${esc(m.Quotite_AESH)} h/semaine</b>`:""}${m.Nom_AESH?` (${esc(m.Nom_AESH)})`:""}</p>`).join("")+(pai?`<p style="margin:0">PAI du ${fr(pai.Date)}${pai.Renouvellement?`, à renouveler le <b>${fr(pai.Renouvellement)}</b>`:""}</p>`:"")+`</div>`}
   h+=sectionRappelsEleve(e);
@@ -260,8 +270,8 @@ function carteSuivi(s){
 }
 function ongletSuivis(e){
   const L=deEleve("Suivis",e.id).sort((a,b)=>(b.Date_preconisation||0)-(a.Date_preconisation||0));
-  let h=`<div class="carte noprint"><button class="btn plein" data-act="ajout-suivi">+ Ajouter un suivi</button> <button class="btn" data-act="nouveau-pro">+ Nouveau professionnel dans l'annuaire</button>${S.nouveauPro?formPro():""}</div>`;
-  if(!L.length)h+=`<div class="carte"><p class="aide">Aucun suivi noté.</p></div>`;
+  let h=`<div class="carte noprint"><button class="btn plein" data-act="ajout-suivi">+ Ajouter un suivi extérieur</button> <button class="btn" data-act="nouveau-pro">+ Nouveau professionnel dans l'annuaire</button>${S.nouveauPro?formPro():""}</div>`;
+  if(!L.length)h+=`<div class="carte"><p class="aide">Aucun suivi extérieur noté.</p></div>`;
   return h+L.map(carteSuivi).join("");
 }
 function formPro(){return `<form class="grille" data-form="pro" style="margin-top:10px"><label class="ch"><span class="lab">Type (orthophoniste, CMP…)</span><input name="Type" list="types" required></label><label class="ch"><span class="lab">Nom</span><input name="Nom" required></label><label class="ch"><span class="lab">Téléphone</span><input name="Telephone" type="tel"></label><label class="ch"><span class="lab">Mail</span><input name="Mail" type="email"></label><div class="ch large"><button class="btn plein" type="submit">Ajouter à l'annuaire</button></div></form><datalist id="types">${[...new Set(T.Professionnels.map(r=>r.Type).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`}
@@ -274,8 +284,8 @@ function carteRencontre(r,e){
 }
 function ongletRencontres(e){
   const L=deEleve("Rencontres",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0));
-  let h=`<div class="carte noprint"><button class="btn plein" data-act="ajout-rencontre">+ Nouvelle rencontre</button><p class="aide">Entretien avec les parents, équipe éducative ou ESS : date, ce qui a été dit, décisions, résumé du bilan, compte rendu joint. Touche une rencontre pour l'ouvrir.</p></div>`;
-  if(!L.length)h+=`<div class="carte"><p class="aide">Aucune rencontre notée.</p></div>`;
+  let h=`<div class="carte noprint"><button class="btn plein" data-act="ajout-rencontre">+ Nouveau RDV parents ou réunion</button><p class="aide">Entretien avec les parents, équipe éducative ou ESS : date, ce qui a été dit, décisions, résumé du bilan, compte rendu joint. Touche une rencontre pour l'ouvrir.</p></div>`;
+  if(!L.length)h+=`<div class="carte"><p class="aide">Aucun RDV parents ou réunion noté.</p></div>`;
   return h+L.map(r=>carteRencontre(r,e)).join("");
 }
 function aidePJ(r,table="Rencontres",col="Compte rendu joint"){return `<div class="aidepj noprint"><p><b>Pour joindre un fichier (3 gestes) :</b></p><ol><li>Dans le menu de gauche de Grist, ouvre <b>Données source</b>, puis la table <b>${table}</b>.</li><li>Trouve la ligne du <b>${fr(r.Date)}</b> (${esc(nomEleve(par("Eleves",r.Eleve)))}) et dépose ton fichier dans la colonne <b>${col}</b>.</li><li>Reviens ici et touche <b>Actualiser</b>.</li></ol><button class="btn petit plein" data-act="actualiser">Actualiser</button></div>`}

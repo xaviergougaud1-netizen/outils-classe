@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.14.0";
+const VERSION="0.14.1";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -144,7 +144,7 @@ setInterval(()=>{if(!G||!S.pret||document.hidden)return;const a=document.activeE
   G.ready({requiredAccess:"full"});
   try{
     const presentes=await tablesPresentes();
-    if(TABLES.every(n=>presentes.has(n))){await charger();await chargerPJ();S.pret=true;S.maj=(await manquant()).length>0;lireHash()}
+    if(["Eleves","Parcours","Reglages"].every(n=>presentes.has(n))){await charger();await chargerPJ();S.pret=true;S.maj=(await manquant()).length>0;lireHash()}
     else{S.vue="reglages";OUT.ouverts.install=true}
     rendre();
   }catch(e){$("app").innerHTML=`<div class="carte"><p>Je n'arrive pas à lire le document. Dans le panneau de droite de Grist, mets <b>« Accès complet au document »</b>.</p><p class="aide">${esc(e&&e.message||e)}</p></div>`}

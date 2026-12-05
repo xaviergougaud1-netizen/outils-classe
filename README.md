@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.14.0 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.14.1 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -64,6 +64,7 @@ Licence : CC BY-NC-SA 4.0.
 - 2026-12-05 · Parcours élève 0.12.2 : bouton « 🏠 Accueil » toujours présent dans la barre du haut (Alt+H).
 - 2026-12-05 · Parcours élève 0.12.3 : classes repliées par défaut sur l'accueil (état gardé pendant la session).
 - 2026-12-05 · Parcours élève 0.13.0 : PAI (motifs à cocher dont Asthme, bouton « à renouveler à la rentrée prochaine », alerte de la rentrée du 1er juillet à la mi-septembre, ligne dans le calendrier).
+- 2026-12-05 · Parcours élève 0.14.1 : correctif : un document sans la table Participants (avant « Mettre à jour maintenant ») affiche de nouveau les élèves, avec la bannière de mise à jour.
 - 2026-12-05 · Parcours élève 0.14.0 : « + Nouveau » affiche les types en cases (RDV parents, entretiens, suivi extérieur : orthophoniste, ergothérapeute, psychomotricien + menu Autre) ; entretiens : suites à cocher, plusieurs élèves concernés avec leur rôle, rôle de l’élève de la fiche (listes réglables), alerte comptée sur le rôle d’agresseur. Nouvelle table Participants (« Mettre à jour maintenant »).
 - 2026-12-05 · Parcours élève 0.13.1 : fiche élève plus claire (« Suivi extérieur », « RDV parents », « Dernière réunion ou RDV parents ») et dernier entretien avec l'élève dans le Résumé (sans les notes, hors impression).
 - 2026-11-29 · Parcours élève 0.7.0 : entretiens avec l'élève (conflit, confidence, médiation) avec notes, autre élève relié, fiche de réflexion jointe, compteurs par type et par période P1 à P5, alerte à seuil réglable, bloc d'accueil.

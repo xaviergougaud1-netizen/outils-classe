@@ -54,3 +54,9 @@ document.addEventListener("click",async ev=>{
     majBoutonAnnuler();S.classe=null;toast("Classe « "+c+" » supprimée ; "+ids.length+" élève(s) sans classe");rendre();
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });
+
+document.addEventListener("change",ev=>{
+  const c=ev.target.closest("[data-forcer-suppr]");if(!c)return;
+  try{localStorage.setItem("parcours-forcer-suppr",c.checked?"1":"0")}catch(e){}
+  rendre();
+});

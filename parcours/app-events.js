@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.16.0";
+const VERSION="0.16.1";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -82,7 +82,7 @@ async function action(a,el){
     case"installer":{
       const j=$("journal");j.hidden=false;j.textContent="";const log=t=>{j.textContent+=t+"\n"};
       el.disabled=true;
-      try{await installer(log);await charger();S.pret=true;log("Terminé.")}catch(e){log("⚠ "+(e&&e.message||e)+"\nTouche « Installer » pour réessayer ; envoie-moi une capture de ce message.")}
+      try{await installer(log);await detecterDroits();await charger();S.pret=true;log("Terminé.")}catch(e){log("⚠ "+(e&&e.message||e)+"\nTouche « Installer » pour réessayer ; envoie-moi une capture de ce message.")}
       el.disabled=false;return;
     }
   }
@@ -144,7 +144,7 @@ setInterval(()=>{if(!G||!S.pret||document.hidden)return;const a=document.activeE
   G.ready({requiredAccess:"full"});
   try{
     const presentes=await tablesPresentes();
-    if(["Eleves","Parcours","Reglages"].every(n=>presentes.has(n))){await charger();await chargerPJ();S.pret=true;S.maj=(await manquant()).length>0;lireHash()}
+    if(["Eleves","Parcours","Reglages"].every(n=>presentes.has(n))){await detecterDroits();await charger();await chargerPJ();S.pret=true;S.maj=(await manquant()).length>0;lireHash()}
     else{S.vue="reglages";OUT.ouverts.install=true}
     rendre();
   }catch(e){$("app").innerHTML=`<div class="carte"><p>Je n'arrive pas à lire le document. Dans le panneau de droite de Grist, mets <b>« Accès complet au document »</b>.</p><p class="aide">${esc(e&&e.message||e)}</p></div>`}

@@ -21,6 +21,13 @@ const liste=v=>Array.isArray(v)?(v[0]==="L"?v.slice(1):v):[];
 
 /* ---------- Lecture ---------- */
 function lignes(raw){const ids=raw.id||[];return ids.map((id,i)=>{const o={id};for(const k of Object.keys(raw))if(k!=="id"&&k!=="manualSort")o[k]=raw[k][i];return o})}
+/* Droits : seul le propriétaire du document lit les règles d'accès (_grist_ACLRules). Un éditeur ne voit donc pas les boutons de suppression, que Grist lui refuserait de toute façon. */
+let PROPRIO=null;
+async function detecterDroits(){
+  try{const r=await G.docApi.fetchTable("_grist_ACLRules");PROPRIO=(r.id||[]).length>0}catch(e){PROPRIO=false}
+}
+const forcerSuppr=()=>{try{return localStorage.getItem("parcours-forcer-suppr")==="1"}catch(e){return false}};
+const peutSupprimer=()=>PROPRIO===true||forcerSuppr();
 async function charger(){
   for(const n of TABLES){try{T[n]=lignes(await G.docApi.fetchTable(n))}catch(e){T[n]=[]}} // une table pas encore créée (ancien document) = vide
   if(typeof lirePref==="function")PREF=lirePref();

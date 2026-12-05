@@ -257,3 +257,14 @@ document.addEventListener("click",async ev=>{
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });
 document.addEventListener("keydown",ev=>{const i=ev.target.closest&&ev.target.closest("[data-nom-autre-txt]");if(!i||ev.key!=="Enter")return;ev.preventDefault();ajouterNomSuivi(+i.dataset.nomAutreTxt).catch(e=>toast("⚠ "+(e&&e.message||e)))});
+
+/* Récapitulatif dans la liste d'une classe ; statut d'un trouble (diagnostiqué ou plausible). */
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-recap-classe],[data-trouble-statut]");if(!b)return;
+  try{
+    if(b.dataset.recapClasse){S.recapClasse=!S.recapClasse;return rendre()}
+    const [sid,st,...rest]=b.dataset.troubleStatut.split("|"),tr=rest.join("|"),s=par("Suivis",+sid),cur=liste(s.Troubles_plausibles);
+    const nv=st==="plausible"?[...new Set([...cur,tr])]:cur.filter(x=>x!==tr);
+    await modifier("Suivis",+sid,"Troubles_plausibles",["L",...nv],"statut du trouble");rendre();
+  }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
+});

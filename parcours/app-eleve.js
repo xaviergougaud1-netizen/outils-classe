@@ -42,6 +42,26 @@ function carteDernierEntretien(e){
    <details class="sous" data-mem="cpt${e.id}" ${OUT.mem["cpt"+e.id]?"open":""}><summary>${c.total} entretien${c.total>1?"s":""} cette année${c.conflits?` dont ${c.conflits} de conflit`:""} : compteurs</summary>${blocCompteurs(c)}</details>
    <p class="noprint" style="margin:6px 0 0"><a href="#" data-onglet="entretiens">Voir les entretiens</a></p></div>`;
 }
+/* Récapitulatif d'un élève en capsules : commentaires importants, préconisations de la dernière réunion, suivis, troubles, MDPH et PAI, conflits.
+   dansFiche : capsules cliquables vers l'onglet ; sinon (liste de classe) affichage seul. */
+const statutTrouble=(s,t)=>liste(s.Troubles_plausibles).includes(t)?"plausible":"diagnostiqué";
+function recapEleve(e,dansFiche){
+  const t=aujourdhui(),an=anneeScolaire(),G=[],cap=(txt,cl,onglet,titre)=>dansFiche&&onglet?`<button type="button" class="pastille cap ${cl||""}" data-onglet="${onglet}" title="${esc(titre||"")}">${esc(txt)}</button>`:`<span class="pastille cap ${cl||""}" title="${esc(titre||"")}">${esc(txt)}</span>`;
+  const imp=deEleve("Notes",e.id).filter(n=>n.Important).sort((a,b)=>(b.Date||0)-(a.Date||0));
+  const R=deEleve("Rencontres",e.id).filter(r=>liste(r.Preconisations).length).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
+  if(R)G.push(["Préconisé",liste(R.Preconisations).map(p=>cap(p,"","rencontres",`${typeCourt(R)} du ${fr(R.Date)}`)),`${typeCourt(R)} du ${fr(R.Date)}`]);
+  const Su=deEleve("Suivis",e.id).filter(s=>s.Type&&!/terminé|arrêté/i.test(s.Etat||""));
+  if(Su.length)G.push(["Suivis",Su.map(s=>cap(`${s.Type}${s.Etat&&s.Etat!=="En cours"?" ("+s.Etat.toLowerCase()+")":""}`,s.Etat==="En cours"?"vert":"","suivis",nomSuivi(s)))]);
+  const Tr=new Map();for(const s of deEleve("Suivis",e.id))for(const x of liste(s.Troubles)){const st=statutTrouble(s,x);if(Tr.get(x)!=="diagnostiqué")Tr.set(x,st)}
+  if(Tr.size)G.push(["Troubles",[...Tr].map(([x,st])=>cap(`${x} · ${st}`,st==="plausible"?"orange":"","suivis"))]);
+  const M=deEleve("MDPH",e.id).filter(m=>mdphActif(m,t)),P=deEleve("PAI",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
+  const mp=[...M.map(m=>cap(`MDPH ${liste(m.Nature).join(", ")||""}${m.Quotite_AESH?" · AESH "+m.Quotite_AESH+" h":""}`.trim(),"","mdph",m.Fin?"jusqu'au "+fr(m.Fin):"")),...(P?[cap(`PAI${liste(P.Motif).length?" "+liste(P.Motif).join(", ").toLowerCase():""}`,"","mdph","à renouveler le "+fr(renouvPai(P)))]:[])];
+  if(mp.length)G.push(["MDPH et PAI",mp]);
+  const c=entretiensEleve(e.id,an);if(c.conflits)G.push(["Conflits",[cap(`${c.conflits} conflit${c.conflits>1?"s":""} cette année${c.agresseur?` · ${c.agresseur} comme agresseur`:""}`,c.agresseur>=reglageNb("conflit_seuil",3)&&reglageNb("conflit_seuil",3)>0?"orange":"","entretiens")]]);
+  const notes=imp.map(n=>`<div class="note-rapide important">⚠ ${dansFiche?`<button type="button" class="lien-cren" data-note-ouvrir="${n.id}" title="Modifier">${fr(n.Date)}</button>`:fr(n.Date)} ${esc(n.Texte||"")}</div>`).join("");
+  const caps=G.map(([lab,L])=>`<div class="recap-ligne"><span class="recap-lab">${lab}</span>${L.join("")}</div>`).join("");
+  return notes+caps||(dansFiche?`<p class="aide" style="margin:0">Rien de particulier pour l'instant.</p>`:"");
+}
 /* Commentaires rapides : une zone de saisie datée (aujourd'hui par défaut), en tête du Résumé. */
 function blocNotesRapides(e){
   const tri=(a,b)=>(b.Date||0)-(a.Date||0)||b.id-a.id,N=deEleve("Notes",e.id),imp=N.filter(n=>n.Important).sort(tri),L=N.filter(n=>!n.Important).sort(tri),vus=L.slice(0,5),reste=L.slice(5);
@@ -50,11 +70,11 @@ function blocNotesRapides(e){
   return `<div class="carte"><h3>Commentaires</h3>
    <div class="noprint saisie-note"><textarea id="note-txt" rows="2" placeholder="Note rapidement un commentaire… (Ctrl+Entrée pour enregistrer)"></textarea>
     <div class="actions"><label class="ch" style="margin:0">Date <input type="date" id="note-date" value="${isoJour(aujourdhui())}"></label><label class="ch" style="margin:0"><input type="checkbox" id="note-imp"> ⚠ Important</label><button class="btn plein" data-note-ajout="${e.id}">Enregistrer</button></div></div>
-   ${imp.map(ligne).join("")}${vus.map(ligne).join("")}${reste.length?`<details class="sous"><summary>${reste.length} commentaire${reste.length>1?"s":""} plus ancien${reste.length>1?"s":""}</summary>${reste.map(ligne).join("")}</details>`:""}</div>`;
+   ${imp.filter(n=>OUT.mem["n"+n.id]).map(ligne).join("")}${vus.map(ligne).join("")}${reste.length?`<details class="sous"><summary>${reste.length} commentaire${reste.length>1?"s":""} plus ancien${reste.length>1?"s":""}</summary>${reste.map(ligne).join("")}</details>`:""}</div>`;
 }
 function ongletResume(e){
   const an=anneeScolaire(),p=parcoursAnnee(e.id,an),t=aujourdhui();
-  let h=blocNotesRapides(e)+`<div class="carte"><h3>Dernière réunion ou RDV parents</h3>`;
+  let h=blocNotesRapides(e)+`<div class="carte recap-carte"><h3>Récapitulatif</h3>${recapEleve(e,true)}</div><div class="carte"><h3>Dernière réunion ou RDV parents</h3>`;
   const r=deEleve("Rencontres",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
   if(r){
     h+=`<p><button type="button" class="lien-cren" data-voir="rencontres|${r.id}" title="Ouvrir cette réunion">${fr(r.Date)} · ${esc(r.Type||"Rencontre")}</button>${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}${(()=>{const pr=[...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", ");return pr})()?`<br><span class="aide">Présents : ${esc([...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", "))}</span>`:""}</p>`
@@ -137,7 +157,7 @@ function blocBilan(s){
   return `<div class="sous-bloc" style="margin-top:10px;padding-top:8px;border-top:1px solid #e3e3e3"><h4 style="margin:0 0 6px">Bilan</h4>
    ${champ("Suivis",s,{c:"Bilan_date",kind:"date",label:"Bilan effectué le"})}
    ${(()=>{const coches=liste(s.Troubles);if(!coches.length&&OUT.mem["tr"+s.id]!==false)OUT.mem["tr"+s.id]=true;const ouvert=!coches.length||OUT.mem["tr"+s.id];
-     if(!ouvert)return `<div class="ch large"><span class="lab">Troubles identifiés</span><div class="chips">${coches.map(t=>`<span class="pastille">${esc(t)}</span>`).join(" ")} <button type="button" class="btn petit noprint" data-tr-ouvrir="${s.id}">Modifier les troubles</button></div></div>`;
+     if(!ouvert)return `<div class="ch large"><span class="lab">Troubles identifiés</span>${coches.map(t=>`<div class="trouble-ligne"><span class="pastille ${statutTrouble(s,t)==="plausible"?"orange":""}">${esc(t)}</span><span class="seg">${["diagnostiqué","plausible"].map(st=>`<button type="button" data-trouble-statut="${s.id}|${st}|${esc(t)}" aria-pressed="${statutTrouble(s,t)===st}">${st==="diagnostiqué"?"Diagnostiqué":"Plausible"}</button>`).join("")}</span></div>`).join("")}<div class="chips"> <button type="button" class="btn petit noprint" data-tr-ouvrir="${s.id}">Modifier les troubles</button></div></div>`;
      return champ("Suivis",s,{c:"Troubles",kind:"chips",label:"Troubles identifiés",get choices(){return [...L,...autres]}})+`<div class="noprint" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input data-trouble-txt="${s.id}" placeholder="Autre trouble…" style="flex:1;min-width:180px"><button type="button" class="btn petit" data-trouble-add="${s.id}" title="Ajoute ce trouble à la liste de l'école et le coche ici">+ Ajouter à la liste</button>${coches.length?`<button type="button" class="btn petit plein" data-tr-fermer="${s.id}">Terminé</button>`:""}</div>`})()}</div>`;
 }
 function blocFichiers(s){

@@ -104,6 +104,7 @@ const SCHEMA = [
     { id: "Note", type: "Text", label: "Note" },
     { id: "Bilan_date", type: "Date", label: "Bilan effectué le" },
     { id: "Troubles", type: "ChoiceList", label: "Troubles identifiés au bilan", choices: "troubles" },
+    { id: "Troubles_plausibles", type: "ChoiceList", label: "Troubles seulement plausibles (les autres sont diagnostiqués)", choices: "troubles" },
     { id: "CR", type: "Attachments", label: "Compte rendu (fichier)" },
     { id: "Lien", type: "Text", label: "Lien vers le fichier (Nuage)" }
   ]},

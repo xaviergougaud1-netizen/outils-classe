@@ -97,7 +97,8 @@ function personnesPour(role,r){
   else if(n==="enseignant"){const el=par("Eleves",e);siens=enseignantsDe(el&&el.Classe);L=tousEnseignants()}
   else{const rac=n.slice(0,6);const P=(T.Professionnels||[]).filter(p=>norm(p.Type||"").startsWith(rac));L=P.map(p=>p.Nom).filter(Boolean);
     siens=deEleve("Suivis",e).filter(s=>s.Professionnel&&norm(s.Type||"").startsWith(rac)).map(s=>(par("Professionnels",s.Professionnel)||{}).Nom).filter(Boolean)}
-  return [...new Set([...siens,...L])].filter(Boolean);
+  const az=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y,"fr"));
+  const s1=az(siens);return [...s1,...az(L).filter(x=>!s1.includes(x))];
 }
 /* Équipe de chaque classe (table Classes) : enseignants et ATSEM, utilisés par défaut dans les réunions et les parcours. */
 const decoupe=v=>String(v||"").split(/[;\n]/).map(x=>x.trim()).filter(Boolean);

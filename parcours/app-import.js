@@ -57,6 +57,7 @@ function anneeImport(lignes,col){
 
 /* ---------- Analyse (aucune écriture) ---------- */
 const cleEleve=(nom,prenom,naiss)=>norm(nom).replace(/\s+/g," ").trim()+"|"+norm(prenom).replace(/\s+/g," ").trim()+"|"+(naiss||"");
+const estInitiale=n=>{const s=String(n||"").replace(/[^A-Za-zÀ-ÿ]/g,"");return s.length>0&&s.length<=1};
 const ineNet=s=>String(s||"").replace(/\s+/g,"").toUpperCase();
 function analyser(){
   const g=(l,k)=>IMP.map[k]>=0?(l[IMP.map[k]]||"").trim():"";
@@ -87,7 +88,9 @@ function analyser(){
       else if(d.Classe)a.classe.push({r,e,d});else a.maj.push({r,e,d});
     }else{
       const proches=(parNom[cleEleve(r.nom,r.prenom,"")]||[]).filter(x=>!touche.has(x.id));
+      const ini=norm(r.nom).replace(/[^a-z]/g,"").slice(0,1),part=E.filter(x=>!touche.has(x.id)&&estInitiale(x.Nom)&&norm(x.Prenom)===norm(r.prenom)&&ini&&norm(x.Nom).replace(/[^a-z]/g,"")===ini);
       if(proches.length)a.verif.push({r,e:proches[0],motif:"même nom et prénom, naissance différente ou absente"});
+      else if(part.length)a.verif.push({r,e:part[0],motif:"même prénom et même initiale du nom (fiche saisie avec une initiale) : à fusionner pour compléter le nom"});
       else a.nouveau.push({r});
     }
   }
@@ -111,7 +114,7 @@ async function appliquerImport(){
   for(const x of a.inchange)suivre.push({e:x.e,classe:x.r.classe});
   for(const x of a.retour)if(sel.retour[x.e.id]){modif(x.e,{Statut:"Présent",Depart:null,Motif_depart:null,Classe:x.r.classe||x.e.Classe,Niveau:x.r.niveau||x.e.Niveau});suivre.push({e:x.e,classe:x.r.classe});rap.retours++}
   a.verif.forEach((x,i)=>{const c=sel.verif[i];
-    if(c==="fusionner"){const d={};if(x.r.classe)d.Classe=x.r.classe;if(x.r.niveau)d.Niveau=x.r.niveau;if(x.r.ine&&!x.e.INE)d.INE=x.r.ine;if(x.r.sexe&&!x.e.Sexe)d.Sexe=x.r.sexe;if(x.r.naissance&&!x.e.Naissance)d.Naissance=x.r.naissance;if(Object.keys(d).length)modif(x.e,d);suivre.push({e:x.e,classe:x.r.classe});rap.fusions++}
+    if(c==="fusionner"){const d={};if(estInitiale(x.e.Nom)&&x.r.nom)d.Nom=x.r.nom;if(x.r.classe)d.Classe=x.r.classe;if(x.r.niveau)d.Niveau=x.r.niveau;if(x.r.ine&&!x.e.INE)d.INE=x.r.ine;if(x.r.sexe&&!x.e.Sexe)d.Sexe=x.r.sexe;if(x.r.naissance&&!x.e.Naissance)d.Naissance=x.r.naissance;if(Object.keys(d).length)modif(x.e,d);suivre.push({e:x.e,classe:x.r.classe});rap.fusions++}
     else if(c==="nouveau")ajouts.push(x.r)});
   a.nouveau.forEach(x=>ajouts.push(x.r));
   for(const e of a.absents){const s=sel.absents[e.id];if(s&&s.on){modif(e,{Statut:"Archivé",Depart:Math.floor(aujourdhui().getTime()/1000),Motif_depart:s.motif||null});rap.radies++}}

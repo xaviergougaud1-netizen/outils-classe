@@ -40,3 +40,17 @@ document.addEventListener("click",ev=>{
   const b=ev.target.closest("[data-classe]");if(!b)return;
   S.classe=S.classe===b.dataset.classe?null:b.dataset.classe;rendre();
 });
+
+/* Supprimer une classe : elle n'existe que par l'étiquette des élèves, donc ils passent « Sans classe » (aucun dossier effacé, annulable). */
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-classe-sup]");if(!b)return;
+  const c=b.dataset.classeSup;if(!confirmer(b,"Oui, supprimer la classe"))return;
+  try{
+    const L=T.Eleves.filter(e=>e.Classe===c);if(!L.length)return;
+    const ids=L.map(e=>e.id);
+    await envoyer([["BulkUpdateRecord","Eleves",ids,{Classe:ids.map(()=>"")}]]);
+    ids.forEach(i=>majLocal("Eleves",i,"Classe",""));
+    PILE.push({label:"suppression de la classe "+c,undo:async()=>{await envoyer([["BulkUpdateRecord","Eleves",ids,{Classe:ids.map(i=>c)}]]);ids.forEach(i=>majLocal("Eleves",i,"Classe",c))}});
+    majBoutonAnnuler();S.classe=null;toast("Classe « "+c+" » supprimée ; "+ids.length+" élève(s) sans classe");rendre();
+  }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
+});

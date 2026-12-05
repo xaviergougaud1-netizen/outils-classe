@@ -82,6 +82,10 @@ const heuresSem=c=>dureeH(c)*(c.Semaine==="A"||c.Semaine==="B"?0.5:1);
 const voitSemaine=(c,sem)=>!sem||!c.Semaine||c.Semaine===sem;
 const dureeH=c=>{const a=minutes(c.Debut),b=minutes(c.Fin);if(a!=null&&b!=null&&b>a)return (b-a)/60;const [x,y]=horairesMoments()[momentDe(c)]||[];return x!=null&&y>x?(y-x)/60:0};
 const isoJour=d=>(d||new Date()).toISOString().slice(0,10);
+/* Enseignant référent de l'école (réglage) : retrouvé dans l'annuaire, ajouté s'il n'y est pas. */
+const nomReferent=()=>String(reglage("enseignant_referent","")).trim();
+const proReferent=()=>{const n=norm(nomReferent());return n?(T.Professionnels||[]).find(p=>norm(p.Nom||"")===n||norm(`${p.Prenom||""} ${p.Nom||""}`)===n):null};
+async function referentEcole(){if(!nomReferent())return 0;const p=proReferent();return p?p.id:await ajouter("Professionnels",{Type:"Enseignant référent",Nom:nomReferent()},"enseignant référent")}
 const presentsListe=()=>listeReg("presents_reunion",LISTES.presents_reunion);
 /* Réunions : champs facultatifs affichés (réglage commun) ; un champ déjà rempli reste toujours visible. */
 const CHAMPS_REUNION=[["Important","À retenir : information importante"],["Dit","Ce qui a été dit"]];

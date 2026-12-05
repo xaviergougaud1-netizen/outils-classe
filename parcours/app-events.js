@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.24.0";
+const VERSION="0.25.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -73,7 +73,7 @@ async function action(a,el){
     case"creer-parcours-an":await ajouter("Parcours",{Eleve:S.id,Annee:el.dataset.an,Classe:par("Eleves",S.id).Classe||""},"parcours");return rendre();
     case"ajout-entretien":{const id=await ajouter("Entretiens",{Eleve:S.id,Date:aujSec(),Type:"Conflit entre élèves",Auteur:lsGet("parcours-auteur","")},"entretien");OUT.mem["e"+id]=true;return rendre()}
     case"ajout-rencontre":{const id=await ajouter("Rencontres",{Eleve:S.id,Date:aujSec(),Type:"Entretien avec les parents",Auteur:lsGet("parcours-auteur","")},"rencontre");OUT.mem["r"+id]=true;return rendre()}
-    case"ajout-mdph":await ajouter("MDPH",{Eleve:S.id,Date_notification:aujSec()},"notification MDPH");return rendre();
+    case"ajout-mdph":await ajouter("MDPH",{Eleve:S.id,Date_notification:aujSec(),Enseignant_referent:await referentEcole()},"notification MDPH");return rendre();
     case"ajout-pai":await ajouter("PAI",{Eleve:S.id,Date:aujSec()},"PAI");return rendre();
     case"tout-deplier":case"tout-replier":["listes","reunions","alertes","periodes","accueil","droits","import","install","apropos"].forEach(k=>OUT.ouverts[k]=a==="tout-deplier");lsSet("parcours-ui",OUT.ouverts);return rendre();
     case"aide-pj":S.aidePJ=S.aidePJ===+el.dataset.id?null:+el.dataset.id;return rendre();

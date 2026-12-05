@@ -200,3 +200,9 @@ document.addEventListener("click",async ev=>{
     const [rid,...rest]=S.preco.split("|");await cocherPreco(+rid,rest.join("|"),ech);
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });
+
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-ref-defaut]");if(!b)return;
+  try{const id=await referentEcole();if(id)await modifier("MDPH",+b.dataset.refDefaut,"Enseignant_referent",id,"enseignant référent");rendre()}
+  catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
+});

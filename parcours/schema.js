@@ -223,6 +223,7 @@ const REGLAGES_DEFAUT = [
   ["presents_reunion", "Enseignant; Père; Mère"],
   ["reunion_champs", ""],
   ["reunion_modeles_afaire", "0"],
+  ["enseignant_referent", "Patrick Durand"],
   ["jours_ecole", "Lundi; Mardi; Jeudi; Vendredi"],
   ["troubles", "Trouble développemental du langage (TDL); Trouble spécifique des apprentissages avec déficit en lecture; Trouble spécifique des apprentissages avec déficit de l'expression écrite; Trouble spécifique des apprentissages avec déficit du calcul; Trouble de l'écriture (lisibilité, lenteur); Trouble développemental de la coordination (TDC); Trouble du déficit de l'attention avec ou sans hyperactivité (TDAH); Trouble du spectre de l'autisme (TSA); Trouble de la communication sociale (pragmatique); Trouble des sons de la parole; Bégaiement (trouble de la fluence); Trouble des fonctions visuo-spatiales; Trouble de l'oralité alimentaire; Trouble du développement intellectuel (TDI)"],
   ["motifs_pai", "Asthme; Allergie alimentaire; Diabète; Épilepsie; Autre"],

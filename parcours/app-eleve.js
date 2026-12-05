@@ -141,12 +141,19 @@ function ongletSuivis(e){
 }
 function formPro(){return `<form class="grille" data-form="pro" style="margin-top:10px"><label class="ch"><span class="lab">Type (orthophoniste, CMP…)</span><input name="Type" list="types" required></label><label class="ch"><span class="lab">Nom</span><input name="Nom" required></label><label class="ch"><span class="lab">Téléphone</span><input name="Telephone" type="tel"></label><label class="ch"><span class="lab">Mail</span><input name="Mail" type="email"></label><div class="ch large"><button class="btn plein" type="submit">Ajouter à l'annuaire</button></div></form><datalist id="types">${[...new Set(T.Professionnels.map(r=>r.Type).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`}
 /* Une réunion (RDV parents, équipe éducative, ESS…) : présents à cocher, résumé ; les autres champs se rajoutent dans Réglages. */
+/* Présents : cases selon le type de réunion ; derrière un rôle (orthophoniste, AESH, ATSEM…), on choisit la personne. */
+function blocPresents(r,autre){
+  const cur=liste(r.Presents_cases),base=presentsListe(r),trouve=p=>cur.find(x=>x===p||x.startsWith(p+SEP_PRES)),hors=cur.filter(x=>!base.some(p=>x===p||x.startsWith(p+SEP_PRES)));
+  const ch=S.presChoix&&S.presChoix.startsWith(r.id+"|")?S.presChoix.slice(String(r.id).length+1):null,pers=ch?personnesPour(ch,r):[];
+  return `<div class="ch large" style="margin-top:8px"><span class="lab">Présents</span><div class="chips">${base.map(p=>{const f=trouve(p);return `<button type="button" class="chip" data-presence="${r.id}|${esc(p)}" aria-pressed="${!!f}">${esc(f||p)}</button>`}).join("")}${hors.map(x=>`<button type="button" class="chip" data-presence="${r.id}|${esc(x)}" aria-pressed="true">${esc(x)}</button>`).join("")}<button type="button" class="chip" data-presence-autre="${r.id}" aria-pressed="${autre}">Autre</button></div>
+   ${ch?`<div class="choix-cren noprint" style="margin-top:6px"><b>${esc(ch)}</b> : qui ?<div class="chips" style="margin-top:6px">${pers.map(n=>`<button type="button" class="chip" data-pres-qui="${esc(n)}">${esc(n)}</button>`).join("")}<button type="button" class="chip" data-pres-qui="">Sans préciser</button><button type="button" class="lien-aide" data-pres-qui-annuler="1">Annuler</button></div>${norm(ch)==="atsem"&&!pers.length?`<p class="aide" style="margin:6px 0 0">Ajoute les ATSEM de l'école dans Réglages › Listes proposées.</p>`:""}</div>`:""}
+   ${autre?champ("Rencontres",r,{c:"Presents",kind:"text",label:"Autres présents (psychologue, enseignant référent…)"}):""}</div>`;
+}
 function champsRencontre(r){
   const vis=reunionChamps(),autre=!!(r.Presents||OUT.mem["pa"+r.id]);
   const opt=CHAMPS_REUNION.filter(([c])=>vis.includes(c)||String(r[c]||"").trim()).map(([c,l])=>({c,kind:"area",label:l,rows:c==="Dit"?5:3}));
   return champs("Rencontres",r,[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.type_rencontre},{c:"Auteur",kind:"text",label:"Auteur"}])
-   +`<div class="ch large" style="margin-top:8px"><span class="lab">Présents</span><div class="chips">${[...presentsListe(r),...liste(r.Presents_cases).filter(x=>!presentsListe(r).includes(x))].map(p=>`<button type="button" class="chip" data-presence="${r.id}|${esc(p)}" aria-pressed="${liste(r.Presents_cases).includes(p)}">${esc(p)}</button>`).join("")}<button type="button" class="chip" data-presence-autre="${r.id}" aria-pressed="${autre}">Autre</button></div>
-     ${autre?champ("Rencontres",r,{c:"Presents",kind:"text",label:"Autres présents (psychologue, enseignant référent…)"}):""}</div>`
+   +blocPresents(r,autre)
    +blocPreconisations(r)
    +champs("Rencontres",r,[...opt,{c:"Resume",kind:"area",label:"Résumé",rows:5}]);
 }

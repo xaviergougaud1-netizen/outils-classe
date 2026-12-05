@@ -148,13 +148,19 @@ document.addEventListener("keydown",ev=>{
 
 /* Réunions : présents à cocher, « Autre », réglages des champs affichés. */
 document.addEventListener("click",async ev=>{
-  const b=ev.target.closest("[data-presence],[data-presence-autre]");if(!b)return;
+  const b=ev.target.closest("[data-presence],[data-presence-autre],[data-pres-qui],[data-pres-qui-annuler]");if(!b)return;
   try{
+    if(b.dataset.presQuiAnnuler){S.presChoix=null;return rendre()}
+    if(b.dataset.presQui!=null&&S.presChoix){const [id,...rest]=S.presChoix.split("|"),p=rest.join("|"),r=par("Rencontres",+id),cur=liste(r.Presents_cases);
+      S.presChoix=null;await modifier("Rencontres",+id,"Presents_cases",["L",...cur,b.dataset.presQui?p+SEP_PRES+b.dataset.presQui:p],"présents");return rendre()}
     if(b.dataset.presenceAutre){const id=b.dataset.presenceAutre,r=par("Rencontres",+id);
       if(r.Presents){OUT.mem["pa"+id]=true}else OUT.mem["pa"+id]=!OUT.mem["pa"+id];rendre();
       const i=document.querySelector(`[data-t=Rencontres][data-id="${id}"][data-c=Presents]`);if(i&&OUT.mem["pa"+id])i.focus();return}
-    const [id,p]=b.dataset.presence.split("|"),r=par("Rencontres",+id),cur=liste(r.Presents_cases);
-    await modifier("Rencontres",+id,"Presents_cases",["L",...(cur.includes(p)?cur.filter(x=>x!==p):[...cur,p])],"présents");rendre();
+    const [id,...rest]=b.dataset.presence.split("|"),p=rest.join("|"),r=par("Rencontres",+id),cur=liste(r.Presents_cases);
+    const f=cur.find(x=>x===p||x.startsWith(p+SEP_PRES));
+    if(f){S.presChoix=null;await modifier("Rencontres",+id,"Presents_cases",["L",...cur.filter(x=>x!==f)],"présents");return rendre()}
+    if(roleAChoisir(p)){S.presChoix=id+"|"+p;return rendre()}
+    await modifier("Rencontres",+id,"Presents_cases",["L",...cur,p],"présents");rendre();
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });
 document.addEventListener("change",async ev=>{

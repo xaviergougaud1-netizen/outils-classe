@@ -88,6 +88,18 @@ const proReferent=()=>{const n=norm(nomReferent());return n?(T.Professionnels||[
 async function referentEcole(){if(!nomReferent())return 0;const p=proReferent();return p?p.id:await ajouter("Professionnels",{Type:"Enseignant référent",Nom:nomReferent()},"enseignant référent")}
 /* Présents proposés : la base (enseignant, parents) ; en équipe éducative et en ESS, les professionnels ; AESH en ESS ; ATSEM pour un élève de maternelle. */
 const estMaternelle=e=>/\b(T?PS|MS|GS)\b|maternelle/i.test(`${e&&e.Classe||""} ${e&&e.Niveau||""}`);
+/* Personnes que l'on peut choisir derrière un rôle (« Orthophoniste — Julie B. ») : celles de l'élève d'abord. */
+const SEP_PRES=" — ";
+function personnesPour(role,r){
+  const e=r&&r.Eleve,n=norm(role);let L=[],siens=[];
+  if(n==="aesh"){L=(T.AESH||[]).map(nomAesh);siens=(T.MDPH||[]).filter(m=>m.Eleve===e&&m.AESH).map(m=>nomAesh(par("AESH",m.AESH)))}
+  else if(n==="atsem")L=listeReg("atsem_ecole",[]);
+  else{const rac=n.slice(0,6);const P=(T.Professionnels||[]).filter(p=>norm(p.Type||"").startsWith(rac));L=P.map(p=>p.Nom).filter(Boolean);
+    siens=deEleve("Suivis",e).filter(s=>s.Professionnel&&norm(s.Type||"").startsWith(rac)).map(s=>(par("Professionnels",s.Professionnel)||{}).Nom).filter(Boolean)}
+  return [...new Set([...siens,...L])].filter(Boolean);
+}
+const ROLES_A_CHOISIR=["orthophoniste","psychomotricienne","psychomotricien","ergotherapeute","aesh","atsem"];
+const roleAChoisir=p=>ROLES_A_CHOISIR.includes(norm(p));
 function presentsListe(r){
   const L=[...listeReg("presents_reunion",LISTES.presents_reunion)],t=r&&r.Type||"",e=r&&par("Eleves",r.Eleve);
   if(t==="ESS"||/éducative/i.test(t))L.push(...listeReg("presents_ee_ess",["Orthophoniste","Psychomotricienne","Ergothérapeute"]));

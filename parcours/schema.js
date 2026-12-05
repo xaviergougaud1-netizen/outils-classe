@@ -221,6 +221,7 @@ const REGLAGES_DEFAUT = [
   ["moments_aesh", "08:45-10:15; 10:30-11:45; 13:30-14:45; 15:00-16:15"],
   ["preconisations_reunion", "Dossier MDPH conseillé; Dossier MDPH en cours; Orthophoniste; Ergothérapeute; Psychomotricité; PCO; Médecin de PMI; Médecin scolaire; PAP"],
   ["presents_reunion", "Enseignant; Père; Mère"],
+  ["atsem_ecole", ""],
   ["presents_ee_ess", "Orthophoniste; Psychomotricienne; Ergothérapeute"],
   ["reunion_champs", ""],
   ["reunion_modeles_afaire", "0"],

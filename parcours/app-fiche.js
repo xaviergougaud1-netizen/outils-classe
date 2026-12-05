@@ -108,3 +108,25 @@ document.addEventListener("click",async ev=>{
     if(b.dataset.aeshPrint){const id=+b.dataset.aeshPrint;S.aeshSeul=id;OUT.mem["ae"+id]=true;rendre();setTimeout(()=>{window.print();S.aeshSeul=null;rendre()},300);return}
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });
+
+/* Dépôt de fichiers : glisser-déposer sur la zone, ou choix (et photo sur téléphone). */
+async function deposer(k,fichiers){
+  const [t,id,c]=k.split(":");if(!fichiers||!fichiers.length)return;
+  S.envoiPJ=k;rendre();
+  try{const n=await envoyerPJ(t,+id,c,fichiers);toast(`✓ ${n} fichier${n>1?"s":""} joint${n>1?"s":""}`)}
+  catch(e){toast("⚠ Fichier non joint : "+(e&&e.message||e))}
+  S.envoiPJ=null;rendre();
+}
+document.addEventListener("change",ev=>{const i=ev.target.closest("[data-fichier]");if(i)deposer(i.dataset.fichier,i.files)});
+for(const tp of ["dragenter","dragover"])document.addEventListener(tp,ev=>{const z=ev.target.closest&&ev.target.closest("[data-depot]");if(!z)return;ev.preventDefault();z.classList.add("survol")});
+document.addEventListener("dragleave",ev=>{const z=ev.target.closest&&ev.target.closest("[data-depot]");if(z)z.classList.remove("survol")});
+document.addEventListener("drop",ev=>{const z=ev.target.closest&&ev.target.closest("[data-depot]");if(!z)return;ev.preventDefault();z.classList.remove("survol");deposer(z.dataset.depot,ev.dataTransfer&&ev.dataTransfer.files)});
+/* Glisser un fichier ailleurs dans la page ne doit pas l'ouvrir à la place du widget. */
+window.addEventListener("dragover",ev=>ev.preventDefault());window.addEventListener("drop",ev=>ev.preventDefault());
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-pj-retirer]");if(!b)return;
+  if(!confirmer(b,"Retirer ?"))return;
+  const [t,id,c,pj]=b.dataset.pjRetirer.split(":"),r=par(t,+id);
+  try{await modifier(t,+id,c,["L",...liste(r[c]).filter(x=>x!==+pj)],"fichier retiré");toast("Fichier retiré de la fiche (↶ Annuler)");rendre()}
+  catch(e){toast("⚠ "+(e&&e.message||e));await recharger()}
+});

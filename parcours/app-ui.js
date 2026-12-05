@@ -290,9 +290,9 @@ function blocBilan(s){
 }
 function blocFichiers(s){
   const ok=/^https?:\/\//i.test(String(s.Lien||"").trim());
-  return `<div class="ch large" style="margin-top:8px"><span class="lab">Compte rendu, bilan (fichier ou lien)</span><div class="pj">${liste(s.CR).map(id=>`<a class="btn petit" href="#" data-pj="${id}">📎 ${esc(ATT[id]||"fichier "+id)}</a>`).join("")}${ok?`<a class="btn petit" href="${esc(s.Lien.trim())}" target="_blank" rel="noopener">🔗 Ouvrir le lien</a>`:""}${!liste(s.CR).length&&!ok?`<span class="aide">Aucun</span>`:""}</div>
+  return `<div class="ch large" style="margin-top:8px"><span class="lab">Compte rendu, bilan (fichier ou lien)</span><div class="pj">${puces("Suivis",s,"CR")}${ok?`<a class="btn petit" href="${esc(s.Lien.trim())}" target="_blank" rel="noopener">🔗 Ouvrir le lien</a>`:""}${!liste(s.CR).length&&!ok?`<span class="aide">Aucun</span>`:""}</div>
    ${champ("Suivis",s,{c:"Lien",kind:"text",type:"url",label:"Lien vers le fichier (Nuage, ENT…)"})}
-   <button class="btn petit noprint" style="margin-top:6px" data-pj-suivi="${s.id}">Joindre un fichier</button>${S.aidePJ==="s"+s.id?aidePJ({...s,Date:s.Bilan_date||s.Date_preconisation},"Suivis","Compte rendu (fichier)"):""}</div>`;
+   ${zoneDepot("Suivis",s,"CR")}${S.aidePJ==="s"+s.id?aidePJ({...s,Date:s.Bilan_date||s.Date_preconisation},"Suivis","Compte rendu (fichier)"):""}</div>`;
 }
 /* Emploi du temps d'une AESH : créneaux par jour, heures prévues par élève comparées aux heures notifiées. */
 function edtAesh(a,L){
@@ -341,14 +341,22 @@ function carteRencontre(r,e){
   const an=anneeScolaire(versDate(r.Date)||undefined),p=parcoursAnnee(e.id,an),ouvert=!!OUT.mem["r"+r.id];
   const parcours=p?`<details class="sous" data-mem="rp${r.id}" ${OUT.mem["rp"+r.id]?"open":""}><summary>Parcours ${an} : mêmes cases que l'onglet Parcours, à remplir au fil de la rencontre</summary>${blocParcours(p,"rg"+r.id+"-",true)}</details>`:`<div class="noprint" style="margin-top:8px"><button class="btn petit" data-act="creer-parcours-an" data-an="${an}">Créer le parcours ${an} pour le remplir ici</button></div>`;
   return `<details class="carte" data-mem="r${r.id}" ${ouvert?"open":""}><summary>${fr(r.Date)} · ${esc(r.Type||"Rencontre")} <span class="aide">${esc(r.Auteur||"")}</span></summary>${champs("Rencontres",r,F_RENC)}
-   <div class="ch large" style="margin-top:8px"><span class="lab">Compte rendu joint</span><div class="pj">${liste(r.CR).map(id=>`<a class="btn petit" href="#" data-pj="${id}">📎 ${esc(ATT[id]||"fichier "+id)}</a>`).join("")||`<span class="aide">Aucun</span>`}</div>
-   <button class="btn petit noprint" style="margin-top:6px" data-act="aide-pj" data-id="${r.id}">Joindre un fichier</button>${S.aidePJ===r.id?aidePJ(r):""}</div>${parcours}<div class="noprint" style="margin-top:8px">${SUP("Rencontres",r.id)}</div></details>`;
+   <div class="ch large" style="margin-top:8px"><span class="lab">Compte rendu joint</span><div class="pj">${puces("Rencontres",r,"CR")||`<span class="aide">Aucun</span>`}</div>
+   ${zoneDepot("Rencontres",r,"CR")}${S.aidePJ===r.id?aidePJ(r):""}</div>${parcours}<div class="noprint" style="margin-top:8px">${SUP("Rencontres",r.id)}</div></details>`;
 }
 function ongletRencontres(e){
   const L=deEleve("Rencontres",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0));
   let h=`<div class="carte noprint"><button class="btn plein" data-nv-toggle="rencontres">+ Nouveau RDV parents ou réunion</button>${tuilesNouveau("rencontres")}<p class="aide">Entretien avec les parents, équipe éducative ou ESS : date, ce qui a été dit, décisions, résumé du bilan, compte rendu joint. Touche une rencontre pour l'ouvrir.</p></div>`;
   if(!L.length)h+=`<div class="carte"><p class="aide">Aucun RDV parents ou réunion noté.</p></div>`;
   return h+L.map(r=>carteRencontre(r,e)).join("");
+}
+/* Pièces jointes : puces qui ouvrent le fichier (✕ pour le directeur) et zone de dépôt (glisser, choisir ou photographier). */
+function puces(t,r,c){return liste(r[c]).map(id=>`<span class="puce-pj"><a class="btn petit" href="#" data-pj="${id}">📎 ${esc(ATT[id]||"fichier "+id)}</a>${peutSupprimer()?`<button type="button" class="lien-sup noprint" data-pj-retirer="${t}:${r.id}:${c}:${id}" title="Retirer ce fichier">✕</button>`:""}</span>`).join("")}
+function zoneDepot(t,r,c,photo){
+  const k=`${t}:${r.id}:${c}`,enCours=S.envoiPJ===k;
+  return `<label class="depot noprint ${enCours?"envoi":""}" data-depot="${k}"><input type="file" data-fichier="${k}" accept="application/pdf,image/*" multiple hidden>
+   <span>${enCours?"⏳ Envoi en cours…":`📥 <b>Glisse un fichier ici</b> ou touche pour le choisir${photo?" (ou prendre une photo)":""}`}</span><span class="aide">PDF ou image, ${TAILLE_MAX_PJ} Mo au plus</span></label>
+   <button type="button" class="lien-aide noprint" ${t==="Suivis"?`data-pj-suivi="${r.id}"`:`data-act="aide-pj" data-id="${r.id}"`}>Ça ne marche pas ? Joindre par Grist</button>`;
 }
 function aidePJ(r,table="Rencontres",col="Compte rendu joint"){return `<div class="aidepj noprint"><p><b>Pour joindre un fichier (3 gestes) :</b></p><ol><li>Dans le menu de gauche de Grist, ouvre <b>Données source</b>, puis la table <b>${table}</b>.</li><li>Trouve la ligne du <b>${fr(r.Date)}</b> (${esc(nomEleve(par("Eleves",r.Eleve)))}) et dépose ton fichier dans la colonne <b>${col}</b>.</li><li>Reviens ici et touche <b>Actualiser</b>.</li></ol><button class="btn petit plein" data-act="actualiser">Actualiser</button></div>`}
 const F_ENT=[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.types_entretien},{c:"Auteur",kind:"text",label:"Auteur"}];
@@ -387,8 +395,8 @@ function carteEntretien(r,e){
    ${champ("Entretiens",r,{c:"Note",kind:"area",rows:5,label:"Ce qui a été dit (reste factuel et bref)"})}
    ${champ("Entretiens",r,{c:"Suites_cases",kind:"chips",label:"Suites données",get choices(){return suitesEntretien()}})}
    ${champ("Entretiens",r,{c:"Suites",kind:"area",rows:2,label:"Précisions sur les suites (vigilance, accord de la famille…)"})}
-   <div class="ch large" style="margin-top:8px"><span class="lab">Fiche de réflexion</span><div class="pj">${liste(r.Fiche).map(id=>`<a class="btn petit" href="#" data-pj="${id}">📎 ${esc(ATT[id]||"fichier "+id)}</a>`).join("")||`<span class="aide">Aucune</span>`}</div>
-   <button class="btn petit noprint" style="margin-top:6px" data-act="aide-pj" data-id="${r.id}">Joindre la fiche de réflexion</button>${S.aidePJ===r.id?aidePJ(r,"Entretiens","Fiche de réflexion"):""}</div>
+   <div class="ch large" style="margin-top:8px"><span class="lab">Fiche de réflexion</span><div class="pj">${puces("Entretiens",r,"Fiche")||`<span class="aide">Aucune</span>`}</div>
+   ${zoneDepot("Entretiens",r,"Fiche",true)}${S.aidePJ===r.id?aidePJ(r,"Entretiens","Fiche de réflexion"):""}</div>
    <div class="noprint" style="margin-top:8px">${SUP("Entretiens",r.id)}</div></details>`;
 }
 function ongletEntretiens(e){

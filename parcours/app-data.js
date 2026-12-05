@@ -113,6 +113,21 @@ async function ecrireReglage(cle,valeur){
   if(r){majLocal("Reglages",r.id,"Valeur",valeur);await envoyer([["UpdateRecord","Reglages",r.id,{Valeur:valeur}]])}
   else{const res=await envoyer([["AddRecord","Reglages",null,{Cle:cle,Valeur:valeur}]]);const id=res&&res.retValues&&res.retValues[0];if(id!=null)T.Reglages.push({id,Cle:cle,Valeur:valeur});else await charger()}
 }
+/* Envoi de fichiers depuis le widget : autorisation temporaire d'écriture, envoi au document, puis rattachement à la ligne. */
+const TAILLE_MAX_PJ=20;
+async function envoyerPJ(t,id,c,fichiers){
+  const ok=[...fichiers].filter(f=>/^(application\/pdf|image\/)/.test(f.type)),trop=ok.filter(f=>f.size>TAILLE_MAX_PJ*1048576);
+  if(!ok.length)throw new Error("seuls les PDF et les images sont acceptés");
+  if(trop.length)throw new Error(`« ${trop[0].name} » dépasse ${TAILLE_MAX_PJ} Mo`);
+  const j=await G.docApi.getAccessToken({readOnly:false}),fd=new FormData();
+  for(const f of ok)fd.append("upload",f,f.name);
+  const rep=await fetch(`${j.baseUrl}/attachments?auth=${encodeURIComponent(j.token)}`,{method:"POST",body:fd,headers:{"X-Requested-With":"XMLHttpRequest"}});
+  if(!rep.ok)throw new Error("Grist a refusé le fichier ("+rep.status+")");
+  const ids=await rep.json(),r=par(t,id),avant=liste(r[c]);
+  await modifier(t,id,c,["L",...avant,...ids],"fichier joint");
+  ok.forEach((f,i)=>{if(ids[i]!=null)ATT[ids[i]]=f.name});
+  return ids.length;
+}
 async function chargerPJ(){
   try{const r=await G.docApi.fetchTable("_grist_Attachments");ATT={};(r.id||[]).forEach((id,i)=>ATT[id]=r.fileName?r.fileName[i]:("fichier "+id))}catch(e){}
 }

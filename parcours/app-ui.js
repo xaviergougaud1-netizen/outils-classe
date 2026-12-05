@@ -153,7 +153,7 @@ function vueAccueil(){
         h+=`<details class="carte" open><summary>${esc(c)} <span class="aide">${parClasse[c].length} élève${parClasse[c].length>1?"s":""}</span></summary>${parClasse[c].sort((a,b)=>nomEleve(a).localeCompare(nomEleve(b),"fr")).map(ligne).join("")}</details>`;
       return h},
     archives:()=>{const arch=T.Eleves.filter(e=>!present(e));if(!arch.length)return "";const lim=plusMois(aujourdhui(),-reglageNb("archivage_mois",12));
-      return `<details class="carte"><summary>Élèves radiés <span class="aide">${arch.length}</span></summary>${arch.map(e=>`${ligne(e)}${versDate(e.Depart)&&versDate(e.Depart)<lim?`<p class="msg">Parti(e) le ${fr(e.Depart)} : suppression proposée (plus de ${reglageNb("archivage_mois",12)} mois).</p>`:""}`).join("")}</details>`}
+      return `<details class="carte"><summary>Élèves radiés <span class="aide">${arch.length}</span></summary>${arch.map(e=>`${ligne(e)}${versDate(e.Depart)&&versDate(e.Depart)<lim?`<p class="msg">Parti(e) le ${fr(e.Depart)} : suppression proposée (plus de ${reglageNb("archivage_mois",12)} mois).</p>`:""}`).join("")}<div class="actions noprint" style="margin-top:8px"><a class="btn petit" href="#purge" data-nav="purge">Aide à la suppression</a></div></details>`}
   };
   const liste=`<datalist id="classes">${classes.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`;
   if(q&&vis("recherche")){
@@ -173,7 +173,7 @@ function vueEleve(){
   let h=`<div class="carte"><div class="entete-eleve"><div><h2 style="margin:0">${esc(nomEleve(e))}</h2><span class="aide">${esc(e.Classe||"Sans classe")}${e.Naissance?` · né(e) le ${fr(e.Naissance)} (${age(e.Naissance)})`:""}${e.Arrivee?` · arrivé(e) le ${fr(e.Arrivee)}${e.Ecole_origine?" de "+esc(e.Ecole_origine):""}`:""}${e.Statut==="Archivé"?` · radié${e.Depart?" le "+fr(e.Depart):""}${e.Motif_depart?" ("+esc(e.Motif_depart)+")":""}`:""}</span></div>
    ${(()=>{const m=[["Naissance","date de naissance"],["Classe","classe"],["INE","INE"],["Niveau","niveau"]].filter(([k])=>!e[k]).map(x=>x[1]);return m.length&&present(e)?`<p class="aide noprint" style="flex-basis:100%">À compléter : ${m.join(", ")}.</p>`:""})()}
    <div class="noprint actions"><button class="btn petit" data-act="modifier">${S.edit?"Fermer":"Modifier"}</button><button class="btn petit" data-act="imprimer">Imprimer</button></div></div>
-   ${S.edit?`<div class="noprint">${champs("Eleves",e,F_ELEVE)}${present(e)?"":`<h3 style="margin-top:10px">Radiation</h3>${champs("Eleves",e,F_RADIE)}`}<div class="actions" style="margin-top:8px">${present(e)?`<button class="btn petit" data-act="archiver">Radier (l'élève quitte l'école)</button>`:`<button class="btn petit" data-act="reactiver">Réactiver (l'élève est de retour)</button>`}${SUP("Eleves",e.id,"Supprimer l'élève et tout son dossier")}</div></div>`:""}${suivreEleve(e)}</div>
+   ${S.edit?`<div class="noprint">${champs("Eleves",e,F_ELEVE)}${present(e)?"":`<h3 style="margin-top:10px">Radiation</h3>${champs("Eleves",e,F_RADIE)}`}<div class="actions" style="margin-top:8px">${present(e)?`<button class="btn petit" data-act="archiver">Radier (l'élève quitte l'école)</button>`:`<button class="btn petit" data-act="reactiver">Réactiver (l'élève est de retour)</button>`}<a class="btn petit danger" href="#purge/${e.id}" data-nav="purge/${e.id}">Effacer tout le dossier (droit d'effacement)…</a></div></div>`:""}${suivreEleve(e)}</div>
    <div class="onglets noprint" role="tablist">${ONGLETS.map(([k,l])=>`<button role="tab" data-onglet="${k}" aria-selected="${S.onglet===k}">${l}</button>`).join("")}</div>`;
   return h+({resume:ongletResume,parcours:ongletParcours,suivis:ongletSuivis,rencontres:ongletRencontres,entretiens:ongletEntretiens,mdph:ongletMdph})[S.onglet](e)+`<datalist id="classes">${[...new Set(T.Eleves.map(x=>x.Classe).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`;
 }
@@ -327,13 +327,13 @@ function vueReglages(){
 async function rendre(){
   const y=window.scrollY;
   if(S.vue==="reglages"&&S.pret){for(const [k,l] of REGLAGES_DEFAUT){if(!(T.Reglages||[]).some(r=>r.Cle===k)){const v=REGLAGES_DEFAUT.find(x=>x[0]===k)[1];await ajouter("Reglages",{Cle:k,Valeur:v},"réglage");PILE.pop()}}}
-  $("app").innerHTML=barre()+({accueil:vueAccueil,eleve:vueEleve,reglages:vueReglages,import:vueImport,guide:vueGuide,rappels:vueRappels,tableau:vueTableau})[S.vue]();
+  $("app").innerHTML=barre()+({accueil:vueAccueil,eleve:vueEleve,reglages:vueReglages,import:vueImport,guide:vueGuide,rappels:vueRappels,tableau:vueTableau,purge:vuePurge})[S.vue]();
   majBoutonAnnuler();window.scrollTo(0,y);
 }
 function lireHash(){
   const h=location.hash.replace(/^#/,"").split("/");
   if(h[0]==="eleve"&&par("Eleves",+h[1])){S.vue="eleve";S.id=+h[1];S.onglet=h[2]||"resume"}
-  else if(h[0]==="reglages")S.vue="reglages";else if(h[0]==="import")S.vue="import";else if(h[0]==="nouvel-eleve")S.vue="guide";else if(h[0]==="rappels")S.vue="rappels";else if(h[0]==="tableau"){S.vue="tableau";S.dernierListe="liste/SUIVRE"}else S.vue="accueil";
+  else if(h[0]==="reglages")S.vue="reglages";else if(h[0]==="import")S.vue="import";else if(h[0]==="nouvel-eleve")S.vue="guide";else if(h[0]==="rappels")S.vue="rappels";else if(h[0]==="purge"){S.vue="purge";S.purgeId=+h[1]||0}else if(h[0]==="tableau"){S.vue="tableau";S.dernierListe="liste/SUIVRE"}else S.vue="accueil";
   if(S.vue!=="guide")razGuide();
   if(S.vue!=="import")razImport(); // les données du fichier ne restent pas en mémoire
   S.filtre=(S.vue==="accueil"&&h[0]==="liste"&&FILTRES.some(f=>f[0]===h[1]))?h[1]:null;

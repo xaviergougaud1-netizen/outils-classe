@@ -9,6 +9,7 @@ Fiche d'identité
   Ce qu'il ne fait pas : PPRE / PAP / PPS officiels (le LPI), annuaire pour orienter et informations préoccupantes (Boussole élève, dossier orienter/), rédaction des comptes rendus (skill compte-rendu-equipe-educative).
 Version : voir VERSION dans app-events.js (une seule constante)
 Historique :
+  - 0.10.0 (2026-12-05) Aide à la suppression RGPD : page #purge (élèves partis depuis plus de N mois, liste des fiches concernées, suppression après validation en deux temps, preuve de suppression sans donnée de santé, journal dans Reglages), droit d'effacement sur la fiche élève, marche à suivre pour les pièces jointes et l'historique Grist.
   - 0.9.0 (2026-12-05) Rappels « À faire » (jour, semaine, mois ou période scolaire ; responsable, suivi lié, répétition, note ; modèles depuis un suivi ; bloc d'accueil, page #rappels, section sur la fiche, compteur dans la barre, bouton Thêta avec initiales seulement) et élèves « à suivre » (icône 👁, filtre, tableau de suivi triable et imprimable). Nouvelle table Rappels ; colonnes Eleves A_suivre et Motif_suivi.
   - 0.8.0 (2026-11-29) Guide « Ajouter un élève » en 5 étapes (identité, arrivée, situation, premier suivi, récapitulatif avec voyant de complétude), détection des doublons (INE, nom+prénom+naissance), création en un coup (fiche, parcours de l'année, PAI, MDPH, rencontre d'accueil, suivis) annulable d'un seul Ctrl+Z. Nouvelles colonnes Eleves : Arrivee, Ecole_origine, Dossier_origine ; alerte « dossier à demander » ; rappel « À compléter » sur la fiche. Le formulaire rapide est remplacé par le guide.
   - 0.7.0 (2026-11-29) Entretiens avec l'élève (conflit, confidence, médiation) : table Entretiens, onglet « Entretiens élève », notes visibles de toute l'équipe, autre élève relié (compté dans les deux dossiers, note affichée seulement chez l'auteur de l'entretien), fiche de réflexion en pièce jointe, compteurs par type et par période P1 à P5 (dates réglables), alerte à seuil réglable, bloc d'accueil des élèves les plus concernés. Une table manquante (ancien document) est créée par « Mettre à jour maintenant ».
@@ -82,6 +83,6 @@ pre{white-space:pre-wrap;background:var(--surface-2);border:1px solid var(--trai
 </main></header>
 <main><div id="horsgrist" class="bandeau" hidden>Cette page est faite pour s'ouvrir <b>dans Grist</b> (widget personnalisé). Ouverte seule, elle ne peut rien faire.</div><div id="app"></div></main>
 <div id="toast" role="status"></div>
-<script src="schema.js"></script><script src="app-data.js"></script><script src="app-ui.js"></script><script src="app-import.js"></script><script src="app-guide.js"></script><script src="app-rappels.js"></script><script src="app-events.js"></script>
+<script src="schema.js"></script><script src="app-data.js"></script><script src="app-ui.js"></script><script src="app-import.js"></script><script src="app-guide.js"></script><script src="app-rappels.js"></script><script src="app-purge.js"></script><script src="app-events.js"></script>
 </body>
 </html>

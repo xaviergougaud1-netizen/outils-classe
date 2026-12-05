@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.9.0";
+const VERSION="0.10.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -44,13 +44,16 @@ async function basculer(el,calcul,maj){
   const {t,id,c}=el.dataset,r=par(t,+id),nv=calcul(r[c]);
   try{await modifier(t,+id,c,nv,"modification");maj(nv);toast("✓ Enregistré")}catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 }
-async function supprimerEleve(id){
+function actionsSuppressionEleve(id){
   const actions=[];
-  for(const n of TABLES){if(n==="Eleves"||n==="Professionnels"||n==="Reglages")continue;const ids=T[n].filter(r=>r.Eleve===id).map(r=>r.id);if(ids.length)actions.push(["BulkRemoveRecord",n,ids])}
+  for(const n of TABLES){if(n==="Eleves"||n==="Professionnels"||n==="Reglages")continue;const ids=(T[n]||[]).filter(r=>r.Eleve===id).map(r=>r.id);if(ids.length)actions.push(["BulkRemoveRecord",n,ids])}
   const cites=(T.Entretiens||[]).filter(r=>r.Autre_eleve===id).map(r=>r.id); // le lien vers l'élève supprimé est retiré, les entretiens des autres restent
   if(cites.length)actions.push(["BulkUpdateRecord","Entretiens",cites,{Autre_eleve:cites.map(()=>0)}]);
   actions.push(["RemoveRecord","Eleves",id]);
-  await envoyer(actions);await charger();toast("Élève supprimé");aller("accueil");
+  return actions;
+}
+async function supprimerEleve(id){
+  await envoyer(actionsSuppressionEleve(id));await charger();toast("Élève supprimé");aller("accueil");
 }
 const aujSec=()=>Math.floor(aujourdhui().getTime()/1000);
 

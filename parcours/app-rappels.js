@@ -133,7 +133,7 @@ function texteModele(s,i){
 
 /* ---------- Élèves à suivre ---------- */
 function suivreEleve(e){
-  return `<div class="noprint" style="margin-top:8px">${champ("Eleves",e,{c:"A_suivre",kind:"bool",label:"👁 À suivre"})}${e.A_suivre?`<div class="grille" style="margin-top:6px">${champ("Eleves",e,{c:"Motif_suivi",kind:"text",label:"Pourquoi suivre cet élève"})}</div>`:""}</div>`;
+  return `<div class="noprint" style="margin-top:4px">${e.A_suivre?`<div class="grille" style="margin-top:6px">${champ("Eleves",e,{c:"Motif_suivi",kind:"text",label:"Pourquoi suivre cet élève"})}</div>`:""}</div>`;
 }
 const prochainRappel=id=>rappelsOuverts().find(r=>r.Eleve===id);
 function lignesTableau(){

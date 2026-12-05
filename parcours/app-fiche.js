@@ -137,3 +137,5 @@ document.addEventListener("click",ev=>{
 });
 
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-ln-ouvrir]");if(!b)return;OUT.mem["ln"+b.dataset.lnOuvrir]=true;rendre();const i=document.querySelector(`[data-t=Suivis][data-id="${b.dataset.lnOuvrir}"][data-c=Lien]`);if(i)i.focus()});
+/* Menu ⋯ de la fiche : se ferme quand on touche ailleurs. */
+document.addEventListener("click",ev=>{for(const m of document.querySelectorAll(".menu-plus[open]"))if(!m.contains(ev.target))m.open=false});

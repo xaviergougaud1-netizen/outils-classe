@@ -18,6 +18,9 @@ function evenementsCal(){
     for(const s of deEleve("Suivis",id)){const d=versDate(s.Date_preconisation);
       if((s.Etat==="Préconisé"||s.Etat==="Demandé")&&d)ajoute("suivi",secDe(plusMois(d,mSuivi)),id,`Suivi ${nomSuivi(s)?"("+nomSuivi(s)+") ":""}: nouvelles à demander`)}
   }
+  {const avecPai=T.Eleves.filter(e=>present(e)&&(deEleve("PAI",e.id).length>0)).length;
+   if(avecPai){const f=fenetrePaiRentree(t),an=t.getTime()>f.fin?t.getUTCFullYear()+1:t.getUTCFullYear(),[m,d]=String(reglage("pai_rappel_debut","07-01")).split("-").map(Number);
+    ajoute("pai",Math.floor(Date.UTC(an,(m||7)-1,d||1)/1000),0,`Faire le point sur les PAI à renouveler pour la rentrée (${avecPai} élève${avecPai>1?"s":""} avec un PAI)`)}}
   for(const r of rappelsOuverts())if(r.Echeance)ajoute("rappel",r.Echeance,r.Eleve||0,r.Texte||"(rappel)",{rap:r});
   for(const el of T.Eleves.filter(e=>!present(e)&&versDate(e.Depart)))ajoute("rgpd",secDe(plusMois(versDate(el.Depart),mArch)),el.id,"Dossier supprimable (RGPD)");
   return E.sort((a,b)=>a.sec-b.sec);
@@ -56,4 +59,8 @@ document.addEventListener("click",ev=>{
   const b=ev.target.closest("[data-cal-k],[data-cal-mode]");if(!b)return;
   if(b.dataset.calMode){S.calMode=b.dataset.calMode;return rendre()}
   const k=b.dataset.calK,a=S.calKinds||Object.keys(K_CAL);S.calKinds=a.includes(k)?a.filter(x=>x!==k):[...a,k];rendre();
+});
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-pai-rentree]");if(!b)return;
+  try{await modifier("PAI",+b.dataset.paiRentree,"Renouvellement",Math.floor(Date.UTC(anneeDebut()+1,8,1)/1000),"renouvellement du PAI");toast("✓ À renouveler le 1er septembre de la rentrée prochaine");rendre()}catch(e){toast("⚠ "+(e&&e.message||e))}
 });

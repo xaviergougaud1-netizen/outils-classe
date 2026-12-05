@@ -75,7 +75,13 @@ const F_ELEVE=[{c:"Prenom",kind:"text",label:"Prénom"},{c:"Nom",kind:"text",lab
 const F_RADIE=[{c:"Depart",kind:"date",label:"Date de radiation"},{c:"Motif_depart",kind:"choice",label:"Motif",choices:LISTES.motifs_depart},{c:"Destination",kind:"text",label:"École ou établissement d'accueil"}];
 const F_RENC=[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.type_rencontre},{c:"Auteur",kind:"text",label:"Auteur"},{c:"Presents",kind:"text",label:"Présents"},{c:"Important",kind:"area",label:"À retenir : information importante",rows:3},{c:"Dit",kind:"area",label:"Ce qui a été dit",rows:5},{c:"Decisions",kind:"area",label:"Décisions et préconisations",rows:3},{c:"Resume",kind:"area",label:"Résumé du bilan (quelques lignes)",rows:4}];
 const F_MDPH=[{c:"Nature",kind:"chips",label:"Nature de la notification",choices:LISTES.nature_mdph},{c:"Date_notification",kind:"date",label:"Notifiée le"},{c:"Debut",kind:"date",label:"Début"},{c:"Fin",kind:"date",label:"Jusqu'au"},{c:"Quotite_AESH",kind:"num",label:"Quotité AESH (h/semaine)"},{c:"Nom_AESH",kind:"text",label:"Nom de l'AESH"},{c:"Enseignant_referent",kind:"ref",refTable:"Professionnels",label:"Enseignant référent"},{c:"Note",kind:"area",label:"Note",rows:2}];
-const F_PAI=[{c:"Date",kind:"date",label:"Date du PAI"},{c:"Renouvellement",kind:"date",label:"À renouveler le"},{c:"Note",kind:"area",label:"Note",rows:2}];
+const motifsPai=()=>{const l=String(reglage("motifs_pai","")||"").split(/[;\n]/).map(x=>x.trim()).filter(Boolean);return l.length?l:LISTES.motifs_pai};
+const F_PAI=[{c:"Date",kind:"date",label:"Date du PAI"},{c:"Renouvellement",kind:"date",label:"À renouveler le"},{c:"Motif",kind:"chips",label:"Motif du PAI",get choices(){return motifsPai()}},{c:"Note",kind:"area",label:"Note",rows:2}];
+/* Du 1er juillet à la mi-septembre : les PAI à renouveler pour la rentrée sont signalés (dates réglables). */
+function fenetrePaiRentree(t){
+  const md=(k,def)=>{const [m,d]=String(reglage(k,def)||def).split("-").map(Number);return Date.UTC(t.getUTCFullYear(),(m||1)-1,d||1)};
+  return {debut:md("pai_rappel_debut","07-01"),fin:md("pai_rappel_fin","09-15")};
+}
 
 /* ---------- Calculs : situation d'un élève, alertes ---------- */
 function mdphActif(m,t){const d=versDate(m.Debut),f=versDate(m.Fin);return (!d||d<=t)&&(!f||f>=t)}
@@ -89,7 +95,9 @@ function alertes(){
       if(f<t&&!vivantes.length)A.push({k:"mdph",n:0,e:id,txt:`Notification MDPH échue le ${fr(m.Fin)}`});
       else if(f>=t&&f<=plusMois(t,mMdph)&&!ms.some(x=>x!==m&&(!versDate(x.Fin)||versDate(x.Fin)>f)))A.push({k:"mdph",n:1,e:id,txt:`Notification MDPH jusqu'au ${fr(m.Fin)} : penser au renouvellement`})}
     const pai=deEleve("PAI",id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
-    if(pai&&pai.Renouvellement){const r=versDate(pai.Renouvellement);if(r<t)A.push({k:"pai",n:0,e:id,txt:`PAI à renouveler (échu le ${fr(pai.Renouvellement)})`});else if(r<=plusMois(t,mPai))A.push({k:"pai",n:1,e:id,txt:`PAI à renouveler avant le ${fr(pai.Renouvellement)}`})}
+    const fen=fenetrePaiRentree(t),enJuillet=t.getTime()>=fen.debut&&t.getTime()<=fen.fin;
+    if(pai&&enJuillet&&!pai.Renouvellement)A.push({k:"pai",n:1,e:id,txt:"PAI : date de renouvellement à fixer pour la rentrée"});
+    else if(pai&&pai.Renouvellement){const r=versDate(pai.Renouvellement);if(r<t)A.push({k:"pai",n:0,e:id,txt:`PAI à renouveler (échu le ${fr(pai.Renouvellement)})`});else if(enJuillet&&r.getTime()<=fen.fin)A.push({k:"pai",n:1,e:id,txt:`PAI à renouveler pour la rentrée (avant le ${fr(pai.Renouvellement)})`});else if(r<=plusMois(t,mPai))A.push({k:"pai",n:1,e:id,txt:`PAI à renouveler avant le ${fr(pai.Renouvellement)}`})}
     const p=parcoursAnnee(id,anneeScolaire());
     if(ms.some(m=>mdphActif(m,t))||(p&&p.PPS)){
       const dern=deEleve("Rencontres",id).filter(r=>r.Type==="ESS").map(r=>versDate(r.Date)).filter(Boolean).sort((a,b)=>b-a)[0];
@@ -301,11 +309,11 @@ function ongletMdph(e){
   const t=aujourdhui(),M=deEleve("MDPH",e.id).sort((a,b)=>(b.Debut||0)-(a.Debut||0)),P=deEleve("PAI",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0));
   return `<div class="carte noprint"><button class="btn plein" data-act="ajout-mdph">+ Notification MDPH</button> <button class="btn" data-act="ajout-pai">+ PAI</button></div>`
    +M.map(m=>`<div class="carte"><h3>Notification MDPH ${badgeMdph(m,t)}</h3>${champs("MDPH",m,F_MDPH)}<div class="noprint">${SUP("MDPH",m.id)}</div></div>`).join("")
-   +P.map(p=>`<div class="carte"><h3>PAI</h3>${champs("PAI",p,F_PAI)}<div class="noprint">${SUP("PAI",p.id)}</div></div>`).join("")
+   +P.map(p=>`<div class="carte"><h3>PAI</h3>${champs("PAI",p,F_PAI)}<div class="noprint actions"><button type="button" class="btn petit" data-pai-rentree="${p.id}" title="Met la date de renouvellement au 1er septembre de la prochaine rentrée">À renouveler à la rentrée prochaine</button>${SUP("PAI",p.id)}</div></div>`).join("")
    +(M.length||P.length?"":`<div class="carte"><p class="aide">Rien de noté.</p></div>`);
 }
 
-const REG=[["alerte_mdph_mois","Fin de notification MDPH : prévenir … mois avant"],["alerte_ess_mois","ESS annuelle : prévenir après … mois sans ESS"],["alerte_pai_mois","PAI : prévenir … mois avant le renouvellement"],["alerte_suivi_mois","Suivi demandé : prévenir après … mois sans nouvelles"],["archivage_mois","Élève parti : proposer la suppression après … mois"],["conflit_seuil","Entretiens de conflit : prévenir à partir de … par année (0 = jamais)"],["periode_P2","P2 commence le (mois-jour, ex. 11-02)","text"],["periode_P3","P3 commence le (mois-jour, ex. 01-04)","text"],["periode_P4","P4 commence le (mois-jour, ex. 03-08)","text"],["periode_P5","P5 commence le (mois-jour, ex. 05-03)","text"],["annee_fin","Fin de l'année scolaire (mois-jour, ex. 07-04)","text"],["rappel_jours","Rappels : compter « bientôt » dans … jours (compteur de la barre)"],["rappel_modeles","Modèles de rappel d'un suivi, séparés par « ; » ({type} = suivi, {pro} = professionnel)","text"]];
+const REG=[["alerte_mdph_mois","Fin de notification MDPH : prévenir … mois avant"],["alerte_ess_mois","ESS annuelle : prévenir après … mois sans ESS"],["alerte_pai_mois","PAI : prévenir … mois avant le renouvellement"],["alerte_suivi_mois","Suivi demandé : prévenir après … mois sans nouvelles"],["archivage_mois","Élève parti : proposer la suppression après … mois"],["conflit_seuil","Entretiens de conflit : prévenir à partir de … par année (0 = jamais)"],["periode_P2","P2 commence le (mois-jour, ex. 11-02)","text"],["periode_P3","P3 commence le (mois-jour, ex. 01-04)","text"],["periode_P4","P4 commence le (mois-jour, ex. 03-08)","text"],["periode_P5","P5 commence le (mois-jour, ex. 05-03)","text"],["annee_fin","Fin de l'année scolaire (mois-jour, ex. 07-04)","text"],["motifs_pai","Motifs de PAI proposés (séparés par des ;)","text"],["pai_rappel_debut","Alerte PAI de la rentrée : à partir du (mois-jour, ex. 07-01)","text"],["pai_rappel_fin","… et jusqu'au (mois-jour, ex. 09-15)","text"],["rappel_jours","Rappels : compter « bientôt » dans … jours (compteur de la barre)"],["rappel_modeles","Modèles de rappel d'un suivi, séparés par « ; » ({type} = suivi, {pro} = professionnel)","text"]];
 function section(id,titre,corps,ouvert){const o=OUT.ouverts[id];return `<details class="carte" data-sec="${id}" ${(o===undefined?ouvert:o)?"open":""}><summary>${titre}</summary>${corps}</details>`}
 function vueReglages(){
   const reg=REG.map(([k,l,ty])=>{const r=(T.Reglages||[]).find(x=>x.Cle===k);return r?champ("Reglages",r,{c:"Valeur",kind:"text",type:ty==="text"?"text":"number",label:l}):""}).join("");

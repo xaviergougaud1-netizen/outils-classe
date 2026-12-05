@@ -11,6 +11,7 @@ const LISTES = {
   frequence: ["1 fois par semaine", "2 fois par semaine", "1 fois tous les 15 jours"],
   types_suivi_base: ["Orthophoniste", "Orthoptiste", "Ergothérapeute", "Psychomotricien", "Psychologue", "Neuropsychologue", "CMP", "CMPP"],
   type_rencontre: ["Entretien avec les parents", "Équipe éducative", "ESS", "Autre"],
+  motifs_pai: ["Asthme", "Allergie alimentaire", "Diabète", "Épilepsie", "Autre"],
   nature_mdph: ["AESH individuelle", "AESH mutualisée", "Matériel pédagogique adapté", "ULIS", "SESSAD", "Transport", "Autre"],
   amenagements: ["Temps majoré", "Police adaptée", "Ordinateur", "Lecture des consignes", "Place près du tableau", "Fiche à compléter", "Pauses", "Secrétaire / scripteur"],
   echeance_type: ["Jour", "Semaine", "Mois", "Période"],
@@ -147,6 +148,7 @@ const SCHEMA = [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
     { id: "Date", type: "Date", label: "Date" },
     { id: "Renouvellement", type: "Date", label: "À renouveler le" },
+    { id: "Motif", type: "ChoiceList", label: "Motif du PAI", choices: "motifs_pai" },
     { id: "Note", type: "Text", label: "Note" }
   ]},
   { id: "Reglages", cols: [
@@ -169,6 +171,9 @@ const REGLAGES_DEFAUT = [
   ["periode_P5", "05-03"],
   ["annee_fin", "07-04"],
   ["rappel_jours", "7"],
+  ["motifs_pai", "Asthme; Allergie alimentaire; Diabète; Épilepsie; Autre"],
+  ["pai_rappel_debut", "07-01"],
+  ["pai_rappel_fin", "09-15"],
   ["rappel_modeles", "Relancer la famille pour le suivi {type}; Téléphoner à {pro}; Demander un compte rendu à {pro}"]
 ];
 

@@ -36,7 +36,7 @@ async function sauver(el){
     if(t==="Suivis"&&c==="Type"){const pr=par("Professionnels",par(t,+id).Professionnel);if(pr&&norm(pr.Type)!==norm(val))await modifier(t,+id,"Professionnel",0,"professionnel")}
     if(c==="Auteur")lsSet("parcours-auteur",val);
     toast("✓ Enregistré");
-    if(k==="date"||k==="choice"||k==="ref"||k==="freq"||t==="Eleves"||(t==="Suivis"&&c==="Lien"))rendre();
+    if(k==="date"||k==="choice"||k==="ref"||k==="freq"||t==="Eleves"||(t==="Suivis"&&c==="Lien")||(t==="Creneaux"&&!(OUT.mem["cr"+id]=false)))rendre();
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 }
 async function recharger(){try{await charger();await chargerPJ();rendre()}catch(e){toast("Je n'arrive pas à relire le document")}}

@@ -159,6 +159,7 @@ const SCHEMA = [
     { id: "AESH", type: "Ref:AESH", label: "AESH", visible: "Prenom" },
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
     { id: "Jour", type: "Choice", label: "Jour", choices: "jours" },
+    { id: "Moment", type: "Text", label: "Moment (M1, M2, A1, A2)" },
     { id: "Debut", type: "Text", label: "Début (hh:mm)" },
     { id: "Fin", type: "Text", label: "Fin (hh:mm)" },
     { id: "Note", type: "Text", label: "Note" }
@@ -205,6 +206,7 @@ const REGLAGES_DEFAUT = [
   ["rappel_modeles_entretien", "Revoir l'élève; Informer la famille; Vérifier que la réparation est faite; Faire le point avec l'enseignant"],
   ["rappel_modeles_mdph", "Préparer le dossier de renouvellement; Programmer l'ESS; Contacter l'enseignant référent"],
   ["rappel_modeles_reunion", "Envoyer le compte rendu à la famille; Programmer la prochaine {type}; Relancer la famille; Transmettre les décisions à l'équipe"],
+  ["moments_aesh", "08:45-10:15; 10:30-11:45; 13:30-14:45; 15:00-16:15"],
   ["jours_ecole", "Lundi; Mardi; Jeudi; Vendredi"],
   ["troubles", "Trouble développemental du langage (TDL); Trouble spécifique des apprentissages avec déficit en lecture; Trouble spécifique des apprentissages avec déficit de l'expression écrite; Trouble spécifique des apprentissages avec déficit du calcul; Trouble de l'écriture (lisibilité, lenteur); Trouble développemental de la coordination (TDC); Trouble du déficit de l'attention avec ou sans hyperactivité (TDAH); Trouble du spectre de l'autisme (TSA); Trouble de la communication sociale (pragmatique); Trouble des sons de la parole; Bégaiement (trouble de la fluence); Trouble des fonctions visuo-spatiales; Trouble de l'oralité alimentaire; Trouble du développement intellectuel (TDI)"],
   ["motifs_pai", "Asthme; Allergie alimentaire; Diabète; Épilepsie; Autre"],

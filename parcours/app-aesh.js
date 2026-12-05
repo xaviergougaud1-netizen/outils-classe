@@ -1,19 +1,35 @@
 /* Parcours élève : page « AESH de l'école » (qui accompagne qui, emploi du temps). */
-/* Emploi du temps d'une AESH : créneaux par jour, heures prévues par élève comparées aux heures notifiées. */
+/* Emploi du temps d'une AESH : une grille jours × 4 moments ; dans chaque case, plusieurs élèves possibles (accompagnement mutualisé),
+   chacun avec une précision facultative (horaires, lieu…). Le « + » propose d'abord les élèves notifiés. */
+function precisionCren(c){const a=minutes(c.Debut),b=minutes(c.Fin);return [a!=null&&b!=null?`${c.Debut}–${c.Fin}`:"",c.Note||""].filter(Boolean).join(" · ")}
+function grilleAesh(a,{nm=nomEleve,edition=true}={}){
+  const J=joursEcole(),C=(T.Creneaux||[]).filter(c=>c.AESH===a.id),H=horairesMoments();
+  const cel=(j,k)=>{const L=C.filter(c=>c.Jour===j&&momentDe(c)===k),cle=`${a.id}|${j}|${k}`;
+    const items=L.map(c=>{const e=par("Eleves",c.Eleve),p=precisionCren(c),ed=edition&&OUT.mem["cr"+c.id];
+      return `<div class="cren">${edition?`<button type="button" class="lien-cren" data-cren-ed="${c.id}" title="Ajouter ou modifier une précision">${esc(e?nm(e):"?")}</button>`:`<b>${esc(e?nm(e):"?")}</b>`}${p&&!ed?`<br><span class="aide">${esc(p)}</span>`:""}
+       ${ed?`<input class="noprint" data-t="Creneaux" data-id="${c.id}" data-c="Note" data-k="text" value="${esc(c.Note||"")}" placeholder="Précision : 9h-10h, en classe…" style="width:100%;margin-top:4px">`:""}${edition&&peutSupprimer()?` <button type="button" class="lien-sup noprint" data-cren-sup="${c.id}" title="Retirer">✕</button>`:""}</div>`}).join("");
+    const plus=edition?`<button type="button" class="btn petit noprint plus-cren" data-cren-plus="${cle}" aria-pressed="${S.crenPlus===cle}" title="Ajouter un élève">+</button>${S.crenPlus===cle?choixEleves(a,j,k,L):""}`:"";
+    return `<td>${items}${plus}</td>`};
+  return `<div class="edt-wrap"><table class="edt"><tr><th></th>${J.map(j=>`<th>${esc(j)}</th>`).join("")}</tr>${MOMENTS.map(([k,l])=>`<tr><th class="moment">${esc(l)}${H[k][0]!=null?`<br><span class="aide">${hhmm(H[k][0])}–${hhmm(H[k][1])}</span>`:""}</th>${J.map(j=>cel(j,k)).join("")}</tr>`).join("")}</table></div>`;
+}
+/* Choix d'élèves pour une case : ceux notifiés pour cette AESH, puis les autres avec une AESH notifiée, puis tous. */
+function choixEleves(a,j,k,deja){
+  const t=aujourdhui(),dans=new Set(deja.map(c=>c.Eleve)),act=(T.MDPH||[]).filter(m=>mdphActif(m,t)&&present(par("Eleves",m.Eleve)||{}));
+  const siens=[...new Set(act.filter(m=>m.AESH===a.id).map(m=>m.Eleve))].filter(i=>!dans.has(i));
+  const autres=[...new Set(act.filter(m=>m.AESH!==a.id&&((+m.Quotite_AESH>0)||liste(m.Nature).some(n=>/AESH/i.test(n)))).map(m=>m.Eleve))].filter(i=>!dans.has(i)&&!siens.includes(i));
+  const chip=i=>{const e=par("Eleves",i);return `<button type="button" class="chip" data-cren-mettre="${a.id}|${j}|${k}|${i}">${esc(nomEleve(e))}${e.Classe?` <span class="aide">${esc(e.Classe)}</span>`:""}</button>`};
+  const reste=T.Eleves.filter(e=>present(e)&&!dans.has(e.id)&&!siens.includes(e.id)&&!autres.includes(e.id)).sort((x,y)=>nomEleve(x).localeCompare(nomEleve(y),"fr"));
+  return `<div class="choix-cren noprint">${siens.length?`<div class="chips">${siens.map(chip).join("")}</div>`:`<p class="aide" style="margin:0">Aucun élève notifié pour elle.</p>`}
+   ${autres.length?`<p class="aide" style="margin:6px 0 2px">Autres élèves avec une AESH notifiée</p><div class="chips">${autres.map(chip).join("")}</div>`:""}
+   <select data-cren-autre="${a.id}|${j}|${k}"><option value="">Autre élève…</option>${reste.map(e=>`<option value="${e.id}">${esc(nomEleve(e))} · ${esc(e.Classe||"")}</option>`).join("")}</select></div>`;
+}
 function edtAesh(a,L){
-  const J=joursEcole(),C=(T.Creneaux||[]).filter(c=>c.AESH===a.id),tri=(x,y)=>(minutes(x.Debut)||0)-(minutes(y.Debut)||0);
-  const eleves=[...new Map([...L.map(m=>par("Eleves",m.Eleve)),...C.map(c=>par("Eleves",c.Eleve))].filter(Boolean).map(e=>[e.id,e])).values()];
-  const cel=c=>{const e=par("Eleves",c.Eleve);return `<div class="cren"><b>${esc(c.Debut||"?")}–${esc(c.Fin||"?")}</b> ${esc(e?nomEleve(e):"?")}${c.Note?`<br><span class="aide">${esc(c.Note)}</span>`:""}${peutSupprimer()?` <button type="button" class="lien-sup noprint" data-cren-sup="${c.id}" title="Retirer ce créneau">✕</button>`:""}</div>`};
-  const total=C.reduce((x,c)=>x+dureeH(c),0);
+  const C=(T.Creneaux||[]).filter(c=>c.AESH===a.id),total=C.reduce((x,c)=>x+dureeH(c),0);
   const bilan=L.map(m=>{const e=par("Eleves",m.Eleve),h=C.filter(c=>c.Eleve===m.Eleve).reduce((x,c)=>x+dureeH(c),0),n=+m.Quotite_AESH||0;return `<span class="pastille ${n&&Math.abs(h-n)>0.01?"orange":""}">${esc(nomEleve(e))} : ${+h.toFixed(2)} h prévues${n?" / "+n+" h notifiées":""}</span>`}).join(" ");
   return `<h4 style="margin:12px 0 6px">Emploi du temps <span class="aide">${+total.toFixed(2)} h par semaine${a.Quotite?" / "+esc(a.Quotite)+" h de travail":""}</span></h4>
-   <div class="edt-wrap"><table class="edt"><tr>${J.map(j=>`<th>${esc(j)}</th>`).join("")}</tr><tr>${J.map(j=>`<td>${C.filter(c=>c.Jour===j).sort(tri).map(cel).join("")||'<span class="aide">—</span>'}</td>`).join("")}</tr></table></div>
-   ${bilan?`<p style="margin:6px 0">${bilan}</p>`:""}
-   <div class="noprint ajout-cren"><select data-cren-jour="${a.id}">${J.map(j=>`<option>${esc(j)}</option>`).join("")}</select>
-    <input data-cren-debut="${a.id}" type="time" step="300" aria-label="Début"> <span>à</span> <input data-cren-fin="${a.id}" type="time" step="300" aria-label="Fin">
-    <select data-cren-eleve="${a.id}"><option value="">Élève…</option>${eleves.map(e=>`<option value="${e.id}">${esc(nomEleve(e))}</option>`).join("")}<optgroup label="Autres élèves">${T.Eleves.filter(e=>present(e)&&!eleves.some(x=>x.id===e.id)).sort((x,y)=>nomEleve(x).localeCompare(nomEleve(y),"fr")).map(e=>`<option value="${e.id}">${esc(nomEleve(e))} · ${esc(e.Classe||"")}</option>`).join("")}</optgroup></select>
-    <button type="button" class="btn petit plein" data-cren-add="${a.id}">+ Créneau</button>
-    <a class="btn petit" href="#aesh-pdf/${a.id}" data-nav="aesh-pdf/${a.id}">📄 PDF de son emploi du temps</a></div>`;
+   <p class="aide noprint" style="margin:0 0 6px">Touche « + » dans une case pour y mettre un élève (plusieurs si l'accompagnement est mutualisé). Touche un prénom pour ajouter une précision, comme les horaires.</p>
+   ${grilleAesh(a)}${bilan?`<p style="margin:6px 0">${bilan}</p>`:""}
+   <div class="noprint actions"><a class="btn petit" href="#aesh-pdf/${a.id}" data-nav="aesh-pdf/${a.id}">📄 PDF de son emploi du temps</a></div>`;
 }
 /* Page AESH : qui accompagne qui, heures notifiées par élève et temps de travail de chaque AESH. */
 function vueAesh(){
@@ -35,21 +51,25 @@ function vueAesh(){
   return h;
 }
 
-/* Emploi du temps des AESH : ajout et retrait de créneaux, impression d'une seule AESH. */
+/* Emploi du temps des AESH : « + » d'une case, mettre un élève, précision, retrait. */
+async function mettreEleve(aid,j,k,el){
+  await ajouter("Creneaux",{AESH:+aid,Eleve:+el,Jour:j,Moment:k},"élève placé dans l'emploi du temps");
+  OUT.mem["ae"+aid]=true;S.crenPlus=null;toast("✓ Élève ajouté");rendre();
+}
 document.addEventListener("click",async ev=>{
-  const b=ev.target.closest("[data-cren-add],[data-cren-sup],[data-pdf-noms]");if(!b)return;
+  const b=ev.target.closest("[data-cren-plus],[data-cren-mettre],[data-cren-ed],[data-cren-sup],[data-pdf-noms]");if(!b)return;
   try{
-    if(b.dataset.crenAdd){
-      const id=b.dataset.crenAdd,v=k=>(document.querySelector(`[data-cren-${k}="${id}"]`)||{}).value||"";
-      const d=v("debut"),f=v("fin"),el=+v("eleve");
-      if(!el)return toast("Choisis l'élève");if(minutes(d)==null||minutes(f)==null||minutes(f)<=minutes(d))return toast("Indique une heure de début et une heure de fin");
-      const chev=(T.Creneaux||[]).find(c=>c.AESH===+id&&c.Jour===v("jour")&&minutes(c.Debut)<minutes(f)&&minutes(c.Fin)>minutes(d));
-      await ajouter("Creneaux",{AESH:+id,Eleve:el,Jour:v("jour"),Debut:d,Fin:f},"créneau AESH");
-      OUT.mem["ae"+id]=true;toast(chev?"⚠ Ajouté, mais il chevauche un autre créneau":"✓ Créneau ajouté");return rendre();
-    }
-    if(b.dataset.crenSup){await supprimer("Creneaux",+b.dataset.crenSup,"créneau AESH");toast("Créneau retiré (↶ Annuler)");return rendre()}
-    if(b.dataset.pdfNoms){S.pdfNomsComplets=!S.pdfNomsComplets;return rendre()}
+    const d=b.dataset;
+    if(d.crenPlus){S.crenPlus=S.crenPlus===d.crenPlus?null:d.crenPlus;return rendre()}
+    if(d.crenMettre){const [aid,j,k,el]=d.crenMettre.split("|");return await mettreEleve(aid,j,k,el)}
+    if(d.crenEd){OUT.mem["cr"+d.crenEd]=!OUT.mem["cr"+d.crenEd];rendre();const i=document.querySelector(`[data-t=Creneaux][data-id="${d.crenEd}"]`);if(i)i.focus();return}
+    if(d.crenSup){await supprimer("Creneaux",+d.crenSup,"élève retiré de l'emploi du temps");toast("Retiré (↶ Annuler)");return rendre()}
+    if(d.pdfNoms){S.pdfNomsComplets=!S.pdfNomsComplets;return rendre()}
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
+});
+document.addEventListener("change",async ev=>{
+  const s=ev.target.closest("[data-cren-autre]");if(!s||!s.value)return;
+  const [aid,j,k]=s.dataset.crenAutre.split("|");try{await mettreEleve(aid,j,k,s.value)}catch(e){toast("⚠ "+(e&&e.message||e))}
 });
 
 /* Emploi du temps à enregistrer en PDF : une page A4 paysage par AESH (id 0 = toutes).
@@ -62,7 +82,7 @@ function vueAeshPdf(){
     const C=(T.Creneaux||[]).filter(c=>c.AESH===a.id),M=(T.MDPH||[]).filter(m=>m.AESH===a.id&&mdphActif(m,t)),tot=C.reduce((x,c)=>x+dureeH(c),0);
     const ids=[...new Set([...M.map(m=>m.Eleve),...C.map(c=>c.Eleve)])].map(i=>par("Eleves",i)).filter(Boolean).sort((x,y)=>nomEleve(x).localeCompare(nomEleve(y),"fr"));
     return `<section class="feuille-aesh"><h2>Emploi du temps de ${esc(nomAesh(a))} <span class="aide">· ${an}</span></h2>
-     <table class="edt edt-pdf"><tr>${J.map(j=>`<th>${esc(j)}</th>`).join("")}</tr><tr>${J.map(j=>`<td>${C.filter(c=>c.Jour===j).sort(tri).map(c=>{const e=par("Eleves",c.Eleve);return `<div class="cren"><b>${esc(c.Debut||"?")} – ${esc(c.Fin||"?")}</b><br>${esc(nm(e))}${e&&e.Classe?` <span class="aide">${esc(e.Classe)}</span>`:""}${c.Note?`<br><span class="aide">${esc(c.Note)}</span>`:""}</div>`}).join("")||"&nbsp;"}</td>`).join("")}</tr></table>
+     ${grilleAesh(a,{nm,edition:false}).replace('class="edt"','class="edt edt-pdf"')}
      <table class="passage" style="margin-top:10px"><tr><th>Élève</th><th>Classe</th><th>Heures prévues</th><th>Heures notifiées</th></tr>${ids.map(e=>{const h=C.filter(c=>c.Eleve===e.id).reduce((x,c)=>x+dureeH(c),0),n=M.filter(m=>m.Eleve===e.id).reduce((x,m)=>x+(+m.Quotite_AESH||0),0);return `<tr><td>${esc(nm(e))}</td><td>${esc(e.Classe||"")}</td><td>${+h.toFixed(2)} h</td><td>${n?n+" h":"—"}</td></tr>`}).join("")||`<tr><td colspan="4" class="aide">Aucun élève</td></tr>`}</table>
      <p class="aide" style="margin-top:8px">Total : <b>${+tot.toFixed(2)} h par semaine</b>${a.Quotite?` sur ${esc(a.Quotite)} h de travail`:""}. Document interne à l'école, édité le ${fr(Math.floor(t.getTime()/1000))}.</p></section>`};
   return `<style>@page{size:A4 landscape;margin:12mm}</style>

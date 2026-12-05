@@ -69,7 +69,15 @@ function listeReg(cle,def){const l=String(reglage(cle,"")||"").split(/[;\n]/).ma
 const rolesConflit=()=>listeReg("roles_conflit",LISTES.roles_conflit),suitesEntretien=()=>listeReg("suites_entretien",LISTES.suites_entretien);
 const joursEcole=()=>listeReg("jours_ecole",["Lundi","Mardi","Jeudi","Vendredi"]);
 const minutes=h=>{const m=String(h||"").trim().replace("h",":").match(/^(\d{1,2})(?::(\d{2}))?$/);return m?(+m[1])*60+(+(m[2]||0)):null};
-const dureeH=c=>{const a=minutes(c.Debut),b=minutes(c.Fin);return a!=null&&b!=null&&b>a?(b-a)/60:0};
+/* Quatre moments par jour pour les AESH : matin et après-midi, avant et après la récréation (horaires réglables). */
+const MOMENTS=[["M1","Matin, avant la récréation"],["M2","Matin, après la récréation"],["A1","Après-midi, avant la récréation"],["A2","Après-midi, après la récréation"]];
+function horairesMoments(){const L=String(reglage("moments_aesh","08:45-10:15; 10:30-11:45; 13:30-14:45; 15:00-16:15")).split(";").map(x=>x.trim().split("-").map(minutes));
+  return Object.fromEntries(MOMENTS.map(([k],i)=>[k,L[i]&&L[i][0]!=null&&L[i][1]!=null?L[i]:[null,null]]))}
+const hhmm=m=>m==null?"":String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+/* Moment d'un créneau : celui noté, sinon déduit de l'heure de début (anciens créneaux). */
+function momentDe(c){if(c.Moment)return c.Moment;const d=minutes(c.Debut);if(d==null)return "M1";const H=horairesMoments();
+  let best="M1",ecart=1e9;for(const [k] of MOMENTS){const [a,b]=H[k];if(a==null)continue;if(d>=a&&d<b)return k;const e=Math.abs(d-a);if(e<ecart){ecart=e;best=k}}return best}
+const dureeH=c=>{const a=minutes(c.Debut),b=minutes(c.Fin);if(a!=null&&b!=null&&b>a)return (b-a)/60;const [x,y]=horairesMoments()[momentDe(c)]||[];return x!=null&&y>x?(y-x)/60:0};
 const troublesListe=()=>listeReg("troubles",LISTES.troubles);
 const nomAesh=a=>a?[a.Prenom,a.Nom].filter(Boolean).join(" ")||"AESH sans nom":"";
 /* Supprimer une AESH : ses élèves restent, le lien vers elle est retiré (annulable). */

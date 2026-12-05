@@ -68,9 +68,9 @@ const GROUPES=[
  {t:"Aides et dispositifs",f:[bool("Rased_demande","RASED demandé"),bool("Rased_suivi","RASED suivi"),bool("Psy_EN","Psychologue scolaire"),bool("PPRE","PPRE"),bool("PAP","PAP"),bool("PAI","PAI"),bool("PPS","PPS"),bool("UPE2A","Élève allophone (UPE2A)")],chips:true},
  {t:"Propositions",f:[bool("Aide_perso_proposee","Aide perso proposée"),bool("Aide_perso_acceptee","Aide perso acceptée"),bool("Stage_RAN_propose","Stage RAN proposé"),bool("Stage_RAN_accepte","Stage RAN accepté"),bool("Bilan_ortho_preconise","Bilan ortho préconisé"),bool("Bilan_ortho_realise","Bilan ortho réalisé")],chips:true},
  {t:"Aménagements en classe",f:[{c:"Amenagements",kind:"chips",label:"Coche ce qui est en place",choices:LISTES.amenagements}]},
- {t:"Redoublement",f:[bool("Redoublement_preconise","Redoublement préconisé"),{c:"Redoublement_avis_parents",kind:"seg",label:"Avis des parents",choices:OKN},{c:"Redoublement_avis_IEN",kind:"seg",label:"Avis de l'IEN",choices:OKN}],aide:"OK : avis favorable. N : avis défavorable."},
- {t:"Orientation ULIS / SEGPA",f:[{c:"Orientation_proposee",kind:"seg",label:"Proposée",choices:LISTES.orientation},{c:"Orientation_avis_parents",kind:"seg",label:"Avis des parents",choices:OKN},{c:"Orientation_avis_commission",kind:"seg",label:"Avis de la commission",choices:OKN}]},
- {t:"Absences hors vacances (jours)",f:["P1","P2","P3","P4","P5"].map(p=>({c:"Abs_"+p,kind:"num",label:p}))},
+ {t:"Redoublement",rare:1,f:[bool("Redoublement_preconise","Redoublement préconisé"),{c:"Redoublement_avis_parents",kind:"seg",label:"Avis des parents",choices:OKN},{c:"Redoublement_avis_IEN",kind:"seg",label:"Avis de l'IEN",choices:OKN}],aide:"OK : avis favorable. N : avis défavorable."},
+ {t:"Orientation ULIS / SEGPA",rare:1,f:[{c:"Orientation_proposee",kind:"seg",label:"Proposée",choices:LISTES.orientation},{c:"Orientation_avis_parents",kind:"seg",label:"Avis des parents",choices:OKN},{c:"Orientation_avis_commission",kind:"seg",label:"Avis de la commission",choices:OKN}]},
+ {t:"Absences hors vacances (jours)",rare:1,f:["P1","P2","P3","P4","P5"].map(p=>({c:"Abs_"+p,kind:"num",label:p}))},
  {t:"Points d'appui et commentaires",f:[{c:"Points_appui",kind:"area",label:"Points d'appui, réussites"},{c:"Commentaire",kind:"area",label:"Commentaire"},{c:"Classe",kind:"text",label:"Classe cette année-là"},{c:"Enseignant",kind:"text",label:"Enseignant"}]}
 ];
 const F_ELEVE=[{c:"Prenom",kind:"text",label:"Prénom"},{c:"Nom",kind:"text",label:"Nom"},{c:"Naissance",kind:"date",label:"Date de naissance"},{c:"Classe",kind:"text",label:"Classe",liste:"classes"},{c:"Niveau",kind:"text",label:"Niveau"},{c:"INE",kind:"text",label:"INE"},{c:"Sexe",kind:"text",label:"Sexe"},{c:"Arrivee",kind:"date",label:"Date d'arrivée à l'école"},{c:"Ecole_origine",kind:"text",label:"École d'origine"},{c:"Dossier_origine",kind:"choice",label:"Dossier de l'école d'origine",choices:LISTES.dossier_origine}];
@@ -168,7 +168,7 @@ function vueAccueil(){
       if(!pres.length)return `<div class="carte"><p class="aide">Aucun élève pour l'instant. Ajoute-en un (fictif tant que le DPD n'a pas répondu), ou importe la liste d'ONDE.</p></div>`;
       const c=S.classe,L=c?pres.filter(e=>(e.Classe||"Sans classe")===c).sort((a,b)=>nomEleve(a).localeCompare(nomEleve(b),"fr")):[];
       return c&&L.length?`<div class="carte"><h2>${esc(c)} · ${L.length} élève${L.length>1?"s":""}</h2>${L.map(e=>`<div class="ligne-sup">${ligne(e)}${peutSupprimer()?`<a class="btn petit danger noprint" href="#purge/${e.id}" data-nav="purge/${e.id}" title="Supprimer le dossier de ${esc(nomEleve(e))}" aria-label="Supprimer le dossier de ${esc(nomEleve(e))}">🗑</a>`:""}</div>`).join("")}
-        ${c!=="Sans classe"&&peutSupprimer()?`<div class="noprint" style="margin-top:10px"><button class="btn petit danger" data-classe-sup="${esc(c)}">Supprimer la classe « ${esc(c)} »…</button><p class="aide" style="margin:4px 0 0">Les ${L.length} élève${L.length>1?"s":""} passent « Sans classe » ; aucun dossier n'est effacé. Ctrl+Z annule.</p></div>`:""}</div>`:`<div class="carte"><p class="aide">Touche une classe, sous la recherche, pour voir ses élèves.</p></div>`},
+        ${c!=="Sans classe"&&peutSupprimer()?`<div class="noprint" style="margin-top:10px"><button class="btn petit danger" data-classe-sup="${esc(c)}">Supprimer la classe « ${esc(c)} »…</button><p class="aide" style="margin:4px 0 0">Les ${L.length} élève${L.length>1?"s":""} passent « Sans classe » ; aucun dossier n'est effacé. Ctrl+Z annule.</p></div>`:""}</div>`:""},
     archives:()=>{const arch=T.Eleves.filter(e=>!present(e));if(!arch.length)return "";const lim=plusMois(aujourdhui(),-reglageNb("archivage_mois",12));
       return `<details class="carte"><summary>Élèves radiés <span class="aide">${arch.length}</span></summary>${arch.map(e=>`${ligne(e)}${versDate(e.Depart)&&versDate(e.Depart)<lim?`<p class="msg">Parti(e) le ${fr(e.Depart)} : suppression proposée (plus de ${reglageNb("archivage_mois",12)} mois).</p>`:""}`).join("")}<div class="actions noprint" style="margin-top:8px"><a class="btn petit" href="#purge" data-nav="purge">Aide à la suppression</a></div></details>`}
   };
@@ -238,7 +238,7 @@ function ongletResume(e){
   h+=`</div>`;
   h+=carteDernierEntretien(e);
   const pre=preconisations(e.id);
-  h+=`<div class="carte"><h3>Préconisations en cours</h3>${pre.length?`<ul style="margin:0;padding-left:20px">${pre.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="aide">Aucune préconisation en attente.</p>`}</div>`;
+  if(pre.length)h+=`<div class="carte"><h3>Préconisations en cours</h3><ul style="margin:0;padding-left:20px">${pre.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
   const su=deEleve("Suivis",e.id),vivants=su.filter(s=>s.Etat!=="Terminé"&&s.Etat!=="Arrêté"),finis=su.filter(s=>s.Etat==="Terminé"||s.Etat==="Arrêté");
   h+=`<div class="carte"><h3>Suivi extérieur</h3>${vivants.map(ligneSuivi).join("")||`<p class="aide">Aucun suivi extérieur en cours.</p>`}${finis.length?`<details class="sous"><summary>Suivis extérieurs terminés ou arrêtés (${finis.length})</summary>${finis.map(ligneSuivi).join("")}</details>`:""}</div>`;
   const ms=deEleve("MDPH",e.id).sort((a,b)=>(b.Debut||0)-(a.Debut||0)),pai=deEleve("PAI",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
@@ -258,7 +258,10 @@ function badgeMdph(m,t){const f=versDate(m.Fin);if(f&&f<t)return `<span class="p
 function blocParcours(p,prefixe,replie){
   return GROUPES.map((g,i)=>{
     const corps=`${g.aide?`<p class="aide">${esc(g.aide)}</p>`:""}${g.chips?`<div class="chips">${g.f.map(f=>champ("Parcours",p,f)).join("")}</div>`:champs("Parcours",p,g.f)}`;
-    return replie?`<details class="sous" data-mem="${prefixe}${i}" ${OUT.mem[prefixe+i]?"open":""}><summary>${esc(g.t)}</summary>${corps}</details>`:`<div class="carte"><h3>${esc(g.t)}</h3>${corps}</div>`}).join("");
+    if(replie)return `<details class="sous" data-mem="${prefixe}${i}" ${OUT.mem[prefixe+i]?"open":""}><summary>${esc(g.t)}</summary>${corps}</details>`;
+    // rubriques rarement utiles : repliées tant qu'elles sont vides
+    const vide=g.rare&&g.f.every(f=>{const v=p[f.c];return v==null||v===""||v===false||v===0});
+    return vide?`<details class="carte" data-mem="${prefixe}${i}" ${OUT.mem[prefixe+i]?"open":""}><summary>${esc(g.t)} <span class="aide">rien de noté</span></summary>${corps}</details>`:`<div class="carte"><h3>${esc(g.t)}</h3>${corps}</div>`}).join("");
 }
 function ongletParcours(e){
   const rows=deEleve("Parcours",e.id),courante=anneeScolaire(),annees=[...new Set([...rows.map(r=>r.Annee),courante])].sort().reverse();
@@ -285,8 +288,9 @@ function blocBilan(s){
   const L=troublesListe(),autres=liste(s.Troubles).filter(t=>!L.includes(t));
   return `<div class="sous-bloc" style="margin-top:10px;padding-top:8px;border-top:1px solid #e3e3e3"><h4 style="margin:0 0 6px">Bilan</h4>
    ${champ("Suivis",s,{c:"Bilan_date",kind:"date",label:"Bilan effectué le"})}
-   ${champ("Suivis",s,{c:"Troubles",kind:"chips",label:"Troubles identifiés",get choices(){return [...L,...autres]}})}
-   <div class="noprint" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input data-trouble-txt="${s.id}" placeholder="Autre trouble…" style="flex:1;min-width:180px"><button type="button" class="btn petit" data-trouble-add="${s.id}" title="Ajoute ce trouble à la liste de l'école et le coche ici">+ Ajouter à la liste</button></div></div>`;
+   ${(()=>{const coches=liste(s.Troubles);if(!coches.length&&OUT.mem["tr"+s.id]!==false)OUT.mem["tr"+s.id]=true;const ouvert=!coches.length||OUT.mem["tr"+s.id];
+     if(!ouvert)return `<div class="ch large"><span class="lab">Troubles identifiés</span><div class="chips">${coches.map(t=>`<span class="pastille">${esc(t)}</span>`).join(" ")} <button type="button" class="btn petit noprint" data-tr-ouvrir="${s.id}">Modifier les troubles</button></div></div>`;
+     return champ("Suivis",s,{c:"Troubles",kind:"chips",label:"Troubles identifiés",get choices(){return [...L,...autres]}})+`<div class="noprint" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input data-trouble-txt="${s.id}" placeholder="Autre trouble…" style="flex:1;min-width:180px"><button type="button" class="btn petit" data-trouble-add="${s.id}" title="Ajoute ce trouble à la liste de l'école et le coche ici">+ Ajouter à la liste</button>${coches.length?`<button type="button" class="btn petit plein" data-tr-fermer="${s.id}">Terminé</button>`:""}</div>`})()}</div>`;
 }
 function blocFichiers(s){
   const ok=/^https?:\/\//i.test(String(s.Lien||"").trim());

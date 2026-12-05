@@ -130,3 +130,8 @@ document.addEventListener("click",async ev=>{
   try{await modifier(t,+id,c,["L",...liste(r[c]).filter(x=>x!==+pj)],"fichier retiré");toast("Fichier retiré de la fiche (↶ Annuler)");rendre()}
   catch(e){toast("⚠ "+(e&&e.message||e));await recharger()}
 });
+
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-tr-ouvrir],[data-tr-fermer]");if(!b)return;
+  if(b.dataset.trOuvrir)OUT.mem["tr"+b.dataset.trOuvrir]=true;else OUT.mem["tr"+b.dataset.trFermer]=false;rendre();
+});

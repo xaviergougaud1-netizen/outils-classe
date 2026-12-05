@@ -129,7 +129,7 @@ function detailFiltre(id,f){
   if(f==="SUIVRE"){const e=par("Eleves",id),pr=prochainRappel(id);return [e.Motif_suivi,pr?`rappel : ${pr.Texte||""} (${libelleEcheance(pr)})`:""].filter(Boolean).join(" · ")}
   if(f==="MDPH")return deEleve("MDPH",id).filter(m=>mdphActif(m,t)).map(m=>`${liste(m.Nature).join(", ")||"Notification"}${m.Fin?` jusqu'au ${fr(m.Fin)}`:""}${m.Quotite_AESH?` · AESH ${m.Quotite_AESH} h/sem.`:""}`).join(" ; ");
   if(f==="TROUBLES")return [...new Set(deEleve("Suivis",id).flatMap(s=>liste(s.Troubles)))].join(", ");
-  if(f==="PAI"){const p=deEleve("PAI",id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];return p?`à renouveler le ${fr(renouvPai(p))}`:""}
+  if(f==="PAI"){const p=deEleve("PAI",id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];return p?`${liste(p.Motif).length?esc(liste(p.Motif).join(", "))+" · ":""}à renouveler le ${fr(renouvPai(p))}`:""}
   return "";
 }
 const nomSuivi=s=>{const pr=par("Professionnels",s.Professionnel);return [s.Type,pr?pr.Nom:s.Nom_libre].filter(Boolean).join(" · ")};

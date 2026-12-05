@@ -1,9 +1,9 @@
 /* Création par cases (RDV parents, entretiens, suivis extérieurs) et élèves concernés par un entretien avec leur rôle. */
 async function creerAvecType(kind,val){
   const aut=lsGet("parcours-auteur",""),id0=S.id;
-  if(kind==="rencontres"){const id=await ajouter("Rencontres",{Eleve:id0,Date:aujSec(),Type:val,Auteur:aut,Presents_cases:["L",...presentsParDefaut(par("Eleves",id0))]},"rencontre");OUT.mem["r"+id]=true}
-  else if(kind==="entretiens"){const id=await ajouter("Entretiens",{Eleve:id0,Date:aujSec(),Type:val,Auteur:aut},"entretien");OUT.mem["e"+id]=true}
-  else if(kind==="suivis"){const id=await ajouter("Suivis",{Eleve:id0,Type:val==="__libre"?"":val,Etat:"Préconisé",Date_preconisation:aujSec()},"suivi extérieur");OUT.mem["s"+id]=true}
+  if(kind==="rencontres"){const id=await ajouter("Rencontres",{Eleve:id0,Date:aujSec(),Type:val,Auteur:aut,Presents_cases:["L",...presentsParDefaut(par("Eleves",id0))]},"rencontre");OUT.mem["r"+id]=true;OUT.mem["edr"+id]=true}
+  else if(kind==="entretiens"){const id=await ajouter("Entretiens",{Eleve:id0,Date:aujSec(),Type:val,Auteur:aut},"entretien");OUT.mem["e"+id]=true;OUT.mem["ede"+id]=true}
+  else if(kind==="suivis"){const id=await ajouter("Suivis",{Eleve:id0,Type:val==="__libre"?"":val,Etat:"Préconisé",Date_preconisation:aujSec()},"suivi extérieur");OUT.mem["s"+id]=true;OUT.mem["eds"+id]=true}
   S.nouveau=null;rendre();
 }
 async function roleParticipant(cle,role){
@@ -157,7 +157,10 @@ async function suiviDepuisPresent(r,role,nom){
 /* Depuis le Résumé ou un suivi : ouvrir directement la réunion ou l'entretien. */
 document.addEventListener("click",ev=>{
   const b=ev.target.closest("[data-voir]");if(!b)return;
-  const [onglet,id]=b.dataset.voir.split("|"),pre=onglet==="rencontres"?"r":"e",x=par(onglet==="rencontres"?"Rencontres":"Entretiens",+id);if(!x)return;
+  const [onglet,id]=b.dataset.voir.split("|");
+  if(onglet==="suivis"){const s=par("Suivis",+id);if(!s)return;aller(`eleve/${s.Eleve}/suivis`);
+    setTimeout(()=>{const d=document.querySelector(`[data-ancre="s${id}"]`);if(d){const c=d.closest(".carte");c.scrollIntoView({behavior:"smooth",block:"start"});c.classList.add("eclair");setTimeout(()=>c.classList.remove("eclair"),1600)}},80);return}
+  const pre=onglet==="rencontres"?"r":"e",x=par(onglet==="rencontres"?"Rencontres":"Entretiens",+id);if(!x)return;
   OUT.mem[pre+id]=true;if(onglet==="entretiens")S.anneeEnt=anneeScolaire(versDate(x.Date)||undefined);
   aller(`eleve/${x.Eleve}/${onglet}`);
   setTimeout(()=>{const d=document.querySelector(`[data-mem="${pre}${id}"]`);if(d)d.scrollIntoView({behavior:"smooth",block:"start"})},80);
@@ -293,4 +296,11 @@ document.addEventListener("click",async ev=>{
     for(const [c,ens="",at=""] of L){const l=ligneClasse(c),v={Enseignants:ens,ATSEM:at};acts.push(l?["UpdateRecord","Classes",l.id,v]:["AddRecord","Classes",null,{Classe:c,...v}])}
     await envoyer(acts);await charger();toast(`✓ Équipe enregistrée pour ${L.length} classe${L.length>1?"s":""}`);rendre();
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
+});
+
+/* Lecture / modification d'une carte ; fiche du spécialiste ouverte depuis son nom. */
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-edition],[data-pro-fiche]");if(!b)return;
+  if(b.dataset.edition){const k="ed"+b.dataset.edition;OUT.mem[k]=!OUT.mem[k];return rendre()}
+  S.proFiche=S.proFiche===b.dataset.proFiche?null:b.dataset.proFiche;rendre();
 });

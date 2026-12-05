@@ -53,6 +53,8 @@ const SCHEMA = [
     { id: "Adresse", type: "Text", label: "Adresse" },
     { id: "Telephone", type: "Text", label: "Téléphone" },
     { id: "Mail", type: "Text", label: "Mail" },
+    { id: "Structure", type: "Text", label: "Structure, cabinet" },
+    { id: "Lien", type: "Text", label: "Site, prise de rendez-vous" },
     { id: "Verifie", type: "Text", label: "Vérifié le" }
   ]},
   { id: "Parcours", cols: [

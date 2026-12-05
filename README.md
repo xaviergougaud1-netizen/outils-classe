@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.34.1 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.35.0 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -64,6 +64,7 @@ Licence : CC BY-NC-SA 4.0.
 - 2026-12-05 · Parcours élève 0.12.2 : bouton « 🏠 Accueil » toujours présent dans la barre du haut (Alt+H).
 - 2026-12-05 · Parcours élève 0.12.3 : classes repliées par défaut sur l'accueil (état gardé pendant la session).
 - 2026-12-05 · Parcours élève 0.13.0 : PAI (motifs à cocher dont Asthme, bouton « à renouveler à la rentrée prochaine », alerte de la rentrée du 1er juillet à la mi-septembre, ligne dans le calendrier).
+- 2026-12-05 · Parcours élève 0.35.0 : cartes remplies en lecture (suivis, réunions, entretiens, MDPH, PAI) avec « ✏️ Modifier » / « ✓ Terminé » ; les nouvelles s’ouvrent en modification ; nom du spécialiste cliquable : sa fiche (téléphone, mail, adresse, site cliquables ; modifiable) ; capsule d’un suivi dans le Résumé → sa carte. Professionnels : colonnes Structure et Lien.
 - 2026-12-05 · Parcours élève 0.34.1 : correctif : la liste de suggestions s’ouvre sous le champ au lieu de le recouvrir.
 - 2026-12-05 · Parcours élève 0.34.0 : même champ « on écrit, la liste se filtre, ➕ Ajouter » pour l’enseignant référent et l’AESH (MDPH), le nom d’un suivi extérieur et l’équipe des classes (noms déjà saisis proposés).
 - 2026-12-05 · Parcours élève 0.33.0 : suivi extérieur : le nom s’écrit directement, les noms de l’annuaire apparaissent en tapant (ordre alphabétique), « ➕ Ajouter » si la personne n’y est pas ; bilan : boutons Diagnostiqué / Plausible visibles dès qu’un trouble est coché (message si « Mettre à jour maintenant » n’a pas été fait).

@@ -60,6 +60,24 @@ function champ(table,row,d){
   return "";
 }
 const champs=(table,row,defs)=>`<div class="grille">${defs.map(d=>champ(table,row,d)).join("")}</div>`;
+/* Carte en lecture : seules les informations remplies, sans cases ; « Modifier » ouvre les champs (clé dans OUT.mem["ed"+cle]). */
+const enEdition=cle=>!!OUT.mem["ed"+cle];
+const btnEdition=cle=>`<button type="button" class="btn petit noprint ${enEdition(cle)?"plein":""}" data-edition="${cle}">${enEdition(cle)?"✓ Terminé":"✏️ Modifier"}</button>`;
+function valeurLecture(row,d){
+  const v=row[d.c];if(v==null||v===""||v===false||(Array.isArray(v)&&v.length<2&&v[0]==="L"))return "";
+  switch(d.kind){
+    case"date":return fr(v);
+    case"chips":return liste(v).map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ");
+    case"bool":return "Oui";
+    case"ref":case"combo":{const x=par(d.refTable,v);return x?esc(d.refTable==="Eleves"?nomEleve(x):nomRef(d.refTable,x)):""}
+    case"area":return esc(v).replace(/\n/g,"<br>");
+    default:return esc(v);
+  }
+}
+function lecture(row,defs){
+  const L=defs.map(d=>[d.label,valeurLecture(row,d)]).filter(x=>x[1]);
+  return L.length?`<dl class="lecture">${L.map(([l,v])=>`<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join("")}</dl>`:`<p class="aide" style="margin:4px 0">Rien de rempli : touche « Modifier ».</p>`;
+}
 const SUP=(table,id,txt)=>!peutSupprimer()?"":`<button type="button" class="btn petit danger" data-sup="${table}:${id}">${txt||"Supprimer"}</button>`;
 
 /* ---------- Définitions des champs ---------- */

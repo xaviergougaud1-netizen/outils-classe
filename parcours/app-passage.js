@@ -21,7 +21,7 @@ function corpsPassage(P){
     B.push(`<h3>Aménagements en classe</h3>${a.length?`<p>${a.map(esc).join(" · ")}</p>`:`<p class="aide">Aucun aménagement noté.</p>`}`);
   }
   if(R.has("suivis")){
-    const aides=[p.Rased_suivi?"RASED (suivi)":p.Rased_demande?"RASED demandé":"",p.Psy_EN?"psychologue scolaire":"",p.Aide_perso_acceptee?"aide personnalisée":p.Aide_perso_proposee?"aide personnalisée proposée":"",p.Stage_RAN_accepte?"stage de réussite":"",p.Bilan_ortho_realise?"bilan orthophonique réalisé":p.Bilan_ortho_preconise?"bilan orthophonique préconisé":""].filter(Boolean);
+    const aides=[p.Rased_suivi?"RASED (suivi)":p.Rased_demande?"RASED demandé":"",p.Psy_EN?"psychologue scolaire":"",p.Aide_perso_acceptee?"aide personnalisée":p.Aide_perso_proposee?"aide personnalisée proposée":"",p.Stage_RAN_accepte?"stage de réussite":"",p.Bilan_ortho_realise||bilanOrtho(P.id)?"bilan orthophonique réalisé":p.Bilan_ortho_preconise?"bilan orthophonique préconisé":""].filter(Boolean);
     const S2=deEleve("Suivis",P.id).filter(s=>s.Etat!=="Terminé"&&s.Etat!=="Arrêté");
     B.push(`<h3>Suivis et aides</h3>${aides.length?`<p>${aides.map(esc).join(" · ")}</p>`:""}${S2.length?`<ul>${S2.map(s=>`<li>${esc(nomSuivi(s)||"Suivi")} <span class="aide">${esc([s.Etat,s.Frequence].filter(Boolean).join(" · "))}</span></li>`).join("")}</ul>`:""}${!aides.length&&!S2.length?`<p class="aide">Aucun suivi en cours.</p>`:""}`);
   }

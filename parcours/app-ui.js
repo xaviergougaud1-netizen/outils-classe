@@ -66,7 +66,7 @@ const bool=(c,label)=>({c,kind:"bool",label});
 const GROUPES=[
  {t:"Travail et comportement",f:[{c:"Travail",kind:"seg",label:"Travail",choices:NOTE},{c:"Comportement",kind:"seg",label:"Comportement",choices:NOTE}],aide:"De 1 (faible, difficile) à 4 (très bien)."},
  {t:"Aides et dispositifs",f:[bool("Rased_demande","RASED demandé"),bool("Rased_suivi","RASED suivi"),bool("Psy_EN","Psychologue scolaire"),bool("PPRE","PPRE"),bool("PAP","PAP"),bool("PAI","PAI"),bool("PPS","PPS"),bool("UPE2A","Élève allophone (UPE2A)")],chips:true},
- {t:"Propositions",f:[bool("Aide_perso_proposee","Aide perso proposée"),bool("Aide_perso_acceptee","Aide perso acceptée"),bool("Stage_RAN_propose","Stage RAN proposé"),bool("Stage_RAN_accepte","Stage RAN accepté"),bool("Bilan_ortho_preconise","Bilan ortho préconisé"),bool("Bilan_ortho_realise","Bilan ortho réalisé")],chips:true},
+ {t:"Propositions",f:[bool("Aide_perso_proposee","Aide perso proposée"),bool("Aide_perso_acceptee","Aide perso acceptée"),bool("Stage_RAN_propose","Stage RAN proposé"),bool("Stage_RAN_accepte","Stage RAN accepté"),bool("Bilan_ortho_preconise","Bilan ortho préconisé")],chips:true},
  {t:"Aménagements en classe",f:[{c:"Amenagements",kind:"chips",label:"Coche ce qui est en place",choices:LISTES.amenagements}]},
  {t:"Redoublement",rare:1,f:[bool("Redoublement_preconise","Redoublement préconisé"),{c:"Redoublement_avis_parents",kind:"seg",label:"Avis des parents",choices:OKN},{c:"Redoublement_avis_IEN",kind:"seg",label:"Avis de l'IEN",choices:OKN}],aide:"OK : avis favorable. N : avis défavorable."},
  {t:"Orientation ULIS / SEGPA",rare:1,f:[{c:"Orientation_proposee",kind:"seg",label:"Proposée",choices:LISTES.orientation},{c:"Orientation_avis_parents",kind:"seg",label:"Avis des parents",choices:OKN},{c:"Orientation_avis_commission",kind:"seg",label:"Avis de la commission",choices:OKN}]},
@@ -198,7 +198,7 @@ const avis=v=>v==="OK"?"favorable":v==="N"?"défavorable":"en attente";
 function preconisations(id){
   const p=parcoursAnnee(id,anneeScolaire()),o=[];
   if(p){
-    if(p.Bilan_ortho_preconise&&!p.Bilan_ortho_realise)o.push("Bilan orthophonique préconisé, pas encore réalisé");
+    if(p.Bilan_ortho_preconise&&!p.Bilan_ortho_realise&&!bilanOrtho(id))o.push("Bilan orthophonique préconisé, pas encore réalisé");
     if(p.Rased_demande&&!p.Rased_suivi)o.push("RASED demandé, pas encore de suivi");
     if(p.Aide_perso_proposee&&!p.Aide_perso_acceptee)o.push("Aide personnalisée proposée, pas encore acceptée");
     if(p.Stage_RAN_propose&&!p.Stage_RAN_accepte)o.push("Stage RAN proposé, pas encore accepté");
@@ -216,12 +216,14 @@ function ligneSuivi(s){
 /* Dernier entretien avec l'élève (conflit, confidence…) : date, type, suites. Les notes restent dans l'onglet Entretiens et ne s'impriment pas avec la fiche. */
 function carteDernierEntretien(e){
   const L=(T.Entretiens||[]).filter(r=>r.Eleve===e.id).sort((a,b)=>(b.Date||0)-(a.Date||0)),r=L[0],an=anneeScolaire(),c=entretiensEleve(e.id,an);
-  if(!r)return `<div class="carte noprint"><h3>Dernier entretien avec l'élève</h3><p class="aide">Aucun entretien avec l'élève noté. <a href="#" data-onglet="entretiens">En noter un</a></p></div>`;
+  if(!r&&c.total)return `<div class="carte noprint"><h3>Entretiens avec l'élève</h3><p style="margin:0">Cité(e) dans ${c.cites.length} conflit${c.cites.length>1?"s":""} d'autres élèves cette année.</p>${blocCompteurs(c)}<p class="noprint" style="margin:6px 0 0"><a href="#" data-onglet="entretiens">Voir les entretiens</a></p></div>`;
+  if(!r)return `<div class="carte noprint"><h3>Entretiens avec l'élève</h3><p class="aide">Aucun entretien avec l'élève noté. <a href="#" data-onglet="entretiens">En noter un</a></p></div>`;
   const noms=participantsDe(r),j=Math.max(0,Math.round((aujourdhui().getTime()/1000-r.Date)/86400)),suites=liste(r.Suites_cases);
-  return `<div class="carte noprint"><h3>Dernier entretien avec l'élève</h3><p style="margin:0"><b>${fr(r.Date)}</b> <span class="aide">(${j===0?"aujourd'hui":j===1?"hier":"il y a "+j+" jours"})</span> · ${esc(r.Type||"Entretien")}${r.Role?` · ${esc(e.Prenom||"l'élève")} : <b>${esc(r.Role.toLowerCase())}</b>`:""}${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}</p>
+  return `<div class="carte noprint"><h3>Entretiens avec l'élève</h3><p style="margin:0">Dernier : <b>${fr(r.Date)}</b> <span class="aide">(${j===0?"aujourd'hui":j===1?"hier":"il y a "+j+" jours"})</span> · ${esc(r.Type||"Entretien")}${r.Role?` · ${esc(e.Prenom||"l'élève")} : <b>${esc(r.Role.toLowerCase())}</b>`:""}${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}</p>
    ${noms.length?`<p style="margin:6px 0 0">Avec ${noms.map(p=>{const x=par("Eleves",p.eleve);return x?`<a href="#eleve/${x.id}" data-nav="eleve/${x.id}">${esc(nomEleve(x))}</a>${p.role?` (${esc(p.role.toLowerCase())})`:""}`:""}).filter(Boolean).join(", ")}</p>`:""}
    ${suites.length||r.Suites?`<p style="margin:6px 0 0"><b>Suites</b> ${suites.map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")}${r.Suites?`<br>${esc(r.Suites).replace(/\n/g,"<br>")}`:""}</p>`:""}
-   <p class="aide" style="margin:6px 0 0">${c.total} entretien${c.total>1?"s":""} cette année${c.conflits?` dont ${c.conflits} de conflit`:""} · <a href="#" data-onglet="entretiens">Voir les entretiens</a></p></div>`;
+   <details class="sous" data-mem="cpt${e.id}" ${OUT.mem["cpt"+e.id]?"open":""}><summary>${c.total} entretien${c.total>1?"s":""} cette année${c.conflits?` dont ${c.conflits} de conflit`:""} : compteurs</summary>${blocCompteurs(c)}</details>
+   <p class="noprint" style="margin:6px 0 0"><a href="#" data-onglet="entretiens">Voir les entretiens</a></p></div>`;
 }
 function ongletResume(e){
   const an=anneeScolaire(),p=parcoursAnnee(e.id,an),t=aujourdhui();
@@ -245,7 +247,6 @@ function ongletResume(e){
   if(ms.length||pai){h+=`<div class="carte"><h3>MDPH et PAI</h3>`+ms.map(m=>`<p style="margin:0 0 8px">${badgeMdph(m,t)} ${liste(m.Nature).map(esc).join(", ")||"Notification"}${m.Fin?` jusqu'au <b>${fr(m.Fin)}</b>`:""}${m.Quotite_AESH?` · AESH <b>${esc(m.Quotite_AESH)} h/semaine</b>`:""}${m.AESH&&par("AESH",m.AESH)?` (${esc(nomAesh(par("AESH",m.AESH)))})`:m.Nom_AESH?` (${esc(m.Nom_AESH)})`:""}</p>`).join("")+(pai?`<p style="margin:0">PAI du ${fr(pai.Date)}${pai.Renouvellement?`, à renouveler le <b>${fr(pai.Renouvellement)}</b>`:""}</p>`:"")+`</div>`}
   h+=sectionRappelsEleve(e);
   const ce=entretiensEleve(e.id,an);
-  if(ce.total)h+=`<div class="carte"><h3>Entretiens avec l'élève · ${an}</h3>${blocCompteurs(ce)}<p class="noprint"><a href="#" data-onglet="entretiens">Voir les entretiens</a></p></div>`;
   h+=`<div class="carte"><h3>Cette année · ${an}</h3>`;
   if(p){
     const flags=GROUPES.flatMap(g=>g.f).filter(f=>f.kind==="bool"&&p[f.c]).map(f=>`<span class="pastille">${esc(f.label)}</span>`).join(" ");
@@ -255,9 +256,15 @@ function ongletResume(e){
   return h+`</div>`;
 }
 function badgeMdph(m,t){const f=versDate(m.Fin);if(f&&f<t)return `<span class="pastille rouge">échue</span>`;if(f&&f<=plusMois(t,reglageNb("alerte_mdph_mois",6)))return `<span class="pastille orange">bientôt échue</span>`;return `<span class="pastille ok">en cours</span>`}
+/* Le bilan ortho réalisé se note une seule fois : « Bilan effectué » dans le suivi extérieur. */
+function bilanOrtho(id){return deEleve("Suivis",id).filter(s=>/orthophon/i.test(s.Type||"")&&s.Bilan_date).sort((a,b)=>b.Bilan_date-a.Bilan_date)[0]}
+function infoBilanOrtho(p){const b=bilanOrtho(p.Eleve);
+  return `<p class="aide" style="margin:8px 0 0">${b?`✓ <b>Bilan ortho réalisé le ${fr(b.Bilan_date)}</b>${liste(b.Troubles).length?" : "+esc(liste(b.Troubles).join(", ")):""}`:p.Bilan_ortho_realise?"✓ <b>Bilan ortho réalisé</b>":"Bilan ortho réalisé : à noter"} <a href="#" data-onglet="suivis">dans Suivi extérieur</a>.</p>`}
 function blocParcours(p,prefixe,replie){
   return GROUPES.map((g,i)=>{
     const corps=`${g.aide?`<p class="aide">${esc(g.aide)}</p>`:""}${g.chips?`<div class="chips">${g.f.map(f=>champ("Parcours",p,f)).join("")}</div>`:champs("Parcours",p,g.f)}`;
+    const info=g.t==="Propositions"?infoBilanOrtho(p):"";
+    if(info)return replie?`<details class="sous" data-mem="${prefixe}${i}" ${OUT.mem[prefixe+i]?"open":""}><summary>${esc(g.t)}</summary>${corps}${info}</details>`:`<div class="carte"><h3>${esc(g.t)}</h3>${corps}${info}</div>`;
     if(replie)return `<details class="sous" data-mem="${prefixe}${i}" ${OUT.mem[prefixe+i]?"open":""}><summary>${esc(g.t)}</summary>${corps}</details>`;
     // rubriques rarement utiles : repliées tant qu'elles sont vides
     const vide=g.rare&&g.f.every(f=>{const v=p[f.c];return v==null||v===""||v===false||v===0});
@@ -293,10 +300,11 @@ function blocBilan(s){
      return champ("Suivis",s,{c:"Troubles",kind:"chips",label:"Troubles identifiés",get choices(){return [...L,...autres]}})+`<div class="noprint" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input data-trouble-txt="${s.id}" placeholder="Autre trouble…" style="flex:1;min-width:180px"><button type="button" class="btn petit" data-trouble-add="${s.id}" title="Ajoute ce trouble à la liste de l'école et le coche ici">+ Ajouter à la liste</button>${coches.length?`<button type="button" class="btn petit plein" data-tr-fermer="${s.id}">Terminé</button>`:""}</div>`})()}</div>`;
 }
 function blocFichiers(s){
-  const ok=/^https?:\/\//i.test(String(s.Lien||"").trim());
-  return `<div class="ch large" style="margin-top:8px"><span class="lab">Compte rendu, bilan (fichier ou lien)</span><div class="pj">${puces("Suivis",s,"CR")}${ok?`<a class="btn petit" href="${esc(s.Lien.trim())}" target="_blank" rel="noopener">🔗 Ouvrir le lien</a>`:""}${!liste(s.CR).length&&!ok?`<span class="aide">Aucun</span>`:""}</div>
-   ${champ("Suivis",s,{c:"Lien",kind:"text",type:"url",label:"Lien vers le fichier (Nuage, ENT…)"})}
-   ${zoneDepot("Suivis",s,"CR")}${S.aidePJ==="s"+s.id?aidePJ({...s,Date:s.Bilan_date||s.Date_preconisation},"Suivis","Compte rendu (fichier)"):""}</div>`;
+  const ok=/^https?:\/\//i.test(String(s.Lien||"").trim()),lien=ok||s.Lien||OUT.mem["ln"+s.id];
+  return `<div class="ch large" style="margin-top:8px"><span class="lab">Fichiers (compte rendu, bilan)</span><div class="pj">${puces("Suivis",s,"CR")}${ok?`<a class="btn petit" href="${esc(s.Lien.trim())}" target="_blank" rel="noopener">🔗 Ouvrir le lien</a>`:""}</div>
+   ${zoneDepot("Suivis",s,"CR")}
+   ${lien?champ("Suivis",s,{c:"Lien",kind:"text",type:"url",label:"Lien vers le fichier (Nuage, ENT…)"}):`<button type="button" class="lien-aide noprint" data-ln-ouvrir="${s.id}">+ Mettre plutôt un lien (Nuage, ENT…)</button>`}
+   ${S.aidePJ==="s"+s.id?aidePJ({...s,Date:s.Bilan_date||s.Date_preconisation},"Suivis","Compte rendu (fichier)"):""}</div>`;
 }
 /* Emploi du temps d'une AESH : créneaux par jour, heures prévues par élève comparées aux heures notifiées. */
 function edtAesh(a,L){

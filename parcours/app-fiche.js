@@ -135,3 +135,5 @@ document.addEventListener("click",ev=>{
   const b=ev.target.closest("[data-tr-ouvrir],[data-tr-fermer]");if(!b)return;
   if(b.dataset.trOuvrir)OUT.mem["tr"+b.dataset.trOuvrir]=true;else OUT.mem["tr"+b.dataset.trFermer]=false;rendre();
 });
+
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-ln-ouvrir]");if(!b)return;OUT.mem["ln"+b.dataset.lnOuvrir]=true;rendre();const i=document.querySelector(`[data-t=Suivis][data-id="${b.dataset.lnOuvrir}"][data-c=Lien]`);if(i)i.focus()});

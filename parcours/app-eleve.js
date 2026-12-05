@@ -113,15 +113,22 @@ function reunionsDuSuivi(s){
   const L=deEleve("Rencontres",s.Eleve).map(r=>{const pres=liste(r.Presents_cases).some(x=>racineSuivi(x)===rac),pre=liste(r.Preconisations).some(x=>racineSuivi(x)===rac);return pres||pre?{r,quoi:pres?"Vu":"Préconisé"}:null}).filter(Boolean).sort((a,b)=>(b.r.Date||0)-(a.r.Date||0));
   return L.length?`<p class="aide" style="margin:8px 0 0">${L.map(({r,quoi})=>`<button type="button" class="lien-cren" data-voir="rencontres|${r.id}">${quoi} en ${esc(typeCourt(r))} le ${fr(r.Date)}</button>`).join(" · ")}</p>`:"";
 }
+/* Nom absent de la liste : on l'écrit, il rejoint l'annuaire (avec le type du suivi) et devient le professionnel du suivi. */
+function blocNomAutre(s){
+  if(!s.Type)return "";
+  const ouvert=OUT.mem["nm"+s.id]||(!s.Professionnel&&s.Nom_libre);
+  return `<div class="noprint" style="margin-top:4px">${ouvert?`<div style="display:flex;gap:6px;flex-wrap:wrap"><input data-nom-autre-txt="${s.id}" value="${esc(!s.Professionnel&&s.Nom_libre||"")}" placeholder="Nom (ex. Julie Bernard, cabinet de Blain)" style="flex:1;min-width:180px"><button type="button" class="btn petit plein" data-nom-autre="${s.id}">Ajouter à la liste</button></div>`
+    :`<button type="button" class="lien-aide" data-nom-autre-ouvrir="${s.id}">+ Nom absent de la liste</button>`}</div>`;
+}
 function carteSuivi(s){
   const pr=par("Professionnels",s.Professionnel),etat=s.Etat||"",L=s.Type?T.Professionnels.filter(p=>norm(p.Type)===norm(s.Type)):[];
   const defs=[{c:"Type",kind:"choice",label:"Type de suivi",choices:typesSuivi(s.Type)}];
-  if(s.Type){if(L.length||s.Professionnel)defs.push({c:"Professionnel",kind:"ref",refTable:"Professionnels",type:s.Type,label:"Nom (liste de l'annuaire)"});else defs.push({c:"Nom_libre",kind:"text",label:"Nom (pas dans l'annuaire)"})}
+  if(s.Type)defs.push({c:"Professionnel",kind:"ref",refTable:"Professionnels",type:s.Type,label:L.length?"Nom (liste de l'annuaire)":"Nom (personne dans la liste pour l'instant)"});
   defs.push({c:"Etat",kind:"choice",label:"État",choices:LISTES.etat_suivi.includes(etat)||!etat?LISTES.etat_suivi:[...LISTES.etat_suivi,etat]},{c:"Date_preconisation",kind:"date",label:"Préconisé le"});
   if(["En cours","Terminé","Arrêté"].includes(etat))defs.push({c:"Debut",kind:"date",label:"Début"});
   if(etat==="Terminé"||etat==="Arrêté")defs.push({c:"Fin",kind:"date",label:etat==="Arrêté"?"Arrêté le":"Terminé le"});
   defs.push({c:"Frequence",kind:"freq",label:"Fréquence"},{c:"Note",kind:"area",label:"Note",rows:2});
-  return `<div class="carte"><div class="entete-eleve"><b>${esc(nomSuivi(s)||"Suivi")}</b>${contact(pr)}</div>${champs("Suivis",s,defs)}${reunionsDuSuivi(s)}${blocBilan(s)}${blocFichiers(s)}${modelesRappel(s)}<div class="noprint">${SUP("Suivis",s.id)}</div></div>`;
+  return `<div class="carte"><div class="entete-eleve"><b>${esc(nomSuivi(s)||"Suivi")}</b>${contact(pr)}</div>${champs("Suivis",s,defs)}${blocNomAutre(s)}${reunionsDuSuivi(s)}${blocBilan(s)}${blocFichiers(s)}${modelesRappel(s)}<div class="noprint">${SUP("Suivis",s.id)}</div></div>`;
 }
 /* Bilan : un bouton, puis la date et les troubles à cocher (liste commune, réglable, complétable sur place). */
 function blocBilan(s){

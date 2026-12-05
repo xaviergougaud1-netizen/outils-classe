@@ -238,3 +238,22 @@ document.addEventListener("change",async ev=>{
   try{if(l)await modifier("Classes",l.id,col,v,"équipe de la classe");else await ajouter("Classes",{Classe:c,[col]:v},"équipe de la classe");toast("✓ "+c+" : enregistré")}
   catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });
+
+/* Suivi extérieur : ajouter un nom à l'annuaire depuis la carte. */
+async function ajouterNomSuivi(sid){
+  const s=par("Suivis",sid),i=document.querySelector(`[data-nom-autre-txt="${sid}"]`),nom=(i&&i.value||"").trim();
+  if(!nom){if(i)i.focus();return toast("Écris d'abord le nom")}
+  let p=(T.Professionnels||[]).find(x=>norm(x.Nom||"")===norm(nom)&&norm(x.Type||"")===norm(s.Type||""));
+  const pid=p?p.id:await ajouter("Professionnels",{Type:s.Type,Nom:nom},"professionnel ajouté à l'annuaire");
+  await modifier("Suivis",sid,"Professionnel",pid,"professionnel du suivi");
+  if(s.Nom_libre)await modifier("Suivis",sid,"Nom_libre","","ancien nom");
+  OUT.mem["nm"+sid]=false;toast(p?"✓ "+nom+" choisi":"✓ "+nom+" ajouté à la liste des "+s.Type.toLowerCase()+"s");rendre();
+}
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-nom-autre],[data-nom-autre-ouvrir]");if(!b)return;
+  try{
+    if(b.dataset.nomAutreOuvrir){OUT.mem["nm"+b.dataset.nomAutreOuvrir]=true;rendre();const i=document.querySelector(`[data-nom-autre-txt="${b.dataset.nomAutreOuvrir}"]`);if(i)i.focus();return}
+    await ajouterNomSuivi(+b.dataset.nomAutre);
+  }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
+});
+document.addEventListener("keydown",ev=>{const i=ev.target.closest&&ev.target.closest("[data-nom-autre-txt]");if(!i||ev.key!=="Enter")return;ev.preventDefault();ajouterNomSuivi(+i.dataset.nomAutreTxt).catch(e=>toast("⚠ "+(e&&e.message||e)))});

@@ -160,6 +160,7 @@ const SCHEMA = [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
     { id: "Jour", type: "Choice", label: "Jour", choices: "jours" },
     { id: "Moment", type: "Text", label: "Moment (M1, M2, A1, A2)" },
+    { id: "Semaine", type: "Text", label: "Semaine (vide = toutes, A ou B)" },
     { id: "Debut", type: "Text", label: "Début (hh:mm)" },
     { id: "Fin", type: "Text", label: "Fin (hh:mm)" },
     { id: "Note", type: "Text", label: "Note" }

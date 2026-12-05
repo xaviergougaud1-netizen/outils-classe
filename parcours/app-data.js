@@ -77,6 +77,9 @@ const hhmm=m=>m==null?"":String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%6
 /* Moment d'un créneau : celui noté, sinon déduit de l'heure de début (anciens créneaux). */
 function momentDe(c){if(c.Moment)return c.Moment;const d=minutes(c.Debut);if(d==null)return "M1";const H=horairesMoments();
   let best="M1",ecart=1e9;for(const [k] of MOMENTS){const [a,b]=H[k];if(a==null)continue;if(d>=a&&d<b)return k;const e=Math.abs(d-a);if(e<ecart){ecart=e;best=k}}return best}
+/* Heures par semaine en moyenne : un créneau en semaine A ou B seulement compte pour moitié. */
+const heuresSem=c=>dureeH(c)*(c.Semaine==="A"||c.Semaine==="B"?0.5:1);
+const voitSemaine=(c,sem)=>!sem||!c.Semaine||c.Semaine===sem;
 const dureeH=c=>{const a=minutes(c.Debut),b=minutes(c.Fin);if(a!=null&&b!=null&&b>a)return (b-a)/60;const [x,y]=horairesMoments()[momentDe(c)]||[];return x!=null&&y>x?(y-x)/60:0};
 const troublesListe=()=>listeReg("troubles",LISTES.troubles);
 const nomAesh=a=>a?[a.Prenom,a.Nom].filter(Boolean).join(" ")||"AESH sans nom":"";

@@ -92,22 +92,6 @@ document.addEventListener("keydown",ev=>{
   ev.preventDefault();ajouterTrouble(+i.dataset.troubleTxt,i.value).catch(e=>toast("⚠ "+(e&&e.message||e)));
 });
 
-/* Emploi du temps des AESH : ajout et retrait de créneaux, impression d'une seule AESH. */
-document.addEventListener("click",async ev=>{
-  const b=ev.target.closest("[data-cren-add],[data-cren-sup],[data-aesh-print]");if(!b)return;
-  try{
-    if(b.dataset.crenAdd){
-      const id=b.dataset.crenAdd,v=k=>(document.querySelector(`[data-cren-${k}="${id}"]`)||{}).value||"";
-      const d=v("debut"),f=v("fin"),el=+v("eleve");
-      if(!el)return toast("Choisis l'élève");if(minutes(d)==null||minutes(f)==null||minutes(f)<=minutes(d))return toast("Indique une heure de début et une heure de fin");
-      const chev=(T.Creneaux||[]).find(c=>c.AESH===+id&&c.Jour===v("jour")&&minutes(c.Debut)<minutes(f)&&minutes(c.Fin)>minutes(d));
-      await ajouter("Creneaux",{AESH:+id,Eleve:el,Jour:v("jour"),Debut:d,Fin:f},"créneau AESH");
-      OUT.mem["ae"+id]=true;toast(chev?"⚠ Ajouté, mais il chevauche un autre créneau":"✓ Créneau ajouté");return rendre();
-    }
-    if(b.dataset.crenSup){await supprimer("Creneaux",+b.dataset.crenSup,"créneau AESH");toast("Créneau retiré (↶ Annuler)");return rendre()}
-    if(b.dataset.aeshPrint){const id=+b.dataset.aeshPrint;S.aeshSeul=id;OUT.mem["ae"+id]=true;rendre();setTimeout(()=>{window.print();S.aeshSeul=null;rendre()},300);return}
-  }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
-});
 
 /* Dépôt de fichiers : glisser-déposer sur la zone, ou choix (et photo sur téléphone). */
 async function deposer(k,fichiers){

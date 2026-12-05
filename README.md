@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.18.0 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.19.0 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -64,6 +64,7 @@ Licence : CC BY-NC-SA 4.0.
 - 2026-12-05 · Parcours élève 0.12.2 : bouton « 🏠 Accueil » toujours présent dans la barre du haut (Alt+H).
 - 2026-12-05 · Parcours élève 0.12.3 : classes repliées par défaut sur l'accueil (état gardé pendant la session).
 - 2026-12-05 · Parcours élève 0.13.0 : PAI (motifs à cocher dont Asthme, bouton « à renouveler à la rentrée prochaine », alerte de la rentrée du 1er juillet à la mi-septembre, ligne dans le calendrier).
+- 2026-12-05 · Parcours élève 0.19.0 : allègement : cartes vides masquées, rubriques rares du Parcours repliées, troubles cochés seuls (« Modifier les troubles »), une seule carte Entretiens dans le Résumé, bilan ortho noté une fois (dans le suivi), un bloc Fichiers ; au téléphone : onglets sur deux lignes, barre en icônes ; menu ⋯ sur la fiche (imprimer, fiche de passage, supprimer) ; « + Nouvel élève » et « 👥 AESH » près de la recherche ; réglages regroupés (listes, alertes, périodes, accueil, puis Avancé).
 - 2026-12-05 · Parcours élève 0.18.0 : pièces jointes sans passer par Données source : zone de dépôt (glisser, choisir, photo sur téléphone) dans les RDV parents, entretiens et suivis extérieurs ; PDF et images, 20 Mo au plus ; ✕ pour retirer (directeur), Ctrl+Z ; l’aide par Grist reste en secours.
 - 2026-12-05 · Parcours élève 0.17.0 : suivi extérieur : bouton « Bilan effectué » (date + troubles à cocher, liste réglable et complétable ; coche « Bilan ortho réalisé »), compte rendu joint ou lien Nuage ; liste « Troubles (bilan) » à l’accueil ; rubrique facultative dans la fiche de passage ; page « AESH de l’école » (qui accompagne qui, heures notifiées, élèves sans AESH attribuée) et choix de l’AESH dans la notification MDPH ; « Accueil » efface la recherche. Nouvelle table AESH (« Mettre à jour maintenant »). Emploi du temps de chaque AESH (créneaux par jour, heures prévues comparées aux heures notifiées, impression, rappel sur la fiche élève ; jours d’école réglables). Troubles nommés selon les classifications actuelles (TDL, TDC, TDAH, TSA, troubles spécifiques des apprentissages…).
 - 2026-12-05 · Parcours élève 0.16.1 : les boutons de suppression (🗑, Supprimer…, ✕ participant, effacement du dossier) sont masqués pour les éditeurs ; le propriétaire est détecté (lecture des règles d’accès) ; section Réglages « Droits de suppression » avec case de secours.

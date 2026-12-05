@@ -9,6 +9,11 @@ Fiche d'identité
   Ce qu'il ne fait pas : PPRE / PAP / PPS officiels (le LPI), annuaire pour orienter et informations préoccupantes (Boussole élève, dossier orienter/), rédaction des comptes rendus (skill compte-rendu-equipe-educative).
 Version : voir VERSION dans app-events.js (une seule constante)
 Historique :
+  - 0.19.0 (2026-12-05) Allègement : cartes vides masquées, rubriques rares du Parcours repliées, troubles cochés seuls, une carte Entretiens, bilan ortho noté une fois, un bloc Fichiers, onglets sur deux lignes et barre en icônes au téléphone, menu ⋯ sur la fiche, boutons près de la recherche, réglages regroupés (Avancé en bas). Code découpé par écran : app-accueil, app-eleve, app-aesh, app-reglages.
+  - 0.18.0 (2026-12-05) Pièces jointes envoyées depuis le widget (glisser, choisir, photo) : getAccessToken({readOnly:false}) puis POST /attachments.
+  - 0.17.0 (2026-12-05) Bilans et troubles (Suivis.Bilan_date, Troubles, CR, Lien), tables AESH et Creneaux, emploi du temps des AESH, Accueil efface la recherche.
+  - 0.16.x (2026-12-05) Supprimer un élève ou une classe ; boutons de suppression réservés au propriétaire (lecture de _grist_ACLRules).
+  - 0.15.0 (2026-12-05) Pastilles de classes sous la recherche.
   - 0.14.0 (2026-12-05) Fiche élève : « + Nouveau » affiche les types en cases à toucher (RDV parents, entretiens, suivi extérieur : orthophoniste, ergothérapeute, psychomotricien + menu « Autre ») ; entretiens : suites à cocher (réparation, excuse, informations famille, fiche de réflexion), plusieurs élèves concernés avec leur rôle, rôle de l'élève de la fiche (agresseur, victime, témoin actif ou passif ; listes réglables), compteurs par rôle et par suite, alerte de seuil comptée sur le rôle d'agresseur. Nouvelle table Participants ; colonnes Entretiens Role et Suites_cases.
   - 0.13.1 (2026-12-05) Fiche élève : onglets et boutons plus clairs (« Suivi extérieur », « RDV parents », « Dernière réunion ou RDV parents ») ; le Résumé affiche le dernier entretien avec l'élève (date, type, suites, compteur), sans les notes et hors impression.
   - 0.13.0 (2026-12-05) PAI : motifs à cocher (Asthme, allergie alimentaire… liste réglable ; colonne Motif), bouton « À renouveler à la rentrée prochaine » (1er septembre), alerte « PAI à renouveler pour la rentrée » du 1er juillet à la mi-septembre (dates réglables) et ligne dans le calendrier.
@@ -100,6 +105,6 @@ pre{white-space:pre-wrap;background:var(--surface-2);border:1px solid var(--trai
 </main></header>
 <main><div id="horsgrist" class="bandeau" hidden>Cette page est faite pour s'ouvrir <b>dans Grist</b> (widget personnalisé). Ouverte seule, elle ne peut rien faire.</div><div id="app"></div></main>
 <div id="toast" role="status"></div>
-<script src="schema.js"></script><script src="app-data.js"></script><script src="app-ui.js"></script><script src="app-import.js"></script><script src="app-guide.js"></script><script src="app-rappels.js"></script><script src="app-purge.js"></script><script src="app-calendrier.js"></script><script src="app-passage.js"></script><script src="app-fiche.js"></script><script src="app-events.js"></script>
+<script src="schema.js"></script><script src="app-data.js"></script><script src="app-ui.js"></script><script src="app-accueil.js"></script><script src="app-eleve.js"></script><script src="app-aesh.js"></script><script src="app-reglages.js"></script><script src="app-import.js"></script><script src="app-guide.js"></script><script src="app-rappels.js"></script><script src="app-purge.js"></script><script src="app-calendrier.js"></script><script src="app-passage.js"></script><script src="app-fiche.js"></script><script src="app-events.js"></script>
 </body>
 </html>

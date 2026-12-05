@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.31.0 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.32.0 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -64,6 +64,7 @@ Licence : CC BY-NC-SA 4.0.
 - 2026-12-05 · Parcours élève 0.12.2 : bouton « 🏠 Accueil » toujours présent dans la barre du haut (Alt+H).
 - 2026-12-05 · Parcours élève 0.12.3 : classes repliées par défaut sur l'accueil (état gardé pendant la session).
 - 2026-12-05 · Parcours élève 0.13.0 : PAI (motifs à cocher dont Asthme, bouton « à renouveler à la rentrée prochaine », alerte de la rentrée du 1er juillet à la mi-septembre, ligne dans le calendrier).
+- 2026-12-05 · Parcours élève 0.32.0 : Réglages › Classes et équipe : « Coller l’équipe de toutes les classes » (une ligne « Classe | enseignants | ATSEM » par classe).
 - 2026-12-05 · Parcours élève 0.31.0 : Résumé : « Récapitulatif » en capsules sous les commentaires (commentaires importants, dernières préconisations, suivis, troubles diagnostiqués ou plausibles, MDPH et PAI, conflits), cliquables ; liste d’une classe avec le récapitulatif de chaque élève (imprimable) ; bilan : chaque trouble « diagnostiqué » ou « plausible » ; listes de personnes : celles déjà connues de l’élève en premier, puis ordre alphabétique.
 - 2026-12-05 · Parcours élève 0.30.0 : suivi extérieur : « + Nom absent de la liste » ajoute la personne à l’annuaire (avec le type du suivi) et la choisit ; les anciens noms écrits à la main s’y ajoutent en un toucher.
 - 2026-12-05 · Parcours élève 0.29.0 : équipe de chaque classe (Réglages › Classes et équipe : un ou plusieurs enseignants, ATSEM) ; cochés d’office dans chaque nouvelle réunion (modifiable), plusieurs personnes par rôle (« + Enseignant »), enseignant prérempli dans le parcours de l’année, équipe affichée sous le nom de la classe à l’accueil. Nouvelle table Classes.

@@ -268,3 +268,15 @@ document.addEventListener("click",async ev=>{
     await modifier("Suivis",+sid,"Troubles_plausibles",["L",...nv],"statut du trouble");rendre();
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });
+
+/* Coller l'équipe : « Classe | enseignants | ATSEM » par ligne ; crée ou remplace la ligne de chaque classe. */
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-equipe-coller]");if(!b)return;
+  const t=(document.getElementById("equipe-coller")||{}).value||"",L=t.split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(x=>x[0]);
+  if(!L.length)return toast("Colle d'abord les lignes « Classe | enseignants | ATSEM »");
+  try{
+    const acts=[];
+    for(const [c,ens="",at=""] of L){const l=ligneClasse(c),v={Enseignants:ens,ATSEM:at};acts.push(l?["UpdateRecord","Classes",l.id,v]:["AddRecord","Classes",null,{Classe:c,...v}])}
+    await envoyer(acts);await charger();toast(`✓ Équipe enregistrée pour ${L.length} classe${L.length>1?"s":""}`);rendre();
+  }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
+});

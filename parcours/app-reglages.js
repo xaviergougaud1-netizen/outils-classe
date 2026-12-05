@@ -10,7 +10,10 @@ function vueReglages(){
   +section("classes","Classes et équipe (enseignants, ATSEM)",`<p class="aide">Une ou plusieurs personnes par classe, séparées par « ; ». Elles sont cochées d'office dans chaque nouvelle réunion (modifiable) et l'enseignant est prérempli dans le parcours de l'année.</p>
     ${nomsClasses().map(c=>{const l=ligneClasse(c);return `<div class="grille" style="margin-bottom:8px"><b style="align-self:center">${esc(c)}</b>
       <label class="ch">Enseignant(s)<input data-classe-equipe="${esc(c)}|Enseignants" value="${esc(l&&l.Enseignants||"")}" placeholder="Mme Martin; M. Bernard"></label>
-      <label class="ch">ATSEM<input data-classe-equipe="${esc(c)}|ATSEM" value="${esc(l&&l.ATSEM||"")}" placeholder="${estMaternelle({Classe:c})?"Nadia":"(maternelle)"}"></label></div>`}).join("")||`<p class="aide">Aucune classe pour l'instant.</p>`}`)
+      <label class="ch">ATSEM<input data-classe-equipe="${esc(c)}|ATSEM" value="${esc(l&&l.ATSEM||"")}" placeholder="${estMaternelle({Classe:c})?"Nadia":"(maternelle)"}"></label></div>`}).join("")||`<p class="aide">Aucune classe pour l'instant.</p>`}
+    <details class="sous"><summary>Coller l'équipe de toutes les classes</summary><p class="aide">Une ligne par classe : <b>Classe | enseignants | ATSEM</b>, les personnes séparées par « ; ». Les classes déjà saisies sont remplacées.</p>
+     <textarea id="equipe-coller" rows="6" style="width:100%;box-sizing:border-box" placeholder="CM1-CM2 | Mme Gasnier; M. Gougaud |&#10;PS-MS | M. Besnier | Mme Piquet; Mme Cloarec"></textarea>
+     <button class="btn petit plein" data-equipe-coller="1" style="margin-top:6px">Enregistrer l'équipe</button></details>`)
   +section("reunions","Fiche des réunions (RDV parents, équipe éducative, ESS)",`<p class="aide">Par défaut, une réunion ne garde que les présents et le résumé. Coche ce que tu veux remettre (pour toute l'équipe). Un champ déjà rempli reste toujours visible.</p>
     ${CHAMPS_REUNION.map(([c,l])=>`<label class="ch"><input type="checkbox" data-reunion-champ="${c}" ${reunionChamps().includes(c)?"checked":""}> ${esc(l)}</label>`).join("")}
     <label class="ch"><input type="checkbox" data-reunion-modeles ${reglage("reunion_modeles_afaire","0")==="1"?"checked":""}> Modèles d'« À faire » proposés après une réunion (envoyer le compte rendu, programmer la prochaine…)</label>`)

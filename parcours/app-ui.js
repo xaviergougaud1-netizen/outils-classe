@@ -143,11 +143,17 @@ function barre(){
    <button class="btn petit" id="btn-annuler" data-act="annuler">↶ Annuler</button>
    <a class="btn petit" href="#reglages" data-nav="reglages">⚙ Réglages</a></div>`;
 }
+/* Une petite pastille par classe, sous la recherche : toucher affiche les élèves de la classe, retoucher les masque. */
+function pastillesClasses(){
+  const pr=T.Eleves.filter(present),cl={};pr.forEach(e=>{const c=e.Classe||"Sans classe";cl[c]=(cl[c]||0)+1});
+  const ks=Object.keys(cl).sort((a,b)=>a.localeCompare(b,"fr"));
+  return ks.length?`<div class="chips noprint" style="margin-top:8px">${ks.map(c=>`<button type="button" class="chip" data-classe="${esc(c)}" aria-pressed="${S.classe===c}">${esc(c)} <b>${cl[c]}</b></button>`).join("")}</div>`:"";
+}
 function vueAccueil(){
   const q=norm(S.recherche),pres=T.Eleves.filter(present),vis=k=>!PREF.masques.includes(k),classes=[...new Set(T.Eleves.map(e=>e.Classe).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
   const ligne=e=>`<a class="eleve" href="#eleve/${e.id}" data-nav="eleve/${e.id}"><b>${esc(nomEleve(e))}</b><span class="aide">${esc(e.Classe||"")}${e.Statut==="Archivé"?" · radié":""}</span><span class="pastilles">${pastilles(e.id)}</span></a>`;
   const B={
-    recherche:()=>`<div class="carte"><input id="recherche" type="search" placeholder="Chercher un élève (nom ou prénom)" value="${esc(S.recherche)}" aria-label="Chercher un élève"></div>`,
+    recherche:()=>`<div class="carte"><input id="recherche" type="search" placeholder="Chercher un élève (nom ou prénom)" value="${esc(S.recherche)}" aria-label="Chercher un élève">${pastillesClasses()}</div>`,
     listes:()=>`<div class="carte noprint"><span class="lab">Voir la liste des élèves avec :</span><div class="chips" style="margin-top:6px">${FILTRES.filter(f=>PREF.listes.includes(f[0])).map(([k,l])=>`<button type="button" class="chip" data-filtre="${k}" aria-pressed="${S.filtre===k}">${l} <b>${pres.filter(e=>aFlag(e.id,k)).length}</b></button>`).join("")}</div></div>`,
     alertes:()=>{const A=alertes().filter(a=>PREF.alertes.includes(a.k));return `<details class="carte alertes" ${A.length?"open":""}><summary>Alertes <span class="pastille ${A.some(a=>a.n===0)?"rouge":"orange"}">${A.length}</span></summary>${A.length?A.map(a=>`<a class="alerte n${a.n}" href="#eleve/${a.e}" data-nav="eleve/${a.e}"><b>${esc(nomEleve(par("Eleves",a.e)))}</b> ${esc(a.txt)}</a>`).join(""):`<p class="aide">Rien à signaler. Les délais se règlent dans ⚙ Réglages.</p>`}</details>`},
     rappels:()=>blocRappelsAccueil(),
@@ -155,11 +161,9 @@ function vueAccueil(){
       return L.length?`<details class="carte"><summary>Entretiens de conflit ${an} <span class="aide">élèves les plus concernés</span></summary>${L.map(x=>`<a class="eleve" href="#eleve/${x.e.id}/entretiens" data-nav="eleve/${x.e.id}/entretiens"><b>${esc(nomEleve(x.e))}</b><span class="aide">${esc(x.e.Classe||"")}</span><span class="pastille ${seuil>0&&x.ag>=seuil?"orange":""}">${x.n} conflit${x.n>1?"s":""}${x.ag?` · ${x.ag} comme agresseur`:""}</span></a>`).join("")}</details>`:""},
     nouveau:()=>`<div class="carte"><button class="btn plein" data-act="nouveau">+ Nouvel élève</button></div>`,
     classes:()=>{
-      let h=pres.length?"":`<div class="carte"><p class="aide">Aucun élève pour l'instant. Ajoute-en un (fictif tant que le DPD n'a pas répondu), ou on importera la liste d'ONDE dans une prochaine version.</p></div>`;
-      const parClasse={};pres.forEach(e=>(parClasse[e.Classe||"Sans classe"]=parClasse[e.Classe||"Sans classe"]||[]).push(e));
-      for(const c of Object.keys(parClasse).sort((a,b)=>a.localeCompare(b,"fr")))
-        h+=`<details class="carte" data-mem="cl${esc(c)}" ${OUT.mem["cl"+c]?"open":""}><summary>${esc(c)} <span class="aide">${parClasse[c].length} élève${parClasse[c].length>1?"s":""}</span></summary>${parClasse[c].sort((a,b)=>nomEleve(a).localeCompare(nomEleve(b),"fr")).map(ligne).join("")}</details>`;
-      return h},
+      if(!pres.length)return `<div class="carte"><p class="aide">Aucun élève pour l'instant. Ajoute-en un (fictif tant que le DPD n'a pas répondu), ou importe la liste d'ONDE.</p></div>`;
+      const c=S.classe,L=c?pres.filter(e=>(e.Classe||"Sans classe")===c).sort((a,b)=>nomEleve(a).localeCompare(nomEleve(b),"fr")):[];
+      return c&&L.length?`<div class="carte"><h2>${esc(c)} · ${L.length} élève${L.length>1?"s":""}</h2>${L.map(ligne).join("")}</div>`:`<div class="carte"><p class="aide">Touche une classe, sous la recherche, pour voir ses élèves.</p></div>`},
     archives:()=>{const arch=T.Eleves.filter(e=>!present(e));if(!arch.length)return "";const lim=plusMois(aujourdhui(),-reglageNb("archivage_mois",12));
       return `<details class="carte"><summary>Élèves radiés <span class="aide">${arch.length}</span></summary>${arch.map(e=>`${ligne(e)}${versDate(e.Depart)&&versDate(e.Depart)<lim?`<p class="msg">Parti(e) le ${fr(e.Depart)} : suppression proposée (plus de ${reglageNb("archivage_mois",12)} mois).</p>`:""}`).join("")}<div class="actions noprint" style="margin-top:8px"><a class="btn petit" href="#purge" data-nav="purge">Aide à la suppression</a></div></details>`}
   };

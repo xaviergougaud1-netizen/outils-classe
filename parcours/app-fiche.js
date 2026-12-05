@@ -34,3 +34,9 @@ document.addEventListener("change",async ev=>{
     if(s.dataset.nouveauAutre)return await creerAvecType(s.dataset.nouveauAutre,s.value);
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });
+
+/* Pastilles de classes de l'accueil : une classe à la fois, la même touche la referme. */
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-classe]");if(!b)return;
+  S.classe=S.classe===b.dataset.classe?null:b.dataset.classe;rendre();
+});

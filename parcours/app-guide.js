@@ -63,7 +63,7 @@ async function creerDossier(){
     Arrivee:v.arrive==="oui"?enSecondes(v.Arrivee):null,Ecole_origine:v.arrive==="oui"?v.Ecole_origine.trim():"",Dossier_origine:v.arrive==="oui"?v.Dossier_origine:""}]]);
   await charger();
   const el=T.Eleves.find(e=>!avant.Eleves.has(e.id));if(!el)throw new Error("la fiche n'a pas été créée");
-  const p={Eleve:el.id,Annee:an,Classe:v.Classe.trim()};for(const [k] of FLAGS_G)if(v.flags.includes(k))p[k]=true;
+  const p={Eleve:el.id,Annee:an,Classe:v.Classe.trim(),Enseignant:enseignantsDe(v.Classe.trim()).join(", ")};for(const [k] of FLAGS_G)if(v.flags.includes(k))p[k]=true;
   if(v.amenagements.length)p.Amenagements=["L",...v.amenagements];
   const acts=[["AddRecord","Parcours",null,p]];
   if(v.flags.includes("PAI"))acts.push(["AddRecord","PAI",null,{Eleve:el.id}]);

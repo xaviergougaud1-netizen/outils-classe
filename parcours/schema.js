@@ -138,6 +138,11 @@ const SCHEMA = [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève concerné", visible: "Nom" },
     { id: "Role", type: "Choice", label: "Rôle", choices: "roles_conflit" }
   ]},
+  { id: "Classes", cols: [
+    { id: "Classe", type: "Text", label: "Classe" },
+    { id: "Enseignants", type: "Text", label: "Enseignant(s), séparés par ;" },
+    { id: "ATSEM", type: "Text", label: "ATSEM, séparées par ;" }
+  ]},
   { id: "Notes", cols: [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
     { id: "Date", type: "Date", label: "Date" },

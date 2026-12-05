@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.28.0";
+const VERSION="0.29.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -67,15 +67,15 @@ async function action(a,el){
     case"imprimer":try{window.print()}catch(e){toast("Impression bloquée ici : utilise Ctrl+P")}return;
     case"archiver":await modifier("Eleves",S.id,"Statut","Archivé","archivage");await modifier("Eleves",S.id,"Depart",aujSec(),"date de départ");return rendre();
     case"reactiver":await modifier("Eleves",S.id,"Statut","Présent","réactivation");await modifier("Eleves",S.id,"Depart",null,"date de départ");return rendre();
-    case"creer-parcours":{const e=par("Eleves",S.id);await ajouter("Parcours",{Eleve:S.id,Annee:S.annee,Classe:e.Classe||""},"parcours");return rendre()}
+    case"creer-parcours":{const e=par("Eleves",S.id);await ajouter("Parcours",{Eleve:S.id,Annee:S.annee,Classe:e.Classe||"",Enseignant:enseignantsDe(e.Classe).join(", ")},"parcours");return rendre()}
     case"ajout-suivi":await ajouter("Suivis",{Eleve:S.id,Etat:"Préconisé",Date_preconisation:aujSec()},"suivi");return rendre();
     case"nouveau-pro":S.nouveauPro=!S.nouveauPro;return rendre();
-    case"creer-parcours-an":await ajouter("Parcours",{Eleve:S.id,Annee:el.dataset.an,Classe:par("Eleves",S.id).Classe||""},"parcours");return rendre();
+    case"creer-parcours-an":await ajouter("Parcours",{Eleve:S.id,Annee:el.dataset.an,Classe:par("Eleves",S.id).Classe||"",Enseignant:enseignantsDe(par("Eleves",S.id).Classe).join(", ")},"parcours");return rendre();
     case"ajout-entretien":{const id=await ajouter("Entretiens",{Eleve:S.id,Date:aujSec(),Type:"Conflit entre élèves",Auteur:lsGet("parcours-auteur","")},"entretien");OUT.mem["e"+id]=true;return rendre()}
     case"ajout-rencontre":{const id=await ajouter("Rencontres",{Eleve:S.id,Date:aujSec(),Type:"Entretien avec les parents",Auteur:lsGet("parcours-auteur","")},"rencontre");OUT.mem["r"+id]=true;return rendre()}
     case"ajout-mdph":await ajouter("MDPH",{Eleve:S.id,Date_notification:aujSec(),Enseignant_referent:await referentEcole()},"notification MDPH");return rendre();
     case"ajout-pai":await ajouter("PAI",{Eleve:S.id,Date:aujSec()},"PAI");return rendre();
-    case"tout-deplier":case"tout-replier":["listes","reunions","alertes","periodes","accueil","droits","import","install","apropos"].forEach(k=>OUT.ouverts[k]=a==="tout-deplier");lsSet("parcours-ui",OUT.ouverts);return rendre();
+    case"tout-deplier":case"tout-replier":["listes","classes","reunions","alertes","periodes","accueil","droits","import","install","apropos"].forEach(k=>OUT.ouverts[k]=a==="tout-deplier");lsSet("parcours-ui",OUT.ouverts);return rendre();
     case"aide-pj":S.aidePJ=S.aidePJ===+el.dataset.id?null:+el.dataset.id;return rendre();
     case"recharger-page":{const u=new URL(location.href);u.searchParams.set("v",S.versionEnLigne+"-"+Date.now());location.replace(u.toString());return}
     case"actualiser":await recharger();toast("✓ À jour");return;

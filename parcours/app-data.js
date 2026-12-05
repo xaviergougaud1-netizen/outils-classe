@@ -1,7 +1,7 @@
 /* Parcours élève : couche données (lecture / écriture Grist), dates, annulation, installation.
    Aucune donnée n'est conservée ici : tout vient du document Grist. */
 let G=null;                       // API Grist
-const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","Participants","Notes","Rappels","AESH","Creneaux","MDPH","PAI","Reglages"];
+const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","Participants","Classes","Notes","Rappels","AESH","Creneaux","MDPH","PAI","Reglages"];
 const T={};                       // T.Eleves = [{id, Nom, ...}]
 let ATT={};                       // pièces jointes : id -> nom de fichier
 const $=id=>document.getElementById(id);
@@ -93,12 +93,22 @@ const SEP_PRES=" — ";
 function personnesPour(role,r){
   const e=r&&r.Eleve,n=norm(role);let L=[],siens=[];
   if(n==="aesh"){L=(T.AESH||[]).map(nomAesh);siens=(T.MDPH||[]).filter(m=>m.Eleve===e&&m.AESH).map(m=>nomAesh(par("AESH",m.AESH)))}
-  else if(n==="atsem")L=listeReg("atsem_ecole",[]);
+  else if(n==="atsem"){const el=par("Eleves",e);siens=atsemDe(el&&el.Classe);L=toutesAtsem()}
+  else if(n==="enseignant"){const el=par("Eleves",e);siens=enseignantsDe(el&&el.Classe);L=tousEnseignants()}
   else{const rac=n.slice(0,6);const P=(T.Professionnels||[]).filter(p=>norm(p.Type||"").startsWith(rac));L=P.map(p=>p.Nom).filter(Boolean);
     siens=deEleve("Suivis",e).filter(s=>s.Professionnel&&norm(s.Type||"").startsWith(rac)).map(s=>(par("Professionnels",s.Professionnel)||{}).Nom).filter(Boolean)}
   return [...new Set([...siens,...L])].filter(Boolean);
 }
-const ROLES_A_CHOISIR=["orthophoniste","psychomotricienne","psychomotricien","ergotherapeute","aesh","atsem"];
+/* Équipe de chaque classe (table Classes) : enseignants et ATSEM, utilisés par défaut dans les réunions et les parcours. */
+const decoupe=v=>String(v||"").split(/[;\n]/).map(x=>x.trim()).filter(Boolean);
+const ligneClasse=c=>(T.Classes||[]).find(x=>norm(x.Classe||"")===norm(c||""));
+const enseignantsDe=c=>decoupe((ligneClasse(c)||{}).Enseignants),atsemDe=c=>decoupe((ligneClasse(c)||{}).ATSEM);
+const tousEnseignants=()=>[...new Set((T.Classes||[]).flatMap(x=>decoupe(x.Enseignants)))];
+const toutesAtsem=()=>[...new Set([...(T.Classes||[]).flatMap(x=>decoupe(x.ATSEM)),...listeReg("atsem_ecole",[])])];
+const nomsClasses=()=>[...new Set([...T.Eleves.filter(present).map(e=>e.Classe).filter(Boolean),...(T.Classes||[]).map(x=>x.Classe).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,"fr",{numeric:true}));
+/* Présents cochés d'office dans une nouvelle réunion : enseignants et ATSEM de la classe de l'élève. */
+const presentsParDefaut=e=>[...enseignantsDe(e&&e.Classe).map(n=>"Enseignant"+SEP_PRES+n),...atsemDe(e&&e.Classe).map(n=>"ATSEM"+SEP_PRES+n)];
+const ROLES_A_CHOISIR=["enseignant","orthophoniste","psychomotricienne","psychomotricien","ergotherapeute","aesh","atsem"];
 const roleAChoisir=p=>ROLES_A_CHOISIR.includes(norm(p));
 function presentsListe(r){
   const L=[...listeReg("presents_reunion",LISTES.presents_reunion)],t=r&&r.Type||"",e=r&&par("Eleves",r.Eleve);

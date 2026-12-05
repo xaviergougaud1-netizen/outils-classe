@@ -132,7 +132,7 @@ async function appliquerImport(){
       const rows=T.Parcours.filter(p=>p.Eleve===e.id),ex=rows.find(p=>p.Annee===an);
       if(ex){if(classe&&norm(classe)!==norm(ex.Classe||"")){classePar.push({id:ex.id,old:ex.Classe||"",neuf:classe})}continue}
       const prev=rows.filter(p=>p.Annee&&p.Annee<an).sort((x,y)=>y.Annee.localeCompare(x.Annee))[0];
-      const v={Eleve:e.id,Annee:an,Classe:classe||e.Classe||""};let reporte=[];
+      const v={Eleve:e.id,Annee:an,Classe:classe||e.Classe||"",Enseignant:enseignantsDe(classe||e.Classe).join(", ")};let reporte=[];
       if(prev){for(const k of ARIPORT)if(prev[k]){v[k]=true;reporte.push(k)}if(liste_non_vide(prev.Amenagements)){v.Amenagements=prev.Amenagements;reporte.push("aménagements")}
         if(reporte.length){v.Commentaire=`Reporté de ${prev.Annee} (${reporte.join(", ")}) : à vérifier.`;rap.reportes++}}
       parcAjout.push(v);

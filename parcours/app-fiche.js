@@ -1,7 +1,7 @@
 /* Création par cases (RDV parents, entretiens, suivis extérieurs) et élèves concernés par un entretien avec leur rôle. */
 async function creerAvecType(kind,val){
   const aut=lsGet("parcours-auteur",""),id0=S.id;
-  if(kind==="rencontres"){const id=await ajouter("Rencontres",{Eleve:id0,Date:aujSec(),Type:val,Auteur:aut},"rencontre");OUT.mem["r"+id]=true}
+  if(kind==="rencontres"){const id=await ajouter("Rencontres",{Eleve:id0,Date:aujSec(),Type:val,Auteur:aut,Presents_cases:["L",...presentsParDefaut(par("Eleves",id0))]},"rencontre");OUT.mem["r"+id]=true}
   else if(kind==="entretiens"){const id=await ajouter("Entretiens",{Eleve:id0,Date:aujSec(),Type:val,Auteur:aut},"entretien");OUT.mem["e"+id]=true}
   else if(kind==="suivis"){const id=await ajouter("Suivis",{Eleve:id0,Type:val==="__libre"?"":val,Etat:"Préconisé",Date_preconisation:aujSec()},"suivi extérieur");OUT.mem["s"+id]=true}
   S.nouveau=null;rendre();
@@ -164,7 +164,7 @@ document.addEventListener("click",ev=>{
 });
 /* Réunions : présents à cocher, « Autre », réglages des champs affichés. */
 document.addEventListener("click",async ev=>{
-  const b=ev.target.closest("[data-presence],[data-presence-autre],[data-pres-qui],[data-pres-qui-annuler]");if(!b)return;
+  const b=ev.target.closest("[data-presence],[data-presence-off],[data-presence-autre],[data-pres-qui],[data-pres-qui-annuler]");if(!b)return;
   try{
     if(b.dataset.presQuiAnnuler){S.presChoix=null;return rendre()}
     if(b.dataset.presQui!=null&&S.presChoix){const [id,...rest]=S.presChoix.split("|"),p=rest.join("|"),r=par("Rencontres",+id),cur=liste(r.Presents_cases);
@@ -173,10 +173,11 @@ document.addEventListener("click",async ev=>{
     if(b.dataset.presenceAutre){const id=b.dataset.presenceAutre,r=par("Rencontres",+id);
       if(r.Presents){OUT.mem["pa"+id]=true}else OUT.mem["pa"+id]=!OUT.mem["pa"+id];rendre();
       const i=document.querySelector(`[data-t=Rencontres][data-id="${id}"][data-c=Presents]`);if(i&&OUT.mem["pa"+id])i.focus();return}
+    if(b.dataset.presenceOff){const [id,...rest]=b.dataset.presenceOff.split("|"),x=rest.join("|"),r=par("Rencontres",+id);
+      S.presChoix=null;await modifier("Rencontres",+id,"Presents_cases",["L",...liste(r.Presents_cases).filter(y=>y!==x)],"présents");return rendre()}
     const [id,...rest]=b.dataset.presence.split("|"),p=rest.join("|"),r=par("Rencontres",+id),cur=liste(r.Presents_cases);
-    const f=cur.find(x=>x===p||x.startsWith(p+SEP_PRES));
-    if(f){S.presChoix=null;await modifier("Rencontres",+id,"Presents_cases",["L",...cur.filter(x=>x!==f)],"présents");return rendre()}
-    if(roleAChoisir(p)){S.presChoix=id+"|"+p;return rendre()}
+    if(roleAChoisir(p)){S.presChoix=S.presChoix===id+"|"+p?null:id+"|"+p;return rendre()}
+    if(cur.includes(p)){await modifier("Rencontres",+id,"Presents_cases",["L",...cur.filter(x=>x!==p)],"présents");return rendre()}
     await modifier("Rencontres",+id,"Presents_cases",["L",...cur,p],"présents");await suiviDepuisPresent(r,p,"");rendre();
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });
@@ -227,5 +228,13 @@ document.addEventListener("click",async ev=>{
 document.addEventListener("click",async ev=>{
   const b=ev.target.closest("[data-ref-defaut]");if(!b)return;
   try{const id=await referentEcole();if(id)await modifier("MDPH",+b.dataset.refDefaut,"Enseignant_referent",id,"enseignant référent");rendre()}
+  catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
+});
+
+/* Réglages › Classes et équipe : une ligne Classes par classe, créée au premier remplissage. */
+document.addEventListener("change",async ev=>{
+  const i=ev.target.closest("[data-classe-equipe]");if(!i)return;
+  const [c,col]=i.dataset.classeEquipe.split("|"),l=ligneClasse(c),v=i.value.trim();
+  try{if(l)await modifier("Classes",l.id,col,v,"équipe de la classe");else await ajouter("Classes",{Classe:c,[col]:v},"équipe de la classe");toast("✓ "+c+" : enregistré")}
   catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });

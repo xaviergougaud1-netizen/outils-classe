@@ -133,19 +133,11 @@ function reunionsDuSuivi(s){
   const L=deEleve("Rencontres",s.Eleve).map(r=>{const pres=liste(r.Presents_cases).some(x=>racineSuivi(x)===rac),pre=liste(r.Preconisations).some(x=>racineSuivi(x)===rac);return pres||pre?{r,quoi:pres?"Vu":"Préconisé"}:null}).filter(Boolean).sort((a,b)=>(b.r.Date||0)-(a.r.Date||0));
   return L.length?`<p class="aide" style="margin:8px 0 0">${L.map(({r,quoi})=>`<button type="button" class="lien-cren" data-voir="rencontres|${r.id}">${quoi} en ${esc(typeCourt(r))} le ${fr(r.Date)}</button>`).join(" · ")}</p>`:"";
 }
-/* Nom du professionnel : on commence à écrire, les noms de l'annuaire (de ce type) apparaissent ;
-   s'il n'y est pas, « Ajouter cette personne » l'ajoute à l'annuaire et la choisit. */
+/* Nom du professionnel du suivi : champ à suggestions (annuaire de ce type) ; un ancien nom écrit à la main apparaît, prêt à être ajouté. */
 function choixNomPro(s){
   if(!s.Type)return "";
-  const pr=par("Professionnels",s.Professionnel),val=pr?pr.Nom:(s.Nom_libre||"");
-  return `<label class="ch large combo"><span class="lab">Nom</span><input data-pro-cherche="${s.id}" value="${esc(val)}" placeholder="Commence à écrire le nom…" autocomplete="off"><div class="combo-liste" data-pro-liste="${s.id}" hidden></div></label>`;
-}
-function listeNomsPro(s,q){
-  const nq=norm(q.trim()),P=(T.Professionnels||[]).filter(p=>norm(p.Type||"")===norm(s.Type||"")&&p.Nom).sort((a,b)=>a.Nom.localeCompare(b.Nom,"fr"));
-  const L=P.filter(p=>!nq||norm(p.Nom).includes(nq)),exact=P.some(p=>norm(p.Nom)===nq);
-  return L.map(p=>`<button type="button" data-pro-mettre="${s.id}|${p.id}">${esc(p.Nom)}${p.Structure?` <span class="aide">${esc(p.Structure)}</span>`:""}</button>`).join("")
-   +(nq&&!exact?`<button type="button" class="ajout" data-pro-ajouter="${s.id}">➕ Ajouter « ${esc(q.trim())} »</button>`:"")
-   +(!L.length&&!nq?`<span class="aide" style="padding:6px">Aucun nom pour l'instant : écris-le.</span>`:"");
+  const h=champ("Suivis",s,{c:"Professionnel",kind:"combo",refTable:"Professionnels",type:s.Type,label:"Nom"});
+  return !s.Professionnel&&s.Nom_libre?h.replace('value=""',`value="${esc(s.Nom_libre)}"`):h;
 }
 function carteSuivi(s){
   const pr=par("Professionnels",s.Professionnel),etat=s.Etat||"",L=s.Type?T.Professionnels.filter(p=>norm(p.Type)===norm(s.Type)):[];

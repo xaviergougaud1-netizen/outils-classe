@@ -109,6 +109,13 @@ const toutesAtsem=()=>[...new Set([...(T.Classes||[]).flatMap(x=>decoupe(x.ATSEM
 const nomsClasses=()=>[...new Set([...T.Eleves.filter(present).map(e=>e.Classe).filter(Boolean),...(T.Classes||[]).map(x=>x.Classe).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,"fr",{numeric:true}));
 /* Présents cochés d'office dans une nouvelle réunion : enseignants et ATSEM de la classe de l'élève. */
 const presentsParDefaut=e=>[...enseignantsDe(e&&e.Classe).map(n=>"Enseignant"+SEP_PRES+n),...atsemDe(e&&e.Classe).map(n=>"ATSEM"+SEP_PRES+n)];
+/* Champs « combo » : nom affiché d'une fiche, choix possibles (ordre alphabétique) et création d'une fiche à partir d'un nom écrit. */
+const nomRef=(table,x)=>table==="AESH"?nomAesh(x):(x&&x.Nom)||"";
+function choixRef(table,type){const L=(T[table]||[]).filter(x=>table!=="Professionnels"||!type||norm(x.Type||"")===norm(type)).map(x=>({id:x.id,nom:nomRef(table,x),plus:x.Structure||""})).filter(x=>x.nom);return L.sort((a,b)=>a.nom.localeCompare(b.nom,"fr"))}
+async function creerRef(table,type,nom){
+  if(table==="AESH"){const m=nom.trim().split(/\s+/);return ajouter("AESH",{Prenom:m[0],Nom:m.slice(1).join(" ")},"AESH ajoutée")}
+  return ajouter("Professionnels",{Type:type||"",Nom:nom.trim()},"professionnel ajouté à l'annuaire");
+}
 const ROLES_A_CHOISIR=["enseignant","orthophoniste","psychomotricienne","psychomotricien","ergotherapeute","aesh","atsem"];
 const roleAChoisir=p=>ROLES_A_CHOISIR.includes(norm(p));
 function presentsListe(r){

@@ -57,7 +57,7 @@ function ongletResume(e){
   let h=blocNotesRapides(e)+`<div class="carte"><h3>Dernière réunion ou RDV parents</h3>`;
   const r=deEleve("Rencontres",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
   if(r){
-    h+=`<p><b>${fr(r.Date)}</b> · ${esc(r.Type||"Rencontre")}${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}${r.Presents?`<br><span class="aide">Présents : ${esc(r.Presents)}</span>`:""}</p>`
+    h+=`<p><b>${fr(r.Date)}</b> · ${esc(r.Type||"Rencontre")}${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}${(()=>{const pr=[...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", ");return pr})()?`<br><span class="aide">Présents : ${esc([...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", "))}</span>`:""}</p>`
      +(r.Important?`<div class="important"><b>À retenir</b><br>${esc(r.Important).replace(/\n/g,"<br>")}</div>`:"")
      +(r.Decisions?`<p><b>Décisions et préconisations</b><br>${esc(r.Decisions).replace(/\n/g,"<br>")}</p>`:"")
      +(r.Resume?`<p><b>Résumé du bilan</b><br>${esc(r.Resume).replace(/\n/g,"<br>")}</p>`:"")
@@ -140,16 +140,25 @@ function ongletSuivis(e){
   return h+L.map(carteSuivi).join("");
 }
 function formPro(){return `<form class="grille" data-form="pro" style="margin-top:10px"><label class="ch"><span class="lab">Type (orthophoniste, CMP…)</span><input name="Type" list="types" required></label><label class="ch"><span class="lab">Nom</span><input name="Nom" required></label><label class="ch"><span class="lab">Téléphone</span><input name="Telephone" type="tel"></label><label class="ch"><span class="lab">Mail</span><input name="Mail" type="email"></label><div class="ch large"><button class="btn plein" type="submit">Ajouter à l'annuaire</button></div></form><datalist id="types">${[...new Set(T.Professionnels.map(r=>r.Type).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`}
+/* Une réunion (RDV parents, équipe éducative, ESS…) : présents à cocher, résumé ; les autres champs se rajoutent dans Réglages. */
+function champsRencontre(r){
+  const vis=reunionChamps(),autre=!!(r.Presents||OUT.mem["pa"+r.id]);
+  const opt=CHAMPS_REUNION.filter(([c])=>vis.includes(c)||String(r[c]||"").trim()).map(([c,l])=>({c,kind:"area",label:l,rows:c==="Dit"?5:3}));
+  return champs("Rencontres",r,[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.type_rencontre},{c:"Auteur",kind:"text",label:"Auteur"}])
+   +`<div class="ch large" style="margin-top:8px"><span class="lab">Présents</span><div class="chips">${presentsListe().map(p=>`<button type="button" class="chip" data-presence="${r.id}|${esc(p)}" aria-pressed="${liste(r.Presents_cases).includes(p)}">${esc(p)}</button>`).join("")}<button type="button" class="chip" data-presence-autre="${r.id}" aria-pressed="${autre}">Autre</button></div>
+     ${autre?champ("Rencontres",r,{c:"Presents",kind:"text",label:"Autres présents (psychologue, enseignant référent…)"}):""}</div>`
+   +champs("Rencontres",r,[...opt,{c:"Resume",kind:"area",label:"Résumé",rows:5}]);
+}
 function carteRencontre(r,e){
   const an=anneeScolaire(versDate(r.Date)||undefined),p=parcoursAnnee(e.id,an),ouvert=!!OUT.mem["r"+r.id];
   const parcours=p?`<details class="sous" data-mem="rp${r.id}" ${OUT.mem["rp"+r.id]?"open":""}><summary>Parcours ${an} : mêmes cases que l'onglet Parcours, à remplir au fil de la rencontre</summary>${blocParcours(p,"rg"+r.id+"-",true)}</details>`:`<div class="noprint" style="margin-top:8px"><button class="btn petit" data-act="creer-parcours-an" data-an="${an}">Créer le parcours ${an} pour le remplir ici</button></div>`;
-  return `<details class="carte" data-mem="r${r.id}" ${ouvert?"open":""}><summary>${fr(r.Date)} · ${esc(r.Type||"Rencontre")} <span class="aide">${esc(r.Auteur||"")}</span></summary>${champs("Rencontres",r,F_RENC)}
+  return `<details class="carte" data-mem="r${r.id}" ${ouvert?"open":""}><summary>${fr(r.Date)} · ${esc(r.Type||"Rencontre")} <span class="aide">${esc(r.Auteur||"")}</span></summary>${champsRencontre(r)}
    <div class="ch large" style="margin-top:8px"><span class="lab">Compte rendu joint</span><div class="pj">${puces("Rencontres",r,"CR")||`<span class="aide">Aucun</span>`}</div>
    ${zoneDepot("Rencontres",r,"CR")}${S.aidePJ===r.id?aidePJ(r):""}</div>${rappelsLies("Rencontres",r)}${parcours}<div class="noprint" style="margin-top:8px">${SUP("Rencontres",r.id)}</div></details>`;
 }
 function ongletRencontres(e){
   const L=deEleve("Rencontres",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0));
-  let h=`<div class="carte noprint"><button class="btn plein" data-nv-toggle="rencontres">+ Nouveau RDV parents ou réunion</button>${tuilesNouveau("rencontres")}<p class="aide">Entretien avec les parents, équipe éducative ou ESS : date, ce qui a été dit, décisions, résumé du bilan, compte rendu joint. Touche une rencontre pour l'ouvrir.</p></div>`;
+  let h=`<div class="carte noprint"><button class="btn plein" data-nv-toggle="rencontres">+ Nouveau RDV parents ou réunion</button>${tuilesNouveau("rencontres")}<p class="aide">Entretien avec les parents, équipe éducative ou ESS : présents, résumé, compte rendu joint, à faire. Touche une rencontre pour l'ouvrir.</p></div>`;
   if(!L.length)h+=`<div class="carte"><p class="aide">Aucun RDV parents ou réunion noté.</p></div>`;
   return h+L.map(r=>carteRencontre(r,e)).join("");
 }

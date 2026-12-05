@@ -131,6 +131,9 @@ const typeCourt=r=>r.Type==="ESS"?"ESS":/éducative/i.test(r.Type||"")?"équipe 
 const TITRE_LIES={Rencontres:"À faire après cette réunion",Entretiens:"À faire après cet entretien",MDPH:"À faire pour ce dossier"};
 function rappelsLies(t,r){
   const k=t+":"+r.id,L=(T.Rappels||[]).filter(x=>x.Source===k),ouv=L.filter(x=>!x.Fait),faits=L.filter(x=>x.Fait);
+  if(t==="Rencontres"&&reglage("reunion_modeles_afaire","0")!=="1") // réunions : un simple « + À faire » (les modèles se remettent dans Réglages)
+    return `<div class="ch large" style="margin-top:10px"><span class="lab">À faire</span>${ouv.map(x=>carteRappel(x,false)).join("")}${faits.length?`<details class="sous"><summary>Faits (${faits.length})</summary>${faits.map(x=>carteRappel(x,false)).join("")}</details>`:""}
+     <div class="noprint" style="margin-top:4px"><button type="button" class="btn petit plein" data-rap-lie="${k}:-1">+ À faire</button></div></div>`;
   return `<div class="ch large" style="margin-top:10px"><span class="lab">${TITRE_LIES[t]}</span>
    ${ouv.map(x=>carteRappel(x,false)).join("")}${faits.length?`<details class="sous"><summary>Faits (${faits.length})</summary>${faits.map(x=>carteRappel(x,false)).join("")}</details>`:""}
    <div class="noprint modeles">${modelesDe(t).map((m,i)=>`<button type="button" class="chip" data-rap-lie="${k}:${i}">${esc(m.replace(/\{type\}/g,typeCourt(r)))}</button>`).join("")}<button type="button" class="btn petit plein" data-rap-lie="${k}:-1">+ Autre</button></div></div>`;

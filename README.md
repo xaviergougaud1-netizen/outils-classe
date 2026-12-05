@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.22.0 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.23.0 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -64,6 +64,7 @@ Licence : CC BY-NC-SA 4.0.
 - 2026-12-05 · Parcours élève 0.12.2 : bouton « 🏠 Accueil » toujours présent dans la barre du haut (Alt+H).
 - 2026-12-05 · Parcours élève 0.12.3 : classes repliées par défaut sur l'accueil (état gardé pendant la session).
 - 2026-12-05 · Parcours élève 0.13.0 : PAI (motifs à cocher dont Asthme, bouton « à renouveler à la rentrée prochaine », alerte de la rentrée du 1er juillet à la mi-septembre, ligne dans le calendrier).
+- 2026-12-05 · Parcours élève 0.23.0 : réunions (RDV parents, équipe éducative, ESS) allégées : présents à cocher (enseignant, père, mère, autre avec saisie), seul le résumé à saisir, simple « + À faire » ; « À retenir », « Ce qui a été dit », « Décisions » et les modèles d’À faire se remettent dans Réglages › Fiche des réunions (un champ déjà rempli reste visible).
 - 2026-12-05 · Parcours élève 0.22.0 : Résumé : cadre « Commentaires » en tête, saisie rapide datée (aujourd’hui par défaut, modifiable), Ctrl+Entrée pour enregistrer ; nouvelle table Notes (« Mettre à jour maintenant »). Le PAI précise son motif (asthme…) dans le Résumé et la liste PAI.
 - 2026-12-05 · Parcours élève 0.21.0 : « À faire » en point de la semaine (en retard, aujourd’hui, cette semaine, semaine prochaine, reste du mois ; la semaine prochaine s’ajoute à l’accueil du vendredi au dimanche). Mise à jour automatique : l’outil vérifie version.json et se recharge avec les fichiers neufs (fini l’ancienne version gardée sur le téléphone).
 - 2026-12-05 · Parcours élève 0.20.0 : emplois du temps des AESH en PDF : une page A4 paysage par AESH (une ou toutes), élèves en prénom + initiale par défaut, heures prévues et notifiées, bouton « Enregistrer en PDF ». Emploi du temps des AESH en grille : 4 moments par jour (matin et après-midi, avant et après la récréation, horaires réglables), « + » qui propose les élèves notifiés, plusieurs élèves par case (mutualisé), précision facultative, semaines A et B (vue par semaine, heures en moyenne, une page par semaine dans le PDF). « À faire » directement depuis un RDV parents, une EE ou une ESS, un entretien élève et une notification MDPH (modèles en un toucher, réglables).

@@ -144,3 +144,23 @@ document.addEventListener("keydown",ev=>{
   if(ev.target.id!=="note-txt"||ev.key!=="Enter"||!(ev.ctrlKey||ev.metaKey))return;
   ev.preventDefault();const b=document.querySelector("[data-note-ajout]");if(b)ajouterNote(b.dataset.noteAjout).catch(e=>toast("⚠ "+(e&&e.message||e)));
 });
+
+/* Réunions : présents à cocher, « Autre », réglages des champs affichés. */
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-presence],[data-presence-autre]");if(!b)return;
+  try{
+    if(b.dataset.presenceAutre){const id=b.dataset.presenceAutre,r=par("Rencontres",+id);
+      if(r.Presents){OUT.mem["pa"+id]=true}else OUT.mem["pa"+id]=!OUT.mem["pa"+id];rendre();
+      const i=document.querySelector(`[data-t=Rencontres][data-id="${id}"][data-c=Presents]`);if(i&&OUT.mem["pa"+id])i.focus();return}
+    const [id,p]=b.dataset.presence.split("|"),r=par("Rencontres",+id),cur=liste(r.Presents_cases);
+    await modifier("Rencontres",+id,"Presents_cases",["L",...(cur.includes(p)?cur.filter(x=>x!==p):[...cur,p])],"présents");rendre();
+  }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
+});
+document.addEventListener("change",async ev=>{
+  const c=ev.target.closest("[data-reunion-champ],[data-reunion-modeles]");if(!c)return;
+  try{
+    if(c.dataset.reunionChamp){const L=reunionChamps().filter(x=>x!==c.dataset.reunionChamp);if(c.checked)L.push(c.dataset.reunionChamp);await ecrireReglage("reunion_champs",L.join(";"))}
+    else await ecrireReglage("reunion_modeles_afaire",c.checked?"1":"0");
+    toast("✓ Réglage enregistré pour toute l'équipe");rendre();
+  }catch(e){toast("⚠ "+(e&&e.message||e))}
+});

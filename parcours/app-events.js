@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.13.1";
+const VERSION="0.14.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -47,6 +47,8 @@ async function basculer(el,calcul,maj){
 function actionsSuppressionEleve(id){
   const actions=[];
   for(const n of TABLES){if(n==="Eleves"||n==="Professionnels"||n==="Reglages")continue;const ids=(T[n]||[]).filter(r=>r.Eleve===id).map(r=>r.id);if(ids.length)actions.push(["BulkRemoveRecord",n,ids])}
+  const mesE=new Set((T.Entretiens||[]).filter(r=>r.Eleve===id).map(r=>r.id)),orph=(T.Participants||[]).filter(p=>mesE.has(p.Entretien)&&p.Eleve!==id).map(p=>p.id);
+  if(orph.length)actions.unshift(["BulkRemoveRecord","Participants",orph]); // les élèves cités dans ses entretiens disparaissent avec eux
   const cites=(T.Entretiens||[]).filter(r=>r.Autre_eleve===id).map(r=>r.id); // le lien vers l'élève supprimé est retiré, les entretiens des autres restent
   if(cites.length)actions.push(["BulkUpdateRecord","Entretiens",cites,{Autre_eleve:cites.map(()=>0)}]);
   actions.push(["RemoveRecord","Eleves",id]);
@@ -102,6 +104,7 @@ document.addEventListener("click",async ev=>{
       if(!b.dataset.conf){b.dataset.conf="1";b.dataset.txt=b.textContent;b.textContent="Oui, supprimer";setTimeout(()=>{b.dataset.conf="";b.textContent=b.dataset.txt},4000);return}
       const [t,id]=b.dataset.sup.split(":");
       if(t==="Eleves")return await supprimerEleve(+id);
+      if(t==="Entretiens"){await supprimerEntretien(+id);toast("Supprimé (↶ Annuler pour le remettre)");return rendre()}
       await supprimer(t,+id);toast("Supprimé (↶ Annuler pour le remettre)");rendre();
     }
   }catch(e){toast("⚠ "+(e&&e.message||e))}

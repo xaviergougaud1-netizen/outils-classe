@@ -1,7 +1,7 @@
 /* Parcours élève : couche données (lecture / écriture Grist), dates, annulation, installation.
    Aucune donnée n'est conservée ici : tout vient du document Grist. */
 let G=null;                       // API Grist
-const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","Rappels","MDPH","PAI","Reglages"];
+const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","Participants","Rappels","MDPH","PAI","Reglages"];
 const T={};                       // T.Eleves = [{id, Nom, ...}]
 let ATT={};                       // pièces jointes : id -> nom de fichier
 const $=id=>document.getElementById(id);
@@ -58,13 +58,33 @@ function periodeDe(sec){
   return p;
 }
 /* Compteurs d'entretiens d'un élève pour une année : les siens + les conflits où il est cité comme « autre élève ». */
+function listeReg(cle,def){const l=String(reglage(cle,"")||"").split(/[;\n]/).map(x=>x.trim()).filter(Boolean);return l.length?l:def}
+const rolesConflit=()=>listeReg("roles_conflit",LISTES.roles_conflit),suitesEntretien=()=>listeReg("suites_entretien",LISTES.suites_entretien);
+const estAgresseur=role=>norm(role||"")==="agresseur";
+/* Élèves concernés par un entretien (table Participants) ; un ancien « Autre élève » sans rôle est repris tel quel. */
+function participantsDe(r){
+  const L=(T.Participants||[]).filter(p=>p.Entretien===r.id).map(p=>({id:p.id,eleve:p.Eleve,role:p.Role||""}));
+  if(r.Autre_eleve&&!L.some(x=>x.eleve===r.Autre_eleve))L.push({id:null,legacy:true,eleve:r.Autre_eleve,role:""});
+  return L;
+}
+/* Compteurs d'entretiens d'un élève pour une année : les siens + les conflits où il est cité comme élève concerné, avec son rôle. */
 function entretiensEleve(id,an){
   const dans=r=>anneeScolaire(versDate(r.Date)||undefined)===an;
-  const siens=(T.Entretiens||[]).filter(r=>r.Eleve===id&&dans(r)),cites=(T.Entretiens||[]).filter(r=>r.Autre_eleve===id&&r.Eleve!==id&&r.Type==="Conflit entre élèves"&&dans(r));
-  const conflits=[...siens.filter(r=>r.Type==="Conflit entre élèves"),...cites],parType={};
-  for(const r of siens)parType[r.Type||"Autre"]=(parType[r.Type||"Autre"]||0)+1;
-  const parPeriode=[0,0,0,0,0];for(const r of conflits){const p=periodeDe(r.Date);if(p)parPeriode[p-1]++}
-  return {siens,cites,conflits:conflits.length,total:siens.length+cites.length,parType,parPeriode};
+  const siens=(T.Entretiens||[]).filter(r=>r.Eleve===id&&dans(r)),cites=[];
+  for(const r of (T.Entretiens||[]))if(r.Eleve!==id&&r.Type==="Conflit entre élèves"&&dans(r)){const p=participantsDe(r).find(x=>x.eleve===id);if(p)cites.push({...r,roleCite:p.role})}
+  const conflits=[...siens.filter(r=>r.Type==="Conflit entre élèves").map(r=>({r,role:r.Role||""})),...cites.map(r=>({r,role:r.roleCite||""}))],parType={},parRole={},parSuite={};
+  for(const r of siens){parType[r.Type||"Autre"]=(parType[r.Type||"Autre"]||0)+1;for(const c of liste(r.Suites_cases))parSuite[c]=(parSuite[c]||0)+1}
+  for(const x of conflits)parRole[x.role||"Sans rôle"]=(parRole[x.role||"Sans rôle"]||0)+1;
+  const parPeriode=[0,0,0,0,0];for(const x of conflits){const p=periodeDe(x.r.Date);if(p)parPeriode[p-1]++}
+  return {siens,cites,conflits:conflits.length,agresseur:conflits.filter(x=>estAgresseur(x.role)).length,parRole,parSuite,total:siens.length+cites.length,parType,parPeriode};
+}
+async function supprimerEntretien(id){
+  const r=par("Entretiens",id),ps=(T.Participants||[]).filter(p=>p.Entretien===id),copie={...r};delete copie.id;
+  const pc=ps.map(p=>{const c={...p};delete c.id;return c}),acts=[];
+  if(ps.length)acts.push(["BulkRemoveRecord","Participants",ps.map(p=>p.id)]);acts.push(["RemoveRecord","Entretiens",id]);
+  await envoyer(acts);T.Participants=(T.Participants||[]).filter(p=>p.Entretien!==id);T.Entretiens=T.Entretiens.filter(x=>x.id!==id);
+  PILE.push({label:"suppression de l'entretien",undo:async()=>{await envoyer([["AddRecord","Entretiens",id,copie],...pc.map(c=>["AddRecord","Participants",null,c])]);await charger()}});
+  majBoutonAnnuler();
 }
 /* Écrit un réglage commun à l'équipe dans la table Reglages (le crée s'il n'existe pas). */
 async function ecrireReglage(cle,valeur){

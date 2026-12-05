@@ -16,6 +16,8 @@ const LISTES = {
   amenagements: ["Temps majoré", "Police adaptée", "Ordinateur", "Lecture des consignes", "Place près du tableau", "Fiche à compléter", "Pauses", "Secrétaire / scripteur"],
   echeance_type: ["Jour", "Semaine", "Mois", "Période"],
   repetition: ["Chaque semaine", "Chaque mois", "Chaque période"],
+  roles_conflit: ["Agresseur", "Victime", "Témoin actif", "Témoin passif"],
+  suites_entretien: ["Réparation", "Excuse", "Informations famille", "Fiche de réflexion"],
   types_entretien: ["Conflit entre élèves", "Confidence", "Régulation / médiation", "Comportement", "Autre"],
   statut: ["Présent", "Archivé"],
   dossier_origine: ["Reçu", "À demander", "Sans objet"],
@@ -116,8 +118,15 @@ const SCHEMA = [
     { id: "Autre_eleve", type: "Ref:Eleves", label: "Autre élève concerné", visible: "Nom" },
     { id: "Note", type: "Text", label: "Ce qui a été dit" },
     { id: "Suites", type: "Text", label: "Suites données" },
+    { id: "Role", type: "Choice", label: "Rôle de l'élève dans la situation", choices: "roles_conflit" },
+    { id: "Suites_cases", type: "ChoiceList", label: "Suites données (cases)", choices: "suites_entretien" },
     { id: "Fiche", type: "Attachments", label: "Fiche de réflexion" },
     { id: "Auteur", type: "Text", label: "Auteur" }
+  ]},
+  { id: "Participants", cols: [
+    { id: "Entretien", type: "Ref:Entretiens", label: "Entretien", visible: "Type" },
+    { id: "Eleve", type: "Ref:Eleves", label: "Élève concerné", visible: "Nom" },
+    { id: "Role", type: "Choice", label: "Rôle", choices: "roles_conflit" }
   ]},
   { id: "Rappels", cols: [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève (facultatif)", visible: "Nom" },
@@ -174,6 +183,8 @@ const REGLAGES_DEFAUT = [
   ["motifs_pai", "Asthme; Allergie alimentaire; Diabète; Épilepsie; Autre"],
   ["pai_rappel_debut", "07-01"],
   ["pai_rappel_fin", "09-15"],
+  ["roles_conflit", "Agresseur; Victime; Témoin actif; Témoin passif"],
+  ["suites_entretien", "Réparation; Excuse; Informations famille; Fiche de réflexion"],
   ["rappel_modeles", "Relancer la famille pour le suivi {type}; Téléphoner à {pro}; Demander un compte rendu à {pro}"]
 ];
 

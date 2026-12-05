@@ -1,7 +1,7 @@
 /* Aide à la suppression (RGPD) : purge des élèves partis, preuve de suppression, droit d'effacement.
    Ce que le widget peut supprimer : toutes les lignes liées à l'élève. Ce qu'il ne peut pas : les fichiers joints
    et l'historique de Grist, d'où la marche à suivre affichée après chaque suppression. */
-const NOM_TABLE={Parcours:"parcours",Suivis:"suivis",Rencontres:"rencontres",Entretiens:"entretiens",Rappels:"rappels",MDPH:"dossiers MDPH",PAI:"PAI"};
+const NOM_TABLE={Parcours:"parcours",Suivis:"suivis",Rencontres:"rencontres",Entretiens:"entretiens",Participants:"participations à des entretiens",Rappels:"rappels",MDPH:"dossiers MDPH",PAI:"PAI"};
 function contenuDossier(id){
   const c={};let pj=0;
   for(const n of TABLES){if(n==="Eleves"||n==="Professionnels"||n==="Reglages")continue;

@@ -239,25 +239,23 @@ document.addEventListener("change",async ev=>{
   catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });
 
-/* Suivi extérieur : ajouter un nom à l'annuaire depuis la carte. */
-async function ajouterNomSuivi(sid){
-  const s=par("Suivis",sid),i=document.querySelector(`[data-nom-autre-txt="${sid}"]`),nom=(i&&i.value||"").trim();
-  if(!nom){if(i)i.focus();return toast("Écris d'abord le nom")}
-  let p=(T.Professionnels||[]).find(x=>norm(x.Nom||"")===norm(nom)&&norm(x.Type||"")===norm(s.Type||""));
-  const pid=p?p.id:await ajouter("Professionnels",{Type:s.Type,Nom:nom},"professionnel ajouté à l'annuaire");
-  await modifier("Suivis",sid,"Professionnel",pid,"professionnel du suivi");
-  if(s.Nom_libre)await modifier("Suivis",sid,"Nom_libre","","ancien nom");
-  OUT.mem["nm"+sid]=false;toast(p?"✓ "+nom+" choisi":"✓ "+nom+" ajouté à la liste des "+s.Type.toLowerCase()+"s");rendre();
-}
+/* Suivi extérieur : nom avec suggestions ; ajouter à l'annuaire si absent. */
+function majListePro(i){const s=par("Suivis",+i.dataset.proCherche),l=document.querySelector(`[data-pro-liste="${i.dataset.proCherche}"]`);if(!s||!l)return;l.innerHTML=listeNomsPro(s,i.value);l.hidden=false}
+document.addEventListener("input",ev=>{const i=ev.target.closest&&ev.target.closest("[data-pro-cherche]");if(i)majListePro(i)});
+document.addEventListener("focusin",ev=>{const i=ev.target.closest&&ev.target.closest("[data-pro-cherche]");if(i)majListePro(i)});
+document.addEventListener("click",ev=>{if(!ev.target.closest(".combo"))for(const l of document.querySelectorAll(".combo-liste"))l.hidden=true});
+document.addEventListener("keydown",ev=>{const i=ev.target.closest&&ev.target.closest("[data-pro-cherche]");if(!i||ev.key!=="Enter")return;ev.preventDefault();
+  const b=document.querySelector(`[data-pro-liste="${i.dataset.proCherche}"] button`);if(b)b.click()});
 document.addEventListener("click",async ev=>{
-  const b=ev.target.closest("[data-nom-autre],[data-nom-autre-ouvrir]");if(!b)return;
+  const b=ev.target.closest("[data-pro-mettre],[data-pro-ajouter]");if(!b)return;
   try{
-    if(b.dataset.nomAutreOuvrir){OUT.mem["nm"+b.dataset.nomAutreOuvrir]=true;rendre();const i=document.querySelector(`[data-nom-autre-txt="${b.dataset.nomAutreOuvrir}"]`);if(i)i.focus();return}
-    await ajouterNomSuivi(+b.dataset.nomAutre);
+    if(b.dataset.proMettre){const [sid,pid]=b.dataset.proMettre.split("|").map(Number);await modifier("Suivis",sid,"Professionnel",pid,"professionnel du suivi");if(par("Suivis",sid).Nom_libre)await modifier("Suivis",sid,"Nom_libre","","ancien nom");return rendre()}
+    const sid=+b.dataset.proAjouter,s=par("Suivis",sid),i=document.querySelector(`[data-pro-cherche="${sid}"]`),nom=(i&&i.value||"").trim();if(!nom)return;
+    const pid=await ajouter("Professionnels",{Type:s.Type,Nom:nom},"professionnel ajouté à l'annuaire");
+    await modifier("Suivis",sid,"Professionnel",pid,"professionnel du suivi");if(s.Nom_libre)await modifier("Suivis",sid,"Nom_libre","","ancien nom");
+    toast("✓ "+nom+" ajouté à l'annuaire");rendre();
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });
-document.addEventListener("keydown",ev=>{const i=ev.target.closest&&ev.target.closest("[data-nom-autre-txt]");if(!i||ev.key!=="Enter")return;ev.preventDefault();ajouterNomSuivi(+i.dataset.nomAutreTxt).catch(e=>toast("⚠ "+(e&&e.message||e)))});
-
 /* Récapitulatif dans la liste d'une classe ; statut d'un trouble (diagnostiqué ou plausible). */
 document.addEventListener("click",async ev=>{
   const b=ev.target.closest("[data-recap-classe],[data-trouble-statut]");if(!b)return;
@@ -265,6 +263,7 @@ document.addEventListener("click",async ev=>{
     if(b.dataset.recapClasse){S.recapClasse=!S.recapClasse;return rendre()}
     const [sid,st,...rest]=b.dataset.troubleStatut.split("|"),tr=rest.join("|"),s=par("Suivis",+sid),cur=liste(s.Troubles_plausibles);
     const nv=st==="plausible"?[...new Set([...cur,tr])]:cur.filter(x=>x!==tr);
+    if(!("Troubles_plausibles" in s))return toast("⚠ Clique d'abord sur « Mettre à jour maintenant » (Réglages) pour ajouter cette colonne");
     await modifier("Suivis",+sid,"Troubles_plausibles",["L",...nv],"statut du trouble");rendre();
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });

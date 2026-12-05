@@ -133,32 +133,42 @@ function reunionsDuSuivi(s){
   const L=deEleve("Rencontres",s.Eleve).map(r=>{const pres=liste(r.Presents_cases).some(x=>racineSuivi(x)===rac),pre=liste(r.Preconisations).some(x=>racineSuivi(x)===rac);return pres||pre?{r,quoi:pres?"Vu":"Préconisé"}:null}).filter(Boolean).sort((a,b)=>(b.r.Date||0)-(a.r.Date||0));
   return L.length?`<p class="aide" style="margin:8px 0 0">${L.map(({r,quoi})=>`<button type="button" class="lien-cren" data-voir="rencontres|${r.id}">${quoi} en ${esc(typeCourt(r))} le ${fr(r.Date)}</button>`).join(" · ")}</p>`:"";
 }
-/* Nom absent de la liste : on l'écrit, il rejoint l'annuaire (avec le type du suivi) et devient le professionnel du suivi. */
-function blocNomAutre(s){
+/* Nom du professionnel : on commence à écrire, les noms de l'annuaire (de ce type) apparaissent ;
+   s'il n'y est pas, « Ajouter cette personne » l'ajoute à l'annuaire et la choisit. */
+function choixNomPro(s){
   if(!s.Type)return "";
-  const ouvert=OUT.mem["nm"+s.id]||(!s.Professionnel&&s.Nom_libre);
-  return `<div class="noprint" style="margin-top:4px">${ouvert?`<div style="display:flex;gap:6px;flex-wrap:wrap"><input data-nom-autre-txt="${s.id}" value="${esc(!s.Professionnel&&s.Nom_libre||"")}" placeholder="Nom (ex. Julie Bernard, cabinet de Blain)" style="flex:1;min-width:180px"><button type="button" class="btn petit plein" data-nom-autre="${s.id}">Ajouter à la liste</button></div>`
-    :`<button type="button" class="lien-aide" data-nom-autre-ouvrir="${s.id}">+ Nom absent de la liste</button>`}</div>`;
+  const pr=par("Professionnels",s.Professionnel),val=pr?pr.Nom:(s.Nom_libre||"");
+  return `<label class="ch large combo"><span class="lab">Nom</span><input data-pro-cherche="${s.id}" value="${esc(val)}" placeholder="Commence à écrire le nom…" autocomplete="off"><div class="combo-liste" data-pro-liste="${s.id}" hidden></div></label>`;
+}
+function listeNomsPro(s,q){
+  const nq=norm(q.trim()),P=(T.Professionnels||[]).filter(p=>norm(p.Type||"")===norm(s.Type||"")&&p.Nom).sort((a,b)=>a.Nom.localeCompare(b.Nom,"fr"));
+  const L=P.filter(p=>!nq||norm(p.Nom).includes(nq)),exact=P.some(p=>norm(p.Nom)===nq);
+  return L.map(p=>`<button type="button" data-pro-mettre="${s.id}|${p.id}">${esc(p.Nom)}${p.Structure?` <span class="aide">${esc(p.Structure)}</span>`:""}</button>`).join("")
+   +(nq&&!exact?`<button type="button" class="ajout" data-pro-ajouter="${s.id}">➕ Ajouter « ${esc(q.trim())} »</button>`:"")
+   +(!L.length&&!nq?`<span class="aide" style="padding:6px">Aucun nom pour l'instant : écris-le.</span>`:"");
 }
 function carteSuivi(s){
   const pr=par("Professionnels",s.Professionnel),etat=s.Etat||"",L=s.Type?T.Professionnels.filter(p=>norm(p.Type)===norm(s.Type)):[];
   const defs=[{c:"Type",kind:"choice",label:"Type de suivi",choices:typesSuivi(s.Type)}];
-  if(s.Type)defs.push({c:"Professionnel",kind:"ref",refTable:"Professionnels",type:s.Type,label:L.length?"Nom (liste de l'annuaire)":"Nom (personne dans la liste pour l'instant)"});
   defs.push({c:"Etat",kind:"choice",label:"État",choices:LISTES.etat_suivi.includes(etat)||!etat?LISTES.etat_suivi:[...LISTES.etat_suivi,etat]},{c:"Date_preconisation",kind:"date",label:"Préconisé le"});
   if(["En cours","Terminé","Arrêté"].includes(etat))defs.push({c:"Debut",kind:"date",label:"Début"});
   if(etat==="Terminé"||etat==="Arrêté")defs.push({c:"Fin",kind:"date",label:etat==="Arrêté"?"Arrêté le":"Terminé le"});
   defs.push({c:"Frequence",kind:"freq",label:"Fréquence"},{c:"Note",kind:"area",label:"Note",rows:2});
-  return `<div class="carte"><div class="entete-eleve"><b>${esc(nomSuivi(s)||"Suivi")}</b>${contact(pr)}</div>${champs("Suivis",s,defs)}${blocNomAutre(s)}${reunionsDuSuivi(s)}${blocBilan(s)}${blocFichiers(s)}${modelesRappel(s)}<div class="noprint">${SUP("Suivis",s.id)}</div></div>`;
+  return `<div class="carte"><div class="entete-eleve"><b>${esc(nomSuivi(s)||"Suivi")}</b>${contact(pr)}</div>${champs("Suivis",s,defs.slice(0,1))}${choixNomPro(s)}${champs("Suivis",s,defs.slice(1))}${reunionsDuSuivi(s)}${blocBilan(s)}${blocFichiers(s)}${modelesRappel(s)}<div class="noprint">${SUP("Suivis",s.id)}</div></div>`;
 }
 /* Bilan : un bouton, puis la date et les troubles à cocher (liste commune, réglable, complétable sur place). */
+/* Chaque trouble coché : diagnostiqué ou plausible. */
+function lignesStatut(s,coches){
+  return coches.length?`<div class="ch large"><span class="lab">Troubles identifiés</span>${coches.map(t=>`<div class="trouble-ligne"><span class="pastille ${statutTrouble(s,t)==="plausible"?"orange":""}">${esc(t)}</span><span class="seg">${["diagnostiqué","plausible"].map(st=>`<button type="button" data-trouble-statut="${s.id}|${st}|${esc(t)}" aria-pressed="${statutTrouble(s,t)===st}">${st==="diagnostiqué"?"Diagnostiqué":"Plausible"}</button>`).join("")}</span></div>`).join("")}</div>`:"";
+}
 function blocBilan(s){
   if(!s.Bilan_date)return `<div class="noprint" style="margin-top:8px"><button type="button" class="btn petit plein" data-bilan="${s.id}">✓ Bilan effectué</button></div>`;
   const L=troublesListe(),autres=liste(s.Troubles).filter(t=>!L.includes(t));
   return `<div class="sous-bloc" style="margin-top:10px;padding-top:8px;border-top:1px solid #e3e3e3"><h4 style="margin:0 0 6px">Bilan</h4>
    ${champ("Suivis",s,{c:"Bilan_date",kind:"date",label:"Bilan effectué le"})}
    ${(()=>{const coches=liste(s.Troubles);if(!coches.length&&OUT.mem["tr"+s.id]!==false)OUT.mem["tr"+s.id]=true;const ouvert=!coches.length||OUT.mem["tr"+s.id];
-     if(!ouvert)return `<div class="ch large"><span class="lab">Troubles identifiés</span>${coches.map(t=>`<div class="trouble-ligne"><span class="pastille ${statutTrouble(s,t)==="plausible"?"orange":""}">${esc(t)}</span><span class="seg">${["diagnostiqué","plausible"].map(st=>`<button type="button" data-trouble-statut="${s.id}|${st}|${esc(t)}" aria-pressed="${statutTrouble(s,t)===st}">${st==="diagnostiqué"?"Diagnostiqué":"Plausible"}</button>`).join("")}</span></div>`).join("")}<div class="chips"> <button type="button" class="btn petit noprint" data-tr-ouvrir="${s.id}">Modifier les troubles</button></div></div>`;
-     return champ("Suivis",s,{c:"Troubles",kind:"chips",label:"Troubles identifiés",get choices(){return [...L,...autres]}})+`<div class="noprint" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input data-trouble-txt="${s.id}" placeholder="Autre trouble…" style="flex:1;min-width:180px"><button type="button" class="btn petit" data-trouble-add="${s.id}" title="Ajoute ce trouble à la liste de l'école et le coche ici">+ Ajouter à la liste</button>${coches.length?`<button type="button" class="btn petit plein" data-tr-fermer="${s.id}">Terminé</button>`:""}</div>`})()}</div>`;
+     if(!ouvert)return `<div class="ch large">${lignesStatut(s,coches)}<div class="chips"> <button type="button" class="btn petit noprint" data-tr-ouvrir="${s.id}">Modifier les troubles</button></div></div>`;
+     return lignesStatut(s,coches)+champ("Suivis",s,{c:"Troubles",kind:"chips",label:coches.length?"Cocher ou décocher un trouble":"Troubles identifiés",get choices(){return [...L,...autres]}})+`<div class="noprint" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input data-trouble-txt="${s.id}" placeholder="Autre trouble…" style="flex:1;min-width:180px"><button type="button" class="btn petit" data-trouble-add="${s.id}" title="Ajoute ce trouble à la liste de l'école et le coche ici">+ Ajouter à la liste</button>${coches.length?`<button type="button" class="btn petit plein" data-tr-fermer="${s.id}">Terminé</button>`:""}</div>`})()}</div>`;
 }
 function blocFichiers(s){
   const ok=/^https?:\/\//i.test(String(s.Lien||"").trim()),lien=ok||s.Lien||OUT.mem["ln"+s.id];

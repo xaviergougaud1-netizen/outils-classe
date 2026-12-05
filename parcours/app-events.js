@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.32.0";
+const VERSION="0.33.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -99,7 +99,7 @@ document.addEventListener("click",async ev=>{
     if(b.dataset.act)return await action(b.dataset.act,b);
     if(b.hasAttribute("data-tog"))return basculer(b,v=>!v,nv=>{b.setAttribute("aria-pressed",nv);if(b.dataset.c==="A_suivre"||b.dataset.t==="Notes")rendre()});
     if(b.hasAttribute("data-seg"))return basculer(b,v=>v===b.dataset.val?"":b.dataset.val,nv=>b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.val===nv)));
-    if(b.hasAttribute("data-chip"))return basculer(b,v=>{const l=liste(v);return ["L",...(l.includes(b.dataset.val)?l.filter(x=>x!==b.dataset.val):[...l,b.dataset.val])]},nv=>b.setAttribute("aria-pressed",nv.includes(b.dataset.val)));
+    if(b.hasAttribute("data-chip"))return basculer(b,v=>{const l=liste(v);return ["L",...(l.includes(b.dataset.val)?l.filter(x=>x!==b.dataset.val):[...l,b.dataset.val])]},nv=>{b.setAttribute("aria-pressed",nv.includes(b.dataset.val));if(b.dataset.t==="Suivis"&&b.dataset.c==="Troubles")rendre()});
     if(b.dataset.pj){ev.preventDefault();const u=await lienPJ(+b.dataset.pj);window.open(u,"_blank");return}
     if(b.dataset.sup){
       if(!b.dataset.conf){b.dataset.conf="1";b.dataset.txt=b.textContent;b.textContent="Oui, supprimer";setTimeout(()=>{b.dataset.conf="";b.textContent=b.dataset.txt},4000);return}

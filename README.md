@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.10.0 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.11.0 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -58,6 +58,7 @@ Licence : CC BY-NC-SA 4.0.
 - 2026-11-29 · Parcours élève 0.8.0 : guide « Ajouter un élève » en 5 étapes (détection des doublons, création du dossier en un coup, voyant de complétude, alerte dossier d'origine à demander).
 - 2026-12-05 · Parcours élève 0.9.0 : élèves « à suivre » (icône 👁 + tableau de suivi triable), rappels « à faire » avec échéance jour/semaine/mois/période, répétition, lien vers un suivi, bloc à l’accueil, compteur dans la barre, envoi vers Thêta (initiales seulement).
 - 2026-12-05 · Parcours élève 0.10.0 : aide à la suppression RGPD (page de purge des élèves partis depuis plus de N mois, suppression validée en deux temps, preuve sans donnée de santé, journal, droit d'effacement sur la fiche, marche à suivre pour les pièces jointes et l'historique Grist).
+- 2026-12-05 · Parcours élève 0.11.0 : calendrier des échéances (MDPH, PAI, ESS, suivis sans nouvelles, rappels, suppressions RGPD ; par mois ou par période ; filtres, impression, envoi vers Thêta avec initiales).
 - 2026-11-29 · Parcours élève 0.7.0 : entretiens avec l'élève (conflit, confidence, médiation) avec notes, autre élève relié, fiche de réflexion jointe, compteurs par type et par période P1 à P5, alerte à seuil réglable, bloc d'accueil.
 - 2026-11-29 · Parcours élève 0.6.0 : import des élèves depuis ONDE (CSV ou copier-coller, lu dans le navigateur, aperçu avant écriture, pas de doublon, changement de classe, parcours de l'année, radiation proposée), élèves « radiés » avec motif.
 - 2026-11-28 · Dictées adaptées 2.8.1 (2.7 et 2.8 comprises) : la liste « Mots à apprendre » est complétée seule jusqu'au plus grand nombre de mots réglé (mots repérés « auto », ✕ pour les retirer, sans reproposer un mot déjà appris dans une dictée précédente) ; une dictée sans aucun mot n'est pas complétée. Dans Classe, l'ordre suit les listes des leçons (dictees-hf.json, fichier de Classe, pas dans ce dépôt).

@@ -104,13 +104,13 @@ function blocRappelsAccueil(){
   const L=rappelsVisibles(),G=groupesRappels(L).filter(g=>g[0]==="En retard"||g[0]==="Cette semaine"),n=G.reduce((a,g)=>a+g[1].length,0);
   return `<div class="carte"><div class="entete-eleve"><h3 style="margin:0">À faire <span class="pastille ${L.some(enRetard)?"rouge":"orange"}">${rappelsOuverts().length}</span></h3><span class="noprint">${choixMes()}</span></div>
    ${G.map(g=>`<h4 class="grp ${g[0]==="En retard"?"retard":""}">${g[0]}</h4>${g[1].slice(0,8).map(r=>carteRappel(r)).join("")}`).join("")||`<p class="aide">${L.length?"Rien d'urgent cette semaine.":"Aucun rappel."}</p>`}
-   <div class="actions noprint" style="margin-top:8px"><button class="btn petit plein" data-rap-nouveau="0">+ Rappel</button><a class="btn petit" href="#rappels" data-nav="rappels">Tous les rappels${L.length>n?` (${L.length})`:""}</a></div></div>`;
+   <div class="actions noprint" style="margin-top:8px"><button class="btn petit plein" data-rap-nouveau="0">+ Rappel</button><a class="btn petit" href="#calendrier" data-nav="calendrier">Calendrier</a><a class="btn petit" href="#rappels" data-nav="rappels">Tous les rappels${L.length>n?` (${L.length})`:""}</a></div></div>`;
 }
 function vueRappels(){
   const L=rappelsVisibles(),faits=(T.Rappels||[]).filter(r=>r.Fait&&(!S.rappelsMes||estMien(r))).sort((a,b)=>(b.Date_fait||0)-(a.Date_fait||0));
   return `<div class="carte"><div class="entete-eleve"><h2 style="margin:0">À faire</h2><span class="noprint">${choixMes()}</span></div>
    <p class="aide noprint">Chaque rappel a une échéance : un jour, une semaine, un mois ou une période scolaire. Touche le rond pour le cocher ; un rappel répétitif se recrée tout seul.</p>
-   <div class="actions noprint"><button class="btn plein" data-rap-nouveau="0">+ Nouveau rappel</button></div></div>`
+   <div class="actions noprint"><button class="btn plein" data-rap-nouveau="0">+ Nouveau rappel</button><a class="btn" href="#calendrier" data-nav="calendrier">Calendrier des échéances</a></div></div>`
    +(groupesRappels(L).map(g=>`<div class="carte"><h3 class="grp ${g[0]==="En retard"?"retard":""}">${g[0]} <span class="aide">${g[1].length}</span></h3>${g[1].map(r=>carteRappel(r)).join("")}</div>`).join("")||`<div class="carte"><p class="aide">Aucun rappel à faire.</p></div>`)
    +(faits.length?`<details class="carte"><summary>Faits récemment <span class="aide">${faits.length}</span></summary>${faits.slice(0,20).map(r=>carteRappel(r)).join("")}</details>`:"");
 }

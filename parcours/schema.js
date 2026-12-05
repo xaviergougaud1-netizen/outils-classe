@@ -12,6 +12,7 @@ const LISTES = {
   types_suivi_base: ["Orthophoniste", "Orthoptiste", "Ergothérapeute", "Psychomotricien", "Psychologue", "Neuropsychologue", "CMP", "CMPP"],
   type_rencontre: ["Entretien avec les parents", "Équipe éducative", "ESS", "Autre"],
   troubles: ["Trouble développemental du langage (TDL)", "Trouble spécifique des apprentissages avec déficit en lecture", "Trouble spécifique des apprentissages avec déficit de l'expression écrite", "Trouble spécifique des apprentissages avec déficit du calcul", "Trouble de l'écriture (lisibilité, lenteur)", "Trouble développemental de la coordination (TDC)", "Trouble du déficit de l'attention avec ou sans hyperactivité (TDAH)", "Trouble du spectre de l'autisme (TSA)", "Trouble de la communication sociale (pragmatique)", "Trouble des sons de la parole", "Bégaiement (trouble de la fluence)", "Trouble des fonctions visuo-spatiales", "Trouble de l'oralité alimentaire", "Trouble du développement intellectuel (TDI)"],
+  jours: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"],
   motifs_pai: ["Asthme", "Allergie alimentaire", "Diabète", "Épilepsie", "Autre"],
   nature_mdph: ["AESH individuelle", "AESH mutualisée", "Matériel pédagogique adapté", "ULIS", "SESSAD", "Transport", "Autre"],
   amenagements: ["Temps majoré", "Police adaptée", "Ordinateur", "Lecture des consignes", "Place près du tableau", "Fiche à compléter", "Pauses", "Secrétaire / scripteur"],
@@ -153,6 +154,14 @@ const SCHEMA = [
     { id: "Quotite", type: "Numeric", label: "Temps de travail (h/semaine)" },
     { id: "Note", type: "Text", label: "Note" }
   ]},
+  { id: "Creneaux", cols: [
+    { id: "AESH", type: "Ref:AESH", label: "AESH", visible: "Prenom" },
+    { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
+    { id: "Jour", type: "Choice", label: "Jour", choices: "jours" },
+    { id: "Debut", type: "Text", label: "Début (hh:mm)" },
+    { id: "Fin", type: "Text", label: "Fin (hh:mm)" },
+    { id: "Note", type: "Text", label: "Note" }
+  ]},
   { id: "MDPH", cols: [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
     { id: "Nature", type: "ChoiceList", label: "Nature de la notification", choices: "nature_mdph" },
@@ -192,6 +201,7 @@ const REGLAGES_DEFAUT = [
   ["periode_P5", "05-03"],
   ["annee_fin", "07-04"],
   ["rappel_jours", "7"],
+  ["jours_ecole", "Lundi; Mardi; Jeudi; Vendredi"],
   ["troubles", "Trouble développemental du langage (TDL); Trouble spécifique des apprentissages avec déficit en lecture; Trouble spécifique des apprentissages avec déficit de l'expression écrite; Trouble spécifique des apprentissages avec déficit du calcul; Trouble de l'écriture (lisibilité, lenteur); Trouble développemental de la coordination (TDC); Trouble du déficit de l'attention avec ou sans hyperactivité (TDAH); Trouble du spectre de l'autisme (TSA); Trouble de la communication sociale (pragmatique); Trouble des sons de la parole; Bégaiement (trouble de la fluence); Trouble des fonctions visuo-spatiales; Trouble de l'oralité alimentaire; Trouble du développement intellectuel (TDI)"],
   ["motifs_pai", "Asthme; Allergie alimentaire; Diabète; Épilepsie; Autre"],
   ["pai_rappel_debut", "07-01"],

@@ -294,6 +294,22 @@ function blocFichiers(s){
    ${champ("Suivis",s,{c:"Lien",kind:"text",type:"url",label:"Lien vers le fichier (Nuage, ENT…)"})}
    <button class="btn petit noprint" style="margin-top:6px" data-pj-suivi="${s.id}">Joindre un fichier</button>${S.aidePJ==="s"+s.id?aidePJ({...s,Date:s.Bilan_date||s.Date_preconisation},"Suivis","Compte rendu (fichier)"):""}</div>`;
 }
+/* Emploi du temps d'une AESH : créneaux par jour, heures prévues par élève comparées aux heures notifiées. */
+function edtAesh(a,L){
+  const J=joursEcole(),C=(T.Creneaux||[]).filter(c=>c.AESH===a.id),tri=(x,y)=>(minutes(x.Debut)||0)-(minutes(y.Debut)||0);
+  const eleves=[...new Map([...L.map(m=>par("Eleves",m.Eleve)),...C.map(c=>par("Eleves",c.Eleve))].filter(Boolean).map(e=>[e.id,e])).values()];
+  const cel=c=>{const e=par("Eleves",c.Eleve);return `<div class="cren"><b>${esc(c.Debut||"?")}–${esc(c.Fin||"?")}</b> ${esc(e?nomEleve(e):"?")}${c.Note?`<br><span class="aide">${esc(c.Note)}</span>`:""}${peutSupprimer()?` <button type="button" class="lien-sup noprint" data-cren-sup="${c.id}" title="Retirer ce créneau">✕</button>`:""}</div>`};
+  const total=C.reduce((x,c)=>x+dureeH(c),0);
+  const bilan=L.map(m=>{const e=par("Eleves",m.Eleve),h=C.filter(c=>c.Eleve===m.Eleve).reduce((x,c)=>x+dureeH(c),0),n=+m.Quotite_AESH||0;return `<span class="pastille ${n&&Math.abs(h-n)>0.01?"orange":""}">${esc(nomEleve(e))} : ${+h.toFixed(2)} h prévues${n?" / "+n+" h notifiées":""}</span>`}).join(" ");
+  return `<h4 style="margin:12px 0 6px">Emploi du temps <span class="aide">${+total.toFixed(2)} h par semaine${a.Quotite?" / "+esc(a.Quotite)+" h de travail":""}</span></h4>
+   <div class="edt-wrap"><table class="edt"><tr>${J.map(j=>`<th>${esc(j)}</th>`).join("")}</tr><tr>${J.map(j=>`<td>${C.filter(c=>c.Jour===j).sort(tri).map(cel).join("")||'<span class="aide">—</span>'}</td>`).join("")}</tr></table></div>
+   ${bilan?`<p style="margin:6px 0">${bilan}</p>`:""}
+   <div class="noprint ajout-cren"><select data-cren-jour="${a.id}">${J.map(j=>`<option>${esc(j)}</option>`).join("")}</select>
+    <input data-cren-debut="${a.id}" type="time" step="300" aria-label="Début"> <span>à</span> <input data-cren-fin="${a.id}" type="time" step="300" aria-label="Fin">
+    <select data-cren-eleve="${a.id}"><option value="">Élève…</option>${eleves.map(e=>`<option value="${e.id}">${esc(nomEleve(e))}</option>`).join("")}<optgroup label="Autres élèves">${T.Eleves.filter(e=>present(e)&&!eleves.some(x=>x.id===e.id)).sort((x,y)=>nomEleve(x).localeCompare(nomEleve(y),"fr")).map(e=>`<option value="${e.id}">${esc(nomEleve(e))} · ${esc(e.Classe||"")}</option>`).join("")}</optgroup></select>
+    <button type="button" class="btn petit plein" data-cren-add="${a.id}">+ Créneau</button>
+    <button type="button" class="btn petit" data-aesh-print="${a.id}">Imprimer son emploi du temps</button></div>`;
+}
 /* Page AESH : qui accompagne qui, heures notifiées par élève et temps de travail de chaque AESH. */
 function vueAesh(){
   const t=aujourdhui(),A=(T.AESH||[]).slice().sort((a,b)=>nomAesh(a).localeCompare(nomAesh(b),"fr"));
@@ -302,12 +318,14 @@ function vueAesh(){
   const sans=actives.filter(m=>besoin(m)&&!(m.AESH&&par("AESH",m.AESH)));
   const ligneE=m=>{const e=par("Eleves",m.Eleve);return `<a class="eleve" href="#eleve/${e.id}/mdph" data-nav="eleve/${e.id}/mdph"><b>${esc(nomEleve(e))}</b><span class="aide">${esc(e.Classe||"")}${m.Quotite_AESH?` · ${esc(m.Quotite_AESH)} h/sem.`:""}${liste(m.Nature).length?` · ${esc(liste(m.Nature).join(", "))}`:""}</span></a>`};
   let h=`<div class="carte"><h2>AESH de l'école</h2><p class="aide">Chaque AESH avec les élèves qu'elle accompagne (notifications MDPH en cours). On choisit l'AESH d'un élève dans son onglet « MDPH et PAI ».</p><button class="btn plein noprint" data-aesh-add="1">+ Ajouter une AESH</button> <button class="btn noprint" data-act="imprimer">Imprimer</button></div>`;
-  if(sans.length)h+=`<div class="carte"><h3>Élèves avec une AESH notifiée, sans AESH attribuée <span class="pastille orange">${sans.length}</span></h3>${sans.map(ligneE).join("")}</div>`;
+  if(sans.length&&!S.aeshSeul)h+=`<div class="carte"><h3>Élèves avec une AESH notifiée, sans AESH attribuée <span class="pastille orange">${sans.length}</span></h3>${sans.map(ligneE).join("")}</div>`;
   if(!A.length)h+=`<div class="carte"><p class="aide">Aucune AESH dans la liste.</p></div>`;
   for(const a of A){
+    if(S.aeshSeul&&S.aeshSeul!==a.id)continue;
     const L=actives.filter(m=>m.AESH===a.id),heures=L.reduce((x,m)=>x+(+m.Quotite_AESH||0),0),ouvert=!!OUT.mem["ae"+a.id];
     h+=`<details class="carte" data-mem="ae${a.id}" ${ouvert?"open":""}><summary><b>${esc(nomAesh(a))}</b> <span class="aide">${L.length} élève${L.length>1?"s":""} · ${heures} h notifiées${a.Quotite?` · ${esc(a.Quotite)} h de travail`:""}</span>${a.Quotite&&heures>+a.Quotite?` <span class="pastille orange">plus d'heures notifiées que de temps de travail</span>`:""}</summary>
      ${L.map(ligneE).join("")||`<p class="aide">Aucun élève attribué.</p>`}
+     ${edtAesh(a,L)}
      <div class="noprint" style="margin-top:8px">${champs("AESH",a,[{c:"Prenom",kind:"text",label:"Prénom"},{c:"Nom",kind:"text",label:"Nom"},{c:"Quotite",kind:"num",label:"Temps de travail (h/semaine)"},{c:"Note",kind:"area",rows:2,label:"Note (emploi du temps, contact…)"}])}${SUP("AESH",a.id)}</div></details>`;
   }
   return h;
@@ -388,12 +406,14 @@ function ongletEntretiens(e){
 function ongletMdph(e){
   const t=aujourdhui(),M=deEleve("MDPH",e.id).sort((a,b)=>(b.Debut||0)-(a.Debut||0)),P=deEleve("PAI",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0));
   return `<div class="carte noprint"><button class="btn plein" data-act="ajout-mdph">+ Notification MDPH</button> <button class="btn" data-act="ajout-pai">+ PAI</button></div>`
+   +(()=>{const C=(T.Creneaux||[]).filter(c=>c.Eleve===e.id);if(!C.length)return "";const J=joursEcole(),tot=C.reduce((x,c)=>x+dureeH(c),0);
+      return `<div class="carte"><h3>Accompagnement AESH prévu <span class="aide">${+tot.toFixed(2)} h par semaine</span></h3>${J.map(j=>{const L=C.filter(c=>c.Jour===j).sort((x,y)=>(minutes(x.Debut)||0)-(minutes(y.Debut)||0));return L.length?`<p style="margin:0 0 4px"><b>${esc(j)}</b> : ${L.map(c=>`${esc(c.Debut)}–${esc(c.Fin)} avec ${esc(nomAesh(par("AESH",c.AESH))||"?")}`).join(" · ")}</p>`:""}).join("")}<p class="aide noprint" style="margin:4px 0 0"><a href="#aesh" data-nav="aesh">Modifier dans la page AESH</a></p></div>`})()
    +M.map(m=>`<div class="carte"><h3>Notification MDPH ${badgeMdph(m,t)}</h3>${champs("MDPH",m,m.Nom_AESH?[...F_MDPH,{c:"Nom_AESH",kind:"text",label:"Nom de l'AESH (ancienne saisie)"}]:F_MDPH)}<p class="aide noprint" style="margin:6px 0 0">${(T.AESH||[]).length?"":"Aucune AESH dans la liste. "}<a href="#aesh" data-nav="aesh">${(T.AESH||[]).length?"Voir les AESH de l'école":"Ajouter les AESH de l'école"}</a></p><div class="noprint">${SUP("MDPH",m.id)}</div></div>`).join("")
    +P.map(p=>`<div class="carte"><h3>PAI</h3>${champs("PAI",p,F_PAI)}<div class="noprint actions"><button type="button" class="btn petit" data-pai-rentree="${p.id}" title="Met la date de renouvellement au 1er septembre de la prochaine rentrée">À renouveler à la rentrée prochaine</button>${SUP("PAI",p.id)}</div></div>`).join("")
    +(M.length||P.length?"":`<div class="carte"><p class="aide">Rien de noté.</p></div>`);
 }
 
-const REG=[["alerte_mdph_mois","Fin de notification MDPH : prévenir … mois avant"],["alerte_ess_mois","ESS annuelle : prévenir après … mois sans ESS"],["alerte_pai_mois","PAI : prévenir … mois avant le renouvellement"],["alerte_suivi_mois","Suivi demandé : prévenir après … mois sans nouvelles"],["archivage_mois","Élève parti : proposer la suppression après … mois"],["conflit_seuil","Entretiens de conflit comme agresseur : prévenir à partir de … par année (0 = jamais)"],["roles_conflit","Rôles proposés dans un conflit (séparés par des ;)","text"],["suites_entretien","Suites proposées après un entretien (séparées par des ;)","text"],["troubles","Troubles proposés après un bilan (séparés par des ;)","text"],["periode_P2","P2 commence le (mois-jour, ex. 11-02)","text"],["periode_P3","P3 commence le (mois-jour, ex. 01-04)","text"],["periode_P4","P4 commence le (mois-jour, ex. 03-08)","text"],["periode_P5","P5 commence le (mois-jour, ex. 05-03)","text"],["annee_fin","Fin de l'année scolaire (mois-jour, ex. 07-04)","text"],["motifs_pai","Motifs de PAI proposés (séparés par des ;)","text"],["pai_rappel_debut","Alerte PAI de la rentrée : à partir du (mois-jour, ex. 07-01)","text"],["pai_rappel_fin","… et jusqu'au (mois-jour, ex. 09-15)","text"],["rappel_jours","Rappels : compter « bientôt » dans … jours (compteur de la barre)"],["rappel_modeles","Modèles de rappel d'un suivi, séparés par « ; » ({type} = suivi, {pro} = professionnel)","text"]];
+const REG=[["alerte_mdph_mois","Fin de notification MDPH : prévenir … mois avant"],["alerte_ess_mois","ESS annuelle : prévenir après … mois sans ESS"],["alerte_pai_mois","PAI : prévenir … mois avant le renouvellement"],["alerte_suivi_mois","Suivi demandé : prévenir après … mois sans nouvelles"],["archivage_mois","Élève parti : proposer la suppression après … mois"],["conflit_seuil","Entretiens de conflit comme agresseur : prévenir à partir de … par année (0 = jamais)"],["roles_conflit","Rôles proposés dans un conflit (séparés par des ;)","text"],["suites_entretien","Suites proposées après un entretien (séparées par des ;)","text"],["troubles","Troubles proposés après un bilan (séparés par des ;)","text"],["jours_ecole","Jours d'école pour l'emploi du temps des AESH (séparés par des ;)","text"],["periode_P2","P2 commence le (mois-jour, ex. 11-02)","text"],["periode_P3","P3 commence le (mois-jour, ex. 01-04)","text"],["periode_P4","P4 commence le (mois-jour, ex. 03-08)","text"],["periode_P5","P5 commence le (mois-jour, ex. 05-03)","text"],["annee_fin","Fin de l'année scolaire (mois-jour, ex. 07-04)","text"],["motifs_pai","Motifs de PAI proposés (séparés par des ;)","text"],["pai_rappel_debut","Alerte PAI de la rentrée : à partir du (mois-jour, ex. 07-01)","text"],["pai_rappel_fin","… et jusqu'au (mois-jour, ex. 09-15)","text"],["rappel_jours","Rappels : compter « bientôt » dans … jours (compteur de la barre)"],["rappel_modeles","Modèles de rappel d'un suivi, séparés par « ; » ({type} = suivi, {pro} = professionnel)","text"]];
 function section(id,titre,corps,ouvert){const o=OUT.ouverts[id];return `<details class="carte" data-sec="${id}" ${(o===undefined?ouvert:o)?"open":""}><summary>${titre}</summary>${corps}</details>`}
 function vueReglages(){
   const reg=REG.map(([k,l,ty])=>{const r=(T.Reglages||[]).find(x=>x.Cle===k);return r?champ("Reglages",r,{c:"Valeur",kind:"text",type:ty==="text"?"text":"number",label:l}):""}).join("");

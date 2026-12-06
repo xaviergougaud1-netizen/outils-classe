@@ -31,7 +31,7 @@ function vueAccueil(){
   }
   if(S.filtre){
     const L=pres.filter(e=>aFlag(e.id,S.filtre)).sort((a,b)=>(a.Classe||"").localeCompare(b.Classe||"","fr")||nomEleve(a).localeCompare(nomEleve(b),"fr")),nom=(FILTRES.find(f=>f[0]===S.filtre)||[])[1];
-    return `<div class="carte noprint"><a class="btn petit" href="#accueil" data-nav="accueil">← Retour à l'accueil</a>${S.filtre==="SUIVRE"?` <a class="btn petit plein" href="#tableau" data-nav="tableau">Voir en tableau</a>`:""}</div>`+(vis("listes")?B.listes():"")+`<div class="carte"><h2>${nom} · ${L.length} élève${L.length>1?"s":""}</h2>${L.map(e=>`<a class="eleve" href="#eleve/${e.id}" data-nav="eleve/${e.id}"><b>${esc(nomEleve(e))}</b><span class="aide">${esc(e.Classe||"")}</span><span class="aide" style="flex-basis:100%">${esc(detailFiltre(e.id,S.filtre))}</span></a>`).join("")||`<p class="aide">Personne pour l'instant.</p>`}</div>`;
+    return `<div class="carte noprint"><a class="btn petit" href="#accueil" data-nav="accueil">← Retour à l'accueil</a>${S.filtre==="SUIVRE"?` <a class="btn petit plein" href="#tableau" data-nav="tableau">Voir en tableau</a>`:""}</div>`+(vis("listes")?B.listes():"")+`<div class="carte"><h2>${nom} · ${L.length} élève${L.length>1?"s":""}</h2>${L.map(e=>`<a class="eleve" href="#eleve/${e.id}" data-nav="eleve/${e.id}"><b>${esc(nomEleve(e))}</b><span class="aide">${esc(e.Classe||"")}</span><span class="aide" style="flex-basis:100%">${S.filtre==="TROUBLES"?escSigles(detailFiltre(e.id,S.filtre)):esc(detailFiltre(e.id,S.filtre))}</span></a>`).join("")||`<p class="aide">Personne pour l'instant.</p>`}</div>`;
   }
   return ordreBlocs().filter(vis).map(k=>B[k]()).join("")+liste;
 }

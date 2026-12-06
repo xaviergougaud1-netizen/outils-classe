@@ -41,7 +41,7 @@ function blocCreneauxSuivi(s){
    <button type="button" class="btn petit noprint" data-sc-plus="${s.id}">+ ${L.length?"Un autre créneau":"Ajouter le jour et l'heure"}</button></div>`;
 }
 function ligneSuivi(s){
-  const bil=s.Bilan_date?`<br><span class="aide">Bilan du ${fr(s.Bilan_date)}${liste(s.Troubles).length?" : "+esc(liste(s.Troubles).join(", ")):""}</span>`:"",fic=(liste(s.CR).length?" 📎":"")+(s.Lien?" 🔗":"");
+  const bil=s.Bilan_date?`<br><span class="aide">Bilan du ${fr(s.Bilan_date)}${liste(s.Troubles).length?" : "+escSigles(liste(s.Troubles).join(", ")):""}</span>`:"",fic=(liste(s.CR).length?" 📎":"")+(s.Lien?" 🔗":"");
   const pr=par("Professionnels",s.Professionnel);
   return `<p style="margin:0 0 8px"><b>${esc(nomSuivi(s)||"Suivi à préciser")}</b>${fic} · ${esc(s.Etat||"")}${s.Etat==="Préconisé"?` le ${fr(s.Date_preconisation)}`:s.Debut?` depuis ${s.Debut_precision?"":"le "}${frFloue(s.Debut,s.Debut_precision)}`:""}${s.Frequence?` · ${esc(s.Frequence)}`:""}${creneauxTexte(s)?` · ${esc(creneauxTexte(s))}`:""}${s.Fin&&(s.Etat==="Terminé"||s.Etat==="Arrêté")?` · ${s.Etat.toLowerCase()} le ${fr(s.Fin)}`:""}${pr?`<br>${contact(pr)}`:""}${s.Note?`<br><span class="aide">${esc(s.Note)}</span>`:""}${bil}</p>`;
 }
@@ -61,14 +61,14 @@ function carteDernierEntretien(e){
    dansFiche : capsules cliquables vers l'onglet ; sinon (liste de classe) affichage seul. */
 const statutTrouble=(s,t)=>liste(s.Troubles_plausibles).includes(t)?"plausible":"diagnostiqué";
 function recapEleve(e,dansFiche){
-  const t=aujourdhui(),an=anneeScolaire(),G=[],cap=(txt,cl,onglet,titre)=>dansFiche&&onglet?`<button type="button" class="pastille cap ${cl||""}" data-onglet="${onglet}" title="${esc(titre||"")}">${esc(txt)}</button>`:`<span class="pastille cap ${cl||""}" title="${esc(titre||"")}">${esc(txt)}</span>`;
+  const t=aujourdhui(),an=anneeScolaire(),G=[],cap=(txt,cl,onglet,titre,sg)=>dansFiche&&onglet?`<button type="button" class="pastille cap ${cl||""}" data-onglet="${onglet}" title="${esc(titre||"")}">${sg?escSigles(txt):esc(txt)}</button>`:`<span class="pastille cap ${cl||""}" title="${esc(titre||"")}">${sg?escSigles(txt):esc(txt)}</span>`;
   const imp=deEleve("Notes",e.id).filter(n=>n.Important).sort((a,b)=>(b.Date||0)-(a.Date||0));
   const R=deEleve("Rencontres",e.id).filter(r=>liste(r.Preconisations).length).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
   if(R)G.push(["Préconisé",liste(R.Preconisations).map(p=>cap(p,"","rencontres",`${typeCourt(R)} du ${fr(R.Date)}`)),`${typeCourt(R)} du ${fr(R.Date)}`]);
   const Su=deEleve("Suivis",e.id).filter(s=>s.Type&&!/terminé|arrêté/i.test(s.Etat||""));
   if(Su.length)G.push(["Suivis",Su.map(s=>{const t=`${s.Type}${s.Etat&&s.Etat!=="En cours"?" ("+s.Etat.toLowerCase()+")":""}`;return dansFiche?`<button type="button" class="pastille cap ${s.Etat==="En cours"?"vert":""}" data-voir="suivis|${s.id}" title="${esc(nomSuivi(s))}">${esc(t)}</button>`:cap(t,s.Etat==="En cours"?"vert":"","",nomSuivi(s))})]);
   const Tr=new Map();for(const s of deEleve("Suivis",e.id))for(const x of liste(s.Troubles)){const st=statutTrouble(s,x);if(Tr.get(x)!=="diagnostiqué")Tr.set(x,st)}
-  if(Tr.size)G.push(["Troubles",[...Tr].map(([x,st])=>cap(`${x} · ${st}`,st==="plausible"?"orange":"","suivis"))]);
+  if(Tr.size)G.push(["Troubles",[...Tr].map(([x,st])=>cap(`${x} · ${st}`,st==="plausible"?"orange":"","suivis","",1))]);
   const M=deEleve("MDPH",e.id).filter(m=>mdphActif(m,t)),P=deEleve("PAI",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
   const mp=[...M.map(m=>cap(`MDPH ${texteDecisions(m)}${m.Quotite_AESH?" · AESH "+m.Quotite_AESH+" h":""}`.trim(),"","mdph","")),...(P?[cap(`PAI${liste(P.Motif).length?" "+liste(P.Motif).join(", ").toLowerCase():""}`,"","mdph","à renouveler le "+fr(renouvPai(P)))]:[])];
   if(mp.length)G.push(["MDPH et PAI",mp]);
@@ -123,7 +123,7 @@ function badgeMdph(m,t){const f=versDate(m.Fin);if(f&&f<t)return `<span class="p
 /* Le bilan ortho réalisé se note une seule fois : « Bilan effectué » dans le suivi extérieur. */
 function bilanOrtho(id){return deEleve("Suivis",id).filter(s=>/orthophon/i.test(s.Type||"")&&s.Bilan_date).sort((a,b)=>b.Bilan_date-a.Bilan_date)[0]}
 function infoBilanOrtho(p){const b=bilanOrtho(p.Eleve);
-  return `<p class="aide" style="margin:8px 0 0">${b?`✓ <b>Bilan ortho réalisé le ${fr(b.Bilan_date)}</b>${liste(b.Troubles).length?" : "+esc(liste(b.Troubles).join(", ")):""}`:p.Bilan_ortho_realise?"✓ <b>Bilan ortho réalisé</b>":"Bilan ortho réalisé : à noter"} <a href="#" data-onglet="suivis">dans Suivi extérieur</a>.</p>`}
+  return `<p class="aide" style="margin:8px 0 0">${b?`✓ <b>Bilan ortho réalisé le ${fr(b.Bilan_date)}</b>${liste(b.Troubles).length?" : "+escSigles(liste(b.Troubles).join(", ")):""}`:p.Bilan_ortho_realise?"✓ <b>Bilan ortho réalisé</b>":"Bilan ortho réalisé : à noter"} <a href="#" data-onglet="suivis">dans Suivi extérieur</a>.</p>`}
 function blocParcours(p,prefixe,replie){
   return GROUPES.map((g,i)=>{
     const corps=`${g.aide?`<p class="aide">${esc(g.aide)}</p>`:""}${g.chips?`<div class="chips">${g.f.map(f=>champ("Parcours",p,f)).join("")}</div>`:champs("Parcours",p,g.f)}`;
@@ -180,14 +180,14 @@ function carteSuivi(s){
   if(ed)return `<div class="carte">${tete}${champs("Suivis",s,defs.slice(0,1))}${choixNomPro(s)}${champs("Suivis",s,defs.slice(1))}${etat==="En cours"||creneauxSuivi(s).length?blocCreneauxSuivi(s):""}${reunionsDuSuivi(s)}${blocBilan(s)}${blocFichiers(s)}${modelesRappel(s)}<div class="noprint">${SUP("Suivis",s.id)}</div></div>`;
   const coches=liste(s.Troubles),pj=puces("Suivis",s,"CR"),ok=/^https?:\/\//i.test(String(s.Lien||"").trim());
   return `<div class="carte">${tete}${lecture(s,defs.slice(1))}${creneauxTexte(s)?`<dl class="lecture"><div><dt>Jour et heure</dt><dd>${esc(creneauxTexte(s)).replace(/, /g,"<br>")}</dd></div></dl>`:""}
-   ${s.Bilan_date?`<dl class="lecture"><div><dt>Bilan</dt><dd>${fr(s.Bilan_date)}${s.Bilan_par?` <span class="aide">· saisi par ${esc(s.Bilan_par)}</span>`:""}${coches.length?"<br>"+coches.map(t=>`<span class="pastille ${statutTrouble(s,t)==="plausible"?"orange":""}">${esc(t)} · ${statutTrouble(s,t)}</span>`).join(" "):""}</dd></div></dl>`:`<div class="noprint" style="margin-top:6px"><button type="button" class="btn petit plein" data-bilan="${s.id}">✓ Bilan effectué</button></div>`}
+   ${s.Bilan_date?`<dl class="lecture"><div><dt>Bilan</dt><dd>${fr(s.Bilan_date)}${s.Bilan_par?` <span class="aide">· saisi par ${esc(s.Bilan_par)}</span>`:""}${coches.length?"<br>"+coches.map(t=>`<span class="pastille ${statutTrouble(s,t)==="plausible"?"orange":""}">${escSigles(t)} · ${statutTrouble(s,t)}</span>`).join(" "):""}</dd></div></dl>`:`<div class="noprint" style="margin-top:6px"><button type="button" class="btn petit plein" data-bilan="${s.id}">✓ Bilan effectué</button></div>`}
    ${pj||ok?`<div class="pj" style="margin-top:6px">${pj}${ok?`<a class="btn petit" href="${esc(s.Lien.trim())}" target="_blank" rel="noopener">🔗 Ouvrir le lien</a>`:""}</div>`:""}
    ${reunionsDuSuivi(s)}${modelesRappel(s)}</div>`;
 }
 /* Bilan : un bouton, puis la date et les troubles à cocher (liste commune, réglable, complétable sur place). */
 /* Chaque trouble coché : diagnostiqué ou plausible. */
 function lignesStatut(s,coches){
-  return coches.length?`<div class="ch large"><span class="lab">Troubles identifiés</span>${coches.map(t=>`<div class="trouble-ligne"><span class="pastille ${statutTrouble(s,t)==="plausible"?"orange":""}">${esc(t)}</span><span class="seg">${["diagnostiqué","plausible"].map(st=>`<button type="button" data-trouble-statut="${s.id}|${st}|${esc(t)}" aria-pressed="${statutTrouble(s,t)===st}">${st==="diagnostiqué"?"Diagnostiqué":"Plausible"}</button>`).join("")}</span></div>`).join("")}</div>`:"";
+  return coches.length?`<div class="ch large"><span class="lab">Troubles identifiés</span>${coches.map(t=>`<div class="trouble-ligne"><span class="pastille ${statutTrouble(s,t)==="plausible"?"orange":""}">${escSigles(t)}</span><span class="seg">${["diagnostiqué","plausible"].map(st=>`<button type="button" data-trouble-statut="${s.id}|${st}|${esc(t)}" aria-pressed="${statutTrouble(s,t)===st}">${st==="diagnostiqué"?"Diagnostiqué":"Plausible"}</button>`).join("")}</span></div>`).join("")}</div>`:"";
 }
 function blocBilan(s){
   if(!s.Bilan_date)return `<div class="noprint" style="margin-top:8px"><button type="button" class="btn petit plein" data-bilan="${s.id}">✓ Bilan effectué</button></div>`;

@@ -34,7 +34,7 @@ function corpsPassage(P){
   }
   if(R.has("troubles")){
     const Bs=deEleve("Suivis",P.id).filter(s=>s.Bilan_date||liste(s.Troubles).length).sort((a,b)=>(b.Bilan_date||0)-(a.Bilan_date||0));
-    B.push(`<h3>Troubles identifiés aux bilans</h3>${Bs.length?`<ul>${Bs.map(s=>`<li>${esc(liste(s.Troubles).map(t=>t+(liste(s.Troubles_plausibles).includes(t)?" (plausible)":" (diagnostiqué)")).join(", ")||"Bilan sans trouble noté")} <span class="aide">${esc(s.Type||"bilan")}${s.Bilan_date?" · "+fr(s.Bilan_date):""}</span></li>`).join("")}</ul>`:`<p class="aide">Aucun bilan noté.</p>`}`);
+    B.push(`<h3>Troubles identifiés aux bilans</h3>${Bs.length?`<ul>${Bs.map(s=>`<li>${escSigles(liste(s.Troubles).map(t=>t+(liste(s.Troubles_plausibles).includes(t)?" (plausible)":" (diagnostiqué)")).join(", ")||"Bilan sans trouble noté")} <span class="aide">${esc(s.Type||"bilan")}${s.Bilan_date?" · "+fr(s.Bilan_date):""}</span></li>`).join("")}</ul>`:`<p class="aide">Aucun bilan noté.</p>`}`);
   }
   if(R.has("vigilance"))B.push(`<h3>Points de vigilance</h3><p id="pv-vig" style="white-space:pre-wrap">${esc(P.vigilance)||'<span class="aide">(à compléter)</span>'}</p>`);
   return B.join("");

@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.44.0";
+const VERSION="0.45.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -37,6 +37,7 @@ async function sauver(el){
     await modifier(t,+id,c,val,"modification");
     if(k==="datefloue"){const r=dateFloue(el.value)||{prec:""};if((c+"_precision") in par(t,+id)&&(par(t,+id)[c+"_precision"]||"")!==r.prec)await modifier(t,+id,c+"_precision",r.prec,"précision de la date")}
     if(avantMdph&&val&&(!avantMdph.Fin||avantMdph.Fin===ancienDefaut)&&!Object.keys(finsNatures(avantMdph)).length){await modifier("MDPH",+id,"Fin",finMdphDefaut(val),"valable jusqu'au");toast("✓ Valable jusqu'au : "+fr(finMdphDefaut(val)))}
+    if(t==="Suivis"&&(c==="Etat"||c==="Debut"||c==="Fin")){try{await suiviVersAide(par(t,+id))}catch(e){}}
     if(t==="Suivis"&&c==="Etat"&&val==="Préconisé"&&!par(t,+id).Date_preconisation)await modifier(t,+id,"Date_preconisation",aujSec(),"date du suivi");
     if(t==="Suivis"&&c==="Type"){const pr=par("Professionnels",par(t,+id).Professionnel);if(pr&&norm(pr.Type)!==norm(val))await modifier(t,+id,"Professionnel",0,"professionnel")}
     toast("✓ Enregistré");

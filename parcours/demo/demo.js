@@ -26,7 +26,7 @@ function semer(){
   /* Réglages : valeurs de départ, avec quelques noms fictifs */
   const spe={enseignant_referent:"M. Lambert",atsem_ecole:"Mme Perrin",presents_migre:"1"};
   for(const [k,v] of REGLAGES_DEFAUT)add("Reglages",{Cle:k,Valeur:k in spe?spe[k]:v});
-  add("Reglages",{Cle:"presents_migre",Valeur:"1"});add("Reglages",{Cle:"aides_migre",Valeur:"1"});
+  add("Reglages",{Cle:"presents_migre",Valeur:"1"});add("Reglages",{Cle:"aides_migre",Valeur:"1"});add("Reglages",{Cle:"presents_fusion",Valeur:"1"});
   /* Classes (noms inventés) */
   add("Classes",{Classe:"PS-MS",Enseignants:"Mme Aubert",ATSEM:"Mme Perrin"});
   add("Classes",{Classe:"CE1-CE2",Enseignants:"M. Garnier",ATSEM:""});
@@ -113,6 +113,7 @@ function semer(){
   aide("hugo","PPRE","Proposé",{Date_propose:sec(-40),Note:"Lecture : fluence."});
   aide("zoe","RASED","Accepté",{Date_propose:sec(-60),Date_accepte:sec(-45)});
   aide("nolan","Maintien","Proposé",{Date_propose:sec(-12),Note:"À rediscuter au conseil des maîtres du 3e trimestre."});
+  aide("zoe","Orthophoniste","Accepté",{Date_propose:sec(-40),Date_accepte:sec(-30),Note:"La famille a pris rendez-vous."});
   aide("manon","Saut de classe","Proposé",{Date_propose:sec(-8),Note:"Avis du conseil des maîtres attendu."});
   aide("tom","Aide personnalisée (APC)","Refusé",{Date_propose:sec(-50),Date_refus:sec(-44),Note:"La famille préfère attendre la fin de la période."});
   aide("lina","Aide personnalisée (APC)","Terminé",{Date_propose:sec(-200),Date_accepte:sec(-195),Date_en_place:sec(-190),Date_fin:sec(-100)});

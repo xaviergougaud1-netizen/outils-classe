@@ -42,6 +42,8 @@ function frFloue(v,prec,avecLe){
   return (avecLe?"le ":"")+fr(v);
 }
 const saisieFloue=(v,prec)=>{const d=versDate(v);if(!d)return "";return prec==="annee"?String(d.getUTCFullYear()):prec==="mois"?String(d.getUTCMonth()+1).padStart(2,"0")+"/"+d.getUTCFullYear():fr(v)};
+/* Sigles des troubles (TDL, TDAH, TSA…) mis en couleur : texte échappé, puis chaque mot en majuscules (2 à 7 lettres) entouré. */
+const escSigles=t=>esc(t).replace(/(^|[^A-Za-zÀ-ÿ])([A-Z][A-Z0-9]{1,6})(?![A-Za-zÀ-ÿ])/g,'$1<span class="sigle">$2</span>');
 const frIso=i=>i?i.slice(8,10)+"/"+i.slice(5,7)+"/"+i.slice(0,4):"";
 /* Champ de date : saisie au clavier (jj/mm/aaaa) + bouton 📅 qui ouvre le calendrier du navigateur. */
 const champDate=(attrs,iso)=>`<span class="date-saisie"><input ${attrs} type="text" inputmode="numeric" data-date="1" placeholder="jj/mm/aaaa" autocomplete="off" maxlength="10" value="${frIso(iso||"")}"><button type="button" class="btn-cal noprint" data-cal="1" tabindex="-1" aria-label="Ouvrir le calendrier" title="Calendrier">📅</button><input type="date" class="cal-cache" tabindex="-1" aria-hidden="true" value="${iso||""}"></span>`;
@@ -155,7 +157,7 @@ const ROLES_A_CHOISIR=["enseignant","orthophoniste","psychomotricienne","psychom
 const roleAChoisir=p=>!/^(pere|mere)$/.test(norm(p));
 function presentsListe(r){
   const L=[...listeReg("presents_reunion",LISTES.presents_reunion)],t=r&&r.Type||"";
-  if(t==="ESS"||/éducative/i.test(t))L.push(...listeReg("presents_ee_ess",["Orthophoniste","Psychomotricienne","Ergothérapeute"]));
+  if((t==="ESS"||/éducative/i.test(t))&&!(T.Reglages||[]).some(r=>r.Cle==="presents_fusion"))L.push(...listeReg("presents_ee_ess",["Orthophoniste","Psychomotricienne","Ergothérapeute"]));
   if(!migrePresents())L.push("ATSEM","AESH","Orthophoniste");
   const vus=new Set();return L.filter(x=>{const k=norm(x);if(vus.has(k))return false;vus.add(k);return true});
 }
@@ -171,6 +173,13 @@ async function trouverOuCreerPro(type,nom){
 }
 const fonctionsConnues=()=>[...new Set([...decoupeListe(reglage("presents_reunion","")),...(T.Professionnels||[]).map(p=>p.Type).filter(Boolean),...decoupeListe(reglage("types_suivi",""))].filter(x=>!/^(père|mère)$/i.test(x)))].sort((a,b)=>a.localeCompare(b,"fr"));
 const migrePresents=()=>(T.Reglages||[]).some(r=>r.Cle==="presents_migre");
+/* 0.45 : les « présents ajoutés en EE et ESS » rejoignent la liste unique des présents (une fois). */
+async function fusionnerPresents(){
+  if((T.Reglages||[]).some(r=>r.Cle==="presents_fusion"))return;
+  const L=itemsListe("presents_reunion"),vus=new Set(L.map(norm)),plus=itemsListe("presents_ee_ess").filter(x=>!vus.has(norm(x)));
+  if(plus.length)await ecrireReglage("presents_reunion",[...L,...plus].join("; "));
+  await ecrireReglage("presents_fusion","1");
+}
 async function migrerPresents(){
   if(migrePresents())return;
   const vus=new Set(),L=[...itemsListe("presents_reunion"),"ATSEM","AESH","Orthophoniste",...itemsListe("presents_ee_ess"),"Psychologue","Enseignant référent"].filter(x=>{const k=norm(x);if(vus.has(k))return false;vus.add(k);return true});

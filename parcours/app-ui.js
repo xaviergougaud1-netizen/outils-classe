@@ -58,7 +58,7 @@ function champ(table,row,d){
       return `<div class="ch">${lab}<select ${a}>${options([...std,"Autre (écrire)"],autre?"Autre (écrire)":(v||""))}</select>${autre?`<input data-t="${table}" data-id="${row.id}" data-c="${d.c}" data-k="text" placeholder="Écris la fréquence" value="${esc(std.includes(v)?"":v)}">`:""}</div>`}
     case"bool":return `<button type="button" class="chip" ${a} data-tog aria-pressed="${!!v}">${esc(d.label)}</button>`;
     case"seg":return `<div class="ch"><span class="lab">${esc(d.label)}</span><div class="seg">${d.choices.map(c=>`<button type="button" ${a} data-seg data-val="${esc(c)}" aria-pressed="${v===c}">${esc(c)}</button>`).join("")}</div></div>`;
-    case"chips":{const l=liste(v),tous=[...d.choices,...l.filter(x=>!d.choices.includes(x))],cp=c=>`<button type="button" class="chip" ${a} data-chip data-val="${esc(c)}" aria-pressed="${l.includes(c)}">${esc(c)}</button>`;
+    case"chips":{const l=liste(v),tous=[...d.choices,...l.filter(x=>!d.choices.includes(x))],cp=c=>`<button type="button" class="chip" ${a} data-chip data-val="${esc(c)}" aria-pressed="${l.includes(c)}">${/^Troubles/.test(d.c)?escSigles(c):esc(c)}</button>`;
       const R=d.autresCle?repartir(tous,autresListe(d.autresCle),l):{vis:tous,aut:[]};
       return `<div class="ch large"><span class="lab">${esc(d.label)}</span><div class="chips">${R.vis.map(cp).join("")}${R.aut.length?boutonAutres(d.memKey,R.aut.length)+(OUT.mem[d.memKey]?R.aut.map(cp).join(""):""):""}</div></div>`}
   }
@@ -73,7 +73,7 @@ function valeurLecture(row,d){
   switch(d.kind){
     case"date":return fr(v);
     case"datefloue":return frFloue(v,row[d.c+"_precision"]);
-    case"chips":return liste(v).map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ");
+    case"chips":return liste(v).map(x=>`<span class="pastille">${/^Troubles/.test(d.c)?escSigles(x):esc(x)}</span>`).join(" ");
     case"bool":return "Oui";
     case"ref":case"combo":{const x=par(d.refTable,v);return x?esc(d.refTable==="Eleves"?nomEleve(x):nomRef(d.refTable,x)):""}
     case"area":return esc(v).replace(/\n/g,"<br>");
@@ -229,7 +229,7 @@ function barre(){
 /* ---------- Affichage et navigation ---------- */
 async function rendre(){
   const y=window.scrollY;
-  if(S.vue==="reglages"&&S.pret&&PROPRIO===true){try{for(const [k,l] of REGLAGES_DEFAUT){if(!(T.Reglages||[]).some(r=>r.Cle===k)){const v=REGLAGES_DEFAUT.find(x=>x[0]===k)[1];await ajouter("Reglages",{Cle:k,Valeur:v},"réglage");PILE.pop()}}await migrerPresents();await migrerAides();await migrerParcoursAides()}catch(e){}}
+  if(S.vue==="reglages"&&S.pret&&PROPRIO===true){try{for(const [k,l] of REGLAGES_DEFAUT){if(!(T.Reglages||[]).some(r=>r.Cle===k)){const v=REGLAGES_DEFAUT.find(x=>x[0]===k)[1];await ajouter("Reglages",{Cle:k,Valeur:v},"réglage");PILE.pop()}}await migrerPresents();await fusionnerPresents();await migrerAides();await migrerParcoursAides()}catch(e){}}
   $("app").innerHTML=barre()+({accueil:vueAccueil,eleve:vueEleve,reglages:vueReglages,import:vueImport,guide:vueGuide,rappels:vueRappels,tableau:vueTableau,purge:vuePurge,calendrier:vueCalendrier,passage:vuePassage,aesh:vueAesh,"aesh-pdf":vueAeshPdf})[S.vue]();
   majBoutonAnnuler();window.scrollTo(0,y);
 }

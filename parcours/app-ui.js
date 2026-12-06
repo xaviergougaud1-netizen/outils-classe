@@ -56,7 +56,7 @@ function champ(table,row,d){
       return `<div class="ch">${lab}<select ${a}>${options([...std,"Autre (écrire)"],autre?"Autre (écrire)":(v||""))}</select>${autre?`<input data-t="${table}" data-id="${row.id}" data-c="${d.c}" data-k="text" placeholder="Écris la fréquence" value="${esc(std.includes(v)?"":v)}">`:""}</div>`}
     case"bool":return `<button type="button" class="chip" ${a} data-tog aria-pressed="${!!v}">${esc(d.label)}</button>`;
     case"seg":return `<div class="ch"><span class="lab">${esc(d.label)}</span><div class="seg">${d.choices.map(c=>`<button type="button" ${a} data-seg data-val="${esc(c)}" aria-pressed="${v===c}">${esc(c)}</button>`).join("")}</div></div>`;
-    case"chips":{const l=liste(v);return `<div class="ch large"><span class="lab">${esc(d.label)}</span><div class="chips">${d.choices.map(c=>`<button type="button" class="chip" ${a} data-chip data-val="${esc(c)}" aria-pressed="${l.includes(c)}">${esc(c)}</button>`).join("")}</div></div>`}
+    case"chips":{const l=liste(v);return `<div class="ch large"><span class="lab">${esc(d.label)}</span><div class="chips">${[...d.choices,...l.filter(x=>!d.choices.includes(x))].map(c=>`<button type="button" class="chip" ${a} data-chip data-val="${esc(c)}" aria-pressed="${l.includes(c)}">${esc(c)}</button>`).join("")}</div></div>`}
   }
   return "";
 }
@@ -98,7 +98,8 @@ const GROUPES=[
 ];
 const F_ELEVE=[{c:"Prenom",kind:"text",label:"Prénom"},{c:"Nom",kind:"text",label:"Nom"},{c:"Naissance",kind:"date",label:"Date de naissance"},{c:"Classe",kind:"text",label:"Classe",liste:"classes"},{c:"Niveau",kind:"text",label:"Niveau"},{c:"INE",kind:"text",label:"INE"},{c:"Sexe",kind:"text",label:"Sexe"},{c:"Arrivee",kind:"date",label:"Date d'arrivée à l'école"},{c:"Ecole_origine",kind:"text",label:"École d'origine"},{c:"Dossier_origine",kind:"choice",label:"Dossier de l'école d'origine",choices:LISTES.dossier_origine}];
 const F_RADIE=[{c:"Depart",kind:"date",label:"Date de radiation"},{c:"Motif_depart",kind:"choice",label:"Motif",choices:LISTES.motifs_depart},{c:"Destination",kind:"text",label:"École ou établissement d'accueil"}];
-const F_MDPH=[{c:"Nature",kind:"chips",label:"Nature de la notification",choices:LISTES.nature_mdph},{c:"Date_notification",kind:"date",label:"Notifiée le"},{c:"Debut",kind:"date",label:"Début"},{c:"Fin",kind:"date",label:"Jusqu'au"},{c:"Quotite_AESH",kind:"num",label:"Quotité AESH (h/semaine)"},{c:"AESH",kind:"combo",refTable:"AESH",label:"AESH (liste de l'école)"},{c:"Enseignant_referent",kind:"combo",refTable:"Professionnels",type:"Enseignant référent",label:"Enseignant référent"},{c:"Note",kind:"area",label:"Note",rows:2}];
+const natureMdph=()=>{const l=itemsListe("nature_mdph");return l.length?l:LISTES.nature_mdph};
+const F_MDPH=[{c:"Nature",kind:"chips",label:"Nature de la notification",get choices(){return natureMdph()}},{c:"Date_notification",kind:"date",label:"Notifiée le"},{c:"Debut",kind:"date",label:"Début"},{c:"Fin",kind:"date",label:"Jusqu'au"},{c:"Quotite_AESH",kind:"num",label:"Quotité AESH (h/semaine)"},{c:"AESH",kind:"combo",refTable:"AESH",label:"AESH (liste de l'école)"},{c:"Enseignant_referent",kind:"combo",refTable:"Professionnels",type:"Enseignant référent",label:"Enseignant référent"},{c:"Note",kind:"area",label:"Note",rows:2}];
 const motifsPai=()=>{const l=String(reglage("motifs_pai","")||"").split(/[;\n]/).map(x=>x.trim()).filter(Boolean);return l.length?l:LISTES.motifs_pai};
 /* Un PAI se renouvelle par défaut à la rentrée suivante (1er septembre de l'année scolaire qui suit sa date) ; une date saisie l'emporte. */
 function rentreeApres(sec){const d=versDate(sec)||aujourdhui(),an=+anneeScolaire(d).slice(0,4);return Math.floor(Date.UTC(an+1,8,1)/1000)}

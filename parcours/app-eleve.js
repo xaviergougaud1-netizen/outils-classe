@@ -5,8 +5,7 @@ const ONGLETS=[["resume","Résumé"],["parcours","Parcours"],["suivis","Suivi ex
 const ongletsVisibles=()=>ONGLETS.filter(([k])=>k!=="protection"||PROPRIO===true);
 function vueEleve(){
   const e=par("Eleves",S.id);if(!e)return `<div class="carte"><p>Élève introuvable.</p></div>`;
-  let h=`<div class="carte"><div class="entete-eleve"><div><h2 style="margin:0">${esc(nomEleve(e))}</h2><span class="aide">${esc(e.Classe||"Sans classe")}${e.Naissance?` · né(e) le ${fr(e.Naissance)} (${age(e.Naissance)})`:""}${e.Arrivee?` · arrivé(e) le ${fr(e.Arrivee)}${e.Ecole_origine?" de "+esc(e.Ecole_origine):""}`:""}${e.Statut==="Archivé"?` · radié${e.Depart?" le "+fr(e.Depart):""}${e.Motif_depart?" ("+esc(e.Motif_depart)+")":""}`:""}</span></div>
-   ${(()=>{const m=[["Naissance","date de naissance"],["Classe","classe"],["INE","INE"],["Niveau","niveau"]].filter(([k])=>!e[k]).map(x=>x[1]);return m.length&&present(e)?`<p class="aide noprint" style="flex-basis:100%">À compléter : ${m.join(", ")}.</p>`:""})()}
+  let h=`<div class="carte"><div class="entete-eleve"><div class="id-eleve"><h2>${esc(nomEleve(e))}</h2><span class="aide">${esc(e.Classe||"Sans classe")}${e.Naissance?` · né(e) le ${fr(e.Naissance)} (${age(e.Naissance)})`:""}${e.Arrivee?` · arrivé(e) le ${fr(e.Arrivee)}${e.Ecole_origine?" de "+esc(e.Ecole_origine):""}`:""}${e.Statut==="Archivé"?` · radié${e.Depart?" le "+fr(e.Depart):""}${e.Motif_depart?" ("+esc(e.Motif_depart)+")":""}`:""}${(()=>{const m=[["Naissance","date de naissance"],["Classe","classe"],["INE","INE"],["Niveau","niveau"]].filter(([k])=>!e[k]).map(x=>x[1]);return m.length&&present(e)?`<span class="noprint"> · À compléter : ${m.join(", ")}.</span>`:""})()}</span></div>
    <div class="noprint actions"><button class="btn petit" data-act="modifier">${S.edit?"Fermer":"Modifier"}</button>${champ("Eleves",e,{c:"A_suivre",kind:"bool",label:"👁 À suivre"})}
     <details class="menu-plus"><summary class="btn petit" title="Imprimer, fiche de passage, supprimer…" aria-label="Plus d'actions">⋯</summary><div class="menu-liste"><button class="btn petit" data-act="imprimer">🖨 Imprimer la fiche</button><a class="btn petit" href="#passage/${e.id}" data-nav="passage/${e.id}">📄 Fiche de passage</a>${peutSupprimer()?`<a class="btn petit danger" href="#purge/${e.id}" data-nav="purge/${e.id}">🗑 Supprimer l'élève</a>`:""}</div></details></div></div>
    ${S.edit?`<div class="noprint">${champs("Eleves",e,F_ELEVE)}${present(e)||PROPRIO!==true?"":`<h3 style="margin-top:10px">Radiation</h3>${champs("Eleves",e,F_RADIE)}`}<div class="actions" style="margin-top:8px">${PROPRIO!==true?"":present(e)?`<button class="btn petit" data-act="archiver">Radier (l'élève quitte l'école)</button>`:`<button class="btn petit" data-act="reactiver">Réactiver (l'élève est de retour)</button>`}${peutSupprimer()?`<a class="btn petit danger" href="#purge/${e.id}" data-nav="purge/${e.id}">Effacer tout le dossier (droit d'effacement)…</a>`:""}</div></div>`:""}${suivreEleve(e)}</div>
@@ -142,7 +141,8 @@ function ongletParcours(e){
   if(!p)return h+`<div class="carte"><p class="aide">Pas de parcours pour ${S.annee}.</p><button class="btn plein" data-act="creer-parcours">Créer le parcours ${S.annee}</button></div>`;
   return h+blocParcours(p,"pg",false)+`<div class="carte noprint">${SUP("Parcours",p.id,"Supprimer ce parcours "+S.annee)}</div>`;
 }
-function typesSuivi(cur){const vus=new Set(),o=[];for(const t of [...LISTES.types_suivi_base,...T.Professionnels.map(p=>p.Type).filter(Boolean),cur]){if(!t)continue;const k=norm(t);if(!vus.has(k)){vus.add(k);o.push(t)}}return o.sort((a,b)=>a.localeCompare(b,"fr"))}
+const typesSuiviBase=()=>{const l=itemsListe("types_suivi");return l.length?l:LISTES.types_suivi_base};
+function typesSuivi(cur){const vus=new Set(),o=[];for(const t of [...typesSuiviBase(),...T.Professionnels.map(p=>p.Type).filter(Boolean),cur]){if(!t)continue;const k=norm(t);if(!vus.has(k)){vus.add(k);o.push(t)}}return o.sort((a,b)=>a.localeCompare(b,"fr"))}
 /* Réunions où ce suivi a été préconisé ou où le professionnel était présent (« Vu en ESS le … »), cliquables. */
 const racineSuivi=t=>norm(t||"").slice(0,8);
 function reunionsDuSuivi(s){
@@ -210,7 +210,7 @@ function ongletSuivis(e){
   if(!L.length)h+=`<div class="carte"><p class="aide">Aucun suivi extérieur noté.</p></div>`;
   return h+L.map(carteSuivi).join("");
 }
-function formPro(){return `<form class="grille" data-form="pro" style="margin-top:10px"><label class="ch"><span class="lab">Type (orthophoniste, CMP…)</span><input name="Type" list="types" required></label><label class="ch"><span class="lab">Nom</span><input name="Nom" required></label><label class="ch"><span class="lab">Téléphone</span><input name="Telephone" type="tel"></label><label class="ch"><span class="lab">Mail</span><input name="Mail" type="email"></label><div class="ch large"><button class="btn plein" type="submit">Ajouter à l'annuaire</button></div></form><datalist id="types">${[...new Set(T.Professionnels.map(r=>r.Type).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`}
+function formPro(){return `<form class="grille" data-form="pro" style="margin-top:10px"><label class="ch"><span class="lab">Type (orthophoniste, CMP…)</span><input name="Type" list="types" required></label><label class="ch"><span class="lab">Nom</span><input name="Nom" required></label><label class="ch"><span class="lab">Téléphone</span><input name="Telephone" type="tel"></label><label class="ch"><span class="lab">Mail</span><input name="Mail" type="email"></label><div class="ch large"><button class="btn plein" type="submit">Ajouter à l'annuaire</button></div></form><datalist id="types">${[...new Set([...typesSuiviBase(),...T.Professionnels.map(r=>r.Type).filter(Boolean)])].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`}
 /* Une réunion (RDV parents, équipe éducative, ESS…) : présents à cocher, résumé ; les autres champs se rajoutent dans Réglages. */
 /* Présents : cases selon le type de réunion ; derrière un rôle (orthophoniste, AESH, ATSEM…), on choisit la personne. */
 function blocPresents(r,autre){
@@ -239,7 +239,7 @@ function blocPreconisations(r){
      <button type="button" class="chip" data-preco-ech="mois">Dans 1 mois</button><button type="button" class="chip" data-preco-ech="periode">Période prochaine (P${pp})</button>
      <span class="ch" style="margin:0"><input type="date" id="preco-date" aria-label="Autre date"> <button type="button" class="chip" data-preco-ech="date">Autre date</button></span>
      <button type="button" class="chip" data-preco-ech="aucun">Pas de rappel</button><button type="button" class="lien-aide" data-preco-ech="annuler">Annuler</button></div>
-     ${/orthophon|ergo|psychomot/i.test(choix)?`<p class="aide" style="margin:6px 0 0">Le suivi extérieur « préconisé » sera aussi créé.</p>`:""}</div>`:""}
+     ${/orthophon|ergo|psychomot|\bcmp\b/i.test(choix)?`<p class="aide" style="margin:6px 0 0">Le suivi extérieur « préconisé » sera aussi créé.</p>`:""}</div>`:""}
    ${champ("Rencontres",r,{c:"Decisions",kind:"riche",rows:3,label:"Précisions"})}</div>`;
 }
 function lectureRencontre(r){

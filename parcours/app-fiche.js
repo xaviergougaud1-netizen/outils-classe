@@ -195,7 +195,7 @@ document.addEventListener("change",async ev=>{
 });
 
 /* Préconisations d'une réunion : cocher → choisir l'échéance du rappel ; ortho, ergo, psychomotricité → suivi extérieur « préconisé ». */
-const TYPE_SUIVI_PRECO=p=>/orthophon/i.test(p)?"Orthophoniste":/ergo/i.test(p)?"Ergothérapeute":/psychomot/i.test(p)?"Psychomotricien":"";
+const TYPE_SUIVI_PRECO=p=>/orthophon/i.test(p)?"Orthophoniste":/ergo/i.test(p)?"Ergothérapeute":/psychomot/i.test(p)?"Psychomotricien":/\bcmp\b/i.test(p)?"CMP":"";
 async function cocherPreco(rid,p,ech){
   const r=par("Rencontres",rid),cur=liste(r.Preconisations);
   if(!cur.includes(p))await modifier("Rencontres",rid,"Preconisations",["L",...cur,p],"préconisation");

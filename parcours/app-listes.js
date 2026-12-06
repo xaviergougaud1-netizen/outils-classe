@@ -1,0 +1,128 @@
+/* Parcours élève : éditeur des listes proposées (Réglages › Listes proposées).
+   Rôle : remplacer les champs « a; b; c » par une liste d'éléments qu'on déplace (glisser à la souris ou au stylet ;
+          au doigt : toucher la poignée de l'élément puis celle de sa nouvelle place ; clavier : flèches haut/bas sur la poignée),
+          qu'on renomme, qu'on ajoute et qu'on retire.
+   Stockage : inchangé, un texte « a; b; c » dans la table Reglages (même clé qu'avant) ; annulable avec Ctrl+Z.
+   Réservé au propriétaire en écriture (la table Reglages est verrouillée pour les éditeurs) ; les autres voient la liste. */
+const LISTES_EDIT=[
+ ["types_suivi","Types de suivi extérieur (SESSAD, CMP… ; les noms se saisissent dans la fiche ou l'annuaire)"],
+ ["nature_mdph","Natures d'une notification MDPH (ULIS, SESSAD, ITEP…)"],
+ ["troubles","Troubles proposés après un bilan"],
+ ["preconisations_reunion","Décisions et préconisations proposées dans une réunion"],
+ ["presents_reunion","Présents proposés dans toutes les réunions"],
+ ["presents_ee_ess","Présents ajoutés en équipe éducative et en ESS"],
+ ["roles_conflit","Rôles proposés dans un conflit"],
+ ["suites_entretien","Suites proposées après un entretien"],
+ ["motifs_pai","Motifs de PAI"],
+ ["atsem_ecole","ATSEM de l'école"],
+ ["jours_ecole","Jours d'école (emploi du temps des AESH)"],
+ ["rappel_modeles","Modèles de rappel d'un suivi ({type} = suivi, {pro} = professionnel)"],
+ ["rappel_modeles_reunion","Rappels proposés après un RDV parents, une EE ou une ESS ({type} = type de réunion)"],
+ ["rappel_modeles_entretien","Rappels proposés après un entretien élève"],
+ ["rappel_modeles_mdph","Rappels proposés pour une notification MDPH"]
+];
+const defautListe=cle=>String((REGLAGES_DEFAUT.find(x=>x[0]===cle)||[])[1]||"");
+const decoupeListe=v=>String(v||"").split(/[;\n]/).map(x=>x.trim()).filter(Boolean);
+const itemsListe=cle=>decoupeListe(reglage(cle,defautListe(cle)));
+async function ecrireListe(cle,items,etiquette){
+  const avant=String(reglage(cle,defautListe(cle))),apres=items.join("; ");
+  if(avant===apres)return;
+  await ecrireReglage(cle,apres);
+  PILE.push({label:etiquette||"liste",undo:async()=>{await ecrireReglage(cle,avant)}});
+  majBoutonAnnuler();
+  toast("✓ Liste enregistrée pour toute l'équipe");
+}
+function editeursListes(){
+  const ecrit=PROPRIO===true;
+  return LISTES_EDIT.map(([cle,lib])=>{
+    const L=itemsListe(cle),k="lst"+cle,choisi=OUT.mem.listeChoix&&OUT.mem.listeChoix.startsWith(cle+"|")?+OUT.mem.listeChoix.split("|")[1]:-1;
+    const corps=ecrit?`<ul class="liste-edit" data-liste="${cle}">${L.map((x,i)=>`<li class="${i===choisi?"choisi":""}"><span class="poignee" role="button" tabindex="0" data-poignee="${cle}|${i}" title="Glisser pour déplacer (au doigt : touche ici, puis la nouvelle place)" aria-label="Déplacer ${esc(x)}">⠿</span><input data-liste-item="${cle}|${i}" value="${esc(x)}" aria-label="Élément ${i+1}"><button type="button" class="lien-sup" data-liste-retirer="${cle}|${i}" title="Retirer de la liste" aria-label="Retirer ${esc(x)}">✕</button></li>`).join("")||`<li class="aide">Liste vide.</li>`}</ul>
+      <div class="ajout-liste"><input data-liste-ajout="${cle}" placeholder="Ajouter un élément…" aria-label="Nouvel élément"><button type="button" class="btn petit plein" data-liste-ajouter="${cle}">+ Ajouter</button></div>
+      <button type="button" class="lien-aide" data-liste-defaut="${cle}">Rétablir la liste d'origine</button>`
+     :L.map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")+`<p class="aide">Modifiable par la direction.</p>`;
+    return `<details class="sous" data-mem="${k}" ${OUT.mem[k]?"open":""}><summary>${esc(lib)} <span class="aide">(${L.length})</span></summary>${corps}</details>`;
+  }).join("");
+}
+function reindexerListe(ul){
+  [...ul.querySelectorAll("li")].forEach((li,i)=>{
+    const c=ul.dataset.liste;
+    li.querySelectorAll("[data-poignee]").forEach(e=>e.dataset.poignee=c+"|"+i);
+    li.querySelectorAll("[data-liste-item]").forEach(e=>e.dataset.listeItem=c+"|"+i);
+    li.querySelectorAll("[data-liste-retirer]").forEach(e=>e.dataset.listeRetirer=c+"|"+i);
+  });
+}
+const valeursDe=ul=>[...ul.querySelectorAll("input[data-liste-item]")].map(i=>i.value.trim()).filter(Boolean);
+const parseCle=s=>{const [c,i]=String(s).split("|");return [c,+i]};
+async function sauverOrdre(ul,etiquette){
+  try{await ecrireListe(ul.dataset.liste,valeursDe(ul),etiquette||"ordre de la liste");reindexerListe(ul)}catch(e){toast("⚠ "+(e&&e.message||e));await rendre()}
+}
+async function deplacerListe(cle,de,vers){
+  const L=itemsListe(cle);if(de===vers||de<0||vers<0||de>=L.length||vers>=L.length)return;
+  const [x]=L.splice(de,1);L.splice(vers,0,x);
+  OUT.mem.listeChoix=null;
+  try{await ecrireListe(cle,L,"ordre de la liste")}catch(e){toast("⚠ "+(e&&e.message||e))}
+  await rendre();
+}
+/* Glisser à la souris ou au stylet. */
+let DRAG_L=null;
+document.addEventListener("pointerdown",ev=>{
+  const h=ev.target.closest&&ev.target.closest("[data-poignee]");if(!h)return;
+  const [cle,i]=parseCle(h.dataset.poignee);
+  if(ev.pointerType==="touch"){ // au doigt : toucher puis toucher
+    const ch=OUT.mem.listeChoix;
+    if(ch&&ch.startsWith(cle+"|")){const de=+ch.split("|")[1];if(de===i){OUT.mem.listeChoix=null;rendre()}else deplacerListe(cle,de,i)}
+    else{OUT.mem.listeChoix=cle+"|"+i;rendre()}
+    ev.preventDefault();return;
+  }
+  const li=h.closest("li");DRAG_L={li,ul:li.parentNode};li.classList.add("deplace");
+  try{h.setPointerCapture(ev.pointerId)}catch(e){}
+  ev.preventDefault();
+});
+document.addEventListener("pointermove",ev=>{
+  if(!DRAG_L)return;
+  const el=document.elementFromPoint(ev.clientX,ev.clientY),cible=el&&el.closest&&el.closest("li");
+  if(!cible||cible===DRAG_L.li||cible.parentNode!==DRAG_L.ul)return;
+  const r=cible.getBoundingClientRect(),apres=ev.clientY>r.top+r.height/2;
+  DRAG_L.ul.insertBefore(DRAG_L.li,apres?cible.nextSibling:cible);
+});
+const finDrag=async()=>{if(!DRAG_L)return;const {li,ul}=DRAG_L;DRAG_L=null;li.classList.remove("deplace");await sauverOrdre(ul)};
+document.addEventListener("pointerup",finDrag);
+document.addEventListener("pointercancel",finDrag);
+/* Clavier : flèches haut / bas sur la poignée. */
+document.addEventListener("keydown",async ev=>{
+  const h=ev.target.closest&&ev.target.closest("[data-poignee]");if(!h)return;
+  if(ev.key!=="ArrowUp"&&ev.key!=="ArrowDown")return;
+  ev.preventDefault();const [cle,i]=parseCle(h.dataset.poignee),vers=i+(ev.key==="ArrowUp"?-1:1);
+  await deplacerListe(cle,i,vers);
+  const n=document.querySelector(`[data-poignee="${cle}|${Math.max(0,vers)}"]`);if(n)n.focus();
+});
+async function ajouterListe(cle){
+  const inp=document.querySelector(`[data-liste-ajout="${cle}"]`);if(!inp)return;
+  const txt=inp.value.trim();if(!txt)return toast("Écris d'abord l'élément à ajouter");
+  const L=itemsListe(cle);
+  if(L.some(x=>norm(x)===norm(txt)))return toast("Cet élément est déjà dans la liste");
+  if(/;/.test(txt))return toast("Pas de point-virgule dans un élément");
+  try{await ecrireListe(cle,[...L,txt],"ajout dans la liste")}catch(e){return toast("⚠ "+(e&&e.message||e))}
+  OUT.mem["lst"+cle]=true;await rendre();
+  const n=document.querySelector(`[data-liste-ajout="${cle}"]`);if(n)n.focus();
+}
+document.addEventListener("keydown",ev=>{
+  if(ev.key==="Enter"&&ev.target.matches&&ev.target.matches("[data-liste-ajout]")){ev.preventDefault();ajouterListe(ev.target.dataset.listeAjout)}
+});
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest&&ev.target.closest("[data-liste-ajouter],[data-liste-retirer],[data-liste-defaut]");if(!b)return;
+  if(b.dataset.listeAjouter)return ajouterListe(b.dataset.listeAjouter);
+  if(!b.dataset.conf){b.dataset.conf="1";b.dataset.txt=b.textContent;b.textContent=b.dataset.listeDefaut?"Oui, rétablir":"Retirer ?";setTimeout(()=>{b.dataset.conf="";if(b.isConnected)b.textContent=b.dataset.txt},4000);return}
+  try{
+    if(b.dataset.listeRetirer){const [cle,i]=parseCle(b.dataset.listeRetirer),L=itemsListe(cle);L.splice(i,1);await ecrireListe(cle,L,"retrait dans la liste")}
+    else{const cle=b.dataset.listeDefaut;await ecrireListe(cle,decoupeListe(defautListe(cle)),"liste d'origine")}
+  }catch(e){toast("⚠ "+(e&&e.message||e))}
+  await rendre();
+});
+/* Renommer un élément (les anciennes saisies gardent l'ancien texte). */
+document.addEventListener("change",async ev=>{
+  const i=ev.target.closest&&ev.target.closest("[data-liste-item]");if(!i)return;
+  const ul=i.closest("ul");if(!i.value.trim()){await rendre();return toast("Un élément ne peut pas être vide : utilise ✕ pour le retirer")}
+  if(/;/.test(i.value)){i.value=i.value.replace(/;/g,",")}
+  await sauverOrdre(ul,"renommage dans la liste");
+});

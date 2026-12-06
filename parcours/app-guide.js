@@ -44,7 +44,7 @@ function vueGuide(){
     corps=`<h3>Premiers contacts et suivis</h3>
       <div class="chips">${chipG("accueil","1","Rencontre d'accueil avec la famille faite",v.accueil)}</div>
       ${v.accueil?`<div class="grille" style="margin-top:8px">${champG("accueilDate","Date","date")}<label class="ch large"><span class="lab">Ce qui a été dit</span><textarea data-g="accueilNote" rows="4">${esc(v.accueilNote)}</textarea></label></div>`:""}
-      <h4 style="margin:12px 0 4px">Suivis déjà en place</h4><div class="chips">${LISTES.types_suivi_base.map(t=>chipG("suivis",t,t,v.suivis.includes(t))).join("")}</div><p class="aide">Chaque suivi coché est créé « en cours » : tu choisiras ensuite le professionnel dans la fiche.</p>`;
+      <h4 style="margin:12px 0 4px">Suivis déjà en place</h4><div class="chips">${typesSuiviBase().map(t=>chipG("suivis",t,t,v.suivis.includes(t))).join("")}</div><p class="aide">Chaque suivi coché est créé « en cours » : tu choisiras ensuite le professionnel dans la fiche.</p>`;
   }else{
     const c=completudeG(),manque=c.filter(x=>!x[1]);
     corps=`<h3>Récapitulatif</h3><p><b>${esc(`${v.Prenom} ${v.Nom.toUpperCase()}`.trim())}</b>${v.Classe?" · "+esc(v.Classe):""}${v.Niveau?" · "+esc(v.Niveau):""}</p>

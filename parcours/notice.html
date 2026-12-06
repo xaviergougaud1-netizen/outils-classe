@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parcours élève : notice d'utilisation et d'installation</title>
+<style>
+:root{--c:#0f766e;--t:#1b1b1b;--g:#5b6470;--f:#f3f6f8}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif;color:var(--t);background:#fff}
+main{max-width:860px;margin:0 auto;padding:20px 18px 60px}
+h1{font-size:1.9rem;margin:.2em 0}h2{font-size:1.35rem;margin:1.8em 0 .4em;padding-bottom:4px;border-bottom:3px solid var(--c)}h3{font-size:1.08rem;margin:1.2em 0 .3em}
+.sous{color:var(--g);margin:0 0 14px}
+.bandeau{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.bandeau a{display:inline-block;padding:10px 16px;border-radius:12px;background:var(--c);color:#fff;font-weight:700;text-decoration:none}
+.bandeau a.sec{background:#fff;color:var(--c);border:2px solid var(--c)}
+.encadre{background:var(--f);border-left:5px solid var(--c);border-radius:10px;padding:10px 14px;margin:12px 0}
+.alerte{background:#fff6e5;border-left-color:#b45309}
+ol.etapes{counter-reset:e;list-style:none;padding:0}ol.etapes>li{counter-increment:e;position:relative;padding:4px 0 10px 46px}
+ol.etapes>li::before{content:counter(e);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+code{background:#eef1f4;padding:1px 6px;border-radius:6px;font-size:.92em;word-break:break-all}
+table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #d6dbe0;padding:6px 10px;text-align:left;vertical-align:top}th{background:var(--f)}
+figure{margin:14px 0}figure img{max-width:100%;border:1px solid #d6dbe0;border-radius:10px}figcaption{color:var(--g);font-size:.9rem}
+.petit{font-size:.9rem;color:var(--g)}
+@media print{.bandeau{display:none}main{padding:0}h2{break-after:avoid}figure,.encadre,ol.etapes>li{break-inside:avoid}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body><main>
+<h1>Parcours élève</h1>
+<p class="sous">Suivre les élèves d'une école (suivis extérieurs, réunions, MDPH, PAI, rappels) dans un document Grist, à la place de la fiche de suivi papier. Notice d'utilisation et d'installation.</p>
+<div class="bandeau"><a href="./?demo=1">🎓 Essayer la démo (données fictives)</a><a class="sec" href="#installation">Installer dans mon Grist</a><a class="sec" href="javascript:window.print()">🖨 Imprimer / enregistrer en PDF</a></div>
+
+<h2>1. En bref</h2>
+<p>« Parcours élève » est un <b>widget personnalisé pour Grist</b> : une page qui s'affiche dans un document Grist et qui lit et écrit les tables de ce document. Il a été conçu par un directeur d'école pour l'équipe de son école.</p>
+<table>
+<tr><th>Ce qu'il fait</th><th>Ce qu'il ne fait pas</th></tr>
+<tr><td>
+Fiche par élève : récapitulatif, parcours de l'année, suivis extérieurs (orthophoniste, SESSAD, CMP…) avec jours et heures, bilans et troubles, RDV parents, équipes éducatives et ESS, entretiens avec l'élève (conflits, confidences), notifications MDPH, PAI, AESH et emplois du temps, rappels « À faire », calendrier des échéances, fiche de passage imprimable, aide à la suppression des données (RGPD), import ONDE, trace des informations préoccupantes réservée à la direction.</td>
+<td>Il ne remplace ni le LPI (PPRE, PAP, PPS officiels), ni ONDE, ni les outils de signalement. Il ne rédige pas les comptes rendus officiels. Il n'envoie rien à personne.</td></tr>
+</table>
+<div class="encadre"><b>Aucune donnée dans le code.</b> Le code du widget est public ; les données des élèves restent dans <i>votre</i> document Grist, avec <i>vos</i> règles d'accès. La démo, elle, ne contient que des personnes inventées.</div>
+
+<h2>2. Découvrir sans rien installer</h2>
+<p>La <a href="./?demo=1">démo</a> est le vrai outil, branché sur des données fictives (3 classes, 15 élèves, suivis, réunions, MDPH, rappels). Vous pouvez tout essayer : rien n'est enregistré, « Réinitialiser » remet tout à zéro.</p>
+<ul>
+<li><b>Visite guidée</b> : 12 étapes en deux minutes, avec ce qu'il faut essayer à chaque fois.</li>
+<li><b>Voir comme directeur / collègue</b> : montre ce que chacun voit (l'onglet Protection, la radiation et certains réglages sont réservés à la direction).</li>
+<li>Les pièces jointes sont désactivées dans la démo.</li>
+</ul>
+<figure><img src="demo/img/accueil.png" alt="Accueil : classes, élèves à suivre, alertes" loading="lazy"><figcaption>L'accueil : classes, listes rapides (à suivre, PAI, MDPH…) et alertes.</figcaption></figure>
+
+<h2 id="installation">3. Installer dans votre Grist</h2>
+<h3>Ce qu'il faut</h3>
+<ul>
+<li>Un compte sur une instance Grist (par exemple <code>grist.numerique.gouv.fr</code>, ouverte aux agents publics), et le droit de créer un document.</li>
+<li>Un navigateur récent (ordinateur ou téléphone). Rien à télécharger.</li>
+<li><b>Avant d'y saisir de vraies données d'élèves</b> : prévenez votre délégué à la protection des données (DPD) et inscrivez le traitement dans votre registre (données de santé, mesures de protection de l'enfance). Utilisez des élèves fictifs tant que ce n'est pas fait.</li>
+</ul>
+<h3>Pas à pas (environ 15 minutes)</h3>
+<ol class="etapes">
+<li><b>Créer un document vide</b> dans Grist (« Ajouter » puis « Document vide »), et le nommer, par exemple « Parcours élève ».</li>
+<li><b>Ajouter le widget.</b> Dans le document, « Ajouter une page ou un widget », puis « Ajouter un widget à la page », choisir le widget <b>« Personnalisé »</b> (Custom). Sur la source de données, vous pouvez prendre n'importe quelle table : le widget lit tout le document.</li>
+<li><b>Coller l'adresse du widget</b> dans le champ « URL » du widget personnalisé :<br><code>https://xaviergougaud1-netizen.github.io/outils-classe/parcours/</code></li>
+<li><b>Donner l'accès complet.</b> Dans le panneau de droite du widget, régler le niveau d'accès sur <b>« Accès complet au document »</b>. Sans cela, le widget ne peut pas créer ses tables.</li>
+<li><b>Installer les tables.</b> À la première ouverture, le widget ouvre Réglages › « Installation du document ». Touchez <b>« Installer / compléter le document »</b> : il crée les tables et les listes de départ. Il ne supprime ni ne remplace jamais rien.</li>
+<li><b>Régler l'école.</b> Dans Réglages : « Classes et équipe » (classes, enseignants, ATSEM), l'enseignant référent, les périodes de l'année, les listes proposées.</li>
+<li><b>Inviter l'équipe</b> dans Grist (bouton « Partager »), avec le rôle <b>Éditeur</b>. Seul le propriétaire du document reste « directeur » dans l'outil.</li>
+<li><b>Verrouiller</b> ce que les collègues ne doivent pas modifier ou lire : suivez Réglages › « Verrouiller les tables pour tes collègues (règles d'accès Grist) ». C'est cette étape qui protège vraiment les données sensibles.</li>
+<li><b>Ajouter les élèves</b> : bouton « + Nouvel élève » (guide en 5 étapes, détection des doublons) ou import d'une liste ONDE (Réglages › Élèves).</li>
+</ol>
+<div class="encadre alerte"><b>À savoir.</b> Quand une nouvelle version de l'outil ajoute des colonnes, le propriétaire voit un bandeau : touchez <b>« Mettre à jour maintenant »</b> (Réglages). Les mises à jour du widget lui-même sont automatiques : l'adresse reste la même, la page se recharge sur la dernière version.</div>
+<figure><img src="demo/img/reglages.png" alt="Réglages" loading="lazy"><figcaption>Réglages : listes modifiables (glisser pour réordonner), classes, alertes, droits.</figcaption></figure>
+
+<h2>4. Utilisation au quotidien</h2>
+<table>
+<tr><th>Où</th><th>À quoi ça sert</th></tr>
+<tr><td><b>Accueil</b></td><td>Recherche d'un élève, classes, listes rapides (à suivre, PAI, MDPH, troubles…), alertes (fin de notification MDPH, PAI à renouveler, ESS à programmer, suivis sans nouvelles, dossier d'origine à demander).</td></tr>
+<tr><td><b>Résumé</b> (fiche élève)</td><td>Commentaires rapides datés, récapitulatif, dernière réunion, derniers entretiens, suivis, rappels.</td></tr>
+<tr><td><b>Parcours</b></td><td>Fiche de l'année : travail, comportement, points d'appui, dispositifs (RASED, PPRE, PAP, PPS, UPE2A…), redoublement, orientation, absences.</td></tr>
+<tr><td><b>Suivi extérieur</b></td><td>Orthophoniste, psychomotricien, SESSAD, CMP… : professionnel de l'annuaire, jours et heures, état (préconisé, en cours, terminé), bilan et troubles.</td></tr>
+<tr><td><b>RDV parents</b></td><td>Entretiens avec les parents, équipes éducatives, ESS : présents à cocher, texte mis en forme (gras, couleurs, listes), décisions et préconisations qui créent des rappels et des suivis « préconisés ».</td></tr>
+<tr><td><b>Entretiens élève</b></td><td>Conflits (rôles : agresseur, victime, témoin), confidences, régulation ; suites données ; comptage par période.</td></tr>
+<tr><td><b>MDPH et PAI</b></td><td>Date de notification, « valable jusqu'au », AESH et quotité ; PAI et renouvellement.</td></tr>
+<tr><td><b>Protection</b></td><td>Direction seulement : trace d'une information préoccupante ou d'un signalement (date, fichier, réponses de la CRIP, suivi éducatif, précisions). Les collègues voient seulement un repère « suivi en cours ».</td></tr>
+<tr><td><b>À faire</b> (📋)</td><td>Rappels au jour, à la semaine, au mois ou à la période, avec répétition ; filtre « mes rappels ».</td></tr>
+<tr><td><b>AESH</b></td><td>Liste des AESH, quotités, emploi du temps par créneau.</td></tr>
+<tr><td><b>Calendrier</b></td><td>Échéances par mois ou par période, impression, envoi vers une appli de notes.</td></tr>
+</table>
+<figure><img src="demo/img/fiche.png" alt="Fiche d'un élève" loading="lazy"><figcaption>Fiche d'un élève : en-tête, onglets, commentaires et récapitulatif.</figcaption></figure>
+<figure><img src="demo/img/reunion.png" alt="Une équipe éducative" loading="lazy"><figcaption>Une ESS : présents, à retenir, décisions et préconisations, texte mis en forme.</figcaption></figure>
+<h3>Gestes utiles</h3>
+<ul>
+<li><b>Ctrl+Z</b> (ou le bouton ↶ Annuler) annule la dernière modification, y compris sur téléphone via le bouton.</li>
+<li><b>Alt+H</b> ramène à l'accueil. La touche « retour » du téléphone revient à l'écran précédent.</li>
+<li><b>Ctrl+Entrée</b> enregistre un commentaire rapide.</li>
+<li>Dans les réunions, « <b>Autre</b> » ouvre les autres professionnels et permet d'en ajouter (fonction + nom) ; un nouveau nom est ajouté à l'annuaire.</li>
+<li>Dans Réglages › Listes, <b>« Autres »</b> range un élément sous un bouton pour alléger les écrans.</li>
+</ul>
+
+<h2>5. Droits et confidentialité</h2>
+<ul>
+<li><b>Propriétaire (directeur)</b> : tout, y compris la table Protection, la radiation d'un élève, les réglages communs et la suppression.</li>
+<li><b>Éditeur (collègue)</b> : consulte et complète les fiches, les suivis, les réunions, les rappels, l'annuaire des professionnels ; pas de suppression, pas de réglages communs, pas de détail de la table Protection (à condition d'avoir posé les <b>règles d'accès Grist</b>, étape 8).</li>
+<li>Le widget masque ce qui est réservé, mais seules les règles d'accès Grist interdisent réellement la lecture d'une table à quelqu'un qui ouvre le document directement.</li>
+<li>Aide à la suppression RGPD : liste des élèves partis depuis plus de N mois, suppression validée en deux temps, preuve conservée sans donnée de santé.</li>
+<li>Rien n'est envoyé hors de votre document Grist (hors envoi volontaire d'initiales vers une appli de notes).</li>
+</ul>
+
+<h2>6. Questions fréquentes</h2>
+<h3>Le widget affiche « Cette page est faite pour s'ouvrir dans Grist ».</h3>
+<p>Vous avez ouvert l'adresse directement dans le navigateur. Ouvrez-la <i>dans</i> un widget personnalisé de Grist, ou utilisez la <a href="./?demo=1">démo</a>.</p>
+<h3>Il me demande l'accès complet au document.</h3>
+<p>C'est normal : il crée et remplit ses propres tables. Il ne lit que les tables de ce document.</p>
+<h3>Une liste (troubles, présents…) ne propose pas ce dont j'ai besoin.</h3>
+<p>Réglages › « Listes proposées » : ajoutez, renommez, réordonnez ou rangez sous « Autres » (propriétaire).</p>
+<h3>Je vois un bandeau « Mettre à jour maintenant ».</h3>
+<p>Une nouvelle version a besoin de nouvelles colonnes. Le propriétaire touche le bouton une fois, dans Réglages.</p>
+<h3>Et sur téléphone ?</h3>
+<p>Grist s'ouvre dans le navigateur du téléphone : le widget est pensé pour le pouce (gros boutons, onglets qui passent à la ligne).</p>
+
+<h2>7. Crédits et licence</h2>
+<p class="petit">Conçu par Xavier Gougaud, directeur d'école, avec l'aide de Claude (Anthropic). Outil non officiel : il n'est ni un produit de l'Éducation nationale ni un outil validé par l'académie. Code publié sous licence CC BY-NC-SA 4.0 (réutilisation non commerciale, avec attribution et partage à l'identique) dans le dépôt <code>outils-classe</code>. Les personnes, élèves et professionnels de la démo sont entièrement inventés.</p>
+</main></body></html>

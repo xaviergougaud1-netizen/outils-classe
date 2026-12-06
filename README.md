@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.40.2 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.41.0 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -118,3 +118,4 @@ Licence : CC BY-NC-SA 4.0.
 - 2026-12-06 · Parcours élève 0.39.4 : la liste des présents affiche tous les choix dans Réglages (migration unique), rangeables sous « Autres ».
 - 2026-12-06 · Parcours élève 0.40.1 : en réunion, choix de la personne pour toute fonction de l'annuaire, nouvelle personne ajoutée à l'annuaire, plusieurs autres présents (fonction + nom) ; Réglages : ajouter une personne à l'annuaire.
 - 2026-12-06 · Parcours élève 0.40.2 : notification MDPH avec date de notification et « valable jusqu'au » (plus de début) ; quotité et AESH seulement si la notification comporte une AESH.
+- 2026-12-06 · Parcours élève 0.41.0 : démo jouable avec données fictives (https://xaviergougaud1-netizen.github.io/outils-classe/parcours/?demo=1 : bascule directeur / collègue, visite guidée) et notice d'utilisation et d'installation (parcours/notice.html).

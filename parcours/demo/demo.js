@@ -72,6 +72,11 @@ function semer(){
   Object.assign(parc("lina"),{PPS:true,Travail:"2",Comportement:"4"});
   Object.assign(parc("adam"),{PAI:true,Points_appui:"Nouvel élève : bonne intégration."});
   Object.assign(parc("tom"),{Comportement:"2",Commentaire:"Tensions en récréation ce trimestre."});
+  Object.assign(parc("jade"),{Commentaire:riche("<p>Année <b>positive</b> : l'accompagnement AESH et les aménagements portent leurs fruits.</p>")});
+  add("Reglages",{Cle:"parcours_migre",Valeur:"1"});
+  add("Rappels",{Eleve:IDS.jade,Texte:"Revoir les aménagements avec le nouvel enseignant",Echeance_type:"Jour",Echeance:Math.floor(Date.UTC(an0,8,1)/1000),Source:"Annee:"+(an0-1)+"-"+an0,Fait:true,Date_fait:Math.floor(Date.UTC(an0,8,3)/1000),Fait_par:D});
+  /* Année précédente de Jade : classe, bilan, une ESS */
+  add("Parcours",{Eleve:IDS.jade,Annee:(an0-1)+"-"+an0,Classe:"CE1",Enseignant:"M. Garnier",Travail:"2",Comportement:"3",Commentaire:riche("<p>Première notification MDPH ; mise en place de l'AESH en janvier.</p>")});
   /* Suivis extérieurs */
   const sv=(e,type,p,etat,x,n)=>add("Suivis",Object.assign({Eleve:IDS[e],Type:type,Professionnel:p?IDS[p]:0,Etat:etat},x||{}),n);
   sv("hugo","Orthophoniste","orthoA","En cours",{Debut:sec(-120),Frequence:"1 fois par semaine",Bilan_date:sec(-60),Troubles:L("Trouble développemental du langage (TDL)"),Note:"Séances le mardi après la classe."},"svHugo");
@@ -108,6 +113,8 @@ function semer(){
   aide("hugo","PPRE","Proposé",{Date_propose:sec(-40),Note:"Lecture : fluence."});
   aide("zoe","RASED","Accepté",{Date_propose:sec(-60),Date_accepte:sec(-45)});
   aide("nolan","Maintien","Proposé",{Date_propose:sec(-12),Note:"À rediscuter au conseil des maîtres du 3e trimestre."});
+  aide("manon","Saut de classe","Proposé",{Date_propose:sec(-8),Note:"Avis du conseil des maîtres attendu."});
+  aide("tom","Aide personnalisée (APC)","Refusé",{Date_propose:sec(-50),Date_refus:sec(-44),Note:"La famille préfère attendre la fin de la période."});
   aide("lina","Aide personnalisée (APC)","Terminé",{Date_propose:sec(-200),Date_accepte:sec(-195),Date_en_place:sec(-190),Date_fin:sec(-100)});
   add("DocsMDPH",{Eleve:IDS.jade,Type:"GEVA-Sco réexamen",Date:sec(-320),Lien:"https://exemple.fr/geva-sco-fictif",Note:"Exemple fictif",Auteur:D});
   add("DocsMDPH",{Eleve:IDS.lina,Type:"GEVA-Sco 1re demande",Date:sec(-560),Lien:"https://exemple.fr/geva-sco-fictif",Auteur:D});
@@ -216,6 +223,7 @@ const hugo=()=>IDS.hugo,jade=()=>IDS.jade;
 const ETAPES=[
  {t:"Bienvenue dans la démo",x:"Tout ce que tu vois est inventé. Tu peux cliquer, ajouter, modifier : rien n'est conservé. Le bouton « Réinitialiser » remet tout à zéro. Cette visite dure 2 minutes.",a:()=>aller("accueil")},
  {t:"L'accueil : où en est l'école ?",x:"Les classes, les élèves à suivre (👁) et les alertes : fin de notification MDPH, PAI à renouveler, suivis sans nouvelles…",e:"Ouvre une classe, puis cherche « Hugo » dans la recherche.",a:()=>aller("accueil")},
+ {t:"Années : le résumé de chaque année scolaire",x:"Une carte par année, remplie toute seule : classe, réunions, aides et dispositifs, suivis, MDPH, PAI, entretiens. À la main : travail, comportement, bilan de l'année, rappels pour la rentrée suivante.",e:"Ouvre la carte de l'année dernière de Jade, puis ajoute un rappel pour l'année suivante.",a:()=>aller("eleve/"+jade()+"/parcours")},
  {t:"La fiche d'un élève : le Résumé",x:"Le Résumé réunit l'essentiel : récapitulatif, dernière réunion, derniers entretiens, suivis extérieurs, rappels. Les commentaires rapides datés sont en haut.",e:"Écris un commentaire rapide et enregistre-le (Ctrl+Entrée).",a:()=>aller("eleve/"+hugo())},
  {t:"Suivis extérieurs",x:"Orthophoniste, psychomotricien, SESSAD, CMP… avec jours et heures, bilan et troubles identifiés. Les professionnels viennent de l'annuaire (fictif ici).",e:"Touche « Modifier » sur le suivi de Hugo, ou ajoute un suivi.",a:()=>aller("eleve/"+hugo()+"/suivis")},
  {t:"RDV parents et équipes éducatives",x:"Présents à cocher (les autres sous « Autre »), bilan en texte mis en forme. Les aides et dispositifs (RASED, PPRE, PAP, maintien, saut de classe…) se cochent en réunion puis se suivent étape par étape : proposé, accepté, en place, terminé, chaque étape datée. Les ESS sont rangées dans l'onglet MDPH.",e:"Ouvre l'équipe éducative de Lina, puis regarde le Résumé de Hugo : son PPRE proposé il y a 40 jours n'est pas encore en place.",a:()=>aller("eleve/"+IDS.lina+"/rencontres")},

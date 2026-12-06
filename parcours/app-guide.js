@@ -67,6 +67,7 @@ async function creerDossier(){
   if(v.amenagements.length)p.Amenagements=["L",...v.amenagements];
   const acts=[["AddRecord","Parcours",null,p]];
   if(v.flags.includes("PAI"))acts.push(["AddRecord","PAI",null,{Eleve:el.id}]);
+  if(tableConnue("Aides"))for(const k of ["PAP","PPRE","UPE2A"])if(v.flags.includes(k))acts.push(["AddRecord","Aides",null,{Eleve:el.id,Aide:k,Etat:"En place",Date_propose:aujSec(),Date_accepte:aujSec(),Date_en_place:aujSec(),Note:"Noté à l'inscription"}]);
   if(v.mdph)acts.push(["AddRecord","MDPH",null,{Eleve:el.id}]);
   if(v.accueil)acts.push(["AddRecord","Rencontres",null,{Eleve:el.id,Date:enSecondes(v.accueilDate)||Math.floor(aujourdhui().getTime()/1000),Type:"Entretien avec les parents",Dit:v.accueilNote}]);
   for(const t of v.suivis)acts.push(["AddRecord","Suivis",null,{Eleve:el.id,Type:t,Etat:"En cours"}]);

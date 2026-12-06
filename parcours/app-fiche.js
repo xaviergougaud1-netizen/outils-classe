@@ -163,7 +163,7 @@ document.addEventListener("click",ev=>{
     setTimeout(()=>{const d=document.querySelector(`[data-ancre="s${id}"]`);if(d){const c=d.closest(".carte");c.scrollIntoView({behavior:"smooth",block:"start"});c.classList.add("eclair");setTimeout(()=>c.classList.remove("eclair"),1600)}},80);return}
   const pre=onglet==="rencontres"?"r":"e",x=par(onglet==="rencontres"?"Rencontres":"Entretiens",+id);if(!x)return;
   OUT.mem[pre+id]=true;if(onglet==="entretiens")S.anneeEnt=anneeScolaire(versDate(x.Date)||undefined);
-  aller(`eleve/${x.Eleve}/${onglet}`);
+  aller(`eleve/${x.Eleve}/${onglet==="rencontres"&&estEss(x)?"mdph":onglet}`);
   setTimeout(()=>{const d=document.querySelector(`[data-mem="${pre}${id}"]`);if(d)d.scrollIntoView({behavior:"smooth",block:"start"})},80);
 });
 /* Réunions : présents à cocher, « Autre », réglages des champs affichés. */

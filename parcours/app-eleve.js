@@ -1,6 +1,6 @@
 /* Parcours élève : fiche d'un élève (en-tête, onglets Résumé, Parcours, Suivi extérieur, RDV parents, Entretiens, MDPH et PAI). */
 function contact(pr){if(!pr)return "";return `<span class="aide">${esc(pr.Type||"")}${pr.Telephone?` · <a href="tel:${esc(pr.Telephone.replace(/\s/g,""))}">${esc(pr.Telephone)}</a>`:""}${pr.Mail?` · <a href="mailto:${esc(pr.Mail)}">${esc(pr.Mail)}</a>`:""}</span>`}
-const ONGLETS=[["resume","Résumé"],["parcours","Parcours"],["suivis","Suivi extérieur"],["rencontres","RDV parents"],["entretiens","Entretiens élève"],["mdph","MDPH"],["pai","PAI"],["protection","Protection"]];
+const ONGLETS=[["resume","Résumé"],["parcours","Années"],["suivis","Suivi extérieur"],["rencontres","RDV parents"],["entretiens","Entretiens élève"],["mdph","MDPH"],["pai","PAI"],["protection","Protection"]];
 /* L'onglet Protection (IP, signalements) n'existe que pour le propriétaire du document. */
 const ongletsVisibles=()=>ONGLETS.filter(([k])=>k!=="protection"||PROPRIO===true);
 function vueEleve(){
@@ -10,7 +10,7 @@ function vueEleve(){
     <details class="menu-plus"><summary class="btn petit" title="Imprimer, fiche de passage, supprimer…" aria-label="Plus d'actions">⋯</summary><div class="menu-liste"><button class="btn petit" data-act="imprimer">🖨 Imprimer la fiche</button><a class="btn petit" href="#passage/${e.id}" data-nav="passage/${e.id}">📄 Fiche de passage</a>${peutSupprimer()?`<a class="btn petit danger" href="#purge/${e.id}" data-nav="purge/${e.id}">🗑 Supprimer l'élève</a>`:""}</div></details></div></div>
    ${S.edit?`<div class="noprint">${champs("Eleves",e,F_ELEVE)}${present(e)||PROPRIO!==true?"":`<h3 style="margin-top:10px">Radiation</h3>${champs("Eleves",e,F_RADIE)}`}<div class="actions" style="margin-top:8px">${PROPRIO!==true?"":present(e)?`<button class="btn petit" data-act="archiver">Radier (l'élève quitte l'école)</button>`:`<button class="btn petit" data-act="reactiver">Réactiver (l'élève est de retour)</button>`}${peutSupprimer()?`<a class="btn petit danger" href="#purge/${e.id}" data-nav="purge/${e.id}">Effacer tout le dossier (droit d'effacement)…</a>`:""}</div></div>`:""}${suivreEleve(e)}</div>
    <div class="onglets noprint" role="tablist">${ongletsVisibles().map(([k,l])=>`<button role="tab" data-onglet="${k}" aria-selected="${S.onglet===k}">${l}</button>`).join("")}</div>`;
-  return h+({resume:ongletResume,parcours:ongletParcours,suivis:ongletSuivis,rencontres:ongletRencontres,entretiens:ongletEntretiens,mdph:ongletMdph,pai:ongletPai,protection:ongletProtection})[PROPRIO===true||S.onglet!=="protection"?S.onglet:"resume"](e)+`<datalist id="classes">${[...new Set(T.Eleves.map(x=>x.Classe).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`;
+  return h+({resume:ongletResume,parcours:ongletAnnees,suivis:ongletSuivis,rencontres:ongletRencontres,entretiens:ongletEntretiens,mdph:ongletMdph,pai:ongletPai,protection:ongletProtection})[PROPRIO===true||S.onglet!=="protection"?S.onglet:"resume"](e)+`<datalist id="classes">${[...new Set(T.Eleves.map(x=>x.Classe).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`;
 }
 const avis=v=>v==="OK"?"favorable":v==="N"?"défavorable":"en attente";
 function preconisations(id){
@@ -116,7 +116,7 @@ function ongletResume(e){
     const flags=GROUPES.flatMap(g=>g.f).filter(f=>f.kind==="bool"&&p[f.c]).map(f=>`<span class="pastille">${esc(f.label)}</span>`).join(" ");
     h+=`<p>${p.Travail?`Travail <b>${esc(p.Travail)}</b>/4`:""}${p.Travail&&p.Comportement?" · ":""}${p.Comportement?`comportement <b>${esc(p.Comportement)}</b>/4`:""}</p>${flags?`<p class="pastilles" style="margin-left:0;flex-wrap:wrap">${flags}</p>`:""}
      ${liste(p.Amenagements).length?`<p><b>Aménagements :</b> ${liste(p.Amenagements).map(esc).join(", ")}</p>`:""}${p.Points_appui?`<p><b>Points d'appui :</b> ${esc(p.Points_appui)}</p>`:""}`;
-  }else h+=`<p class="aide">Pas encore de parcours pour cette année. <a href="#" data-onglet="parcours">Le créer</a></p>`;
+  }else h+=`<p class="aide">Rien de noté pour cette année. <a href="#" data-onglet="parcours">Voir l'onglet Années</a></p>`;
   return h+`</div>`;
 }
 function badgeMdph(m,t){const f=versDate(m.Fin);if(f&&f<t)return `<span class="pastille rouge">échue</span>`;if(f&&f<=plusMois(t,reglageNb("alerte_mdph_mois",6)))return `<span class="pastille orange">bientôt échue</span>`;return `<span class="pastille ok">en cours</span>`}
@@ -230,7 +230,7 @@ function blocPresents(r,autre){
 function champsRencontre(r){
   const vis=reunionChamps(),autre=!!(r.Presents||OUT.mem["pa"+r.id]);
   const opt=CHAMPS_REUNION.filter(([c])=>vis.includes(c)||String(r[c]||"").trim()).map(([c,l])=>({c,kind:"riche",label:l,rows:c==="Dit"?5:3}));
-  return champs("Rencontres",r,[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.type_rencontre}])+champAuteur("Rencontres",r)
+  return champs("Rencontres",r,[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.type_rencontre.filter(t=>t!=="Autre"||r.Type==="Autre")}])+champAuteur("Rencontres",r)
    +blocPresents(r,autre)
    +blocPreconisations(r)
    +champs("Rencontres",r,[...opt,{c:"Resume",kind:"riche",label:"Résumé",rows:5}]);
@@ -259,16 +259,15 @@ function lectureRencontre(r){
    ${pj?`<div class="pj">${pj}</div>`:""}${rappelsLies("Rencontres",r)}`;
 }
 function carteRencontre(r,e){
-  const an=anneeScolaire(versDate(r.Date)||undefined),p=parcoursAnnee(e.id,an),ouvert=!!OUT.mem["r"+r.id];
-  const parcours=p?`<details class="sous" data-mem="rp${r.id}" ${OUT.mem["rp"+r.id]?"open":""}><summary>Parcours ${an} : mêmes cases que l'onglet Parcours, à remplir au fil de la rencontre</summary>${blocParcours(p,"rg"+r.id+"-",true)}</details>`:`<div class="noprint" style="margin-top:8px"><button class="btn petit" data-act="creer-parcours-an" data-an="${an}">Créer le parcours ${an} pour le remplir ici</button></div>`;
+  const ouvert=!!OUT.mem["r"+r.id];
   return `<details class="carte" data-mem="r${r.id}" ${ouvert?"open":""}><summary>${fr(r.Date)} · ${esc(r.Type||"Rencontre")} <span class="aide">${esc(r.Auteur||"")}</span></summary>${enEdition("r"+r.id)?`<div class="actions noprint" style="justify-content:flex-end">${btnEdition("r"+r.id)}</div>${champsRencontre(r)}
    <div class="ch large" style="margin-top:8px"><span class="lab">Compte rendu joint</span><div class="pj">${puces("Rencontres",r,"CR")||`<span class="aide">Aucun</span>`}</div>
-   ${zoneDepot("Rencontres",r,"CR")}${S.aidePJ===r.id?aidePJ(r):""}</div>${rappelsLies("Rencontres",r)}${parcours}<div class="noprint" style="margin-top:8px">${SUP("Rencontres",r.id)}</div>`:lectureRencontre(r)}</details>`;
+   ${zoneDepot("Rencontres",r,"CR")}${S.aidePJ===r.id?aidePJ(r):""}</div>${rappelsLies("Rencontres",r)}<div class="noprint" style="margin-top:8px">${SUP("Rencontres",r.id)}</div>`:lectureRencontre(r)}</details>`;
 }
 const estEss=r=>norm(r.Type||"")==="ess";
 function ongletRencontres(e){
   const L=deEleve("Rencontres",e.id).filter(r=>!estEss(r)).sort((a,b)=>(b.Date||0)-(a.Date||0)),nEss=deEleve("Rencontres",e.id).filter(estEss).length;
-  let h=`<div class="carte noprint"><button class="btn plein" data-nv-toggle="rencontres">+ Nouveau RDV parents ou réunion</button>${tuilesNouveau("rencontres")}<p class="aide">Entretien avec les parents ou équipe éducative : présents, résumé, compte rendu joint, à faire. Touche une rencontre pour l'ouvrir. Les ESS sont dans l'onglet <a href="#eleve/${e.id}/mdph" data-nav="eleve/${e.id}/mdph">MDPH</a>${nEss?` (${nEss})`:""}.</p></div>`;
+  let h=`<div class="carte noprint"><div class="actions"><button class="btn plein" data-nouveau="rencontres" data-val="Entretien avec les parents">+ Entretien avec les parents</button><button class="btn plein" data-nouveau="rencontres" data-val="Équipe éducative">+ Équipe éducative</button></div><p class="aide">Entretien avec les parents ou équipe éducative : présents, résumé, compte rendu joint, à faire. Touche une rencontre pour l'ouvrir. Les ESS sont dans l'onglet <a href="#eleve/${e.id}/mdph" data-nav="eleve/${e.id}/mdph">MDPH</a>${nEss?` (${nEss})`:""}.</p></div>`;
   if(!L.length)h+=`<div class="carte"><p class="aide">Aucun RDV parents ou réunion noté.</p></div>`;
   return h+L.map(r=>carteRencontre(r,e)).join("");
 }

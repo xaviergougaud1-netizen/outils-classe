@@ -14,7 +14,7 @@ function corpsPassage(P){
   B.push(`<table class="passage">${ligne("Élève",`<b>${esc(nomEleve(e))}</b>${e.Naissance?` · né(e) le ${fr(e.Naissance)}`:""}`)}${ligne("Classe "+P.annee,esc([p.Classe||e.Classe,p.Enseignant].filter(Boolean).join(" · ")))}${ligne("Classe à venir",esc(P.suivante))}</table>`);
   if(R.has("parcours")){
     const n=[p.Travail?`travail : ${esc(p.Travail)}`:"",p.Comportement?`comportement : ${esc(p.Comportement)}`:""].filter(Boolean).join(" · ");
-    B.push(`<h3>Parcours</h3><table class="passage">${ligne("Points d'appui, réussites",esc(p.Points_appui||""))}${ligne("Repères (1 à 4)",n)}${ligne("Élève allophone",p.UPE2A?"oui (UPE2A)":"")}${ligne("Commentaire",esc(p.Commentaire||""))}</table>`);
+    B.push(`<h3>Parcours</h3><table class="passage">${ligne("Points d'appui, réussites",esc(p.Points_appui||""))}${ligne("Repères (1 à 4)",n)}${ligne("Élève allophone",p.UPE2A?"oui (UPE2A)":"")}${ligne("Bilan de l'année",p.Commentaire?rendreRiche(p.Commentaire):"")}</table>`);
   }
   if(R.has("amenagements")){
     const a=Array.isArray(p.Amenagements)?p.Amenagements.slice(1):[];
@@ -22,6 +22,7 @@ function corpsPassage(P){
   }
   if(R.has("suivis")){
     const aides=[p.Rased_suivi?"RASED (suivi)":p.Rased_demande?"RASED demandé":"",p.Psy_EN?"psychologue scolaire":"",p.Aide_perso_acceptee?"aide personnalisée":p.Aide_perso_proposee?"aide personnalisée proposée":"",p.Stage_RAN_accepte?"stage de réussite":"",p.Bilan_ortho_realise||bilanOrtho(P.id)?"bilan orthophonique réalisé":p.Bilan_ortho_preconise?"bilan orthophonique préconisé":""].filter(Boolean);
+    deEleve("Aides",P.id).filter(x=>x.Etat==="En place"||x.Etat==="Accepté"||x.Etat==="Proposé").forEach(x=>{const t=x.Aide+(x.Etat==="En place"?"":" ("+x.Etat.toLowerCase()+")");if(!aides.some(a=>norm(a).startsWith(norm(x.Aide).slice(0,5))))aides.push(t)});
     const S2=deEleve("Suivis",P.id).filter(s=>s.Etat!=="Terminé"&&s.Etat!=="Arrêté");
     B.push(`<h3>Suivis et aides</h3>${aides.length?`<p>${aides.map(esc).join(" · ")}</p>`:""}${S2.length?`<ul>${S2.map(s=>`<li>${esc(nomSuivi(s)||"Suivi")} <span class="aide">${esc([s.Etat,s.Frequence].filter(Boolean).join(" · "))}</span></li>`).join("")}</ul>`:""}${!aides.length&&!S2.length?`<p class="aide">Aucun suivi en cours.</p>`:""}`);
   }

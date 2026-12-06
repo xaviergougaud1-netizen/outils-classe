@@ -196,6 +196,8 @@ function aFlag(id,f){
   if(f==="TROUBLES")return deEleve("Suivis",id).some(s=>liste(s.Troubles).length);
   const p=parcoursAnnee(id,anneeScolaire());
   if(f==="PAI")return !!(p&&p.PAI)||deEleve("PAI",id).length>0;
+  if(f==="PPS"&&deEleve("MDPH",id).some(m=>mdphActif(m,aujourdhui())))return true;
+  if(deEleve("Aides",id).some(x=>(x.Etat==="En place"||x.Etat==="Accepté")&&norm(x.Aide).startsWith(norm(f==="UPE2A"?"UPE2A":f))))return true;
   return !!(p&&p[f]);
 }
 function detailFiltre(id,f){
@@ -227,7 +229,7 @@ function barre(){
 /* ---------- Affichage et navigation ---------- */
 async function rendre(){
   const y=window.scrollY;
-  if(S.vue==="reglages"&&S.pret&&PROPRIO===true){try{for(const [k,l] of REGLAGES_DEFAUT){if(!(T.Reglages||[]).some(r=>r.Cle===k)){const v=REGLAGES_DEFAUT.find(x=>x[0]===k)[1];await ajouter("Reglages",{Cle:k,Valeur:v},"réglage");PILE.pop()}}await migrerPresents();await migrerAides()}catch(e){}}
+  if(S.vue==="reglages"&&S.pret&&PROPRIO===true){try{for(const [k,l] of REGLAGES_DEFAUT){if(!(T.Reglages||[]).some(r=>r.Cle===k)){const v=REGLAGES_DEFAUT.find(x=>x[0]===k)[1];await ajouter("Reglages",{Cle:k,Valeur:v},"réglage");PILE.pop()}}await migrerPresents();await migrerAides();await migrerParcoursAides()}catch(e){}}
   $("app").innerHTML=barre()+({accueil:vueAccueil,eleve:vueEleve,reglages:vueReglages,import:vueImport,guide:vueGuide,rappels:vueRappels,tableau:vueTableau,purge:vuePurge,calendrier:vueCalendrier,passage:vuePassage,aesh:vueAesh,"aesh-pdf":vueAeshPdf})[S.vue]();
   majBoutonAnnuler();window.scrollTo(0,y);
 }

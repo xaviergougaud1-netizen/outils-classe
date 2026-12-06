@@ -129,7 +129,7 @@ document.addEventListener("click",ev=>{for(const m of document.querySelectorAll(
 async function ajouterNote(eid){
   const t=document.getElementById("note-txt"),d=document.getElementById("note-date"),txt=(t&&t.value||"").trim();
   if(!txt){if(t)t.focus();return toast("Écris d'abord le commentaire")}
-  const jour=d&&d.value?Math.floor(Date.parse(d.value+"T00:00:00Z")/1000):aujourdhuiSec();
+  if(d&&d.value&&isoSaisie(d.value)===null)return toast("⚠ Date illisible : écris jj/mm/aaaa");const jour=d&&d.value?enSecondes(d.value):aujourdhuiSec();
   const imp=!!(document.getElementById("note-imp")||{}).checked;
   await ajouter("Notes",{Eleve:+eid,Date:jour,Texte:txt,Important:imp},"commentaire");
   toast("✓ Commentaire enregistré");rendre();const n=document.getElementById("note-txt");if(n)n.focus();
@@ -223,7 +223,7 @@ async function cocherPreco(rid,p,ech){
   if(ech!=="aucun"){
     let v={Echeance_type:"Jour",Echeance:secDe(plusMois(aujourdhui(),1))};
     if(ech==="periode"){const pp="P"+Math.min(5,periodeDe(aujourdhuiSec())+1);v={Echeance_type:"Période",Periode:pp,Echeance:echeanceRappel("Période",null,pp)}}
-    if(ech==="date"){const d=(document.getElementById("preco-date")||{}).value;if(!d)return toast("Choisis d'abord la date");v={Echeance_type:"Jour",Echeance:Math.floor(Date.parse(d+"T00:00:00Z")/1000)}}
+    if(ech==="date"){const d=(document.getElementById("preco-date")||{}).value;if(!d)return toast("Choisis d'abord la date");if(!isoSaisie(d))return toast("⚠ Date illisible : écris jj/mm/aaaa");v={Echeance_type:"Jour",Echeance:enSecondes(d)}}
     const aut=lsGet("parcours-auteur","");
     await ajouter("Rappels",{Eleve:r.Eleve,Texte:`${p} (préconisé le ${fr(r.Date)}) : où en est la famille ?`,Source:"Rencontres:"+rid,Responsable:aut,...v},"rappel de préconisation");
   }
@@ -303,7 +303,7 @@ document.addEventListener("click",async ev=>{
     if(b.dataset.recapClasse){S.recapClasse=!S.recapClasse;return rendre()}
     const [sid,st,...rest]=b.dataset.troubleStatut.split("|"),tr=rest.join("|"),s=par("Suivis",+sid),cur=liste(s.Troubles_plausibles);
     const nv=st==="plausible"?[...new Set([...cur,tr])]:cur.filter(x=>x!==tr);
-    if(!("Troubles_plausibles" in s))return toast("⚠ Clique d'abord sur « Mettre à jour maintenant » (Réglages) pour ajouter cette colonne");
+    if(!("Troubles_plausibles" in s))return toast("⚠ Ajoute d'abord cette colonne : Réglages › « Installation du document » › « Installer / compléter le document »");
     await modifier("Suivis",+sid,"Troubles_plausibles",["L",...nv],"statut du trouble");rendre();
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });

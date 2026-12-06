@@ -47,7 +47,7 @@ function champ(table,row,d){
     case"text":return `<label class="ch">${lab}<input ${a} type="${d.type||"text"}" value="${esc(v)}" ${d.liste?`list="${d.liste}"`:""}></label>`;
     case"area":return `<label class="ch large">${lab}<textarea ${a} rows="${d.rows||3}">${esc(v)}</textarea></label>`;
     case"riche":return champRiche(table,row,d);
-    case"date":return `<label class="ch">${lab}<input ${a} type="date" value="${jour(versDate(v))}"></label>`;
+    case"date":return `<label class="ch">${lab}${champDate(a,jour(versDate(v)))}</label>`;
     case"num":return `<label class="ch">${lab}<input ${a} type="number" step="any" inputmode="decimal" value="${v==null?"":esc(v)}"></label>`;
     case"choice":return `<label class="ch">${lab}<select ${a}>${options(d.choices,v)}</select></label>`;
     case"ref":return `<label class="ch">${lab}<select ${a}>${optionsRef(d.refTable,v,d)}</select></label>`;
@@ -125,7 +125,7 @@ function badgeFin(fin,t){const f=versDate(fin);if(f&&f<t)return `<span class="pa
 function blocDecisions(m,edit){
   const t=aujourdhui(),D=decisionsMdph(m);if(!D.length)return "";
   if(!edit)return `<dl class="lecture"><div><dt>Valable jusqu'au</dt><dd>${D.map(d=>`<div style="margin:0 0 4px">${badgeFin(d.fin,t)} <b>${esc(d.n)}</b>${d.fin?` · jusqu'au ${fr(d.fin)}`:` · <span class="aide">date à saisir</span>`}</div>`).join("")}</dd></div></dl>`;
-  return `<div class="ch large"><span class="lab">Valable jusqu'au (pour chaque décision)</span>${D.map((d,i)=>`<label class="ch" style="margin:4px 0"><span>${esc(d.n)}</span><input type="date" data-mdph-fin="${m.id}|${i}" value="${jour(versDate(d.fin))}"></label>`).join("")}</div>`;
+  return `<div class="ch large"><span class="lab">Valable jusqu'au (pour chaque décision)</span>${D.map((d,i)=>`<label class="ch" style="margin:4px 0"><span>${esc(d.n)}</span>${champDate(`data-mdph-fin="${m.id}|${i}"`,jour(versDate(d.fin)))}</label>`).join("")}</div>`;
 }
 /* « AESH individuelle jusqu'au 31/08/2027, SESSAD jusqu'au 31/08/2029 » (ou la date commune s'il n'y en a qu'une). */
 function texteDecisions(m){
@@ -133,6 +133,8 @@ function texteDecisions(m){
   if(!D.length||memes)return (liste(m.Nature).join(", ")||"Notification")+((D.length?D[0].fin:m.Fin)?` jusqu'au ${fr(D.length?D[0].fin:m.Fin)}`:"");
   return D.map(d=>d.n+(d.fin?` jusqu'au ${fr(d.fin)}`:"")).join(", ");
 }
+/* « Valable jusqu'au » par défaut : le 31/08 de l'année qui suit la date de notification. */
+const finMdphDefaut=notif=>{const d=versDate(notif)||aujourdhui();return Math.floor(Date.UTC(d.getUTCFullYear()+1,7,31)/1000)};
 async function ecrireFinDecision(id,i,val){
   const m=par("MDPH",id);if(!m)return;const n=liste(m.Nature)[i];if(n==null)return;
   const avant={Fins_natures:m.Fins_natures||"",Fin:m.Fin||null},o=finsNatures(m);

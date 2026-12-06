@@ -77,8 +77,8 @@ const F_RAP=[{c:"Texte",kind:"text",label:"À faire"},{c:"Eleve",kind:"ref",refT
 function champEcheance(r){
   const id=r.id,t=r.Echeance_type||"Jour",ech=r.Echeance?versDate(r.Echeance):null;
   let saisie="";
-  if(t==="Jour")saisie=`<input type="date" data-rap-val="${id}" value="${ech?jour(ech):""}">`;
-  else if(t==="Semaine")saisie=`<input type="date" data-rap-val="${id}" value="${ech?jour(new Date(ech.getTime()-6*JOUR_MS)):""}"><span class="aide"> un jour de la semaine voulue (jusqu'au dimanche)</span>`;
+  if(t==="Jour")saisie=`${champDate(`data-rap-val="${id}"`,ech?jour(ech):"")}`;
+  else if(t==="Semaine")saisie=`${champDate(`data-rap-val="${id}"`,ech?jour(new Date(ech.getTime()-6*JOUR_MS)):"")}<span class="aide"> un jour de la semaine voulue (jusqu'au dimanche)</span>`;
   else if(t==="Mois")saisie=`<input type="month" data-rap-val="${id}" value="${ech?jour(ech).slice(0,7):""}">`;
   else saisie=`<select data-rap-val="${id}"><option value=""></option>${[1,2,3,4,5].map(p=>`<option ${r.Periode==="P"+p?"selected":""}>P${p}</option>`).join("")}</select>`;
   return `<div class="ch large"><span class="lab">Échéance (au plus tard)</span><div class="seg">${LISTES.echeance_type.map(x=>`<button type="button" data-rap-type="${id}:${x}" aria-pressed="${t===x}">${x}</button>`).join("")}</div><div style="margin-top:6px">${saisie}</div></div>`;
@@ -199,7 +199,7 @@ document.addEventListener("change",async ev=>{
   const el=ev.target;if(!el.dataset||!el.dataset.rapVal)return;
   const id=+el.dataset.rapVal,r=par("Rappels",id),t=r.Echeance_type||"Jour";
   try{
-    const e=t==="Période"?echeanceRappel("Période","",el.value):echeanceRappel(t,el.value);
+    const e=t==="Période"?echeanceRappel("Période","",el.value):echeanceRappel(t,el.dataset.date?isoSaisie(el.value):el.value);
     await majRappel(id,{Echeance:e,Periode:t==="Période"?el.value:""},"échéance");rendre();
   }catch(err){toast("⚠ "+(err&&err.message||err))}
 });

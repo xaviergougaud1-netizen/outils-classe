@@ -11,7 +11,21 @@ const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase(
 /* ---------- Dates : Grist stocke les dates en secondes (minuit UTC) ---------- */
 function versDate(v){if(v==null||v===""||v===0)return null;if(v instanceof Date)return v;if(typeof v==="number")return new Date(v*1000);const d=new Date(v);return isNaN(d)?null:d}
 const jour=d=>d?d.toISOString().slice(0,10):"";                 // yyyy-mm-dd
-const enSecondes=s=>s?Math.floor(Date.parse(s+"T00:00:00Z")/1000):null;
+/* Date tapée à la main → "aaaa-mm-jj" ("" si vide, null si illisible). Accepte 1/9/2026, 01.09.26, 1-9 (année en cours), 01092026, 010926, et aaaa-mm-jj. */
+function isoSaisie(s){
+  s=String(s==null?"":s).trim();if(!s)return "";
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+  let j,m,a;const p=s.split(/[^0-9]+/).filter(Boolean);
+  if(p.length===1&&/^\d{6}$|^\d{8}$/.test(p[0])){j=p[0].slice(0,2);m=p[0].slice(2,4);a=p[0].slice(4)}
+  else if(p.length===2||p.length===3){[j,m,a]=p}else return null;
+  j=+j;m=+m;a=a==null?new Date().getFullYear():+a;if(String(a).length<=2)a+=2000;
+  const d=new Date(Date.UTC(a,m-1,j));if(!j||!m||d.getUTCMonth()!==m-1||d.getUTCDate()!==j||a<1900||a>2200)return null;
+  return d.toISOString().slice(0,10);
+}
+const enSecondes=s=>{const i=isoSaisie(s);return i?Math.floor(Date.parse(i+"T00:00:00Z")/1000):null};
+const frIso=i=>i?i.slice(8,10)+"/"+i.slice(5,7)+"/"+i.slice(0,4):"";
+/* Champ de date : saisie au clavier (jj/mm/aaaa) + bouton 📅 qui ouvre le calendrier du navigateur. */
+const champDate=(attrs,iso)=>`<span class="date-saisie"><input ${attrs} type="text" inputmode="numeric" data-date="1" placeholder="jj/mm/aaaa" autocomplete="off" maxlength="10" value="${frIso(iso||"")}"><button type="button" class="btn-cal noprint" data-cal="1" tabindex="-1" aria-label="Ouvrir le calendrier" title="Calendrier">📅</button><input type="date" class="cal-cache" tabindex="-1" aria-hidden="true" value="${iso||""}"></span>`;
 const fr=v=>{const d=versDate(v);return d?d.toLocaleDateString("fr-FR",{timeZone:"UTC"}):""};
 const aujourdhui=()=>{const n=new Date();return new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))};
 function plusMois(d,n){const r=new Date(d);r.setUTCMonth(r.getUTCMonth()+n);return r}
@@ -345,3 +359,28 @@ async function afficherNoms(log){
     if(n)log(`✓ Liens : le nom s'affiche dans ${n} colonne${n>1?"s":""} de lien.`);
   }catch(e){log("• Liens : affichage des noms non réglé ("+(e&&e.message||e)+"). Sans gravité.")}
 }
+
+/* Dates : la saisie se vérifie avant tout enregistrement ; illisible = rien n'est enregistré. */
+document.addEventListener("change",ev=>{
+  const el=ev.target;if(!el.matches||!el.matches("[data-date]"))return;
+  const i=isoSaisie(el.value);
+  if(i===null){ev.stopImmediatePropagation();el.classList.add("date-ko");toast("⚠ Date illisible : écris jj/mm/aaaa (ex. 31/08/2027)");return}
+  el.classList.remove("date-ko");el.value=frIso(i);
+  const c=el.parentNode.querySelector(".cal-cache");if(c)c.value=i;
+},true);
+document.addEventListener("input",ev=>{   // ajoute les « / » au fil de la frappe (31082027 → 31/08/2027)
+  const el=ev.target;if(!el.matches||!el.matches("[data-date]")||ev.inputType&&ev.inputType.startsWith("delete"))return;
+  const v=el.value;if(/^\d{2}$/.test(v)||/^\d{2}\/\d{2}$/.test(v))el.value=v+"/";
+  else if(/^\d{8}$/.test(v))el.value=v.slice(0,2)+"/"+v.slice(2,4)+"/"+v.slice(4);
+  el.classList.remove("date-ko");
+});
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.matches&&ev.target.matches("[data-date]")){ev.preventDefault();ev.target.blur()}});
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest&&ev.target.closest("[data-cal]");if(!b)return;
+  const t=b.parentNode.querySelector("[data-date]"),c=b.parentNode.querySelector(".cal-cache");
+  c.value=isoSaisie(t.value)||"";try{c.showPicker()}catch(e){c.focus();c.click()}
+});
+document.addEventListener("change",ev=>{
+  const c=ev.target;if(!c.classList||!c.classList.contains("cal-cache"))return;ev.stopImmediatePropagation();
+  const t=c.parentNode.querySelector("[data-date]");t.value=frIso(c.value);t.dispatchEvent(new Event("change",{bubbles:true}));
+},true);

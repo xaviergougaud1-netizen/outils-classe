@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.41.1";
+const VERSION="0.41.2";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -32,7 +32,9 @@ async function sauver(el){
   const {t,id,c,k}=el.dataset;let val=valeurDe(el);
   try{
     if(k==="freq"){if(val==="Autre (écrire)"){OUT.freqAutre[id]=true;val=LISTES.frequence.includes(par(t,+id)[c])?"":par(t,+id)[c]}else delete OUT.freqAutre[id]}
+    const avantMdph=t==="MDPH"&&c==="Date_notification"?par(t,+id):null,ancienDefaut=avantMdph?finMdphDefaut(avantMdph.Date_notification):null;
     await modifier(t,+id,c,val,"modification");
+    if(avantMdph&&val&&(!avantMdph.Fin||avantMdph.Fin===ancienDefaut)&&!Object.keys(finsNatures(avantMdph)).length){await modifier("MDPH",+id,"Fin",finMdphDefaut(val),"valable jusqu'au");toast("✓ Valable jusqu'au : "+fr(finMdphDefaut(val)))}
     if(t==="Suivis"&&c==="Etat"&&val==="Préconisé"&&!par(t,+id).Date_preconisation)await modifier(t,+id,"Date_preconisation",aujSec(),"date du suivi");
     if(t==="Suivis"&&c==="Type"){const pr=par("Professionnels",par(t,+id).Professionnel);if(pr&&norm(pr.Type)!==norm(val))await modifier(t,+id,"Professionnel",0,"professionnel")}
     toast("✓ Enregistré");
@@ -73,7 +75,7 @@ async function action(a,el){
     case"creer-parcours-an":await ajouter("Parcours",{Eleve:S.id,Annee:el.dataset.an,Classe:par("Eleves",S.id).Classe||"",Enseignant:enseignantsDe(par("Eleves",S.id).Classe).join(", ")},"parcours");return rendre();
     case"ajout-entretien":{const id=await ajouter("Entretiens",{Eleve:S.id,Date:aujSec(),Type:"Conflit entre élèves"},"entretien");OUT.mem["e"+id]=true;return rendre()}
     case"ajout-rencontre":{const id=await ajouter("Rencontres",{Eleve:S.id,Date:aujSec(),Type:"Entretien avec les parents"},"rencontre");OUT.mem["r"+id]=true;return rendre()}
-    case"ajout-mdph":{const id=await ajouter("MDPH",{Eleve:S.id,Date_notification:aujSec(),Enseignant_referent:await referentEcole()},"notification MDPH");OUT.mem["edm"+id]=true;return rendre()}
+    case"ajout-mdph":{const id=await ajouter("MDPH",{Eleve:S.id,Date_notification:aujSec(),Fin:finMdphDefaut(aujSec()),Enseignant_referent:await referentEcole()},"notification MDPH");OUT.mem["edm"+id]=true;return rendre()}
     case"ajout-ip":{if(PROPRIO!==true)return toast("Réservé à la direction");const id=await ajouter("Protection",{Eleve:S.id,Date:aujSec(),Etat:"En cours",Type:LISTES.types_protection[0]},"fiche IP / signalement");OUT.mem["edip"+id]=true;return rendre()}
     case"ajout-pai":{const id=await ajouter("PAI",{Eleve:S.id,Date:aujSec()},"PAI");OUT.mem["edp"+id]=true;return rendre()}
     case"tout-deplier":case"tout-replier":["listes","classes","reunions","alertes","periodes","accueil","droits","import","install","apropos"].forEach(k=>OUT.ouverts[k]=a==="tout-deplier");lsSet("parcours-ui",OUT.ouverts);return rendre();

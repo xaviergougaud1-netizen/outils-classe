@@ -81,12 +81,12 @@ function recapEleve(e,dansFiche){
 /* Commentaires rapides : une zone de saisie datée (aujourd'hui par défaut), en tête du Résumé. */
 function blocNotesRapides(e){
   const tri=(a,b)=>(b.Date||0)-(a.Date||0)||b.id-a.id,N=deEleve("Notes",e.id),imp=N.filter(n=>n.Important).sort(tri),L=N.filter(n=>!n.Important).sort(tri),vus=L.slice(0,5),reste=L.slice(5);
-  const ligne=n=>OUT.mem["n"+n.id]?`<div class="note-rapide">${champs("Notes",n,[{c:"Date",kind:"date",label:"Date"},{c:"Texte",kind:"area",rows:2,label:"Commentaire"},{c:"Important",kind:"bool",label:"⚠ Important : toujours en premier"}])}${champAuteur("Notes",n)}<div class="actions"><button class="btn petit" data-note-fermer="${n.id}">Terminé</button>${SUP("Notes",n.id)}</div></div>`
+  const ligne=n=>OUT.mem["n"+n.id]?`<div class="note-rapide">${champs("Notes",n,[{c:"Date",kind:"date",label:"Date"},{c:"Texte",kind:"area",rows:2,label:"Note"},{c:"Important",kind:"bool",label:"⚠ Important : toujours en premier"}])}${champAuteur("Notes",n)}<div class="actions"><button class="btn petit" data-note-fermer="${n.id}">Terminé</button>${SUP("Notes",n.id)}</div></div>`
     :`<div class="note-rapide${n.Important?" important":""}">${n.Important?"⚠ ":""}<button type="button" class="lien-cren" data-note-ouvrir="${n.id}" title="Modifier">${fr(n.Date)}</button>${n.Auteur?` <span class="aide">${esc(n.Auteur)}</span>`:""}<br>${esc(n.Texte||"").replace(/\n/g,"<br>")}</div>`;
-  return `<div class="carte"><h3>Commentaires</h3>
-   <div class="noprint saisie-note"><textarea id="note-txt" rows="2" placeholder="Note rapidement un commentaire… (Ctrl+Entrée pour enregistrer)"></textarea>
+  return `<div class="carte"><h3>Ajouter une note</h3>
+   <div class="noprint saisie-note"><textarea id="note-txt" rows="2" placeholder="Écris une note rapide… (Ctrl+Entrée pour enregistrer)"></textarea>
     <div class="actions"><label class="ch" style="margin:0">Date ${champDate('id="note-date"',isoJour(aujourdhui()))}</label><label class="ch" style="margin:0"><input type="checkbox" id="note-imp"> ⚠ Important</label><button class="btn plein" data-note-ajout="${e.id}">Enregistrer</button></div></div>
-   ${imp.filter(n=>OUT.mem["n"+n.id]).map(ligne).join("")}${vus.map(ligne).join("")}${reste.length?`<details class="sous"><summary>${reste.length} commentaire${reste.length>1?"s":""} plus ancien${reste.length>1?"s":""}</summary>${reste.map(ligne).join("")}</details>`:""}</div>`;
+   ${imp.filter(n=>OUT.mem["n"+n.id]).map(ligne).join("")}${vus.map(ligne).join("")}${reste.length?`<details class="sous"><summary>${reste.length} note${reste.length>1?"s":""} plus ancienne${reste.length>1?"s":""}</summary>${reste.map(ligne).join("")}</details>`:""}</div>`;
 }
 function ongletResume(e){
   const an=anneeScolaire(),p=parcoursAnnee(e.id,an),t=aujourdhui();

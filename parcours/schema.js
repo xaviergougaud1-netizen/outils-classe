@@ -163,7 +163,7 @@ const SCHEMA = [
   { id: "Notes", cols: [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
     { id: "Date", type: "Date", label: "Date" },
-    { id: "Texte", type: "Text", label: "Commentaire" },
+    { id: "Texte", type: "Text", label: "Note" },
     { id: "Important", type: "Bool", label: "Important (toujours en premier)" },
     { id: "Auteur", type: "Text", label: "Noté par", auto: true }
   ]},

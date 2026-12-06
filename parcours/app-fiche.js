@@ -128,11 +128,11 @@ document.addEventListener("click",ev=>{for(const m of document.querySelectorAll(
 /* Commentaires rapides du Résumé. */
 async function ajouterNote(eid){
   const t=document.getElementById("note-txt"),d=document.getElementById("note-date"),txt=(t&&t.value||"").trim();
-  if(!txt){if(t)t.focus();return toast("Écris d'abord le commentaire")}
+  if(!txt){if(t)t.focus();return toast("Écris d'abord la note")}
   if(d&&d.value&&isoSaisie(d.value)===null)return toast("⚠ Date illisible : écris jj/mm/aaaa");const jour=d&&d.value?enSecondes(d.value):aujourdhuiSec();
   const imp=!!(document.getElementById("note-imp")||{}).checked;
-  await ajouter("Notes",{Eleve:+eid,Date:jour,Texte:txt,Important:imp},"commentaire");
-  toast("✓ Commentaire enregistré");rendre();const n=document.getElementById("note-txt");if(n)n.focus();
+  await ajouter("Notes",{Eleve:+eid,Date:jour,Texte:txt,Important:imp},"note");
+  toast("✓ Note enregistrée");rendre();const n=document.getElementById("note-txt");if(n)n.focus();
 }
 document.addEventListener("click",async ev=>{
   const b=ev.target.closest("[data-note-ajout],[data-note-ouvrir],[data-note-fermer]");if(!b)return;

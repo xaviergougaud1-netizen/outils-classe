@@ -1,6 +1,6 @@
 /* Orienter un élève : données (contenu du répertoire, constats, aides, formation).
    Modifier ici le contenu, sans toucher au code de index.html.
-   Dernière vérification des prises en charge : novembre 2026. */
+   Dernière vérification des prises en charge : novembre 2026 ; orientations MDPH : 6 décembre 2026. */
 
 // Catégories du répertoire
 const CATEGORIES = [
@@ -8,6 +8,8 @@ const CATEGORIES = [
   { id: "sante", nom: "Santé", couleur: "#0F8F6C", picto: "sante" },
   { id: "structure", nom: "Structures", couleur: "#7C3AED", picto: "structure" },
   { id: "dispositif", nom: "Dispositifs", couleur: "#D97706", picto: "fichier" },
+  { id: "scolaire", nom: "Orientations scolaires", couleur: "#BE185D", picto: "ecole" },
+  { id: "medicosocial", nom: "Établissements et services", couleur: "#4D7C0F", picto: "structure" },
   { id: "parents", nom: "Soutien aux parents (avec leur accord)", couleur: "#0E7490", picto: "coeur" },
   { id: "justice", nom: "Mesures du juge des enfants", couleur: "#B42318", picto: "alerte" }
 ];
@@ -226,6 +228,136 @@ const PROS = [
     lien: { txt: "Onisep : l'équipe de suivi de la scolarisation", url: "https://www.onisep.fr/inclusion-et-handicap/qui-peut-vous-aider/l-equipe-de-suivi-de-la-scolarisation-des-eleves-en-situation-de-handicap" },
     verifie: "2026-11-22" },
 
+  // ---------- Aides notifiées par la MDPH (AESH, matériel) ----------
+  { id: "aesh", cat: "dispositif", nom: "AESH (accompagnant d'élève en situation de handicap)", court: "Aide humaine notifiée par la MDPH",
+    sert: "Aide humaine qui favorise l'autonomie de l'élève dans les apprentissages et la vie scolaire (gestes du quotidien, accès aux apprentissages, vie sociale). L'AESH travaille sous la responsabilité pédagogique de l'enseignant. La MDPH ne l'accorde que si les moyens de droit commun (aménagements de la classe, aides de l'école) ne suffisent pas.",
+    quandTitre: "Les trois formes d'aide",
+    quand: ["Mutualisée : un AESH accompagne plusieurs élèves, en même temps ou à tour de rôle, qui n'ont pas besoin d'une attention soutenue et continue. C'est la forme la plus fréquente (63 % des notifications d'aide humaine en 2024-2025).", "Individuelle : pour un élève qui a besoin d'une attention soutenue et continue. L'AESH reste à proximité immédiate et ne s'occupe d'aucun autre élève pendant ce temps.", "Collective, en ULIS : un AESH est affecté au dispositif. Il ne remplace pas une aide individuelle ou mutualisée quand elle est notifiée.", "Un même élève ne reçoit pas à la fois une aide mutualisée et une aide individuelle."],
+    decide: "La CDAPH (MDPH) notifie le type d'aide. L'Éducation nationale la met ensuite en œuvre : l'IEN organise la répartition des AESH, et le coordonnateur du pôle (PIAL) fait l'emploi du temps selon les besoins des élèves notifiés.",
+    acces: ["L'équipe pédagogique conclut qu'une aide humaine est nécessaire (souvent lors d'une équipe éducative)", "La famille dépose le dossier à la MDPH de son lieu de résidence ; l'école décrit les besoins dans le GEVA-Sco (première demande)", "La CDAPH notifie l'aide dans le PPS", "L'AESH est invitée aux équipes de suivi de la scolarisation (ESS) : elle participe au suivi du PPS"],
+    ordo: "Notification de la MDPH", cout: "gratuit", coutTxt: "Gratuit pour la famille.", delai: "Instruction de la MDPH : 4 mois prévus par la réglementation, puis mise en place par l'Éducation nationale",
+    savoir: "Pour l'aide mutualisée, la notification ne précise pas toujours le nombre d'heures : c'est l'équipe qui décide quand l'aide est la plus utile. Les pôles inclusifs (PIAL) sont remplacés progressivement par des pôles d'appui à la scolarité (PAS) depuis 2024 (circulaire du 1er septembre 2025) : demander à l'IEN ce qui existe dans la circonscription.",
+    famille: "Un accompagnant (AESH) peut aider votre enfant en classe, seul auprès de lui ou avec d'autres élèves selon ses besoins. C'est la MDPH qui décide de cette aide, à partir du dossier que vous déposez avec l'école.",
+    parler: "Présenter l'AESH comme une aide pour devenir plus autonome, pas comme quelqu'un qui fait à la place de l'enfant.",
+    lien: { txt: "Mon parcours handicap : accompagnements notifiés par la MDPH", url: "https://www.monparcourshandicap.gouv.fr/scolarite/quels-sont-les-accompagnements-notifies-par-la-mdph-dans-le-pps" },
+    verifie: "2026-12-06" },
+  { id: "mpa", cat: "dispositif", nom: "Matériel pédagogique adapté (MPA)", court: "Ordinateur, mobilier, matériel spécifique",
+    sert: "Matériel qui compense le handicap en classe : matériel informatique, mobilier adapté, matériel de basse vision, émetteur pour une déficience auditive. Il est décidé par la CDAPH après l'avis technique d'un professionnel (ergothérapeute, orthophoniste, médecin de SESSAD…).",
+    quand: ["Écriture lente, illisible ou douloureuse malgré les aménagements : ordinateur nécessaire", "Handicap visuel ou auditif qui demande un matériel particulier", "Besoin d'un mobilier adapté"],
+    acces: ["Un professionnel (ergothérapeute, orthophoniste, médecin de SESSAD…) donne un avis technique sur le matériel", "La famille dépose le dossier à la MDPH ; l'école remplit le GEVA-Sco", "La CDAPH notifie le matériel dans le PPS"],
+    ordo: "Notification de la MDPH", cout: "gratuit", coutTxt: "Gratuit pour la famille.", delai: "Instruction de la MDPH : 4 mois prévus par la réglementation",
+    savoir: "L'avis technique d'un professionnel accélère et sécurise la demande : le demander dès le début, en même temps que le certificat médical.",
+    famille: "La MDPH peut décider qu'un matériel adapté (par exemple un ordinateur) soit mis à disposition de votre enfant à l'école. La demande s'appuie sur l'avis d'un professionnel qui le suit.",
+    parler: "",
+    lien: { txt: "Eduscol : accompagnement des élèves en situation de handicap (fiches)", url: "https://eduscol.education.gouv.fr/sites/default/files/document/fiches-de-apprentissage-parcours-eleves-enseignement-accompagnement-eleves-situation-handicap-131043.pdf" },
+    verifie: "2026-12-06" },
+
+  // ---------- Orientations scolaires ----------
+  { id: "ulis", cat: "scolaire", nom: "ULIS (unité localisée pour l'inclusion scolaire)", court: "Rester dans sa classe, avec des temps adaptés en petit groupe",
+    sert: "Dispositif d'appui, à l'école, au collège et au lycée, pour des élèves en situation de handicap qui ont besoin d'un enseignement adapté en plus des aménagements de la classe. L'élève reste inscrit dans sa classe de référence, proche de sa classe d'âge, et rejoint le groupe de l'ULIS pour des temps de regroupement avec un enseignant spécialisé (le coordonnateur). Ce n'est ni une classe séparée, ni un niveau.",
+    quandTitre: "Pour quels élèves",
+    quand: ["Difficultés importantes et durables malgré les aménagements, l'aide du RASED et parfois une AESH", "Élève qui peut tirer parti de la classe ordinaire, mais qui a besoin de temps d'enseignement adapté et de petits groupes", "Tous types de handicap : l'ULIS n'est plus liée à un handicap précis, et elle n'est pas réservée aux troubles dys. Selon les départements, son nom peut garder un profil (par exemple « troubles des fonctions cognitives »).", "Un diagnostic ne suffit pas à lui seul : c'est la situation scolaire de l'élève qui compte"],
+    age: "De l'école au lycée. À l'école élémentaire, la classe de référence est celle de l'âge de l'élève, à peu près. Une ULIS école compte au plus 12 élèves ; au collège et au lycée, 10 (l'IA-DASEN peut ajuster).",
+    decide: "La famille dépose le dossier à la MDPH et l'école remplit le GEVA-Sco. La CDAPH décide l'orientation dans le PPS, avec l'accord des parents. L'affectation dans une école revient ensuite au directeur académique (DASEN), selon les besoins, le secteur et les places.",
+    acces: ["Équipe éducative : constater que les aides de la classe ne suffisent plus", "La famille dépose le dossier MDPH, avec le certificat médical ; l'école remplit le GEVA-Sco (première demande)", "La CDAPH notifie l'orientation en ULIS", "Le DASEN prononce l'affectation dans une école ou un établissement", "Avant la rentrée : rencontre avec la direction, le coordonnateur et l'enseignant de la classe de référence"],
+    ordo: "Notification de la MDPH", cout: "gratuit", coutTxt: "Gratuit pour la famille.", delai: "Instruction de la MDPH : 4 mois prévus par la réglementation. Puis affectation selon les places.",
+    savoir: "Près de chez nous : une ULIS école classique à l'école Anatole France, à Blain. La notification est valable sur tout le territoire, mais elle ne garantit pas une place tout de suite dans une école précise. Un AESH est déjà rattaché à chaque ULIS : une AESH individuelle n'est en général pas nécessaire, sauf besoin particulier. Chaque élève a un emploi du temps individuel : les textes ne fixent pas un nombre d'heures de regroupement.",
+    famille: "Une ULIS permet à votre enfant de rester élève de sa classe tout en suivant, avec un enseignant spécialisé, des temps de travail adaptés en petit groupe. L'orientation est décidée par la MDPH avec votre accord.",
+    parler: "Insister sur la « classe de référence » : l'enfant reste dans sa classe, avec ses camarades. L'ULIS est un appui, pas une classe à part.",
+    lien: { txt: "Circulaire ULIS (BO du 27 août 2015)", url: "https://www.education.gouv.fr/bo/15/Hebdo31/MENE1504950C.htm" },
+    verifie: "2026-12-06" },
+  { id: "uema", cat: "scolaire", nom: "Unités d'enseignement autisme (UEMA, UEEA)", court: "Classe spécialisée dans une école ordinaire, pour le TSA",
+    sert: "Unités d'enseignement installées dans une école ordinaire et rattachées à un établissement médico-social, pour des enfants avec un trouble du spectre de l'autisme (TSA). Une équipe (enseignant spécialisé, éducateurs, professionnels de santé) intervient dans la classe. L'UEMA, en maternelle, vise à outiller l'enfant pour qu'il rejoigne ensuite une classe ordinaire dès le CP.",
+    quandTitre: "Pour quels élèves",
+    quand: ["Enfant avec un TSA dont les besoins (communication, autonomie, comportement) dépassent ce que peut apporter une classe ordinaire avec une ULIS ou une aide humaine", "Seulement quand la MDPH a notifié ce besoin"],
+    age: "UEMA (maternelle) : 7 enfants de 3 à 6 ans. UEEA (élémentaire) : 10 élèves de 6 à 11 ans.",
+    decide: "La MDPH notifie l'orientation. L'admission se fait ensuite auprès de l'établissement ou du service médico-social qui gère l'unité.",
+    acces: ["Diagnostic de TSA posé (la PCO peut aider à l'obtenir)", "La famille dépose le dossier MDPH ; l'école remplit le GEVA-Sco", "La CDAPH notifie l'orientation", "La famille contacte l'établissement gestionnaire de l'unité pour l'admission"],
+    ordo: "Notification de la MDPH", cout: "gratuit", coutTxt: "Gratuit pour la famille (soins financés par l'Assurance maladie).", delai: "Instruction de la MDPH : 4 mois prévus. Puis admission selon les places de l'unité.",
+    savoir: "Peu d'unités. UEMA les plus proches (Adapeila) : Châteaubriant (école maternelle René Guy Cadou, secteur Nord-Loire, joignable via le SESSAD Nord), Saint-Herblain (école Stéphane Hessel) et Basse-Goulaine (école La Champagnère). Pas d'UEEA repérée au secteur : à confirmer avec l'enseignant référent.",
+    famille: "Certaines écoles accueillent une classe spécialisée pour les enfants avec un trouble du spectre de l'autisme, avec des éducateurs et des soignants. L'entrée se décide avec la MDPH.",
+    parler: "",
+    lien: { txt: "Eduscol : UEEA, UEMA, dispositifs intégrés", url: "https://eduscol.education.gouv.fr/5406/ueea-uema-dispositifs-integres" },
+    verifie: "2026-12-06" },
+  { id: "dar", cat: "scolaire", nom: "Dispositif d'autorégulation (DAR)", court: "Temps plein en classe ordinaire, avec une équipe d'appui",
+    sert: "Dispositif pour des élèves avec un trouble du neurodéveloppement (TSA, troubles dys, TDAH, trouble du développement intellectuel). Ils sont scolarisés à temps plein dans leur classe habituelle. Une équipe pluridisciplinaire (enseignant, professionnels médico-sociaux), coordonnée avec un établissement ou service médico-social, les aide à développer leurs compétences d'autorégulation. Il se déroule en classe, sur le temps périscolaire et dans une salle dédiée.",
+    quandTitre: "Pour quels élèves",
+    quand: ["Élève avec un trouble du neurodéveloppement qui peut suivre la classe ordinaire à temps plein, mais pour qui s'autoréguler (émotions, attention, comportement) est le point difficile"],
+    age: "Un effectif de référence de 10 élèves par école.",
+    decide: "Eduscol ne précise pas la procédure d'entrée. Elle dépend du département : demander à l'enseignant référent ou à l'IEN chargé de l'école inclusive.",
+    acces: ["En parler à l'enseignant référent", "Vérifier s'il existe un DAR dans le secteur et comment s'y inscrire"],
+    ordo: "Via l'enseignant référent", cout: "gratuit", coutTxt: "Gratuit pour la famille.", delai: "Variable selon le département",
+    savoir: "Dispositif récent, présent dans certains départements seulement : à vérifier avant d'en parler à une famille.",
+    famille: "", parler: "",
+    lien: { txt: "Eduscol : accompagnement des élèves en situation de handicap (fiches)", url: "https://eduscol.education.gouv.fr/sites/default/files/document/fiches-de-apprentissage-parcours-eleves-enseignement-accompagnement-eleves-situation-handicap-131043.pdf" },
+    verifie: "2026-12-06" },
+  { id: "segpa", cat: "scolaire", nom: "SEGPA (section d'enseignement général et professionnel adapté)", court: "Au collège, pour de grandes difficultés scolaires durables",
+    sert: "Section du collège qui accueille des élèves en grande difficulté scolaire durable, avec un enseignement général et professionnel adapté. L'objectif est de mener au minimum à un CAP. Elle relève de l'Éducation nationale : la MDPH n'intervient pas, sauf pour un élève qui a déjà un PPS.",
+    quandTitre: "Pour quels élèves",
+    quand: ["Difficultés scolaires graves et persistantes en fin de CM2, malgré les aides de l'école (PPRE, RASED, APC…)", "Pas pour un trouble du comportement seul, ni pour des difficultés liées à la langue française (élève allophone)", "Le redoublement n'est pas une condition à l'orientation"],
+    age: "Pré-orientation à la fin du CM2 pour une 6e SEGPA, ou orientation à la fin de la 6e pour une 5e. Une entrée à partir de la 4e doit rester exceptionnelle, et aucune demande n'est étudiée pour la 3e.",
+    decide: "Une commission départementale d'orientation (CDOEASD) étudie le dossier. Le directeur académique (IA-DASEN) décide l'affectation. L'accord de la famille est nécessaire. Un élève qui a un PPS (décision de la CDAPH) peut aussi être scolarisé en SEGPA : son dossier n'est alors pas instruit par cette commission.",
+    acces: ["Le directeur monte le dossier avec la famille : saisine, bilan pédagogique, évaluation sociale", "L'IEN de circonscription donne un avis circonstancié", "Le dossier part par voie numérique à la coordination de la commission (date limite en 2026 : 30 janvier pour le premier degré)", "La commission donne son avis ; la famille donne son accord ; l'IA-DASEN affecte dans un collège qui a une SEGPA, selon les places", "Si la famille est informée d'un refus par courrier, elle a 15 jours pour faire un recours"],
+    ordo: "Via la direction et l'IEN", cout: "gratuit", coutTxt: "Gratuit pour la famille.", delai: "Dossier à envoyer fin janvier pour la rentrée suivante (30 janvier en 2026)",
+    savoir: "Un avis favorable ne vaut pas affectation : une liste d'attente est possible, et des élèves peuvent être affectés en cours d'année quand une place se libère. Les dates changent chaque année : lire la circulaire départementale, publiée à l'automne.",
+    famille: "La SEGPA est une section du collège pour des élèves qui ont de grandes difficultés scolaires durables. Elle propose un enseignement général et professionnel adapté, qui mène au moins jusqu'au CAP. L'orientation demande votre accord.",
+    parler: "Parler d'un parcours adapté qui mène à un diplôme (CAP au minimum), jamais d'une classe « pour ceux qui n'y arrivent pas ».",
+    lien: { txt: "Circulaire départementale SEGPA (Loire-Atlantique, rentrée 2026)", url: "https://textes-officiels-academiques.ac-nantes.fr/medias/fichier/cdoeasd-circulaire-departementale-rentree-2026_1763636915214" },
+    verifie: "2026-12-06" },
+
+  // ---------- Établissements et services médico-sociaux ----------
+  { id: "sessad", cat: "medicosocial", nom: "SESSAD (service d'éducation spéciale et de soins à domicile)", court: "Une équipe qui vient à l'enfant, à l'école ou à la maison",
+    sert: "Équipe pluridisciplinaire (éducateurs, enseignants, médecins, rééducateurs) qui intervient là où vit et étudie l'enfant : à la maison, à l'école, en classe, en ULIS, individuellement ou en petit groupe. Elle soutient les apprentissages et l'inclusion, assure des soins et des rééducations, conseille les parents et accompagne les transitions. Le SESSAD ne dépend pas de l'école, même s'il travaille avec elle.",
+    quandTitre: "Pour quels élèves",
+    quand: ["Élève en situation de handicap scolarisé en milieu ordinaire, qui a besoin d'une équipe de rééducation et de soutien éducatif régulière", "Besoin de rééducations coûteuses ou difficiles à obtenir en libéral", "Peut s'ajouter à une AESH : l'élève peut avoir les deux", "Variantes spécialisées : SSAD (enfants polyhandicapés), Ssefis (déficience auditive, de 3 à 20 ans), SAAAIS (déficience visuelle, à partir de 3 ans), SESSAD pro (insertion professionnelle)"],
+    age: "Jusqu'à 20 ans.",
+    decide: "La CDAPH décide l'orientation dans le PPS. Le service organise ensuite ses interventions selon les préconisations du PPS, après l'admission.",
+    acces: ["Équipe éducative (ou ESS) : les besoins de rééducation et de soutien dépassent les aides de l'école", "La famille dépose le dossier MDPH, avec le certificat médical ; l'école remplit le GEVA-Sco", "La CDAPH notifie l'orientation vers un SESSAD", "La famille s'inscrit sur la liste d'attente des services du secteur et rencontre les directeurs"],
+    ordo: "Notification de la MDPH", cout: "gratuit", coutTxt: "Les rééducations sont prises en charge par la Sécurité sociale.", delai: "Instruction de la MDPH : 4 mois prévus. Puis liste d'attente du service : les délais peuvent être longs.",
+    savoir: "Pour le secteur : SESSAD Nord (Adapeila, ex-ADAPEI 44), à Blain, de 0 à 20 ans, déficience intellectuelle ou troubles du spectre de l'autisme (coordonnées dans l'onglet Contacts). S'inscrire sur plusieurs listes d'attente quand c'est possible.",
+    famille: "Un SESSAD est une équipe de professionnels qui accompagne votre enfant à l'école, à la maison ou dans ses lieux de vie. Il est pris en charge par la Sécurité sociale. L'orientation est décidée par la MDPH.",
+    parler: "",
+    lien: { txt: "Mon parcours handicap : accompagnements notifiés (SESSAD)", url: "https://www.monparcourshandicap.gouv.fr/scolarite/quels-sont-les-accompagnements-notifies-par-la-mdph-dans-le-pps" },
+    verifie: "2026-12-06" },
+  { id: "ime", cat: "medicosocial", nom: "IME (institut médico-éducatif)", court: "Établissement spécialisé : déficience intellectuelle, de 3 à 20 ans",
+    sert: "Établissement médico-social qui dispense des soins, une éducation adaptée et une scolarité à des enfants et adolescents en situation de handicap. La scolarité se fait dans une unité d'enseignement, interne à l'IME ou externalisée dans une école voisine. L'accueil se fait de jour ou avec hébergement.",
+    quandTitre: "Pour quels élèves",
+    quand: ["Déficience intellectuelle, quel que soit le degré, avec ou sans troubles associés", "Retard scolaire durable et massif dans toutes les matières, avec une grande difficulté à accéder à l'abstrait et au symbolique", "Une difficulté scolaire, un retard de langage ou une dyslexie ne suffisent pas à eux seuls", "Quand l'ULIS, l'AESH et le SESSAD ne suffisent plus pour que l'élève progresse"],
+    age: "De 3 à 20 ans. Les sections portent encore les anciens noms : IMP (jeunes enfants, jusqu'à 14 ans environ) et IMPro (14 à 20 ans, préparation à l'insertion professionnelle).",
+    decide: "La CDAPH décide l'orientation. L'établissement prononce ensuite l'admission, selon ses places. La notification ne réserve aucune place.",
+    acces: ["Équipe éducative ou ESS : constater que les aides en milieu ordinaire ne suffisent plus", "Dossier MDPH : formulaire, certificat médical de moins d'un an, GEVA-Sco rempli par l'école", "La CDAPH notifie l'orientation en établissement médico-social", "La famille contacte elle-même plusieurs établissements et s'inscrit sur les listes d'attente (ViaTrajectoire peut aider à les trouver)", "En attendant la place, l'élève reste scolarisé à l'école avec les aides de son PPS"],
+    ordo: "Notification de la MDPH", cout: "gratuit", coutTxt: "Financé par l'Assurance maladie. Le transport est organisé selon l'établissement.", delai: "Instruction de la MDPH : 4 mois prévus. Admission selon les places : l'attente peut être longue.",
+    savoir: "Les places manquent : le ministère de l'Éducation nationale estimait à plus de 11 000 le nombre d'enfants en attente d'une place en IME (question écrite n° 7584, Assemblée nationale). À Blain : IME Frida Kahlo (Adapeila), de 6 à 20 ans, en semi-internat, pour des troubles du neurodéveloppement (voir l'onglet Contacts).",
+    famille: "Un IME est un établissement qui accueille des enfants et des jeunes en situation de handicap pour des soins, une éducation adaptée et une scolarité. L'entrée se décide avec la MDPH, sur votre demande.",
+    parler: "Écouter d'abord les inquiétudes de la famille. Parler de ce que l'enfant gagnerait (rythme, adaptations, soins), sans comparer aux autres élèves.",
+    lien: { txt: "Mon parcours handicap : scolarisation en établissement médico-social", url: "https://www.monparcourshandicap.gouv.fr/scolarite/comment-seffectue-la-scolarisation-en-etablissement-medico-social-ems" },
+    verifie: "2026-12-06" },
+  { id: "itep", cat: "medicosocial", nom: "ITEP (institut thérapeutique, éducatif et pédagogique)", court: "Troubles du comportement qui empêchent d'apprendre et de vivre en groupe",
+    sert: "Établissement médico-social qui associe soins, éducation et pédagogie (équipe interdisciplinaire) pour des enfants dont les difficultés psychologiques, notamment l'intensité des troubles du comportement, perturbent gravement la socialisation et l'accès aux apprentissages. Leurs capacités intellectuelles sont préservées. Il fonctionne souvent en « dispositif ITEP » (DITEP) : un seul dispositif, avec un accompagnement modulable (dans l'établissement, avec un SESSAD, en lien avec l'école) qui évolue avec l'enfant.",
+    quandTitre: "Pour quels élèves",
+    quand: ["Troubles du comportement importants et durables, avec des difficultés psychologiques, qui bloquent les apprentissages et la vie avec les autres", "Capacités intellectuelles préservées", "Pas pour une déficience intellectuelle ou un trouble du spectre de l'autisme comme difficulté principale", "Une période difficile, une crise ou un changement d'école ne suffisent pas"],
+    age: "Enfants, adolescents et jeunes adultes. En pratique, de 6 ans environ jusqu'à 20 ans, selon les établissements.",
+    decide: "La CDAPH décide l'orientation vers le dispositif ITEP. L'établissement admet ensuite, selon ses places. Les parents sont associés dès l'admission et tout au long de l'accompagnement, et l'enfant continue autant que possible de vivre dans sa famille.",
+    acces: ["Équipe éducative ou ESS : les aides de l'école, les soins (CMP, CMPP) et les mesures de soutien n'ont pas suffi", "Dossier MDPH : formulaire, certificat médical, GEVA-Sco, avis pédopsychiatrique, bilan psychologique, bilan social", "La CDAPH notifie l'orientation en dispositif ITEP", "La famille prend contact avec le dispositif cité dans la notification, ou avec un autre, pour un rendez-vous d'admission"],
+    ordo: "Notification de la MDPH", cout: "gratuit", coutTxt: "Financé par l'Assurance maladie.", delai: "Instruction de la MDPH : 4 mois prévus. Admission selon les places du dispositif.",
+    savoir: "Une notification n'est pas une place : l'admission n'est jamais automatique. Les plus proches : DITEP de Gesvres à Treillières (3 à 20 ans, avec une antenne vers Châteaubriant), ITEP Célestin Freinet à Ancenis-Saint-Géréon (6 à 20 ans), DITEP Lamoricière et DITEP Moissons Nouvelles à Nantes. Confirmer avec l'enseignant référent lequel accueille nos élèves.",
+    famille: "Un ITEP aide les enfants dont le comportement et les émotions rendent difficiles les apprentissages et la vie avec les autres. Il associe des soins, une éducation et une scolarité. Vous êtes associés à chaque étape. L'orientation est décidée par la MDPH.",
+    parler: "Parler de l'enfant et de ce qui le met en difficulté, pas de « mauvais comportement ». Dire que les parents sont associés et que l'enfant garde, autant que possible, sa vie de famille.",
+    lien: { txt: "Mon parcours handicap : scolarisation en établissement médico-social", url: "https://www.monparcourshandicap.gouv.fr/scolarite/comment-seffectue-la-scolarisation-en-etablissement-medico-social-ems" },
+    verifie: "2026-12-06" },
+  { id: "emsautres", cat: "medicosocial", nom: "Autres établissements spécialisés (IEM, instituts pour déficients sensoriels, polyhandicap)", court: "Plus rares, pour un handicap précis",
+    sert: "Établissements pour des besoins précis. Institut d'éducation motrice (IEM) : déficience motrice importante. Institut d'éducation sensorielle (IES) : déficience visuelle ou auditive. Services et établissements pour enfants polyhandicapés : déficience motrice associée à une déficience mentale sévère ou profonde.",
+    quandTitre: "Pour quels élèves",
+    quand: ["Handicap moteur, visuel, auditif ou polyhandicap, avec des besoins que l'école ordinaire et le SESSAD ne couvrent pas", "Souvent un parcours en SESSAD spécialisé (Ssefis, SAAAIS) avant ou à la place"],
+    age: "IES : de 3 à 18 ans, 20 ans selon l'agrément.",
+    decide: "La CDAPH décide l'orientation, puis l'établissement admet selon ses places.",
+    acces: ["Dossier MDPH avec certificat médical et GEVA-Sco", "La CDAPH notifie l'orientation", "La famille contacte les établissements concernés (souvent hors du secteur proche)"],
+    ordo: "Notification de la MDPH", cout: "gratuit", coutTxt: "Financé par l'Assurance maladie.", delai: "Instruction de la MDPH : 4 mois prévus. Admission selon les places.",
+    savoir: "Situation rare à l'école de secteur : en parler à l'enseignant référent, qui connaît les structures du département.",
+    famille: "", parler: "",
+    lien: { txt: "Mon parcours handicap : scolarisation en établissement médico-social", url: "https://www.monparcourshandicap.gouv.fr/scolarite/comment-seffectue-la-scolarisation-en-etablissement-medico-social-ems" },
+    verifie: "2026-12-06" },
+
   // ---------- Soutien aux parents : aides administratives, toujours avec l'accord des parents ----------
   { id: "laep", cat: "parents", nom: "Lieu d'accueil enfants-parents (LAEP)", court: "Jouer et échanger, enfants de 0 à 6 ans",
     sert: "Lieu de jeu et de parole où le parent vient avec son enfant de moins de 6 ans. Des accueillants formés sont présents. Les parents y rencontrent d'autres parents, posent leurs questions et soufflent un peu. Ce n'est ni un soin ni un contrôle.",
@@ -403,10 +535,15 @@ const CONTACTS_DEFAUT = [
   { pro: "ortho", nom: "Cabinet d'orthophonistes de Nozay", adresse: "2 C, rue du 11 Novembre, 44170 Nozay", tel: "02 40 79 34 51", mail: "nozay.orthophonie@gmail.com", verifie: "2026-11-18", depuis: 3 },
   { pro: "pmi", grp: "sante", nom: "PMI de Blain (espace départemental des solidarités)", role: "Enfants de 0 à 6 ans : bilan de santé en maternelle, consultations gratuites", adresse: "3 bis, rue Charles de Gaulle, 44130 Blain", tel: "02 40 79 11 01", mail: "", horaires: "Lun., mer., jeu., ven. 9h-12h15 et 14h-17h15 ; mar. 14h-17h15", note: "Même numéro que l'espace départemental des solidarités. Ce numéro va changer : à revérifier.", verifie: "2026-12-03", depuis: 4 },
   { grp: "protection", nom: "Standard de la DSDEN de Loire-Atlantique", role: "Standard de la direction des services départementaux de l'Éducation nationale", adresse: "8, rue du Général Margueritte, BP 72616, 44326 Nantes cedex 3", tel: "02 40 37 37 37", mail: "", verifie: "2026-12-03", depuis: 4 },
-  { grp: "soins", nom: "IME de Blain", role: "Institut médico-éducatif (orientation par la MDPH)", adresse: "30, rue de la Goupillais, 44130 Blain", tel: "02 40 79 02 65", mail: "", horaires: "Lun., mar., jeu., ven. 8h30-12h15 et 13h15-16h30 ; mer. 8h30-12h30", verifie: "2026-12-03", depuis: 4 },
+  { pro: "ime", grp: "soins", nom: "IME de Blain", role: "IME Frida Kahlo (Adapeila) : 6 à 20 ans, semi-internat, troubles du neurodéveloppement (orientation par la MDPH)", adresse: "30, rue de la Goupillais, 44130 Blain", tel: "02 40 79 02 65", mail: "", horaires: "Lun., mar., jeu., ven. 8h30-12h15 et 13h15-16h30 ; mer. 8h30-12h30", verifie: "2026-12-03", depuis: 4 },
   { grp: "commune", nom: "Mairie de Blain", role: "Accueil de la mairie (service scolaire, périscolaire)", adresse: "2, rue Charles de Gaulle, CS 90001, 44130 Blain", tel: "02 40 79 00 08", mail: "", horaires: "Lun. au mer. 8h30-12h15 et 13h30-17h30 ; jeu. 8h30-12h15 ; ven. 8h30-12h15 et 13h30-17h ; sam. 9h-12h (état civil seulement). Varie en juillet et août.", communes: ["Blain"], verifie: "2026-12-03", depuis: 4 },
   { grp: "commune", nom: "Communauté de brigades de Blain (gendarmerie)", role: "Gendarmerie de Blain", adresse: "", tel: "02 40 79 00 17", mail: "cob.blain@gendarmerie.interieur.gouv.fr", communes: ["Blain"], verifie: "2026-12-03", depuis: 4 },
-  { grp: "soins", nom: "SESSAD Nord (ADAPEI 44), secrétariat", role: "Service d'éducation spéciale et de soins à domicile", adresse: "", tel: "02 28 05 00 25", mail: "sessadnord@adapei44.asso.fr", horaires: "Lun., mar., jeu. 8h30-12h30 et 13h30-17h30 ; mer., ven. 8h30-12h30 et 13h30-16h30", verifie: "2026-12-04", depuis: 5 },
+  { pro: "sessad", grp: "soins", nom: "SESSAD Nord (ADAPEI 44), secrétariat", role: "Service d'éducation spéciale et de soins à domicile (12, rue de la Frelaudais, Blain). Joint aussi pour l'UEMA de Châteaubriant", adresse: "", tel: "02 28 05 00 25", mail: "sessadnord@adapei44.asso.fr", horaires: "Lun., mar., jeu. 8h30-12h30 et 13h30-17h30 ; mer., ven. 8h30-12h30 et 13h30-16h30", verifie: "2026-12-04", depuis: 5 },
+  { pro: "uema", grp: "soins", nom: "UEMA de Châteaubriant (Adapeila)", role: "Unité d'enseignement maternelle autisme, école maternelle René Guy Cadou à Châteaubriant (secteur Nord-Loire)", adresse: "École maternelle René Guy Cadou, Châteaubriant", tel: "02 28 05 00 25", mail: "", note: "Joignable par le secrétariat du SESSAD Nord.", verifie: "2026-12-06", depuis: 7 },
+  { pro: "uema", grp: "soins", nom: "UEMA Stéphane Hessel, Saint-Herblain (Adapeila)", role: "Unité d'enseignement maternelle autisme, école maternelle Stéphane Hessel", adresse: "2, rue du Docteur Alfred Corlay, Saint-Herblain", tel: "", mobile: "06 65 83 17 60", mail: "", verifie: "2026-12-06", depuis: 7 },
+  { pro: "itep", grp: "soins", nom: "ITEP Célestin Freinet (PEP Pays de la Loire)", role: "ITEP, 6 à 20 ans, à Ancenis-Saint-Géréon", adresse: "Ancenis-Saint-Géréon", tel: "", mail: "", verifie: "2026-12-06", depuis: 7 },
+  { pro: "itep", grp: "soins", nom: "DITEP de Gesvres (Moissons Nouvelles)", role: "Dispositif ITEP, 3 à 20 ans : accueil de jour, hébergement de semaine ou suivi ambulatoire (SESSAD)", adresse: "4, rue des Coteaux, 44119 Treillières", tel: "", mail: "", verifie: "2026-12-06", depuis: 7 },
+  { pro: "itep", grp: "soins", nom: "DITEP Lamoricière (Fondation OVE)", role: "Dispositif ITEP à Nantes", adresse: "13-1, rue Arsène Leloup, 44100 Nantes", tel: "", mail: "", verifie: "2026-12-06", depuis: 7 },
   { grp: "ccpb", nom: "Centre aquatique Canal Forêt", role: "Pôle équipements sportifs, centre aquatique (équipe d'accueil)", adresse: "10, boulevard de Bretagne, 44130 Blain", tel: "02 28 05 39 01", mail: "mns@paysdeblain.fr", verifie: "2026-12-04", depuis: 5 }
 ];
 
@@ -503,6 +640,50 @@ const FORMATION = [
       </ul><p>L'école ne les <b>propose jamais</b> à une famille : elle transmet une information préoccupante (voir la section suivante).</p></div>
     </div>
     <p>Une famille fatiguée ou démunie n'est pas une famille en danger. Commencer par les aides administratives, en les présentant comme des services pour toutes les familles.</p>` },
+  { id: "notification", titre: "Lire une notification de la MDPH", couleur: "#BE185D", html: `
+    <p>Quand la famille dépose un dossier, l'équipe pluridisciplinaire de la MDPH évalue les besoins et la CDAPH décide. Chaque décision fait l'objet d'une <b>notification</b> envoyée à la famille. Celles qui concernent l'école sont inscrites dans le <b>PPS</b>.</p>
+    <h4>Les trois familles de décisions</h4>
+    <dl class="gloss">
+      <dt>Aides à la scolarisation</dt><dd>AESH (individuelle, mutualisée, collective en ULIS) ; matériel pédagogique adapté.</dd>
+      <dt>CDAPH</dt><dd>Commission des droits et de l'autonomie des personnes handicapées (elle décide, au sein de la MDPH).</dd>
+      <dt>CDOEASD</dt><dd>Commission départementale d'orientation vers les enseignements adaptés du second degré (SEGPA).</dd>
+      <dt>DAR</dt><dd>Dispositif d'autorégulation (troubles du neurodéveloppement, en classe ordinaire).</dd>
+      <dt>DITEP</dt><dd>Dispositif ITEP : l'ITEP et le SESSAD fonctionnent ensemble, avec un accompagnement modulable.</dd>
+      <dt>IEM</dt><dd>Institut d'éducation motrice (déficience motrice).</dd>
+      <dt>IES</dt><dd>Institut d'éducation sensorielle (déficience visuelle ou auditive).</dd>
+      <dt>IME</dt><dd>Institut médico-éducatif (déficience intellectuelle, 3 à 20 ans). Sections : IMP (jeunes enfants) et IMPro (14 à 20 ans).</dd>
+      <dt>ITEP</dt><dd>Institut thérapeutique, éducatif et pédagogique (troubles du comportement, capacités intellectuelles préservées).</dd>
+      <dt>MPA</dt><dd>Matériel pédagogique adapté (notifié par la MDPH).</dd>
+      <dt>Orientations</dt><dd>Maintien en maternelle ; ULIS ; SEGPA (pour un élève qui a un PPS) ; unité d'enseignement d'un établissement médico-social (IME, ITEP…) ; SESSAD.</dd>
+      <dt>PAS</dt><dd>Pôle d'appui à la scolarité (remplace progressivement les PIAL).</dd>
+      <dt>PIAL</dt><dd>Pôle inclusif d'accompagnement localisé (organise l'emploi du temps des AESH).</dd>
+      <dt>Prestations</dt><dd>AEEH (aide financière aux parents) et ses compléments, carte de stationnement, carte d'invalidité.</dd>
+      <dt>SEGPA</dt><dd>Section d'enseignement général et professionnel adapté (collège).</dd>
+      <dt>UEE</dt><dd>Unité d'enseignement externalisée (classe d'un établissement médico-social installée dans une école).</dd>
+      <dt>UEEA</dt><dd>Unité d'enseignement élémentaire autisme (6 à 11 ans).</dd>
+      <dt>UEMA</dt><dd>Unité d'enseignement maternelle autisme (3 à 6 ans).</dd>
+      <dt>ULIS</dt><dd>Unité localisée pour l'inclusion scolaire (dispositif, pas une classe séparée).</dd>
+      <dt>ViaTrajectoire</dt><dd>Site qui aide à chercher un établissement médico-social et à s'y inscrire.</dd>
+    </dl>
+    <h4>De la notification à la place</h4>
+    <ol class="etapes">
+      <li><b>Le dossier.</b> La famille dépose le formulaire MDPH et un certificat médical de moins d'un an. L'école remplit le GEVA-Sco (première demande) : elle décrit des faits sur la scolarité, elle ne choisit pas l'orientation.</li>
+      <li><b>La décision.</b> La MDPH dispose de 4 mois d'après la réglementation. La durée réelle varie selon les départements.</li>
+      <li><b>La notification.</b> Une orientation en ULIS ou en SEGPA se fait avec l'accord des parents.</li>
+      <li><b>La place.</b> Une notification n'est pas une place. ULIS : affectation par le directeur académique, selon le secteur et les places. IME, ITEP : admission par l'établissement, après contact de la famille. SESSAD : liste d'attente du service. En attendant, l'élève reste à l'école avec les aides déjà notifiées.</li>
+      <li><b>Le suivi.</b> L'équipe de suivi de la scolarisation (ESS) se réunit au moins une fois par an. Préparer le renouvellement avant la fin d'une notification.</li>
+    </ol>` },
+  { id: "choisir", titre: "Quelle orientation pour quel élève ?", couleur: "#4D7C0F", html: `
+    <p>On part des aides les plus proches de la classe (aménagements, PPRE, RASED, PAP), et on ne va vers une aide plus spécialisée que si elles ne suffisent pas. Le choix revient à la famille et à la MDPH. L'enseignant décrit ce qu'il observe.</p>
+    <div class="tab-defile"><table class="tab"><thead><tr><th></th><th>Pour quel élève</th><th>Âge</th><th>Qui décide</th><th>Où</th></tr></thead><tbody>
+      <tr><th scope="row">AESH</th><td>Besoin d'une aide humaine pour l'autonomie en classe.</td><td>Toute la scolarité</td><td>MDPH</td><td>Classe ordinaire</td></tr>
+      <tr><th scope="row">ULIS</th><td>Handicap, besoin d'enseignement adapté en petit groupe, tout en restant dans sa classe.</td><td>École, collège, lycée</td><td>MDPH, puis affectation par le DASEN</td><td>Classe de référence et ULIS</td></tr>
+      <tr><th scope="row">UEMA, UEEA</th><td>Trouble du spectre de l'autisme, besoins importants.</td><td>3 à 6 ans (UEMA), 6 à 11 ans (UEEA)</td><td>MDPH, puis l'établissement gestionnaire</td><td>Classe spécialisée dans une école</td></tr>
+      <tr><th scope="row">SESSAD</th><td>Besoin d'une équipe de rééducation et de soutien qui vient à l'enfant.</td><td>Jusqu'à 20 ans</td><td>MDPH, puis liste d'attente du service</td><td>École, maison</td></tr>
+      <tr><th scope="row">SEGPA</th><td>Grande difficulté scolaire durable.</td><td>Fin de CM2 (ou de 6e)</td><td>Commission départementale et IA-DASEN (MDPH si PPS)</td><td>Collège</td></tr>
+      <tr><th scope="row">IME</th><td>Déficience intellectuelle.</td><td>3 à 20 ans</td><td>MDPH, puis l'établissement</td><td>Établissement avec unité d'enseignement</td></tr>
+      <tr><th scope="row">ITEP, DITEP</th><td>Troubles du comportement qui bloquent apprentissages et vie en groupe, capacités intellectuelles préservées.</td><td>6 ans environ à 20 ans</td><td>MDPH, puis l'établissement</td><td>Établissement ou dispositif</td></tr>
+    </tbody></table></div>` },
   { id: "danger", titre: "Si l'enfant est peut-être en danger", couleur: "#B42318", html: `
     <ul>
       <li>Ce n'est plus une question d'orientation vers un soin : en parler <b>tout de suite</b> au directeur.</li>
@@ -541,7 +722,7 @@ const FORMATION = [
 // Un rappel apparaît quand la vérification a plus d'un an.
 const VERIFICATION = {
   date: "2026-11",
-  sources: ["ameli.fr", "sante.fr", "monparcourshandicap.gouv.fr", "service-public.fr", "loire-atlantique.fr", "eduscol.education.gouv.fr"]
+  sources: ["ameli.fr", "sante.fr", "monparcourshandicap.gouv.fr", "service-public.fr", "loire-atlantique.fr", "eduscol.education.gouv.fr", "education.gouv.fr (BO)", "onisep.fr"]
 };
 
 /* ============================================================

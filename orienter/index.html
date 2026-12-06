@@ -9,6 +9,7 @@ Fiche d'identité
   Ce qu'il ne fait pas : pas de dossier d'élève, pas de diagnostic, ne transmet rien (l'IP se fait sur le formulaire en ligne du Département), pas de compte rendu d'équipe éducative (skill compte-rendu-equipe-educative).
 Version : voir VERSION (une seule constante)
 Historique :
+  - 1.7.1 (2026-12-06) Fiche TISF précisée (demande directe auprès d'un service d'aide à domicile, conditions et participation de la Caf 44) ; contact ADT 44 Blain ajouté (migration v8).
   - 1.7.0 (2026-12-06) Migration v7 : IME et SESSAD liés à leur fiche, structures du secteur ajoutées dans Contacts (UEMA, ITEP/DITEP). Questions : encadré « Si les difficultés sont lourdes et durables » (AESH, ULIS, SESSAD, lire une notification). Orientations et notifications MDPH : deux nouvelles catégories du répertoire (« Orientations scolaires » : ULIS, unités autisme UEMA/UEEA, DAR, SEGPA ; « Établissements et services médico-sociaux » : SESSAD, IME, ITEP/DITEP, autres établissements) et deux fiches de la catégorie Dispositifs (AESH, matériel pédagogique adapté). Les fiches affichent trois blocs nouveaux : âge, qui décide et comment, à savoir. Se former : « Lire une notification de la MDPH » et « Quelle orientation pour quel élève ? » (tableau). Glossaire complété. Les fiches sont dans le code (pas de migration pour elles).
   - 1.6.0 L'annuaire nominatif passe dans le portail de l'école ; les contacts non publics sont retirés de l'appareil (copie gardée). Migration v6.
   - 1.5.0 (2026-12-04) Contacts : deux numéros par contact, fixe et portable (deux boutons Appeler ; les numéros en 06 ou 07 déjà saisis passent seuls dans « portable »). Nouveaux contacts : ERUN, PREV, animatrice départementale OCCE 44, SESSAD Nord, service transports et centre aquatique de Pays de Blain Communauté (nouvelle rubrique). Migration v5 sans perte.
@@ -265,7 +266,7 @@ details.plus-contacts>summary::-webkit-details-marker{display:none}
 <script src="donnees.js"></script>
 <script>
 "use strict";
-const VERSION = "1.7.0";
+const VERSION = "1.7.1";
 const CLE_R = "orienter-reglages", CLE_B = "orienter-brouillon", CLE_SEC = "orienter-sections";
 
 /* ---------- Pictogrammes (style Lucide) ---------- */
@@ -320,7 +321,7 @@ function copie(x){return JSON.parse(JSON.stringify(x))}
 function rangerTel(c){var t=String(c.tel||"").replace(/[\s.]/g,"");if(/^0[67]\d{8}$/.test(t)&&!c.mobile){c.mobile=c.tel;c.tel=""}}
 function numsDe(c){var l=[];if(c.tel)l.push([c.tel,"Fixe","tel"]);if(c.mobile)l.push([c.mobile,"Portable","mobile"]);return l}
 function lienTel(n){return "tel:"+String(n).replace(/[\s.]/g,"")}
-function defautR(){return{v:7,theme:"auto",expire:30,commune:"Blain",ecole:{nom:"École primaire Andrée Chedid",ville:"Blain",circo:"Circonscription de Blain-Nozay",adresse:"",tel:"",mail:"",directeur:"Xavier Gougaud"},contacts:copie(CONTACTS_DEFAUT).map(function(c){rangerTel(c);return c}),groupes:copie(GROUPES_DEFAUT),fiches:{},fichesPerso:[],prot:{ien:{nom:"",tel:"",mail:""},ctss:{nom:"",tel:"",mail:""}}}}
+function defautR(){return{v:8,theme:"auto",expire:30,commune:"Blain",ecole:{nom:"École primaire Andrée Chedid",ville:"Blain",circo:"Circonscription de Blain-Nozay",adresse:"",tel:"",mail:"",directeur:"Xavier Gougaud"},contacts:copie(CONTACTS_DEFAUT).map(function(c){rangerTel(c);return c}),groupes:copie(GROUPES_DEFAUT),fiches:{},fichesPerso:[],prot:{ien:{nom:"",tel:"",mail:""},ctss:{nom:"",tel:"",mail:""}}}}
 function defautB(){return{v:1,savedAt:0,eleve:{prenom:"",nom:"",naissance:"",classe:"",enseignant:""},rencontre:"",niveau:"",domaines:[],rep:{},aides:{},autresAides:"",obs:"",persiste:true}}
 function lienMail(m){var mode=R.messagerie||"auto";if(mode==="auto")mode=(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?"appli":"gmail");
   if(mode==="gmail")return "https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(m);

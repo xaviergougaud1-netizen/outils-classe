@@ -376,8 +376,9 @@ const PROS = [
   { id: "tisf", cat: "parents", nom: "TISF (technicien de l'intervention sociale et familiale)", court: "Un professionnel qui vient à la maison",
     sert: "Vient au domicile quelques heures par semaine pour aider les parents dans le quotidien et l'éducation : rythmes, repas, coucher, devoirs, sorties. Il ou elle fait avec les parents, pas à leur place.",
     quand: ["Quotidien très difficile à tenir (fatigue, naissance, maladie, séparation)", "Besoin de repères sur les rythmes de l'enfant (sommeil, écrans, repas)"],
-    acces: ["Demande auprès de la CAF ou d'une association d'aide à domicile, pour certains événements (naissance, maladie, séparation…)", "Ou proposée par le travailleur social de l'espace départemental des solidarités", "Toujours avec l'accord des parents"],
-    ordo: "Accord des parents", cout: "revenus", coutTxt: "Participation de la famille selon ses revenus (CAF) ; gratuit quand c'est le Département qui le propose.", delai: "Quelques semaines",
+    acces: ["La famille s'adresse directement à un service d'aide à domicile pour les familles ; en Loire-Atlantique, la Caf cite ADT 44 (agence à Blain), ADMR 44 et Anadom (Nantes Métropole). Un professionnel du service vient d'abord évaluer les besoins à la maison.", "Condition posée par la Caf 44 : être parent en Loire-Atlantique et attendre un enfant ou avoir un enfant de moins de 18 ans à charge", "Ou proposée par le travailleur social de l'espace départemental des solidarités (aide du Département)", "Toujours avec l'accord des parents"],
+    ordo: "Accord des parents", cout: "revenus", coutTxt: "Participation de la famille selon son quotient familial : de 0,13 à 11,88 € de l'heure selon la Caf de Loire-Atlantique. Gratuit quand c'est le Département qui le propose.", delai: "Quelques semaines",
+    lien: { txt: "Caf de Loire-Atlantique : aide à domicile", url: "https://caf.fr/allocataires/caf-de-loire-atlantique/offre-de-service/vie-personnelle/aide-domicile" }, verifie: "2026-12-06",
     famille: "Un ou une professionnel(le) peut venir chez vous quelques heures par semaine pour vous aider dans le quotidien avec vos enfants.",
     parler: "" },
   { id: "aed", cat: "parents", nom: "AED (aide éducative à domicile)", court: "Mesure administrative, avec l'accord écrit des parents",
@@ -544,7 +545,8 @@ const CONTACTS_DEFAUT = [
   { pro: "itep", grp: "soins", nom: "ITEP Célestin Freinet (PEP Pays de la Loire)", role: "ITEP, 6 à 20 ans, à Ancenis-Saint-Géréon", adresse: "Ancenis-Saint-Géréon", tel: "", mail: "", verifie: "2026-12-06", depuis: 7 },
   { pro: "itep", grp: "soins", nom: "DITEP de Gesvres (Moissons Nouvelles)", role: "Dispositif ITEP, 3 à 20 ans : accueil de jour, hébergement de semaine ou suivi ambulatoire (SESSAD)", adresse: "4, rue des Coteaux, 44119 Treillières", tel: "", mail: "", verifie: "2026-12-06", depuis: 7 },
   { pro: "itep", grp: "soins", nom: "DITEP Lamoricière (Fondation OVE)", role: "Dispositif ITEP à Nantes", adresse: "13-1, rue Arsène Leloup, 44100 Nantes", tel: "", mail: "", verifie: "2026-12-06", depuis: 7 },
-  { grp: "ccpb", nom: "Centre aquatique Canal Forêt", role: "Pôle équipements sportifs, centre aquatique (équipe d'accueil)", adresse: "10, boulevard de Bretagne, 44130 Blain", tel: "02 28 05 39 01", mail: "mns@paysdeblain.fr", verifie: "2026-12-04", depuis: 5 }
+  { grp: "ccpb", nom: "Centre aquatique Canal Forêt", role: "Pôle équipements sportifs, centre aquatique (équipe d'accueil)", adresse: "10, boulevard de Bretagne, 44130 Blain", tel: "02 28 05 39 01", mail: "mns@paysdeblain.fr", verifie: "2026-12-04", depuis: 5 },
+  { pro: "tisf", grp: "social", nom: "ADT 44 (Aide à domicile pour tous), agence de Blain", role: "Association d'aide à domicile : intervient aussi auprès des familles (TISF, assistants de vie), à demander directement par la famille", adresse: "7, rue Saint-Laurent, 44130 Blain", tel: "", mail: "", note: "Téléphone non retrouvé : à compléter. Site : aideadomicilepourtous.org. Pour les familles, la Caf cite aussi ADMR 44 (admr44.org) et Anadom (anadom.fr, Nantes Métropole).", verifie: "2026-12-06", depuis: 8 },
 ];
 
 CONTACTS_DEFAUT.forEach(function (c) { if (!c.grp) c.grp = GRP_DE_PRO[c.pro] || "ecole"; });

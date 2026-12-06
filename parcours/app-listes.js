@@ -21,6 +21,7 @@ const LISTES_EDIT=[
  ["rappel_modeles_entretien","Rappels proposés après un entretien élève"],
  ["rappel_modeles_mdph","Rappels proposés pour une notification MDPH"]
 ];
+const LISTES_AUTRES=["presents_reunion","preconisations_reunion","troubles"];
 const defautListe=cle=>String((REGLAGES_DEFAUT.find(x=>x[0]===cle)||[])[1]||"");
 const decoupeListe=v=>String(v||"").split(/[;\n]/).map(x=>x.trim()).filter(Boolean);
 const itemsListe=cle=>decoupeListe(reglage(cle,defautListe(cle)));
@@ -35,8 +36,8 @@ async function ecrireListe(cle,items,etiquette){
 function editeursListes(){
   const ecrit=PROPRIO===true;
   return LISTES_EDIT.map(([cle,lib])=>{
-    const L=itemsListe(cle),k="lst"+cle,choisi=OUT.mem.listeChoix&&OUT.mem.listeChoix.startsWith(cle+"|")?+OUT.mem.listeChoix.split("|")[1]:-1;
-    const corps=ecrit?`<ul class="liste-edit" data-liste="${cle}">${L.map((x,i)=>`<li class="${i===choisi?"choisi":""}"><span class="poignee" role="button" tabindex="0" data-poignee="${cle}|${i}" title="Glisser pour déplacer (au doigt : touche ici, puis la nouvelle place)" aria-label="Déplacer ${esc(x)}">⠿</span><input data-liste-item="${cle}|${i}" value="${esc(x)}" aria-label="Élément ${i+1}"><button type="button" class="lien-sup" data-liste-retirer="${cle}|${i}" title="Retirer de la liste" aria-label="Retirer ${esc(x)}">✕</button></li>`).join("")||`<li class="aide">Liste vide.</li>`}</ul>
+    const L=itemsListe(cle),A=LISTES_AUTRES.includes(cle)?autresListe(cle).map(norm):[],k="lst"+cle,choisi=OUT.mem.listeChoix&&OUT.mem.listeChoix.startsWith(cle+"|")?+OUT.mem.listeChoix.split("|")[1]:-1;
+    const corps=ecrit?`${LISTES_AUTRES.includes(cle)?`<p class="aide" style="margin:4px 0">Touche « Autres » devant un élément pour le ranger sous le bouton « Autres » (il reste visible quand il est coché).</p>`:""}<ul class="liste-edit" data-liste="${cle}">${L.map((x,i)=>`<li class="${i===choisi?"choisi":""}"><span class="poignee" role="button" tabindex="0" data-poignee="${cle}|${i}" title="Glisser pour déplacer (au doigt : touche ici, puis la nouvelle place)" aria-label="Déplacer ${esc(x)}">⠿</span><input data-liste-item="${cle}|${i}" value="${esc(x)}" aria-label="Élément ${i+1}">${LISTES_AUTRES.includes(cle)?`<button type="button" class="chip petit-chip" data-liste-autre="${cle}|${i}" aria-pressed="${A.includes(norm(x))}" title="Ranger sous « Autres » : l'élément n'apparaît que si on ouvre « Autres »">Autres</button>`:""}<button type="button" class="lien-sup" data-liste-retirer="${cle}|${i}" title="Retirer de la liste" aria-label="Retirer ${esc(x)}">✕</button></li>`).join("")||`<li class="aide">Liste vide.</li>`}</ul>
       <div class="ajout-liste"><input data-liste-ajout="${cle}" placeholder="Ajouter un élément…" aria-label="Nouvel élément"><button type="button" class="btn petit plein" data-liste-ajouter="${cle}">+ Ajouter</button></div>
       <button type="button" class="lien-aide" data-liste-defaut="${cle}">Rétablir la liste d'origine</button>`
      :L.map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")+`<p class="aide">Modifiable par la direction.</p>`;
@@ -126,3 +127,41 @@ document.addEventListener("change",async ev=>{
   if(/;/.test(i.value)){i.value=i.value.replace(/;/g,",")}
   await sauverOrdre(ul,"renommage dans la liste");
 });
+
+/* « Autres » : range un élément sous le bouton « Autres » (réglage <liste>_autres). */
+async function basculerAutre(cle,i){
+  const x=itemsListe(cle)[i];if(!x)return;
+  const cle2=cle+"_autres",avant=String(reglage(cle2,defautListe(cle2))),A=autresListe(cle),k=norm(x);
+  const apres=(A.some(a=>norm(a)===k)?A.filter(a=>norm(a)!==k):[...A,x]).join("; ")||"-";
+  await ecrireReglage(cle2,apres);
+  PILE.push({label:"liste Autres",undo:async()=>{await ecrireReglage(cle2,avant)}});majBoutonAnnuler();
+}
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest&&ev.target.closest("[data-liste-autre]");if(!b)return;
+  try{const [c,i]=parseCle(b.dataset.listeAutre);await basculerAutre(c,i);await rendre()}catch(e){toast("⚠ "+(e&&e.message||e))}
+});
+/* Bouton « Autres (n) » dans les choix d'une réunion, des préconisations ou des troubles. */
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest&&ev.target.closest("[data-autres]");if(!b)return;
+  const k=b.dataset.autres;OUT.mem[k]=!OUT.mem[k];rendre();
+});
+/* Nouveau type de professionnel : propose de l'ajouter aux présents des réunions (direction seulement). */
+function proposerTypePresent(type){
+  type=String(type||"").trim();if(!type||PROPRIO!==true)return;
+  const k=norm(type),deja=[...decoupeListe(reglage("presents_reunion",defautListe("presents_reunion"))),...decoupeListe(reglage("presents_ee_ess",defautListe("presents_ee_ess"))),"ATSEM","AESH","Orthophoniste","Enseignant"].some(x=>norm(x)===k||(k.length>=6&&norm(x).startsWith(k.slice(0,6))));
+  let refus={};try{refus=JSON.parse(localStorage.getItem("parcours_types_refuses")||"{}")}catch(e){}
+  if(deja||refus[k]||OUT.mem["tp"+k])return;OUT.mem["tp"+k]=true;
+  let el=document.getElementById("question-type");if(el)el.remove();
+  el=document.createElement("div");el.id="question-type";el.className="question-type noprint";el.setAttribute("role","dialog");
+  el.innerHTML=`<p style="margin:0 0 8px"><b>Nouveau type : « ${esc(type)} »</b><br>L'ajouter aux personnes présentes proposées en réunion ?</p><div class="actions"><button type="button" class="btn petit plein" data-qt="autre">Oui, sous « Autre »</button><button type="button" class="btn petit" data-qt="visible">Oui, toujours visible</button><button type="button" class="btn petit" data-qt="non">Non</button></div>`;
+  el.addEventListener("click",async ev=>{
+    const b=ev.target.closest("[data-qt]");if(!b)return;const r=b.dataset.qt;el.remove();
+    try{
+      if(r==="non"){refus[k]=1;try{localStorage.setItem("parcours_types_refuses",JSON.stringify(refus))}catch(e){}return}
+      await ecrireListe("presents_reunion",[...itemsListe("presents_reunion"),type],"présent ajouté");
+      if(r==="autre"){const A=autresListe("presents_reunion");await ecrireReglage("presents_reunion_autres",[...A,type].join("; "))}
+      toast("✓ « "+type+" » ajouté aux présents proposés");await rendre();
+    }catch(e){toast("⚠ "+(e&&e.message||e))}
+  });
+  document.body.appendChild(el);
+}

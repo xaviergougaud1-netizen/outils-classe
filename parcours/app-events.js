@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.39.2";
+const VERSION="0.39.3";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -125,7 +125,7 @@ document.addEventListener("input",ev=>{
 document.addEventListener("submit",async ev=>{
   ev.preventDefault();const f=ev.target,d=Object.fromEntries(new FormData(f));
   try{
-    if(f.dataset.form==="pro"){const id=await ajouter("Professionnels",{Type:d.Type.trim(),Nom:d.Nom.trim(),Telephone:d.Telephone,Mail:d.Mail},"professionnel");S.nouveauPro=false;toast("✓ Ajouté à l'annuaire : choisis-le dans la liste");rendre()}
+    if(f.dataset.form==="pro"){const id=await ajouter("Professionnels",{Type:d.Type.trim(),Nom:d.Nom.trim(),Telephone:d.Telephone,Mail:d.Mail},"professionnel");S.nouveauPro=false;toast("✓ Ajouté à l'annuaire : choisis-le dans la liste");try{proposerTypePresent(d.Type)}catch(e){}rendre()}
   }catch(e){toast("⚠ "+(e&&e.message||e))}
 });
 document.addEventListener("keydown",ev=>{

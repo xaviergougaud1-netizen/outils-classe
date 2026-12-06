@@ -114,17 +114,33 @@ const nomRef=(table,x)=>table==="AESH"?nomAesh(x):(x&&x.Nom)||"";
 function choixRef(table,type){const L=(T[table]||[]).filter(x=>table!=="Professionnels"||!type||norm(x.Type||"")===norm(type)).map(x=>({id:x.id,nom:nomRef(table,x),plus:x.Structure||""})).filter(x=>x.nom);return L.sort((a,b)=>a.nom.localeCompare(b.nom,"fr"))}
 async function creerRef(table,type,nom){
   if(table==="AESH"){const m=nom.trim().split(/\s+/);return ajouter("AESH",{Prenom:m[0],Nom:m.slice(1).join(" ")},"AESH ajoutée")}
-  return ajouter("Professionnels",{Type:type||"",Nom:nom.trim()},"professionnel ajouté à l'annuaire");
+  const id=await ajouter("Professionnels",{Type:type||"",Nom:nom.trim()},"professionnel ajouté à l'annuaire");
+  try{proposerTypePresent(type)}catch(e){}return id;
 }
 const ROLES_A_CHOISIR=["enseignant","orthophoniste","psychomotricienne","psychomotricien","ergotherapeute","aesh","atsem"];
 const roleAChoisir=p=>ROLES_A_CHOISIR.includes(norm(p));
 function presentsListe(r){
-  const L=[...listeReg("presents_reunion",LISTES.presents_reunion)],t=r&&r.Type||"",e=r&&par("Eleves",r.Eleve);
+  const L=[...listeReg("presents_reunion",LISTES.presents_reunion)],t=r&&r.Type||"";
   if(t==="ESS"||/éducative/i.test(t))L.push(...listeReg("presents_ee_ess",["Orthophoniste","Psychomotricienne","Ergothérapeute"]));
-  if(t==="ESS")L.push("AESH");
-  if(estMaternelle(e))L.push("ATSEM");
-  return [...new Set(L)];
+  L.push("ATSEM","AESH","Orthophoniste");
+  const vus=new Set();return L.filter(x=>{const k=norm(x);if(vus.has(k))return false;vus.add(k);return true});
 }
+/* Éléments rangés sous « Autres » dans une liste de choix (réglage <liste>_autres ; « - » = aucun). */
+const autresListe=cle=>decoupeListe(reglage(cle+"_autres",defautListe(cle+"_autres"))).filter(x=>x!=="-");
+/* Présents : ATSEM seulement en maternelle, AESH seulement si l'élève a une notification MDPH ; le reste suit les Réglages. */
+function presentsAutres(r){
+  const e=r&&par("Eleves",r.Eleve),A=autresListe("presents_reunion");
+  if(!estMaternelle(e))A.push("ATSEM");
+  if(!(T.MDPH||[]).some(m=>m.Eleve===(r&&r.Eleve)))A.push("AESH");
+  return A;
+}
+/* Sépare une liste en choix visibles et choix rangés sous « Autres » (un choix déjà coché reste visible). */
+function repartir(items,autres,coches){
+  const A=autres.map(norm),C=(coches||[]).map(norm),vis=[],aut=[];
+  for(const x of items)(A.includes(norm(x))&&!C.some(c=>c===norm(x)||c.startsWith(norm(x)+norm(SEP_PRES)))?aut:vis).push(x);
+  return {vis,aut};
+}
+const boutonAutres=(memKey,n)=>`<button type="button" class="chip plus-pres noprint" data-autres="${memKey}" aria-pressed="${!!OUT.mem[memKey]}" title="Afficher les autres choix">Autres (${n}) ${OUT.mem[memKey]?"▴":"▾"}</button>`;
 /* Réunions : champs facultatifs affichés (réglage commun) ; un champ déjà rempli reste toujours visible. */
 const CHAMPS_REUNION=[["Important","À retenir : information importante"],["Dit","Ce qui a été dit"]];
 const preconisationsListe=()=>listeReg("preconisations_reunion",LISTES.preconisations_reunion);

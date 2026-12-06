@@ -56,7 +56,9 @@ function champ(table,row,d){
       return `<div class="ch">${lab}<select ${a}>${options([...std,"Autre (écrire)"],autre?"Autre (écrire)":(v||""))}</select>${autre?`<input data-t="${table}" data-id="${row.id}" data-c="${d.c}" data-k="text" placeholder="Écris la fréquence" value="${esc(std.includes(v)?"":v)}">`:""}</div>`}
     case"bool":return `<button type="button" class="chip" ${a} data-tog aria-pressed="${!!v}">${esc(d.label)}</button>`;
     case"seg":return `<div class="ch"><span class="lab">${esc(d.label)}</span><div class="seg">${d.choices.map(c=>`<button type="button" ${a} data-seg data-val="${esc(c)}" aria-pressed="${v===c}">${esc(c)}</button>`).join("")}</div></div>`;
-    case"chips":{const l=liste(v);return `<div class="ch large"><span class="lab">${esc(d.label)}</span><div class="chips">${[...d.choices,...l.filter(x=>!d.choices.includes(x))].map(c=>`<button type="button" class="chip" ${a} data-chip data-val="${esc(c)}" aria-pressed="${l.includes(c)}">${esc(c)}</button>`).join("")}</div></div>`}
+    case"chips":{const l=liste(v),tous=[...d.choices,...l.filter(x=>!d.choices.includes(x))],cp=c=>`<button type="button" class="chip" ${a} data-chip data-val="${esc(c)}" aria-pressed="${l.includes(c)}">${esc(c)}</button>`;
+      const R=d.autresCle?repartir(tous,autresListe(d.autresCle),l):{vis:tous,aut:[]};
+      return `<div class="ch large"><span class="lab">${esc(d.label)}</span><div class="chips">${R.vis.map(cp).join("")}${R.aut.length?boutonAutres(d.memKey,R.aut.length)+(OUT.mem[d.memKey]?R.aut.map(cp).join(""):""):""}</div></div>`}
   }
   return "";
 }

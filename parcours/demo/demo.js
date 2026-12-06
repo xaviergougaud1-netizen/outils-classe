@@ -41,6 +41,7 @@ function semer(){
   pro("CMP du secteur","CMP","cmp","Centre médico-psychologique","02 00 00 00 06","");
   pro("SESSAD Les Mouettes","SESSAD","sessad","SESSAD Les Mouettes","02 00 00 00 07","contact@sessad-exemple.fr");
   pro("M. Lambert","Enseignant référent","referent","Circonscription","02 00 00 00 08","");
+  pro("M. Benoît Fictif","PREV","prev","Circonscription","02 00 00 00 09","");
   pro("Dr Colin","Médecin scolaire","medecin","Service de santé scolaire","02 00 00 00 09","");
   /* AESH (fictives) */
   add("AESH",{Prenom:"Nadia",Nom:"Benoît",Quotite:24,Note:""},"aeshA");
@@ -127,6 +128,8 @@ function semer(){
   /* Rappels */
   const rap=(e,t,type,j,x)=>add("Rappels",Object.assign({Eleve:e?IDS[e]:0,Texte:t,Echeance_type:type,Echeance:sec(j),Auteur:D},x||{}));
   rap("hugo","Relancer la famille pour le suivi orthophoniste","Jour",-3);
+  rap("jade","Prochaine ESS","Jour",45,{Source:"ESS:"+IDS.jade});
+  rap("jade","Remplir le GEVA-Sco et l'envoyer à l'enseignant référent (ESS du "+fr(sec(45))+")","Jour",30,{Source:"ESS-GEVA:"+IDS.jade,Note:"Rappel automatique : 15 jours avant l'ESS."});
   rap("zoe","Demander un compte rendu à l'orthophoniste","Jour",0);
   rap("tom","Revoir l'élève après l'entretien","Semaine",3);
   rap("jade","Préparer le dossier de renouvellement MDPH","Mois",25);

@@ -40,13 +40,19 @@ async function retirerAide(r,p){
 }
 /* Ligne d'une aide : étapes datées et boutons de l'étape suivante. */
 function ligneAide(x,dateDefaut){
-  const k="ai"+x.id,ed=enEdition(k),et=x.Etat||"Proposé";
+  const k="ai"+x.id,ed=enEdition(k),et=x.Etat||"Proposé",reduit=(et==="En place"||et==="Terminé"||et==="Refusé")&&!ed;
+  const fait=ETAPES_AIDE.filter(([e,c])=>x[c]&&(e!=="Refusé"||et==="Refusé")).map(([e,c])=>`${e.toLowerCase()} le ${fr(x[c])}`).join(" → ");
+  const corps=ligneAideCorps(x,k,ed,et,dateDefaut);
+  if(reduit)return `<details class="aide-ligne aide-reduite" data-mem="${k}r" ${OUT.mem[k+"r"]?"open":""}><summary><b>${esc(x.Aide)}</b> <span class="pastille ${COUL_AIDE[et]}">${esc(et)}</span> <span class="aide">${esc(fait.split(" → ").slice(-1)[0]||"")}</span></summary>${corps}</details>`;
+  return `<div class="aide-ligne">${corps}</div>`;
+}
+function ligneAideCorps(x,k,ed,et,dateDefaut){
   const fait=ETAPES_AIDE.filter(([e,c])=>x[c]&&(e!=="Refusé"||et==="Refusé")).map(([e,c])=>`${e.toLowerCase()} le ${fr(x[c])}`).join(" → ");
   const btn=SUITE_AIDE[et].map(n=>`<button type="button" class="chip" data-aide-etape="${x.id}|${n}|${dateDefaut||""}">${n==="Proposé"?"↺ Proposer à nouveau":n}</button>`).join("");
   const su=suiviDeAide(x);
-  return `<div class="aide-ligne"><div><b>${esc(x.Aide)}</b> <span class="pastille ${COUL_AIDE[et]}">${esc(et)}</span> <span class="aide">${esc(fait)}</span>${su?` <button type="button" class="lien-cren noprint" data-voir="suivis|${su.id}" title="Ouvrir le suivi extérieur">→ suivi extérieur</button>`:""}</div>
+  return `<div><b>${esc(x.Aide)}</b> <span class="pastille ${COUL_AIDE[et]}">${esc(et)}</span> <span class="aide">${esc(fait)}</span>${su?` <button type="button" class="lien-cren noprint" data-voir="suivis|${su.id}" title="Ouvrir le suivi extérieur">→ suivi extérieur</button>`:""}</div>
    <div class="chips noprint" style="margin-top:4px">${btn}${btnEdition(k)}</div>
-   ${ed?champs("Aides",x,[...ETAPES_AIDE.filter(([e])=>e!=="Refusé"||et==="Refusé").map(([e,c])=>({c,kind:"date",label:e+" le"})),{c:"Note",kind:"text",label:"Note"}])+`<div class="noprint actions">${SUP("Aides",x.id)}</div>`:x.Note?`<div class="aide">${esc(x.Note)}</div>`:""}</div>`;
+   ${ed?champs("Aides",x,[...ETAPES_AIDE.filter(([e])=>e!=="Refusé"||et==="Refusé").map(([e,c])=>({c,kind:"date",label:e+" le"})),{c:"Note",kind:"text",label:"Note"}])+`<div class="noprint actions">${SUP("Aides",x.id)}</div>`:x.Note?`<div class="aide">${esc(x.Note)}</div>`:""}`;
 }
 /* Bloc « où en sont les aides » : dans une réunion (dates par défaut = jour de la réunion) ou dans le Résumé. */
 function blocAides(eid,r){

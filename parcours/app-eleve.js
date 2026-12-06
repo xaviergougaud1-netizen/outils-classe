@@ -91,7 +91,9 @@ function blocNotesRapides(e){
 function ongletResume(e){
   const an=anneeScolaire(),p=parcoursAnnee(e.id,an),t=aujourdhui();
   const ba=blocAides(e.id,null);
-  let h=blocNotesRapides(e)+`<div class="carte recap-carte"><h3>Récapitulatif</h3>${recapEleve(e,true)}</div>${ba?`<div class="carte">${ba}</div>`:""}<div class="carte"><h3>Dernière réunion ou RDV parents</h3>`;
+  const B={};
+  B.notes=blocNotesRapides(e);B.recap=`<div class="carte recap-carte"><h3>Récapitulatif</h3>${recapEleve(e,true)}</div>`;B.aides=ba?`<div class="carte">${ba}</div>`:"";
+  let h=`<div class="carte"><h3>Dernière réunion ou RDV parents</h3>`;
   const r=deEleve("Rencontres",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
   if(r){
     h+=`<p><button type="button" class="lien-cren" data-voir="rencontres|${r.id}" title="Ouvrir cette réunion">${fr(r.Date)} · ${esc(r.Type||"Rencontre")}</button>${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}${(()=>{const pr=[...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", ");return pr})()?`<br><span class="aide">Présents : ${esc([...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", "))}</span>`:""}</p>`
@@ -101,23 +103,26 @@ function ongletResume(e){
      +(!r.Important&&!r.Decisions&&!liste(r.Preconisations).length&&!r.Resume?`<p class="aide">Rien de rempli pour cette réunion.</p>`:"")
      +`<p class="noprint"><a href="#" data-onglet="${estEss(r)?"mdph":"rencontres"}">Voir ${estEss(r)?"les ESS":"tous les RDV parents et réunions"}</a></p>`;
   }else h+=`<p class="aide">Aucune réunion ou RDV parents noté. <a href="#" data-onglet="rencontres">En noter un</a></p>`;
-  h+=`</div>`;
-  h+=carteDernierEntretien(e);
-  const pre=preconisations(e.id);
+  h+=`</div>`;B.reunion=h;
+  B.entretien=carteDernierEntretien(e);
+  const pre=preconisations(e.id);h="";
   if(pre.length)h+=`<div class="carte"><h3>Préconisations en cours</h3><ul style="margin:0;padding-left:20px">${pre.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  B.preco=h;h="";
   const su=deEleve("Suivis",e.id),vivants=su.filter(s=>s.Etat!=="Terminé"&&s.Etat!=="Arrêté"),finis=su.filter(s=>s.Etat==="Terminé"||s.Etat==="Arrêté");
   h+=`<div class="carte"><h3>Suivi extérieur</h3>${vivants.map(ligneSuivi).join("")||`<p class="aide">Aucun suivi extérieur en cours.</p>`}${finis.length?`<details class="sous"><summary>Suivis extérieurs terminés ou arrêtés (${finis.length})</summary>${finis.map(ligneSuivi).join("")}</details>`:""}</div>`;
+  B.suivi=h;h="";
   const ms=deEleve("MDPH",e.id).sort((a,b)=>(b.Date_notification||b.Debut||0)-(a.Date_notification||a.Debut||0)),pai=deEleve("PAI",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
   if(ms.length||pai){h+=`<div class="carte"><h3>MDPH et PAI</h3>`+ms.map(m=>`<p style="margin:0 0 8px">${badgeMdph(m,t)} ${esc(texteDecisions(m))}${m.Quotite_AESH?` · AESH <b>${esc(m.Quotite_AESH)} h/semaine</b>`:""}${m.AESH&&par("AESH",m.AESH)?` (${esc(nomAesh(par("AESH",m.AESH)))})`:m.Nom_AESH?` (${esc(m.Nom_AESH)})`:""}</p>`).join("")+(pai?`<p style="margin:0"><b>PAI${liste(pai.Motif).length?" "+esc(liste(pai.Motif).join(", ").toLowerCase()):""}</b> du ${fr(pai.Date)}, à renouveler le <b>${fr(renouvPai(pai))}</b>${pai.Renouvellement?"":" (rentrée suivante)"}</p>`:"")+`</div>`}
-  h+=sectionRappelsEleve(e);
+  B.mdph=h;B.rappels=sectionRappelsEleve(e);
   const ce=entretiensEleve(e.id,an);
-  h+=`<div class="carte"><h3>Cette année · ${an}</h3>`;
+  h=`<div class="carte"><h3>Cette année · ${an}</h3>`;
   if(p){
     const flags=GROUPES.flatMap(g=>g.f).filter(f=>f.kind==="bool"&&p[f.c]).map(f=>`<span class="pastille">${esc(f.label)}</span>`).join(" ");
     h+=`<p>${p.Travail?`Travail <b>${esc(p.Travail)}</b>/4`:""}${p.Travail&&p.Comportement?" · ":""}${p.Comportement?`comportement <b>${esc(p.Comportement)}</b>/4`:""}</p>${flags?`<p class="pastilles" style="margin-left:0;flex-wrap:wrap">${flags}</p>`:""}
      ${liste(p.Amenagements).length?`<p><b>Aménagements :</b> ${liste(p.Amenagements).map(esc).join(", ")}</p>`:""}${p.Points_appui?`<p><b>Points d'appui :</b> ${esc(p.Points_appui)}</p>`:""}`;
   }else h+=`<p class="aide">Rien de noté pour cette année. <a href="#" data-onglet="parcours">Voir l'onglet Années</a></p>`;
-  return h+`</div>`;
+  B.annee=h+`</div>`;
+  return ordreResume().filter(k=>!(PREF.masquesResume||[]).includes(k)).map(k=>B[k]||"").join("");
 }
 function badgeMdph(m,t){const f=versDate(m.Fin);if(f&&f<t)return `<span class="pastille rouge">échue</span>`;if(f&&f<=plusMois(t,reglageNb("alerte_mdph_mois",6)))return `<span class="pastille orange">bientôt échue</span>`;return `<span class="pastille ok">en cours</span>`}
 /* Le bilan ortho réalisé se note une seule fois : « Bilan effectué » dans le suivi extérieur. */
@@ -344,7 +349,7 @@ function ongletEntretiens(e){
 function ongletMdph(e){
   const t=aujourdhui(),M=deEleve("MDPH",e.id).sort((a,b)=>(b.Date_notification||b.Debut||0)-(a.Date_notification||a.Debut||0)),P=deEleve("PAI",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0));
   const ESS=deEleve("Rencontres",e.id).filter(estEss).sort((a,b)=>(b.Date||0)-(a.Date||0));
-  return `<div class="carte noprint"><button class="btn plein" data-act="ajout-mdph">+ Notification MDPH</button> <button class="btn" data-nouveau="rencontres" data-val="ESS">+ ESS</button> <button class="btn" data-act="ajout-doc-mdph">+ Document (GEVA-Sco…)</button></div>`
+  return `<div class="carte noprint"><button class="btn plein" data-act="ajout-mdph">+ Notification MDPH</button> <button class="btn" data-nouveau="rencontres" data-val="ESS">+ ESS</button> <button class="btn" data-act="ajout-doc-mdph">+ Document (GEVA-Sco…)</button></div>`+blocProchaineEss(e)
 
    +(()=>{const C=(T.Creneaux||[]).filter(c=>c.Eleve===e.id);if(!C.length)return "";const J=joursEcole(),tot=C.reduce((x,c)=>x+heuresSem(c),0);
       return `<div class="carte"><h3>Accompagnement AESH prévu <span class="aide">${+tot.toFixed(2)} h par semaine</span></h3>${J.map(j=>{const L=C.filter(c=>c.Jour===j).sort((x,y)=>MOMENTS.findIndex(m=>m[0]===momentDe(x))-MOMENTS.findIndex(m=>m[0]===momentDe(y)));return L.length?`<p style="margin:0 0 4px"><b>${esc(j)}</b> : ${L.map(c=>`${esc((MOMENTS.find(m=>m[0]===momentDe(c))||["",""])[1].toLowerCase())}${c.Semaine?" (semaine "+esc(c.Semaine)+")":""}${precisionCren(c)?" ("+esc(precisionCren(c))+")":""} avec ${esc(nomAesh(par("AESH",c.AESH))||"?")}`).join(" · ")}</p>`:""}).join("")}<p class="aide noprint" style="margin:4px 0 0"><a href="#aesh" data-nav="aesh">Modifier dans la page AESH</a></p></div>`})()

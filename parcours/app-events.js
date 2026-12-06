@@ -1,11 +1,13 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.45.1";
+const VERSION="0.46.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
 function prefAction(a,k){
   const bascule=(l,x)=>{const i=l.indexOf(x);if(i<0)l.push(x);else l.splice(i,1)};
   if(a==="haut"||a==="bas"){const o=ordreBlocs(),i=o.indexOf(k),j=a==="haut"?i-1:i+1;if(j>=0&&j<o.length){[o[i],o[j]]=[o[j],o[i]];PREF.ordre=o}}
+  else if(a==="rhaut"||a==="rbas"){const o=ordreResume(),i=o.indexOf(k),j=a==="rhaut"?i-1:i+1;if(j>=0&&j<o.length){[o[i],o[j]]=[o[j],o[i]];PREF.ordreResume=o}}
+  else if(a==="rbloc"){PREF.masquesResume=PREF.masquesResume||[];bascule(PREF.masquesResume,k)}
   else if(a==="bloc")bascule(PREF.masques,k);
   else if(a==="liste")bascule(PREF.listes,k);
   else if(a==="alerte")bascule(PREF.alertes,k);

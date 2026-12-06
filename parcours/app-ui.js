@@ -3,7 +3,7 @@ const S={vue:"accueil",id:null,onglet:"resume",annee:null,recherche:"",edit:fals
 const OUT={ouverts:{},mem:{},freqAutre:{}};
 const BLOCS={recherche:"Recherche d'un élève",listes:"Listes (PAI, MDPH…)",alertes:"Alertes",rappels:"À faire (rappels)",entretiens:"Entretiens de conflit (élèves les plus concernés)",nouveau:"Bouton « Nouvel élève »",classes:"Élèves classe par classe",archives:"Élèves radiés"};
 const ALERTES_T={mdph:"Fin de notification MDPH",pai:"PAI à renouveler",ess:"ESS annuelle à programmer",suivi:"Suivi sans nouvelles",conflit:"Entretiens de conflit répétés",aide:"Aide proposée pas encore en place",dossier:"Dossier de l'école d'origine à demander"};
-const PREF_DEF={v:18,ordre:["recherche","listes","alertes","rappels","entretiens","nouveau","classes","archives"],masques:[],listes:["SUIVRE","PAI","MDPH","PAP","PPRE","TROUBLES"],alertes:["mdph","pai","ess","suivi","conflit","dossier","aide"],pastilles:["SUIVRE","PAI","MDPH","PAP","PPRE"],pastilleRappels:true,rappelsFiche:true,theta:true};
+const PREF_DEF={v:18,ordre:["recherche","listes","alertes","rappels","entretiens","nouveau","classes","archives"],masques:[],listes:["SUIVRE","PAI","MDPH","PAP","PPRE","TROUBLES"],alertes:["mdph","pai","ess","suivi","conflit","dossier","aide"],pastilles:["SUIVRE","PAI","MDPH","PAP","PPRE"],pastilleRappels:true,rappelsFiche:true,theta:true,ordreResume:[],masquesResume:[]};
 let PREF=structuredClone(PREF_DEF);
 // Réglage COMMUN à toute l'équipe : stocké en JSON dans la table Reglages (clé « accueil_prefs »).
 function lirePref(){
@@ -23,6 +23,9 @@ function lirePref(){
   o.v=18;
   return o;
 }
+/* Résumé de la fiche élève : blocs dans l'ordre choisi (Réglages › Page d'accueil et Résumé). */
+const BLOCS_RESUME={notes:"Ajouter une note",recap:"Récapitulatif",aides:"Où en sont les aides et dispositifs",reunion:"Dernière réunion ou RDV parents",entretien:"Dernier entretien",preco:"Préconisations en cours",suivi:"Suivi extérieur",mdph:"MDPH et PAI",rappels:"À faire pour cet élève",annee:"Cette année"};
+function ordreResume(){const o=(PREF.ordreResume||[]).filter(k=>BLOCS_RESUME[k]);for(const k of Object.keys(BLOCS_RESUME))if(!o.includes(k))o.push(k);return o}
 function ordreBlocs(){const o=PREF.ordre.filter(k=>BLOCS[k]);for(const k of Object.keys(BLOCS))if(!o.includes(k))o.push(k);return o}
 const nomEleve=e=>e?`${e.Prenom||""} ${(e.Nom||"").toUpperCase()}`.trim()||"(sans nom)":"";
 const present=e=>e&&e.Statut!=="Archivé";
@@ -86,7 +89,12 @@ function lecture(row,defs){
   return L.length?`<dl class="lecture">${L.map(([l,v])=>`<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join("")}</dl>`:`<p class="aide" style="margin:4px 0">Rien de rempli : touche « Modifier ».</p>`;
 }
 /* Auteur : donné par Grist à la création (nom du compte), en lecture seule ; seul le propriétaire du document peut le corriger. */
-const champAuteur=(table,r,label="Noté par",col="Auteur")=>PROPRIO===true?champ(table,r,{c:col,kind:"text",label:label+" (corrigeable par le directeur seulement)"}):(r[col]?`<p class="aide" style="margin:6px 0 0">${esc(label)} ${esc(r[col])}</p>`:"");
+const champAuteur=(table,r,label="Noté par",col="Auteur")=>{
+  if(PROPRIO!==true)return r[col]?`<p class="aide" style="margin:6px 0 0">${esc(label)} ${esc(r[col])}</p>`:"";
+  /* le directeur peut corriger : la personne connectée d'abord, puis les enseignants de l'école */
+  const moi=(lsGet("parcours-auteur","")||"").trim(),cur=r[col]||moi,L=[...new Set([cur,moi,...tousEnseignants().sort((a,b)=>a.localeCompare(b,"fr"))].filter(Boolean))];
+  return champ(table,{...r,[col]:cur},{c:col,kind:"choice",label,choices:L});
+};
 const SUP=(table,id,txt)=>!peutSupprimer()?"":`<button type="button" class="btn petit danger" data-sup="${table}:${id}">${txt||"Supprimer"}</button>`;
 
 /* ---------- Définitions des champs ---------- */
@@ -174,7 +182,7 @@ function alertes(){
     const p=parcoursAnnee(id,anneeScolaire());
     if(ms.some(m=>mdphActif(m,t))||(p&&p.PPS)){
       const dern=deEleve("Rencontres",id).filter(r=>r.Type==="ESS").map(r=>versDate(r.Date)).filter(Boolean).sort((a,b)=>b-a)[0];
-      if(!dern||dern<plusMois(t,-mEss))A.push({k:"ess",n:1,e:id,txt:`ESS annuelle à programmer (dernière : ${dern?fr(dern.getTime()/1000):"aucune"})`});
+      if((!dern||dern<plusMois(t,-mEss))&&!rapSource("ESS:"+id))A.push({k:"ess",n:1,e:id,txt:`ESS annuelle à programmer (dernière : ${dern?fr(dern.getTime()/1000):"aucune"})`});
     }
     for(const s of deEleve("Suivis",id)){const d=versDate(s.Date_preconisation);
       if((s.Etat==="Préconisé"||s.Etat==="Demandé")&&d&&d<=plusMois(t,-mSuivi)){A.push({k:"suivi",n:1,e:id,txt:`Suivi ${nomSuivi(s)?"("+nomSuivi(s)+") ":""}préconisé le ${fr(s.Date_preconisation)} : pas de nouvelles ?`})}}
@@ -229,7 +237,7 @@ function barre(){
 /* ---------- Affichage et navigation ---------- */
 async function rendre(){
   const y=window.scrollY;
-  if(S.vue==="reglages"&&S.pret&&PROPRIO===true){try{for(const [k,l] of REGLAGES_DEFAUT){if(!(T.Reglages||[]).some(r=>r.Cle===k)){const v=REGLAGES_DEFAUT.find(x=>x[0]===k)[1];await ajouter("Reglages",{Cle:k,Valeur:v},"réglage");PILE.pop()}}await migrerPresents();await fusionnerPresents();await migrerAides();await migrerParcoursAides()}catch(e){}}
+  if(S.vue==="reglages"&&S.pret&&PROPRIO===true){try{for(const [k,l] of REGLAGES_DEFAUT){if(!(T.Reglages||[]).some(r=>r.Cle===k)){const v=REGLAGES_DEFAUT.find(x=>x[0]===k)[1];await ajouter("Reglages",{Cle:k,Valeur:v},"réglage");PILE.pop()}}await migrerPresents();await fusionnerPresents();await migrerAides();await migrerParcoursAides();await migrerPrev()}catch(e){}}
   $("app").innerHTML=barre()+({accueil:vueAccueil,eleve:vueEleve,reglages:vueReglages,import:vueImport,guide:vueGuide,rappels:vueRappels,tableau:vueTableau,purge:vuePurge,calendrier:vueCalendrier,passage:vuePassage,aesh:vueAesh,"aesh-pdf":vueAeshPdf})[S.vue]();
   majBoutonAnnuler();window.scrollTo(0,y);
 }

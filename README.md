@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.45.1 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.46.0 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -127,3 +127,4 @@ Licence : CC BY-NC-SA 4.0.
 - 2026-12-06 · Parcours élève 0.44.0 : onglet « Années » (résumé automatique de chaque année, bilan, travail, comportement, rappels pour l'année suivante), anciennes cases de Parcours reprises dans les aides, RDV parents avec deux boutons directs ; démo, notice et captures à jour.
 - 2026-12-06 · Parcours élève 0.44.1 et 0.45.0 : soins (orthophoniste, ergo, psychomot, CMP) suivis par étapes avec le suivi extérieur ; sigles des troubles en couleur ; une seule liste de présents ; icônes dans les Réglages ; démo et notice à jour.
 - 2026-12-06 · Parcours élève 0.45.1 : le cadre « Commentaires » du Résumé devient « Ajouter une note » (démo et notice à jour).
+- 2026-12-06 · Parcours élève 0.46.0 : prochaine ESS avec rappel GEVA-Sco (15 jours avant), « Prévoir la prochaine EE » (jour, mois ou période) avec rappels, aides en place réduites, « Noté par » en liste, PREV dans les présents, espaces réduits, ordre des blocs du Résumé réglable (Réglages › Page d'accueil). À faire : ouvrir Réglages une fois (PREV).

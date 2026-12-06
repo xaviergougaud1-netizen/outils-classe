@@ -186,6 +186,14 @@ async function migrerPresents(){
   await ecrireReglage("presents_reunion",L.join("; "));
   await ecrireReglage("presents_migre","1");
 }
+/* Une fois : PREV (M. Benjamin Boureau) rejoint les présents proposés, sous « Autres », et l'annuaire des professionnels. */
+async function migrerPrev(){
+  if((T.Reglages||[]).some(r=>r.Cle==="prev_migre"))return;
+  const L=itemsListe("presents_reunion");if(!L.some(x=>norm(x)==="prev"))await ecrireReglage("presents_reunion",[...L,"PREV"].join("; "));
+  const A=autresListe("presents_reunion");if(!A.some(x=>norm(x)==="prev"))await ecrireReglage("presents_reunion_autres",[...A,"PREV"].join("; "));
+  await trouverOuCreerPro("PREV","M. Benjamin Boureau");
+  await ecrireReglage("prev_migre","1");
+}
 /* Éléments rangés sous « Autres » dans une liste de choix (réglage <liste>_autres ; « - » = aucun). */
 const autresListe=cle=>decoupeListe(reglage(cle+"_autres",defautListe(cle+"_autres"))).filter(x=>x!=="-");
 /* Présents : ATSEM seulement en maternelle, AESH seulement si l'élève a une notification MDPH ; le reste suit les Réglages. */

@@ -292,7 +292,8 @@ async function autoAReprendre(){
   return o;
 }
 async function manquant(){const m=await etatColonnes(),o=[];for(const t of SCHEMA){if(!m[t.id]){o.push({t:t.id,c:{id:"*",label:"table à créer"}});continue}for(const c of t.cols)if(!(c.id in m[t.id]))o.push({t:t.id,c})}return o}
-async function aMettreAJour(){return (await manquant()).length+(await autoAReprendre()).length>0}
+async function listesAReprendre(){try{const R=await G.docApi.fetchTable("Reglages");return REGLAGES_A_REPRENDRE.filter(g=>{const i=R.Cle.indexOf(g.cle);return i>=0&&(R.Valeur[i]||"").trim()===g.ancien})}catch(e){return[]}}
+async function aMettreAJour(){const m=await etatColonnes(),o=m.Parcours&&m.Parcours.Orientation_proposee;return (await manquant()).length+(await autoAReprendre()).length+(await listesAReprendre()).length>0||!!(o&&o.includes("SEGPA")&&!o.includes("UEMA"))}
 async function installer(log){
   const presentes=await tablesPresentes();
   for(const t of SCHEMA){
@@ -314,7 +315,9 @@ async function installer(log){
   try{for(const {t,c,dep} of await autoAReprendre()){await envoyer([["ModifyColumn",t,c.id,{isFormula:false,formula:AUTO_FORMULE,recalcWhen:0,recalcDeps:dep.length?["L",...dep]:null}]]);log(`✓ ${t} : « ${c.label} » se remplit tout seul avec le nom du compte.`)}}
   catch(e){log("• Auteur automatique : non réglé ("+(e&&e.message||e)+"). Sans gravité, les anciennes notes restent telles quelles.")}
   const m=await etatColonnes();
-  for(const g of MIGRATIONS){const w=m[g.table]&&m[g.table][g.col];if(w&&w.includes(g.si)){await envoyer([["ModifyColumn",g.table,g.col,{widgetOptions:JSON.stringify({choices:LISTES[g.choices]})}]]);log(`✓ ${g.table} : liste « ${g.col} » mise à jour.`)}}
+  for(const g of MIGRATIONS){const w=m[g.table]&&m[g.table][g.col];if(w&&w.includes(g.si)&&!(g.sans&&w.includes(g.sans))){await envoyer([["ModifyColumn",g.table,g.col,{widgetOptions:JSON.stringify({choices:LISTES[g.choices]})}]]);log(`✓ ${g.table} : liste « ${g.col} » mise à jour.`)}}
+  try{const R=await G.docApi.fetchTable("Reglages");for(const g of REGLAGES_A_REPRENDRE){const i=R.Cle.indexOf(g.cle);if(i<0)continue;const nouv=REGLAGES_DEFAUT.find(x=>x[0]===g.cle)[1];if((R.Valeur[i]||"").trim()===g.ancien&&R.Valeur[i]!==nouv){await envoyer([["UpdateRecord","Reglages",R.id[i],{Valeur:nouv}]]);log(`✓ Réglage « ${g.cle} » : nouvelles valeurs ajoutées (IME, ITEP, UEMA…).`)}}}
+  catch(e){log("• Listes de réglages : non mises à jour ("+(e&&e.message||e)+"). Tu peux les compléter dans Réglages > Listes.")}
   await afficherNoms(log);
 }
 async function afficherNoms(log){

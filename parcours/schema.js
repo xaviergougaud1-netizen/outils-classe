@@ -6,10 +6,10 @@
 const LISTES = {
   oui_non: ["OK", "N"],
   notes: ["1", "2", "3", "4"],
-  orientation: ["ULIS", "SEGPA"],
+  orientation: ["ULIS", "SEGPA", "IME", "ITEP", "SESSAD", "UEMA", "Autre"],
   etat_suivi: ["Préconisé", "En cours", "Terminé", "Arrêté"],
   frequence: ["1 fois par semaine", "2 fois par semaine", "1 fois tous les 15 jours"],
-  types_suivi_base: ["Orthophoniste", "Orthoptiste", "Ergothérapeute", "Psychomotricien", "Psychologue", "Neuropsychologue", "CMP", "CMPP", "SESSAD"],
+  types_suivi_base: ["Orthophoniste", "Orthoptiste", "Ergothérapeute", "Psychomotricien", "Psychologue", "Neuropsychologue", "CMP", "CMPP", "SESSAD", "IME", "ITEP / DITEP", "UEMA / UEEA"],
   preconisations_reunion: ["Dossier MDPH conseillé", "Dossier MDPH en cours", "Orthophoniste", "Ergothérapeute", "Psychomotricité", "PCO", "Médecin de PMI", "Médecin scolaire", "CMP", "PAP"],
   presents_reunion: ["Enseignant", "Père", "Mère"],
   type_rencontre: ["Entretien avec les parents", "Équipe éducative", "ESS", "Autre"],
@@ -18,7 +18,7 @@ const LISTES = {
   motifs_pai: ["Asthme", "Allergie alimentaire", "Diabète", "Épilepsie", "Autre"],
   types_protection: ["Information préoccupante (CRIP)", "Signalement au procureur", "Autre"],
   etats_protection: ["En cours", "Clos"],
-  nature_mdph: ["AESH individuelle", "AESH mutualisée", "Matériel pédagogique adapté", "ULIS", "SESSAD", "ITEP", "Transport", "Autre"],
+  nature_mdph: ["AESH individuelle", "AESH mutualisée", "AESH collective (ULIS)", "Matériel pédagogique adapté", "ULIS", "UEMA", "UEEA", "DAR", "SESSAD", "IME", "ITEP / DITEP", "IES / IEM", "Transport", "Autre"],
   amenagements: ["Temps majoré", "Police adaptée", "Ordinateur", "Lecture des consignes", "Place près du tableau", "Fiche à compléter", "Pauses", "Secrétaire / scripteur"],
   echeance_type: ["Jour", "Semaine", "Mois", "Période"],
   repetition: ["Chaque semaine", "Chaque mois", "Chaque période"],
@@ -255,8 +255,8 @@ const REGLAGES_DEFAUT = [
   ["rappel_modeles_reunion", "Envoyer le compte rendu à la famille; Programmer la prochaine {type}; Relancer la famille; Transmettre les décisions à l'équipe"],
   ["moments_aesh", "08:45-10:15; 10:30-11:45; 13:30-14:45; 15:00-16:15"],
   ["preconisations_reunion", "Dossier MDPH conseillé; Dossier MDPH en cours; Orthophoniste; Ergothérapeute; Psychomotricité; PCO; Médecin de PMI; Médecin scolaire; CMP; PAP"],
-  ["types_suivi", "Orthophoniste; Orthoptiste; Ergothérapeute; Psychomotricien; Psychologue; Neuropsychologue; CMP; CMPP; SESSAD"],
-  ["nature_mdph", "AESH individuelle; AESH mutualisée; Matériel pédagogique adapté; ULIS; SESSAD; ITEP; Transport; Autre"],
+  ["types_suivi", "Orthophoniste; Orthoptiste; Ergothérapeute; Psychomotricien; Psychologue; Neuropsychologue; CMP; CMPP; SESSAD; IME; ITEP / DITEP; UEMA / UEEA"],
+  ["nature_mdph", "AESH individuelle; AESH mutualisée; AESH collective (ULIS); Matériel pédagogique adapté; ULIS; UEMA; UEEA; DAR; SESSAD; IME; ITEP / DITEP; IES / IEM; Transport; Autre"],
   ["presents_reunion", "Enseignant; Père; Mère; ATSEM; AESH; Orthophoniste; Psychomotricienne; Ergothérapeute; Psychologue; Enseignant référent"],
   ["presents_reunion_autres", "Psychomotricienne; Ergothérapeute; Psychologue; Enseignant référent"],
   ["preconisations_reunion_autres", "-"],
@@ -278,5 +278,12 @@ const REGLAGES_DEFAUT = [
 
 // Retouches de colonnes déjà installées : appliquées une seule fois, seulement si l'ancien réglage est encore là.
 const MIGRATIONS = [
-  { table: "Suivis", col: "Etat", si: "Demandé", choices: "etat_suivi" }
+  { table: "Suivis", col: "Etat", si: "Demandé", choices: "etat_suivi" },
+  { table: "Parcours", col: "Orientation_proposee", si: "SEGPA", sans: "UEMA", choices: "orientation" }
+];
+
+/* Listes de réglages reprises de Boussole élève 1.7.0 : remplacées dans un document existant seulement si elles sont encore exactement l'ancienne liste de départ (une liste modifiée par l'équipe n'est jamais touchée). */
+const REGLAGES_A_REPRENDRE = [
+  { cle: "nature_mdph", ancien: "AESH individuelle; AESH mutualisée; Matériel pédagogique adapté; ULIS; SESSAD; ITEP; Transport; Autre" },
+  { cle: "types_suivi", ancien: "Orthophoniste; Orthoptiste; Ergothérapeute; Psychomotricien; Psychologue; Neuropsychologue; CMP; CMPP; SESSAD" }
 ];

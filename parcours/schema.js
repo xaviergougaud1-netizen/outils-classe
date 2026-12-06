@@ -202,6 +202,7 @@ const SCHEMA = [
     { id: "Date_notification", type: "Date", label: "Date de la notification" },
     { id: "Debut", type: "Date", label: "Début" },
     { id: "Fin", type: "Date", label: "Fin" },
+    { id: "Fins_natures", type: "Text", label: "Valable jusqu'au, par décision" },
     { id: "Quotite_AESH", type: "Numeric", label: "Quotité AESH (h/semaine)" },
     { id: "Nom_AESH", type: "Text", label: "Nom de l'AESH" },
     { id: "AESH", type: "Ref:AESH", label: "AESH", visible: "Prenom" },

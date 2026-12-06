@@ -114,19 +114,55 @@ function fenetrePaiRentree(t){
 }
 
 /* ---------- Calculs : situation d'un élève, alertes ---------- */
-function mdphActif(m,t){const f=versDate(m.Fin);return !f||f>=t}
+/* Décisions d'une notification : une par nature, chacune avec son « valable jusqu'au » (colonne Fins_natures,
+   JSON {nature: date}) ; sans date propre, la décision reprend la date commune Fin. Fin = la plus tardive. */
+const finsNatures=m=>{try{const o=JSON.parse(m.Fins_natures||"{}");return o&&typeof o==="object"?o:{}}catch(e){return {}}};
+const decisionsMdph=m=>liste(m.Nature).map(n=>{const o=finsNatures(m);return {n,fin:o[n]!=null&&o[n]!==""?o[n]:(m.Fin||null)}});
+const parDecision=m=>"Fins_natures" in m&&liste(m.Nature).length>0;
+function mdphActif(m,t){const D=decisionsMdph(m);if(!D.length){const f=versDate(m.Fin);return !f||f>=t}return D.some(d=>{const f=versDate(d.fin);return !f||f>=t})}
+function badgeFin(fin,t){const f=versDate(fin);if(f&&f<t)return `<span class="pastille rouge">échue</span>`;if(f&&f<=plusMois(t,reglageNb("alerte_mdph_mois",6)))return `<span class="pastille orange">bientôt échue</span>`;return `<span class="pastille ok">en cours</span>`}
+/* Tableau des décisions : en lecture (une ligne par décision, pastille) ou en saisie (une date par décision). */
+function blocDecisions(m,edit){
+  const t=aujourdhui(),D=decisionsMdph(m);if(!D.length)return "";
+  if(!edit)return `<dl class="lecture"><div><dt>Valable jusqu'au</dt><dd>${D.map(d=>`<div style="margin:0 0 4px">${badgeFin(d.fin,t)} <b>${esc(d.n)}</b>${d.fin?` · jusqu'au ${fr(d.fin)}`:` · <span class="aide">date à saisir</span>`}</div>`).join("")}</dd></div></dl>`;
+  return `<div class="ch large"><span class="lab">Valable jusqu'au (pour chaque décision)</span>${D.map((d,i)=>`<label class="ch" style="margin:4px 0"><span>${esc(d.n)}</span><input type="date" data-mdph-fin="${m.id}|${i}" value="${jour(versDate(d.fin))}"></label>`).join("")}</div>`;
+}
+/* « AESH individuelle jusqu'au 31/08/2027, SESSAD jusqu'au 31/08/2029 » (ou la date commune s'il n'y en a qu'une). */
+function texteDecisions(m){
+  const D=decisionsMdph(m),memes=D.length&&D.every(d=>d.fin===D[0].fin);
+  if(!D.length||memes)return (liste(m.Nature).join(", ")||"Notification")+((D.length?D[0].fin:m.Fin)?` jusqu'au ${fr(D.length?D[0].fin:m.Fin)}`:"");
+  return D.map(d=>d.n+(d.fin?` jusqu'au ${fr(d.fin)}`:"")).join(", ");
+}
+async function ecrireFinDecision(id,i,val){
+  const m=par("MDPH",id);if(!m)return;const n=liste(m.Nature)[i];if(n==null)return;
+  const avant={Fins_natures:m.Fins_natures||"",Fin:m.Fin||null},o=finsNatures(m);
+  for(const d of decisionsMdph(m))if(!(d.n in o)&&d.fin)o[d.n]=d.fin;   // fige les dates reprises de la date commune
+  if(val==null)delete o[n];else o[n]=val;
+  const garde={};liste(m.Nature).forEach(x=>{if(o[x]!=null)garde[x]=o[x]});
+  const fins=Object.values(garde).filter(Boolean),apres={Fins_natures:JSON.stringify(garde),Fin:fins.length?Math.max(...fins):null};
+  Object.entries(apres).forEach(([c,v])=>majLocal("MDPH",id,c,v));
+  await envoyer([["UpdateRecord","MDPH",id,apres]]);
+  PILE.push({label:"date de la décision",undo:async()=>{Object.entries(avant).forEach(([c,v])=>majLocal("MDPH",id,c,v));await envoyer([["UpdateRecord","MDPH",id,avant]])}});
+  majBoutonAnnuler();
+}
+document.addEventListener("change",async ev=>{
+  const el=ev.target.closest&&ev.target.closest("[data-mdph-fin]");if(!el)return;
+  const [id,i]=el.dataset.mdphFin.split("|").map(Number);
+  try{await ecrireFinDecision(id,i,enSecondes(el.value));toast("✓ Enregistré");await rendre()}catch(e){toast("⚠ "+(e&&e.message||e))}
+});
 /* Champs AESH (quotité, AESH de l'école) : seulement si la notification comporte une AESH (ou si une valeur est déjà saisie). */
 const aeshMdph=m=>liste(m.Nature).some(x=>/aesh/i.test(x))||!!(m.AESH||m.Quotite_AESH||m.Nom_AESH);
-const fMdph=m=>F_MDPH.filter(d=>!["Quotite_AESH","AESH"].includes(d.c)||aeshMdph(m));
+const fMdph=m=>F_MDPH.filter(d=>(!["Quotite_AESH","AESH"].includes(d.c)||aeshMdph(m))&&!(d.c==="Fin"&&parDecision(m)));
 function parcoursAnnee(id,an){return deEleve("Parcours",id).find(p=>p.Annee===an)}
 function alertes(){
   const t=aujourdhui(),A=[],ids=T.Eleves.filter(present).map(e=>e.id);
   const mMdph=reglageNb("alerte_mdph_mois",6),mPai=reglageNb("alerte_pai_mois",2),mEss=reglageNb("alerte_ess_mois",12),mSuivi=reglageNb("alerte_suivi_mois",3);
   for(const id of ids){
-    const ms=deEleve("MDPH",id),vivantes=ms.filter(m=>!versDate(m.Fin)||versDate(m.Fin)>=t);
-    for(const m of ms){const f=versDate(m.Fin);if(!f)continue;
-      if(f<t&&!vivantes.length)A.push({k:"mdph",n:0,e:id,txt:`Notification MDPH échue le ${fr(m.Fin)}`});
-      else if(f>=t&&f<=plusMois(t,mMdph)&&!ms.some(x=>x!==m&&(!versDate(x.Fin)||versDate(x.Fin)>f)))A.push({k:"mdph",n:1,e:id,txt:`Notification MDPH jusqu'au ${fr(m.Fin)} : penser au renouvellement`})}
+    const ms=deEleve("MDPH",id),dec=ms.flatMap(m=>{const D=decisionsMdph(m);return D.length?D.map(d=>({m,n:d.n,fin:d.fin})):[{m,n:"",fin:m.Fin}]});
+    const plusTard=x=>dec.some(y=>y!==x&&(norm(y.n)===norm(x.n)||!x.n||!y.n)&&(!versDate(y.fin)||versDate(y.fin)>versDate(x.fin)));
+    for(const x of dec){const f=versDate(x.fin);if(!f)continue;const quoi=x.n?`MDPH ${x.n}`:"Notification MDPH";
+      if(f<t&&!plusTard(x))A.push({k:"mdph",n:0,e:id,txt:`${quoi} échue le ${fr(x.fin)}`});
+      else if(f>=t&&f<=plusMois(t,mMdph)&&!plusTard(x))A.push({k:"mdph",n:1,e:id,txt:`${quoi} jusqu'au ${fr(x.fin)} : penser au renouvellement`})}
     const pai=deEleve("PAI",id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
     const fen=fenetrePaiRentree(t),enJuillet=t.getTime()>=fen.debut&&t.getTime()<=fen.fin;
     if(pai){const rv=renouvPai(pai),r=versDate(rv);if(r<t)A.push({k:"pai",n:0,e:id,txt:`PAI à renouveler (échu le ${fr(rv)})`});else if(enJuillet&&r.getTime()<=fen.fin)A.push({k:"pai",n:1,e:id,txt:`PAI à renouveler pour la rentrée (avant le ${fr(rv)})`});else if(r<=plusMois(t,mPai))A.push({k:"pai",n:1,e:id,txt:`PAI à renouveler avant le ${fr(rv)}`})}
@@ -155,7 +191,7 @@ function aFlag(id,f){
 function detailFiltre(id,f){
   const t=aujourdhui();
   if(f==="SUIVRE"){const e=par("Eleves",id),pr=prochainRappel(id);return [e.Motif_suivi,pr?`rappel : ${pr.Texte||""} (${libelleEcheance(pr)})`:""].filter(Boolean).join(" · ")}
-  if(f==="MDPH")return deEleve("MDPH",id).filter(m=>mdphActif(m,t)).map(m=>`${liste(m.Nature).join(", ")||"Notification"}${m.Fin?` jusqu'au ${fr(m.Fin)}`:""}${m.Quotite_AESH?` · AESH ${m.Quotite_AESH} h/sem.`:""}`).join(" ; ");
+  if(f==="MDPH")return deEleve("MDPH",id).filter(m=>mdphActif(m,t)).map(m=>`${texteDecisions(m)}${m.Quotite_AESH?` · AESH ${m.Quotite_AESH} h/sem.`:""}`).join(" ; ");
   if(f==="TROUBLES")return [...new Set(deEleve("Suivis",id).flatMap(s=>liste(s.Troubles).map(t=>t+(liste(s.Troubles_plausibles).includes(t)?" (plausible)":""))))].join(", ");
   if(f==="PAI"){const p=deEleve("PAI",id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];return p?`${liste(p.Motif).length?esc(liste(p.Motif).join(", "))+" · ":""}à renouveler le ${fr(renouvPai(p))}`:""}
   return "";

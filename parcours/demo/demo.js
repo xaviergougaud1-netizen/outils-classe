@@ -101,7 +101,7 @@ function semer(){
   add("Notes",{Eleve:IDS.adam,Date:sec(-12),Texte:"Allergie aux arachides : voir le PAI affiché en classe.",Important:true,Auteur:D});
   /* MDPH et PAI */
   add("MDPH",{Eleve:IDS.jade,Nature:L("AESH individuelle"),Date_notification:sec(-300),Fin:sec(400),Quotite_AESH:12,AESH:IDS.aeshA,Enseignant_referent:IDS.referent,Auteur:D});
-  add("MDPH",{Eleve:IDS.lina,Nature:L("ULIS","SESSAD"),Date_notification:sec(-500),Fin:sec(60),Enseignant_referent:IDS.referent,Auteur:D});
+  add("MDPH",{Eleve:IDS.lina,Nature:L("ULIS","SESSAD"),Date_notification:sec(-500),Fin:sec(700),Fins_natures:JSON.stringify({"ULIS":sec(60),"SESSAD":sec(700)}),Enseignant_referent:IDS.referent,Auteur:D});
   add("PAI",{Eleve:IDS.hugo,Date:sec(-200),Renouvellement:sec(165),Motif:L("Asthme"),Auteur:D});
   add("PAI",{Eleve:IDS.adam,Date:sec(-100),Renouvellement:sec(265),Motif:L("Allergie alimentaire"),Auteur:D});
   /* Emploi du temps AESH (Nadia accompagne Jade) */

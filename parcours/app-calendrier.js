@@ -6,8 +6,9 @@ function evenementsCal(){
   const t=aujourdhui(),ts=secDe(t),E=[],mEss=reglageNb("alerte_ess_mois",12),mSuivi=reglageNb("alerte_suivi_mois",3),mArch=reglageNb("archivage_mois",12);
   const ajoute=(k,sec,e,txt,extra={})=>{if(sec)E.push({k,sec,e,txt,...extra})};
   for(const el of T.Eleves.filter(present)){
-    const id=el.id,ms=deEleve("MDPH",id).filter(m=>versDate(m.Fin)).sort((a,b)=>b.Fin-a.Fin);
-    if(ms[0])ajoute("mdph",ms[0].Fin,id,"Fin de notification MDPH");
+    const id=el.id,dec={};
+    deEleve("MDPH",id).forEach(m=>{const D=decisionsMdph(m);(D.length?D:[{n:"",fin:m.Fin}]).forEach(d=>{if(versDate(d.fin)&&(!dec[d.n]||d.fin>dec[d.n]))dec[d.n]=d.fin})});
+    Object.entries(dec).forEach(([n,f])=>ajoute("mdph",f,id,n?`Fin de la décision MDPH ${n}`:"Fin de notification MDPH"));
     const pai=deEleve("PAI",id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
     if(pai)ajoute("pai",renouvPai(pai),id,"PAI à renouveler");
     const p=parcoursAnnee(id,anneeScolaire());

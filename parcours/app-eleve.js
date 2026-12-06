@@ -43,7 +43,7 @@ function blocCreneauxSuivi(s){
 function ligneSuivi(s){
   const bil=s.Bilan_date?`<br><span class="aide">Bilan du ${fr(s.Bilan_date)}${liste(s.Troubles).length?" : "+esc(liste(s.Troubles).join(", ")):""}</span>`:"",fic=(liste(s.CR).length?" 📎":"")+(s.Lien?" 🔗":"");
   const pr=par("Professionnels",s.Professionnel);
-  return `<p style="margin:0 0 8px"><b>${esc(nomSuivi(s)||"Suivi à préciser")}</b>${fic} · ${esc(s.Etat||"")}${s.Etat==="Préconisé"?` le ${fr(s.Date_preconisation)}`:s.Debut?` depuis le ${fr(s.Debut)}`:""}${s.Frequence?` · ${esc(s.Frequence)}`:""}${creneauxTexte(s)?` · ${esc(creneauxTexte(s))}`:""}${s.Fin&&(s.Etat==="Terminé"||s.Etat==="Arrêté")?` · ${s.Etat.toLowerCase()} le ${fr(s.Fin)}`:""}${pr?`<br>${contact(pr)}`:""}${s.Note?`<br><span class="aide">${esc(s.Note)}</span>`:""}${bil}</p>`;
+  return `<p style="margin:0 0 8px"><b>${esc(nomSuivi(s)||"Suivi à préciser")}</b>${fic} · ${esc(s.Etat||"")}${s.Etat==="Préconisé"?` le ${fr(s.Date_preconisation)}`:s.Debut?` depuis ${s.Debut_precision?"":"le "}${frFloue(s.Debut,s.Debut_precision)}`:""}${s.Frequence?` · ${esc(s.Frequence)}`:""}${creneauxTexte(s)?` · ${esc(creneauxTexte(s))}`:""}${s.Fin&&(s.Etat==="Terminé"||s.Etat==="Arrêté")?` · ${s.Etat.toLowerCase()} le ${fr(s.Fin)}`:""}${pr?`<br>${contact(pr)}`:""}${s.Note?`<br><span class="aide">${esc(s.Note)}</span>`:""}${bil}</p>`;
 }
 /* Dernier entretien avec l'élève (conflit, confidence…) : date, type, suites. Les notes restent dans l'onglet Entretiens et ne s'impriment pas avec la fiche. */
 function carteDernierEntretien(e){
@@ -169,8 +169,8 @@ function ficheSpecialiste(pr){
 function carteSuivi(s){
   const pr=par("Professionnels",s.Professionnel),etat=s.Etat||"",L=s.Type?T.Professionnels.filter(p=>norm(p.Type)===norm(s.Type)):[];
   const defs=[{c:"Type",kind:"choice",label:"Type de suivi",choices:typesSuivi(s.Type)}];
-  defs.push({c:"Etat",kind:"choice",label:"État",choices:LISTES.etat_suivi.includes(etat)||!etat?LISTES.etat_suivi:[...LISTES.etat_suivi,etat]},{c:"Date_preconisation",kind:"date",label:"Préconisé le"});
-  if(["En cours","Terminé","Arrêté"].includes(etat))defs.push({c:"Debut",kind:"date",label:"Début"});
+  defs.push({c:"Etat",kind:"choice",label:"État",choices:LISTES.etat_suivi.includes(etat)||!etat?LISTES.etat_suivi:[...LISTES.etat_suivi,etat]},...(etat==="Préconisé"?[{c:"Date_preconisation",kind:"date",label:"Préconisé le"}]:[]));
+  if(["En cours","Terminé","Arrêté"].includes(etat))defs.push({c:"Debut",kind:"datefloue",label:"Début"});
   if(etat==="Terminé"||etat==="Arrêté")defs.push({c:"Fin",kind:"date",label:etat==="Arrêté"?"Arrêté le":"Terminé le"});
   defs.push({c:"Frequence",kind:"freq",label:"Fréquence"},{c:"Note",kind:"area",label:"Note",rows:2});
   const k="s"+s.id,ed=enEdition(k)||!s.Type;

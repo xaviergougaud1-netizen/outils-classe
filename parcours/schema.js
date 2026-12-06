@@ -105,6 +105,7 @@ const SCHEMA = [
     { id: "Etat", type: "Choice", label: "État", choices: "etat_suivi" },
     { id: "Date_preconisation", type: "Date", label: "Date de préconisation" },
     { id: "Debut", type: "Date", label: "Début" },
+    { id: "Debut_precision", type: "Text", label: "Début : précision (annee, mois ou vide)" },
     { id: "Fin", type: "Date", label: "Fin" },
     { id: "Frequence", type: "Text", label: "Fréquence" },
     { id: "Note", type: "Text", label: "Note" },

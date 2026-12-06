@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.41.2 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.41.3 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -121,3 +121,4 @@ Licence : CC BY-NC-SA 4.0.
 - 2026-12-06 · Parcours élève 0.41.0 : démo jouable avec données fictives (https://xaviergougaud1-netizen.github.io/outils-classe/parcours/?demo=1 : bascule directeur / collègue, visite guidée) et notice d'utilisation et d'installation (parcours/notice.html).
 - 2026-12-06 · Parcours élève 0.41.1 : notification MDPH avec un « valable jusqu'au » par décision (alertes, calendrier, résumé, fiche de passage) ; démo mise à jour (ULIS et SESSAD avec des échéances différentes).
 - 2026-12-06 · Parcours élève 0.41.2 : dates tapées au clavier (jj/mm/aaaa) avec bouton calendrier ; MDPH « valable jusqu'au » par défaut au 31/08 de l'année suivante ; démo et notice à jour.
+- 2026-12-06 · Parcours élève 0.41.3 : suivi extérieur, « Préconisé le » seulement si l'état est Préconisé ; début du suivi en année seule, mois et année, ou date précise ; démo et notice à jour.

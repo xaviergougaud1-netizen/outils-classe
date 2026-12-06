@@ -48,6 +48,7 @@ function champ(table,row,d){
     case"area":return `<label class="ch large">${lab}<textarea ${a} rows="${d.rows||3}">${esc(v)}</textarea></label>`;
     case"riche":return champRiche(table,row,d);
     case"date":return `<label class="ch">${lab}${champDate(a,jour(versDate(v)))}</label>`;
+    case"datefloue":return (d.c+"_precision") in row?`<label class="ch">${lab}<span class="date-saisie"><input ${a} type="text" data-date-floue="1" placeholder="2024, 09/2024 ou jj/mm/aaaa" autocomplete="off" value="${esc(saisieFloue(v,row[d.c+"_precision"]))}"></span><span class="aide" style="font-size:.8rem">Année seule, mois et année, ou date précise</span></label>`:champ(table,row,{...d,kind:"date"});
     case"num":return `<label class="ch">${lab}<input ${a} type="number" step="any" inputmode="decimal" value="${v==null?"":esc(v)}"></label>`;
     case"choice":return `<label class="ch">${lab}<select ${a}>${options(d.choices,v)}</select></label>`;
     case"ref":return `<label class="ch">${lab}<select ${a}>${optionsRef(d.refTable,v,d)}</select></label>`;
@@ -70,6 +71,7 @@ function valeurLecture(row,d){
   const v=row[d.c];if(v==null||v===""||v===false||(Array.isArray(v)&&v.length<2&&v[0]==="L"))return "";
   switch(d.kind){
     case"date":return fr(v);
+    case"datefloue":return frFloue(v,row[d.c+"_precision"]);
     case"chips":return liste(v).map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ");
     case"bool":return "Oui";
     case"ref":case"combo":{const x=par(d.refTable,v);return x?esc(d.refTable==="Eleves"?nomEleve(x):nomRef(d.refTable,x)):""}

@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.41.2";
+const VERSION="0.41.3";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -23,6 +23,7 @@ function enregistrerPref(){
 function valeurDe(el){
   const k=el.dataset.k,v=el.value;
   if(k==="date")return enSecondes(v);
+  if(k==="datefloue"){const r=dateFloue(v);return r&&r.iso?enSecondes(r.iso):null}
   if(k==="num")return v===""?null:parseFloat(v);
   if(k==="ref")return parseInt(v)||0;
   if(k==="riche")return valeurRiche(el);
@@ -34,11 +35,12 @@ async function sauver(el){
     if(k==="freq"){if(val==="Autre (écrire)"){OUT.freqAutre[id]=true;val=LISTES.frequence.includes(par(t,+id)[c])?"":par(t,+id)[c]}else delete OUT.freqAutre[id]}
     const avantMdph=t==="MDPH"&&c==="Date_notification"?par(t,+id):null,ancienDefaut=avantMdph?finMdphDefaut(avantMdph.Date_notification):null;
     await modifier(t,+id,c,val,"modification");
+    if(k==="datefloue"){const r=dateFloue(el.value)||{prec:""};if((c+"_precision") in par(t,+id)&&(par(t,+id)[c+"_precision"]||"")!==r.prec)await modifier(t,+id,c+"_precision",r.prec,"précision de la date")}
     if(avantMdph&&val&&(!avantMdph.Fin||avantMdph.Fin===ancienDefaut)&&!Object.keys(finsNatures(avantMdph)).length){await modifier("MDPH",+id,"Fin",finMdphDefaut(val),"valable jusqu'au");toast("✓ Valable jusqu'au : "+fr(finMdphDefaut(val)))}
     if(t==="Suivis"&&c==="Etat"&&val==="Préconisé"&&!par(t,+id).Date_preconisation)await modifier(t,+id,"Date_preconisation",aujSec(),"date du suivi");
     if(t==="Suivis"&&c==="Type"){const pr=par("Professionnels",par(t,+id).Professionnel);if(pr&&norm(pr.Type)!==norm(val))await modifier(t,+id,"Professionnel",0,"professionnel")}
     toast("✓ Enregistré");
-    if(k==="date"||k==="choice"||k==="ref"||k==="freq"||t==="Eleves"||(t==="Suivis"&&c==="Lien")||(t==="Creneaux"&&!(OUT.mem["cr"+id]=false)))rendre();
+    if(k==="date"||k==="datefloue"||k==="choice"||k==="ref"||k==="freq"||t==="Eleves"||(t==="Suivis"&&c==="Lien")||(t==="Creneaux"&&!(OUT.mem["cr"+id]=false)))rendre();
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 }
 async function recharger(){try{await charger();await chargerPJ();rendre()}catch(e){toast("Je n'arrive pas à relire le document")}}

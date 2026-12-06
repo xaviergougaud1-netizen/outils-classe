@@ -23,6 +23,25 @@ function isoSaisie(s){
   return d.toISOString().slice(0,10);
 }
 const enSecondes=s=>{const i=isoSaisie(s);return i?Math.floor(Date.parse(i+"T00:00:00Z")/1000):null};
+/* Date approximative : « 2024 » (année), « 09/2024 » ou « sept 2024 » (mois), ou une date complète.
+   Renvoie {iso, prec} (prec : "annee", "mois" ou ""), {iso:"",prec:""} si vide, null si illisible. */
+const MOIS_FR=["janv","fevr","mars","avr","mai","juin","juil","aout","sept","oct","nov","dec"];
+function dateFloue(s){
+  s=String(s==null?"":s).trim();if(!s)return {iso:"",prec:""};
+  let m=s.match(/^(\d{4})$/);if(m)return {iso:m[1]+"-01-01",prec:"annee"};
+  m=s.match(/^(\d{1,2})\s*[\/.\- ]\s*(\d{4})$/);if(m&&+m[1]>=1&&+m[1]<=12)return {iso:m[2]+"-"+String(+m[1]).padStart(2,"0")+"-01",prec:"mois"};
+  m=norm(s).match(/^([a-z]+)\.?\s*(\d{4})$/);if(m){const i=MOIS_FR.findIndex(x=>m[1].startsWith(x.slice(0,3))&&(x.startsWith(m[1].slice(0,4))||m[1].startsWith(x)));if(i>=0)return {iso:m[2]+"-"+String(i+1).padStart(2,"0")+"-01",prec:"mois"}}
+  const i=isoSaisie(s);return i?{iso:i,prec:""}:null;
+}
+const NOMS_MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+/* Affichage : « 2024 », « septembre 2024 » ou « 12/09/2024 » ; avecLe : « en 2024 », « en septembre 2024 », « le 12/09/2024 ». */
+function frFloue(v,prec,avecLe){
+  const d=versDate(v);if(!d)return "";
+  if(prec==="annee")return (avecLe?"en ":"")+d.getUTCFullYear();
+  if(prec==="mois")return (avecLe?"en ":"")+NOMS_MOIS[d.getUTCMonth()]+" "+d.getUTCFullYear();
+  return (avecLe?"le ":"")+fr(v);
+}
+const saisieFloue=(v,prec)=>{const d=versDate(v);if(!d)return "";return prec==="annee"?String(d.getUTCFullYear()):prec==="mois"?String(d.getUTCMonth()+1).padStart(2,"0")+"/"+d.getUTCFullYear():fr(v)};
 const frIso=i=>i?i.slice(8,10)+"/"+i.slice(5,7)+"/"+i.slice(0,4):"";
 /* Champ de date : saisie au clavier (jj/mm/aaaa) + bouton 📅 qui ouvre le calendrier du navigateur. */
 const champDate=(attrs,iso)=>`<span class="date-saisie"><input ${attrs} type="text" inputmode="numeric" data-date="1" placeholder="jj/mm/aaaa" autocomplete="off" maxlength="10" value="${frIso(iso||"")}"><button type="button" class="btn-cal noprint" data-cal="1" tabindex="-1" aria-label="Ouvrir le calendrier" title="Calendrier">📅</button><input type="date" class="cal-cache" tabindex="-1" aria-hidden="true" value="${iso||""}"></span>`;
@@ -384,3 +403,12 @@ document.addEventListener("change",ev=>{
   const c=ev.target;if(!c.classList||!c.classList.contains("cal-cache"))return;ev.stopImmediatePropagation();
   const t=c.parentNode.querySelector("[data-date]");t.value=frIso(c.value);t.dispatchEvent(new Event("change",{bubbles:true}));
 },true);
+
+/* Date approximative : vérifiée avant l'enregistrement, mise au propre (09/2024, 2024 ou jj/mm/aaaa). */
+document.addEventListener("change",ev=>{
+  const el=ev.target;if(!el.matches||!el.matches("[data-date-floue]"))return;
+  const r=dateFloue(el.value);
+  if(r===null){ev.stopImmediatePropagation();el.classList.add("date-ko");toast("⚠ Date illisible : écris 2024, 09/2024 ou jj/mm/aaaa");return}
+  el.classList.remove("date-ko");el.value=r.iso?saisieFloue(enSecondes(r.iso),r.prec):"";
+},true);
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.matches&&ev.target.matches("[data-date-floue]")){ev.preventDefault();ev.target.blur()}});

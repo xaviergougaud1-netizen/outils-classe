@@ -77,8 +77,8 @@ function semer(){
   sv("hugo","Orthophoniste","orthoA","En cours",{Debut:sec(-120),Frequence:"1 fois par semaine",Bilan_date:sec(-60),Troubles:L("Trouble développemental du langage (TDL)"),Note:"Séances le mardi après la classe."},"svHugo");
   add("SuiviCreneaux",{Suivi:IDS.svHugo,Jour:"Mardi",Debut:"16:45",Fin:"17:30"});
   sv("jade","Psychomotricien","psychomot","Préconisé",{Date_preconisation:sec(-20)});
-  sv("jade","Ergothérapeute","ergo","En cours",{Debut:sec(-200),Frequence:"1 fois tous les 15 jours"});
-  sv("lina","SESSAD","sessad","En cours",{Debut:sec(-400),Frequence:"2 fois par semaine"});
+  sv("jade","Ergothérapeute","ergo","En cours",{Debut:Math.floor(Date.UTC(an0-1,0,1)/1000),Debut_precision:"annee",Frequence:"1 fois tous les 15 jours"});
+  sv("lina","SESSAD","sessad","En cours",{Debut:Math.floor(Date.UTC(an0-1,8,1)/1000),Debut_precision:"mois",Frequence:"2 fois par semaine"});
   sv("zoe","Orthophoniste","","Préconisé",{Date_preconisation:sec(-40)},"svZoe");
   sv("tom","CMP","cmp","En cours",{Debut:sec(-90)});
   sv("leo","Orthophoniste","","Préconisé",{Date_preconisation:sec(-10)});

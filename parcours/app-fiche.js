@@ -67,7 +67,8 @@ async function ajouterTrouble(sid,txt){
   const L=troublesListe();
   if(!L.some(t=>norm(t)===norm(txt))){
     const r=(T.Reglages||[]).find(x=>x.Cle==="troubles"),val=[...L,txt].join("; ");
-    if(r)await modifier("Reglages",r.id,"Valeur",val,"liste des troubles");else await ajouter("Reglages",{Cle:"troubles",Valeur:val},"liste des troubles");
+    try{if(r)await modifier("Reglages",r.id,"Valeur",val,"liste des troubles");else await ajouter("Reglages",{Cle:"troubles",Valeur:val},"liste des troubles")}
+    catch(e){toast("Ajouté à ce suivi ; la liste commune des troubles est modifiable par la direction seulement")}
   }
   const s=par("Suivis",sid),cur=liste(s.Troubles),nom=troublesListe().find(t=>norm(t)===norm(txt))||txt;
   if(!cur.includes(nom))await modifier("Suivis",sid,"Troubles",["L",...cur,nom],"trouble coché");

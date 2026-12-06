@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.36.0 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.38.1 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -64,6 +64,7 @@ Licence : CC BY-NC-SA 4.0.
 - 2026-12-05 · Parcours élève 0.12.2 : bouton « 🏠 Accueil » toujours présent dans la barre du haut (Alt+H).
 - 2026-12-05 · Parcours élève 0.12.3 : classes repliées par défaut sur l'accueil (état gardé pendant la session).
 - 2026-12-05 · Parcours élève 0.13.0 : PAI (motifs à cocher dont Asthme, bouton « à renouveler à la rentrée prochaine », alerte de la rentrée du 1er juillet à la mi-septembre, ligne dans le calendrier).
+- 2026-12-06 · Parcours élève 0.38.1 : texte riche des bilans de réunion (gras, italique, souligné, couleurs, surlignage, listes, titres, alignement) ; onglet « Protection » (IP / signalement) réservé au directeur avec repère « suivi en cours » pour l'équipe ; verrouillage des tables pour les collègues (guide dans Réglages). À faire : « Mettre à jour maintenant », puis les règles d'accès Grist.
 - 2026-12-05 · Parcours élève 0.36.0 : auteur automatique (nom du compte Grist, rempli par Grist, non modifiable sauf par le directeur) sur commentaires, bilans, réunions, entretiens, à faire (créé / fait par), MDPH et PAI ; jour et heure (plusieurs créneaux) pour les suivis en cours. À faire : « Mettre à jour maintenant ».
 - 2026-12-05 · Parcours élève 0.35.0 : cartes remplies en lecture (suivis, réunions, entretiens, MDPH, PAI) avec « ✏️ Modifier » / « ✓ Terminé » ; les nouvelles s’ouvrent en modification ; nom du spécialiste cliquable : sa fiche (téléphone, mail, adresse, site cliquables ; modifiable) ; capsule d’un suivi dans le Résumé → sa carte. Professionnels : colonnes Structure et Lien.
 - 2026-12-05 · Parcours élève 0.34.1 : correctif : la liste de suggestions s’ouvre sous le champ au lieu de le recouvrir.

@@ -26,7 +26,7 @@ function semer(){
   /* Réglages : valeurs de départ, avec quelques noms fictifs */
   const spe={enseignant_referent:"M. Lambert",atsem_ecole:"Mme Perrin",presents_migre:"1"};
   for(const [k,v] of REGLAGES_DEFAUT)add("Reglages",{Cle:k,Valeur:k in spe?spe[k]:v});
-  add("Reglages",{Cle:"presents_migre",Valeur:"1"});
+  add("Reglages",{Cle:"presents_migre",Valeur:"1"});add("Reglages",{Cle:"aides_migre",Valeur:"1"});
   /* Classes (noms inventés) */
   add("Classes",{Classe:"PS-MS",Enseignants:"Mme Aubert",ATSEM:"Mme Perrin"});
   add("Classes",{Classe:"CE1-CE2",Enseignants:"M. Garnier",ATSEM:""});
@@ -102,6 +102,13 @@ function semer(){
   /* MDPH et PAI */
   add("MDPH",{Eleve:IDS.jade,Nature:L("AESH individuelle"),Date_notification:sec(-300),Fin:sec(400),Quotite_AESH:12,AESH:IDS.aeshA,Enseignant_referent:IDS.referent,Auteur:D});
   add("MDPH",{Eleve:IDS.lina,Nature:L("ULIS","SESSAD"),Date_notification:sec(-500),Fin:sec(700),Fins_natures:JSON.stringify({"ULIS":sec(60),"SESSAD":sec(700)}),Enseignant_referent:IDS.referent,Auteur:D});
+  /* Aides et dispositifs, suivis étape par étape */
+  const aide=(e,a,etat,x)=>add("Aides",Object.assign({Eleve:IDS[e],Aide:a,Etat:etat,Auteur:D},x));
+  aide("jade","Aménagements","En place",{Date_propose:sec(-30),Date_accepte:sec(-30),Date_en_place:sec(-20),Rencontre:IDS.essJade,Note:"Temps majoré, consignes reformulées."});
+  aide("hugo","PPRE","Proposé",{Date_propose:sec(-40),Note:"Lecture : fluence."});
+  aide("zoe","RASED","Accepté",{Date_propose:sec(-60),Date_accepte:sec(-45)});
+  aide("nolan","Maintien","Proposé",{Date_propose:sec(-12),Note:"À rediscuter au conseil des maîtres du 3e trimestre."});
+  aide("lina","Aide personnalisée (APC)","Terminé",{Date_propose:sec(-200),Date_accepte:sec(-195),Date_en_place:sec(-190),Date_fin:sec(-100)});
   add("DocsMDPH",{Eleve:IDS.jade,Type:"GEVA-Sco réexamen",Date:sec(-320),Lien:"https://exemple.fr/geva-sco-fictif",Note:"Exemple fictif",Auteur:D});
   add("DocsMDPH",{Eleve:IDS.lina,Type:"GEVA-Sco 1re demande",Date:sec(-560),Lien:"https://exemple.fr/geva-sco-fictif",Auteur:D});
   add("DocsMDPH",{Eleve:IDS.lina,Type:"PPS",Date:sec(-490),Lien:"https://exemple.fr/pps-fictif",Auteur:D});
@@ -211,7 +218,7 @@ const ETAPES=[
  {t:"L'accueil : où en est l'école ?",x:"Les classes, les élèves à suivre (👁) et les alertes : fin de notification MDPH, PAI à renouveler, suivis sans nouvelles…",e:"Ouvre une classe, puis cherche « Hugo » dans la recherche.",a:()=>aller("accueil")},
  {t:"La fiche d'un élève : le Résumé",x:"Le Résumé réunit l'essentiel : récapitulatif, dernière réunion, derniers entretiens, suivis extérieurs, rappels. Les commentaires rapides datés sont en haut.",e:"Écris un commentaire rapide et enregistre-le (Ctrl+Entrée).",a:()=>aller("eleve/"+hugo())},
  {t:"Suivis extérieurs",x:"Orthophoniste, psychomotricien, SESSAD, CMP… avec jours et heures, bilan et troubles identifiés. Les professionnels viennent de l'annuaire (fictif ici).",e:"Touche « Modifier » sur le suivi de Hugo, ou ajoute un suivi.",a:()=>aller("eleve/"+hugo()+"/suivis")},
- {t:"RDV parents et équipes éducatives",x:"Présents à cocher (les autres sous « Autre »), bilan en texte mis en forme, décisions et préconisations : chaque préconisation peut créer un rappel et un suivi « préconisé ». Les ESS sont rangées dans l'onglet MDPH.",e:"Ouvre l'équipe éducative de Lina et regarde la zone « Présents ».",a:()=>aller("eleve/"+IDS.lina+"/rencontres")},
+ {t:"RDV parents et équipes éducatives",x:"Présents à cocher (les autres sous « Autre »), bilan en texte mis en forme. Les aides et dispositifs (RASED, PPRE, PAP, maintien, saut de classe…) se cochent en réunion puis se suivent étape par étape : proposé, accepté, en place, terminé, chaque étape datée. Les ESS sont rangées dans l'onglet MDPH.",e:"Ouvre l'équipe éducative de Lina, puis regarde le Résumé de Hugo : son PPRE proposé il y a 40 jours n'est pas encore en place.",a:()=>aller("eleve/"+IDS.lina+"/rencontres")},
  {t:"Entretiens avec l'élève",x:"Conflits, confidences, régulation : rôles des élèves (agresseur, victime, témoin), suites données, et un comptage par période.",a:()=>aller("eleve/"+IDS.tom+"/entretiens")},
  {t:"MDPH : notifications, ESS, GEVA-Sco",x:"Tout le dossier MDPH au même endroit : les ESS, les documents (GEVA-Sco, PPS) en fichier ou en lien, et les notifications avec un « valable jusqu'au » pour chaque décision.",e:"Ouvre l'ESS de Jade, puis touche « Modifier » sur la notification de Lina : ULIS et SESSAD ont chacune leur date.",a:()=>aller("eleve/"+jade()+"/mdph")},
  {t:"PAI",x:"Un onglet à part : date, motif, renouvellement (par défaut à la rentrée suivante). L'alerte « PAI à renouveler » arrive à l'accueil en juillet.",a:()=>aller("eleve/"+hugo()+"/pai")},

@@ -90,15 +90,16 @@ function blocNotesRapides(e){
 }
 function ongletResume(e){
   const an=anneeScolaire(),p=parcoursAnnee(e.id,an),t=aujourdhui();
-  let h=blocNotesRapides(e)+`<div class="carte recap-carte"><h3>Récapitulatif</h3>${recapEleve(e,true)}</div><div class="carte"><h3>Dernière réunion ou RDV parents</h3>`;
+  const ba=blocAides(e.id,null);
+  let h=blocNotesRapides(e)+`<div class="carte recap-carte"><h3>Récapitulatif</h3>${recapEleve(e,true)}</div>${ba?`<div class="carte">${ba}</div>`:""}<div class="carte"><h3>Dernière réunion ou RDV parents</h3>`;
   const r=deEleve("Rencontres",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
   if(r){
     h+=`<p><button type="button" class="lien-cren" data-voir="rencontres|${r.id}" title="Ouvrir cette réunion">${fr(r.Date)} · ${esc(r.Type||"Rencontre")}</button>${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}${(()=>{const pr=[...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", ");return pr})()?`<br><span class="aide">Présents : ${esc([...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", "))}</span>`:""}</p>`
      +(r.Important?`<div class="important"><b>À retenir</b>${rendreRiche(r.Important)}</div>`:"")
-     +(r.Decisions||liste(r.Preconisations).length?`<div class="bloc-riche"><b>Décisions et préconisations</b><br>${liste(r.Preconisations).map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")}${rendreRiche(r.Decisions)}</div>`:"")
+     +(r.Decisions||liste(r.Preconisations).length?`<div class="bloc-riche"><b>Aides, dispositifs et préconisations</b><br>${liste(r.Preconisations).map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")}${rendreRiche(r.Decisions)}</div>`:"")
      +(r.Resume?`<div class="bloc-riche"><b>Résumé du bilan</b>${rendreRiche(r.Resume)}</div>`:"")
      +(!r.Important&&!r.Decisions&&!liste(r.Preconisations).length&&!r.Resume?`<p class="aide">Rien de rempli pour cette réunion.</p>`:"")
-     +`<p class="noprint"><a href="#" data-onglet="rencontres">Voir tous les RDV parents et réunions</a></p>`;
+     +`<p class="noprint"><a href="#" data-onglet="${estEss(r)?"mdph":"rencontres"}">Voir ${estEss(r)?"les ESS":"tous les RDV parents et réunions"}</a></p>`;
   }else h+=`<p class="aide">Aucune réunion ou RDV parents noté. <a href="#" data-onglet="rencontres">En noter un</a></p>`;
   h+=`</div>`;
   h+=carteDernierEntretien(e);
@@ -238,13 +239,14 @@ function champsRencontre(r){
 function blocPreconisations(r){
   const L=preconisationsListe(),coches=liste(r.Preconisations),autres=coches.filter(x=>!L.includes(x)),choix=S.preco&&S.preco.startsWith(r.id+"|")?S.preco.slice(String(r.id).length+1):null;
   const pp=Math.min(5,periodeDe(aujourdhuiSec())+1);
-  return `<div class="ch large" style="margin-top:8px"><span class="lab">Décisions et préconisations</span>
+  return `<div class="ch large" style="margin-top:8px"><span class="lab">Aides, dispositifs et préconisations</span><span class="aide" style="display:block;margin-bottom:4px">Coche ce qui est proposé : les aides choisies dans Réglages › Listes (« Étapes ») se suivent ensuite étape par étape, avec une alerte tant qu'elles ne sont pas en place.</span>
    <div class="chips">${(()=>{const {vis,aut}=repartir([...L,...autres],autresListe("preconisations_reunion"),coches),cp=p=>`<button type="button" class="chip" data-preco="${r.id}|${esc(p)}" aria-pressed="${coches.includes(p)}">${esc(p)}</button>`;return vis.map(cp).join("")+(aut.length?boutonAutres("pcA"+r.id,aut.length)+(OUT.mem["pcA"+r.id]?aut.map(cp).join(""):""):"")})()}</div>
    ${choix?`<div class="choix-cren noprint" style="margin-top:6px"><b>${esc(choix)}</b> : rappel à faire<div class="chips" style="margin-top:6px">
      <button type="button" class="chip" data-preco-ech="mois">Dans 1 mois</button><button type="button" class="chip" data-preco-ech="periode">Période prochaine (P${pp})</button>
      <span class="ch" style="margin:0">${champDate('id="preco-date" aria-label="Autre date"',"")} <button type="button" class="chip" data-preco-ech="date">Autre date</button></span>
      <button type="button" class="chip" data-preco-ech="aucun">Pas de rappel</button><button type="button" class="lien-aide" data-preco-ech="annuler">Annuler</button></div>
      ${/orthophon|ergo|psychomot|\bcmp\b/i.test(choix)?`<p class="aide" style="margin:6px 0 0">Le suivi extérieur « préconisé » sera aussi créé.</p>`:""}</div>`:""}
+   ${blocAides(r.Eleve,r)}
    ${champ("Rencontres",r,{c:"Decisions",kind:"riche",rows:3,label:"Précisions"})}</div>`;
 }
 function lectureRencontre(r){
@@ -252,7 +254,7 @@ function lectureRencontre(r){
   const txt=(l,v)=>v?`<div><dt>${l}</dt><dd>${rendreRiche(v)}</dd></div>`:"";
   return `<div class="actions noprint" style="justify-content:flex-end">${btnEdition("r"+r.id)}</div><dl class="lecture">
    ${pres.length?`<div><dt>Présents</dt><dd>${pres.map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")}</dd></div>`:""}
-   ${txt("À retenir",r.Important)}${pre.length||r.Decisions?`<div><dt>Décisions et préconisations</dt><dd>${pre.map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")}${r.Decisions?rendreRiche(r.Decisions):""}</dd></div>`:""}
+   ${txt("À retenir",r.Important)}${pre.length||r.Decisions?`<div><dt>Aides, dispositifs et préconisations</dt><dd>${pre.map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")}${r.Decisions?rendreRiche(r.Decisions):""}</dd></div>`:""}
    ${txt("Ce qui a été dit",r.Dit)}${txt("Résumé",r.Resume)}</dl>
    ${pj?`<div class="pj">${pj}</div>`:""}${rappelsLies("Rencontres",r)}`;
 }

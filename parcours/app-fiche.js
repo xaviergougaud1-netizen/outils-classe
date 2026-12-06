@@ -220,6 +220,7 @@ const TYPE_SUIVI_PRECO=p=>/orthophon/i.test(p)?"Orthophoniste":/ergo/i.test(p)?"
 async function cocherPreco(rid,p,ech){
   const r=par("Rencontres",rid),cur=liste(r.Preconisations);
   if(!cur.includes(p))await modifier("Rencontres",rid,"Preconisations",["L",...cur,p],"préconisation");
+  try{await creerAide(r,p)}catch(e){toast("⚠ Aide non créée : "+(e&&e.message||e))}
   if(ech!=="aucun"){
     let v={Echeance_type:"Jour",Echeance:secDe(plusMois(aujourdhui(),1))};
     if(ech==="periode"){const pp="P"+Math.min(5,periodeDe(aujourdhuiSec())+1);v={Echeance_type:"Période",Periode:pp,Echeance:echeanceRappel("Période",null,pp)}}
@@ -239,6 +240,7 @@ document.addEventListener("click",async ev=>{
       const [rid,...rest]=b.dataset.preco.split("|"),p=rest.join("|"),r=par("Rencontres",+rid),cur=liste(r.Preconisations);
       if(!cur.includes(p)){S.preco=b.dataset.preco;return rendre()}
       await modifier("Rencontres",+rid,"Preconisations",["L",...cur.filter(x=>x!==p)],"préconisation retirée");
+      try{await retirerAide(r,p)}catch(e){}
       const rap=(T.Rappels||[]).filter(x=>x.Source==="Rencontres:"+rid&&!x.Fait&&String(x.Texte||"").startsWith(p+" (préconisé"));
       if(rap.length&&peutSupprimer()){await envoyer([["BulkRemoveRecord","Rappels",rap.map(x=>x.id)]]);await charger();toast("Décoché, rappel retiré")}
       else toast(rap.length?"Décoché (le rappel reste : coche-le « fait » si besoin)":"Décoché");

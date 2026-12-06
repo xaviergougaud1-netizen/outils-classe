@@ -8,7 +8,7 @@ const LISTES_EDIT=[
  ["types_suivi","Types de suivi extérieur (SESSAD, CMP… ; les noms se saisissent dans la fiche ou l'annuaire)"],
  ["nature_mdph","Natures d'une notification MDPH (ULIS, SESSAD, ITEP…)"],
  ["troubles","Troubles proposés après un bilan"],
- ["preconisations_reunion","Décisions et préconisations proposées dans une réunion"],
+ ["preconisations_reunion","Aides, dispositifs et préconisations proposés dans une réunion (RASED, PPRE, maintien…)"],
  ["presents_reunion","Présents proposés dans toutes les réunions"],
  ["presents_ee_ess","Présents ajoutés en équipe éducative et en ESS"],
  ["roles_conflit","Rôles proposés dans un conflit"],
@@ -37,7 +37,7 @@ function editeursListes(){
   const ecrit=PROPRIO===true;
   return LISTES_EDIT.map(([cle,lib])=>{
     const L=itemsListe(cle),A=LISTES_AUTRES.includes(cle)?autresListe(cle).map(norm):[],k="lst"+cle,choisi=OUT.mem.listeChoix&&OUT.mem.listeChoix.startsWith(cle+"|")?+OUT.mem.listeChoix.split("|")[1]:-1;
-    const corps=ecrit?`${LISTES_AUTRES.includes(cle)?`<p class="aide" style="margin:4px 0">Touche « Autres » devant un élément pour le ranger sous le bouton « Autres » (il reste visible quand il est coché).</p>`:""}<ul class="liste-edit" data-liste="${cle}">${L.map((x,i)=>`<li class="${i===choisi?"choisi":""}"><span class="poignee" role="button" tabindex="0" data-poignee="${cle}|${i}" title="Glisser pour déplacer (au doigt : touche ici, puis la nouvelle place)" aria-label="Déplacer ${esc(x)}">⠿</span><input data-liste-item="${cle}|${i}" value="${esc(x)}" aria-label="Élément ${i+1}">${LISTES_AUTRES.includes(cle)?`<button type="button" class="chip petit-chip" data-liste-autre="${cle}|${i}" aria-pressed="${A.includes(norm(x))}" title="Ranger sous « Autres » : l'élément n'apparaît que si on ouvre « Autres »">Autres</button>`:""}<button type="button" class="lien-sup" data-liste-retirer="${cle}|${i}" title="Retirer de la liste" aria-label="Retirer ${esc(x)}">✕</button></li>`).join("")||`<li class="aide">Liste vide.</li>`}</ul>
+    const corps=ecrit?`${cle==="preconisations_reunion"?`<p class="aide" style="margin:4px 0">« Étapes » allumé : l'aide cochée en réunion se suit étape par étape (proposé, accepté, en place, terminé), avec une alerte tant qu'elle n'est pas en place. Éteint : simple case cochée dans la réunion.</p>`:""}${LISTES_AUTRES.includes(cle)?`<p class="aide" style="margin:4px 0">Touche « Autres » devant un élément pour le ranger sous le bouton « Autres » (il reste visible quand il est coché).</p>`:""}<ul class="liste-edit" data-liste="${cle}">${L.map((x,i)=>`<li class="${i===choisi?"choisi":""}"><span class="poignee" role="button" tabindex="0" data-poignee="${cle}|${i}" title="Glisser pour déplacer (au doigt : touche ici, puis la nouvelle place)" aria-label="Déplacer ${esc(x)}">⠿</span><input data-liste-item="${cle}|${i}" value="${esc(x)}" aria-label="Élément ${i+1}">${cle==="preconisations_reunion"?(TYPE_SUIVI_PRECO(x)?`<span class="pastille" title="Se suit dans « Suivi extérieur »">suivi ext.</span>`:`<button type="button" class="chip petit-chip" data-aide-suivi="${i}" aria-pressed="${!sansSuivi().includes(norm(x))}" title="Suivre étape par étape (proposé, accepté, en place…) avec une alerte tant que ce n'est pas en place">Étapes</button>`):""}${LISTES_AUTRES.includes(cle)?`<button type="button" class="chip petit-chip" data-liste-autre="${cle}|${i}" aria-pressed="${A.includes(norm(x))}" title="Ranger sous « Autres » : l'élément n'apparaît que si on ouvre « Autres »">Autres</button>`:""}<button type="button" class="lien-sup" data-liste-retirer="${cle}|${i}" title="Retirer de la liste" aria-label="Retirer ${esc(x)}">✕</button></li>`).join("")||`<li class="aide">Liste vide.</li>`}</ul>
       <div class="ajout-liste"><input data-liste-ajout="${cle}" placeholder="Ajouter un élément…" aria-label="Nouvel élément"><button type="button" class="btn petit plein" data-liste-ajouter="${cle}">+ Ajouter</button></div>
       <button type="button" class="lien-aide" data-liste-defaut="${cle}">Rétablir la liste d'origine</button>`
      :L.map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")+`<p class="aide">Modifiable par la direction.</p>`;
@@ -181,3 +181,15 @@ document.addEventListener("click",async ev=>{
   try{const t=await trouverOuCreerPro(fonc,nom);toast(t.cree?"✓ "+nom+" ajouté(e) à l'annuaire":nom+" est déjà dans l'annuaire");if(t.cree)proposerTypePresent(fonc);OUT.ouverts.annuaire=true;await rendre()}catch(e){toast("⚠ "+(e&&e.message||e))}
 });
 document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.matches&&ev.target.matches("[data-ann-fonction],[data-ann-nom]")){ev.preventDefault();const b=document.querySelector("[data-ann-ajouter]");if(b)b.click()}});
+
+/* Aides suivies étape par étape : réglage « preconisations_sans_suivi » (ce qu'on ne suit PAS ; « - » = tout est suivi). */
+const sansSuivi=()=>decoupeListe(reglage("preconisations_sans_suivi","-")).filter(x=>x!=="-").map(norm);
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest&&ev.target.closest("[data-aide-suivi]");if(!b)return;
+  const x=itemsListe("preconisations_reunion")[+b.dataset.aideSuivi];if(!x)return;
+  const avant=String(reglage("preconisations_sans_suivi","-")),L=decoupeListe(avant).filter(y=>y!=="-"),k=norm(x);
+  const apres=(L.some(y=>norm(y)===k)?L.filter(y=>norm(y)!==k):[...L,x]).join("; ")||"-";
+  try{await ecrireReglage("preconisations_sans_suivi",apres);PILE.push({label:"suivi des aides",undo:async()=>{await ecrireReglage("preconisations_sans_suivi",avant)}});majBoutonAnnuler();
+    toast(apres.split("; ").map(norm).includes(k)?`« ${x} » : simple case, sans suivi`:`« ${x} » : suivi étape par étape`);await rendre()}
+  catch(e){toast("⚠ "+(e&&e.message||e))}
+});

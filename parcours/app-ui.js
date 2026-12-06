@@ -2,8 +2,8 @@
 const S={vue:"accueil",id:null,onglet:"resume",annee:null,recherche:"",edit:false,nouveau:false};
 const OUT={ouverts:{},mem:{},freqAutre:{}};
 const BLOCS={recherche:"Recherche d'un élève",listes:"Listes (PAI, MDPH…)",alertes:"Alertes",rappels:"À faire (rappels)",entretiens:"Entretiens de conflit (élèves les plus concernés)",nouveau:"Bouton « Nouvel élève »",classes:"Élèves classe par classe",archives:"Élèves radiés"};
-const ALERTES_T={mdph:"Fin de notification MDPH",pai:"PAI à renouveler",ess:"ESS annuelle à programmer",suivi:"Suivi sans nouvelles",conflit:"Entretiens de conflit répétés",dossier:"Dossier de l'école d'origine à demander"};
-const PREF_DEF={v:17,ordre:["recherche","listes","alertes","rappels","entretiens","nouveau","classes","archives"],masques:[],listes:["SUIVRE","PAI","MDPH","PAP","PPRE","TROUBLES"],alertes:["mdph","pai","ess","suivi","conflit","dossier"],pastilles:["SUIVRE","PAI","MDPH","PAP","PPRE"],pastilleRappels:true,rappelsFiche:true,theta:true};
+const ALERTES_T={mdph:"Fin de notification MDPH",pai:"PAI à renouveler",ess:"ESS annuelle à programmer",suivi:"Suivi sans nouvelles",conflit:"Entretiens de conflit répétés",aide:"Aide proposée pas encore en place",dossier:"Dossier de l'école d'origine à demander"};
+const PREF_DEF={v:18,ordre:["recherche","listes","alertes","rappels","entretiens","nouveau","classes","archives"],masques:[],listes:["SUIVRE","PAI","MDPH","PAP","PPRE","TROUBLES"],alertes:["mdph","pai","ess","suivi","conflit","dossier","aide"],pastilles:["SUIVRE","PAI","MDPH","PAP","PPRE"],pastilleRappels:true,rappelsFiche:true,theta:true};
 let PREF=structuredClone(PREF_DEF);
 // Réglage COMMUN à toute l'équipe : stocké en JSON dans la table Reglages (clé « accueil_prefs »).
 function lirePref(){
@@ -19,7 +19,8 @@ function lirePref(){
     for(const k of ["listes","pastilles"])if(!o[k].includes("SUIVRE"))o[k].unshift("SUIVRE");
   }
   if((p.v||0)<17&&!o.listes.includes("TROUBLES"))o.listes.push("TROUBLES"); // 0.17 : liste des élèves avec un trouble identifié
-  o.v=17;
+  if((p.v||0)<18&&!o.alertes.includes("aide"))o.alertes.push("aide"); // 0.43 : aides et dispositifs
+  o.v=18;
   return o;
 }
 function ordreBlocs(){const o=PREF.ordre.filter(k=>BLOCS[k]);for(const k of Object.keys(BLOCS))if(!o.includes(k))o.push(k);return o}
@@ -178,6 +179,11 @@ function alertes(){
     for(const s of deEleve("Suivis",id)){const d=versDate(s.Date_preconisation);
       if((s.Etat==="Préconisé"||s.Etat==="Demandé")&&d&&d<=plusMois(t,-mSuivi)){A.push({k:"suivi",n:1,e:id,txt:`Suivi ${nomSuivi(s)?"("+nomSuivi(s)+") ":""}préconisé le ${fr(s.Date_preconisation)} : pas de nouvelles ?`})}}
   }
+  const sAide=reglageNb("alerte_aide_semaines",4);
+  if(sAide>0)for(const id of ids)for(const x of deEleve("Aides",id)){
+    if(x.Etat!=="Proposé"&&x.Etat!=="Accepté")continue;const d=versDate(x.Etat==="Accepté"?x.Date_accepte||x.Date_propose:x.Date_propose);
+    if(d&&d<=new Date(t.getTime()-sAide*7*JOUR_MS))A.push({k:"aide",n:1,e:id,txt:`${x.Aide} ${x.Etat==="Accepté"?"accepté":"proposé"} le ${fr(x.Etat==="Accepté"?x.Date_accepte||x.Date_propose:x.Date_propose)} : pas encore en place`});
+  }
   for(const id of ids){if(par("Eleves",id).Dossier_origine==="À demander")A.push({k:"dossier",n:1,e:id,txt:"Dossier de l'école d'origine à demander"})}
   const seuil=reglageNb("conflit_seuil",3),an0=anneeScolaire();
   if(seuil>0)for(const id of ids){const c=entretiensEleve(id,an0);if(c.agresseur>=seuil)A.push({k:"conflit",n:1,e:id,txt:`${c.agresseur} entretiens de conflit comme agresseur cette année`})}
@@ -221,7 +227,7 @@ function barre(){
 /* ---------- Affichage et navigation ---------- */
 async function rendre(){
   const y=window.scrollY;
-  if(S.vue==="reglages"&&S.pret&&PROPRIO===true){try{for(const [k,l] of REGLAGES_DEFAUT){if(!(T.Reglages||[]).some(r=>r.Cle===k)){const v=REGLAGES_DEFAUT.find(x=>x[0]===k)[1];await ajouter("Reglages",{Cle:k,Valeur:v},"réglage");PILE.pop()}}await migrerPresents()}catch(e){}}
+  if(S.vue==="reglages"&&S.pret&&PROPRIO===true){try{for(const [k,l] of REGLAGES_DEFAUT){if(!(T.Reglages||[]).some(r=>r.Cle===k)){const v=REGLAGES_DEFAUT.find(x=>x[0]===k)[1];await ajouter("Reglages",{Cle:k,Valeur:v},"réglage");PILE.pop()}}await migrerPresents();await migrerAides()}catch(e){}}
   $("app").innerHTML=barre()+({accueil:vueAccueil,eleve:vueEleve,reglages:vueReglages,import:vueImport,guide:vueGuide,rappels:vueRappels,tableau:vueTableau,purge:vuePurge,calendrier:vueCalendrier,passage:vuePassage,aesh:vueAesh,"aesh-pdf":vueAeshPdf})[S.vue]();
   majBoutonAnnuler();window.scrollTo(0,y);
 }

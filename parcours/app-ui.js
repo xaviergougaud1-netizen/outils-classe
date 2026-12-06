@@ -101,7 +101,7 @@ const GROUPES=[
 const F_ELEVE=[{c:"Prenom",kind:"text",label:"Prénom"},{c:"Nom",kind:"text",label:"Nom"},{c:"Naissance",kind:"date",label:"Date de naissance"},{c:"Classe",kind:"text",label:"Classe",liste:"classes"},{c:"Niveau",kind:"text",label:"Niveau"},{c:"INE",kind:"text",label:"INE"},{c:"Sexe",kind:"text",label:"Sexe"},{c:"Arrivee",kind:"date",label:"Date d'arrivée à l'école"},{c:"Ecole_origine",kind:"text",label:"École d'origine"},{c:"Dossier_origine",kind:"choice",label:"Dossier de l'école d'origine",choices:LISTES.dossier_origine}];
 const F_RADIE=[{c:"Depart",kind:"date",label:"Date de radiation"},{c:"Motif_depart",kind:"choice",label:"Motif",choices:LISTES.motifs_depart},{c:"Destination",kind:"text",label:"École ou établissement d'accueil"}];
 const natureMdph=()=>{const l=itemsListe("nature_mdph");return l.length?l:LISTES.nature_mdph};
-const F_MDPH=[{c:"Nature",kind:"chips",label:"Nature de la notification",get choices(){return natureMdph()}},{c:"Date_notification",kind:"date",label:"Notifiée le"},{c:"Debut",kind:"date",label:"Début"},{c:"Fin",kind:"date",label:"Jusqu'au"},{c:"Quotite_AESH",kind:"num",label:"Quotité AESH (h/semaine)"},{c:"AESH",kind:"combo",refTable:"AESH",label:"AESH (liste de l'école)"},{c:"Enseignant_referent",kind:"combo",refTable:"Professionnels",type:"Enseignant référent",label:"Enseignant référent"},{c:"Note",kind:"area",label:"Note",rows:2}];
+const F_MDPH=[{c:"Nature",kind:"chips",label:"Nature de la notification",get choices(){return natureMdph()}},{c:"Date_notification",kind:"date",label:"Date de notification"},{c:"Fin",kind:"date",label:"Valable jusqu'au"},{c:"Quotite_AESH",kind:"num",label:"Quotité AESH (h/semaine)"},{c:"AESH",kind:"combo",refTable:"AESH",label:"AESH (liste de l'école)"},{c:"Enseignant_referent",kind:"combo",refTable:"Professionnels",type:"Enseignant référent",label:"Enseignant référent"},{c:"Note",kind:"area",label:"Note",rows:2}];
 const motifsPai=()=>{const l=String(reglage("motifs_pai","")||"").split(/[;\n]/).map(x=>x.trim()).filter(Boolean);return l.length?l:LISTES.motifs_pai};
 /* Un PAI se renouvelle par défaut à la rentrée suivante (1er septembre de l'année scolaire qui suit sa date) ; une date saisie l'emporte. */
 function rentreeApres(sec){const d=versDate(sec)||aujourdhui(),an=+anneeScolaire(d).slice(0,4);return Math.floor(Date.UTC(an+1,8,1)/1000)}
@@ -114,7 +114,10 @@ function fenetrePaiRentree(t){
 }
 
 /* ---------- Calculs : situation d'un élève, alertes ---------- */
-function mdphActif(m,t){const d=versDate(m.Debut),f=versDate(m.Fin);return (!d||d<=t)&&(!f||f>=t)}
+function mdphActif(m,t){const f=versDate(m.Fin);return !f||f>=t}
+/* Champs AESH (quotité, AESH de l'école) : seulement si la notification comporte une AESH (ou si une valeur est déjà saisie). */
+const aeshMdph=m=>liste(m.Nature).some(x=>/aesh/i.test(x))||!!(m.AESH||m.Quotite_AESH||m.Nom_AESH);
+const fMdph=m=>F_MDPH.filter(d=>!["Quotite_AESH","AESH"].includes(d.c)||aeshMdph(m));
 function parcoursAnnee(id,an){return deEleve("Parcours",id).find(p=>p.Annee===an)}
 function alertes(){
   const t=aujourdhui(),A=[],ids=T.Eleves.filter(present).map(e=>e.id);

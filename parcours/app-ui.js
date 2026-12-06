@@ -46,6 +46,7 @@ function champ(table,row,d){
   switch(d.kind){
     case"text":return `<label class="ch">${lab}<input ${a} type="${d.type||"text"}" value="${esc(v)}" ${d.liste?`list="${d.liste}"`:""}></label>`;
     case"area":return `<label class="ch large">${lab}<textarea ${a} rows="${d.rows||3}">${esc(v)}</textarea></label>`;
+    case"riche":return champRiche(table,row,d);
     case"date":return `<label class="ch">${lab}<input ${a} type="date" value="${jour(versDate(v))}"></label>`;
     case"num":return `<label class="ch">${lab}<input ${a} type="number" step="any" inputmode="decimal" value="${v==null?"":esc(v)}"></label>`;
     case"choice":return `<label class="ch">${lab}<select ${a}>${options(d.choices,v)}</select></label>`;
@@ -71,6 +72,7 @@ function valeurLecture(row,d){
     case"bool":return "Oui";
     case"ref":case"combo":{const x=par(d.refTable,v);return x?esc(d.refTable==="Eleves"?nomEleve(x):nomRef(d.refTable,x)):""}
     case"area":return esc(v).replace(/\n/g,"<br>");
+    case"riche":return rendreRiche(v);
     default:return esc(v);
   }
 }

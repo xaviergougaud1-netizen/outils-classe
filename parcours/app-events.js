@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.36.0";
+const VERSION="0.38.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -25,6 +25,7 @@ function valeurDe(el){
   if(k==="date")return enSecondes(v);
   if(k==="num")return v===""?null:parseFloat(v);
   if(k==="ref")return parseInt(v)||0;
+  if(k==="riche")return valeurRiche(el);
   return v;
 }
 async function sauver(el){
@@ -73,6 +74,7 @@ async function action(a,el){
     case"ajout-entretien":{const id=await ajouter("Entretiens",{Eleve:S.id,Date:aujSec(),Type:"Conflit entre élèves"},"entretien");OUT.mem["e"+id]=true;return rendre()}
     case"ajout-rencontre":{const id=await ajouter("Rencontres",{Eleve:S.id,Date:aujSec(),Type:"Entretien avec les parents"},"rencontre");OUT.mem["r"+id]=true;return rendre()}
     case"ajout-mdph":{const id=await ajouter("MDPH",{Eleve:S.id,Date_notification:aujSec(),Enseignant_referent:await referentEcole()},"notification MDPH");OUT.mem["edm"+id]=true;return rendre()}
+    case"ajout-ip":{if(PROPRIO!==true)return toast("Réservé à la direction");const id=await ajouter("Protection",{Eleve:S.id,Date:aujSec(),Etat:"En cours",Type:LISTES.types_protection[0]},"fiche IP / signalement");OUT.mem["edip"+id]=true;return rendre()}
     case"ajout-pai":{const id=await ajouter("PAI",{Eleve:S.id,Date:aujSec()},"PAI");OUT.mem["edp"+id]=true;return rendre()}
     case"tout-deplier":case"tout-replier":["listes","classes","reunions","alertes","periodes","accueil","droits","import","install","apropos"].forEach(k=>OUT.ouverts[k]=a==="tout-deplier");lsSet("parcours-ui",OUT.ouverts);return rendre();
     case"aide-pj":S.aidePJ=S.aidePJ===+el.dataset.id?null:+el.dataset.id;return rendre();
@@ -127,7 +129,7 @@ document.addEventListener("submit",async ev=>{
   }catch(e){toast("⚠ "+(e&&e.message||e))}
 });
 document.addEventListener("keydown",ev=>{
-  const typ=/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName);
+  const typ=/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)||ev.target.isContentEditable;
   if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="z"&&!typ){ev.preventDefault();annuler()}
   else if(ev.altKey&&ev.key.toLowerCase()==="h"){ev.preventDefault();aller("accueil")}
   else if(ev.key==="/"&&!typ&&S.vue==="accueil"){const r=$("recherche");if(r){ev.preventDefault();r.focus()}}
@@ -147,7 +149,7 @@ async function verifierVersion(){
   }catch(e){}
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)verifierVersion()});
-setInterval(()=>{if(!G||!S.pret||document.hidden)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;recharger()},30000);
+setInterval(()=>{if(!G||!S.pret||document.hidden)return;const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;recharger()},30000);
 
 (async function(){
   for(const n of TABLES)T[n]=[];

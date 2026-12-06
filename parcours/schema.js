@@ -16,6 +16,8 @@ const LISTES = {
   troubles: ["Trouble développemental du langage (TDL)", "Trouble spécifique des apprentissages avec déficit en lecture", "Trouble spécifique des apprentissages avec déficit de l'expression écrite", "Trouble spécifique des apprentissages avec déficit du calcul", "Trouble de l'écriture (lisibilité, lenteur)", "Trouble développemental de la coordination (TDC)", "Trouble du déficit de l'attention avec ou sans hyperactivité (TDAH)", "Trouble du spectre de l'autisme (TSA)", "Trouble de la communication sociale (pragmatique)", "Trouble des sons de la parole", "Bégaiement (trouble de la fluence)", "Trouble des fonctions visuo-spatiales", "Trouble de l'oralité alimentaire", "Trouble du développement intellectuel (TDI)"],
   jours: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"],
   motifs_pai: ["Asthme", "Allergie alimentaire", "Diabète", "Épilepsie", "Autre"],
+  types_protection: ["Information préoccupante (CRIP)", "Signalement au procureur", "Autre"],
+  etats_protection: ["En cours", "Clos"],
   nature_mdph: ["AESH individuelle", "AESH mutualisée", "Matériel pédagogique adapté", "ULIS", "SESSAD", "Transport", "Autre"],
   amenagements: ["Temps majoré", "Police adaptée", "Ordinateur", "Lecture des consignes", "Place près du tableau", "Fiche à compléter", "Pauses", "Secrétaire / scripteur"],
   echeance_type: ["Jour", "Semaine", "Mois", "Période"],
@@ -213,6 +215,19 @@ const SCHEMA = [
     { id: "Renouvellement", type: "Date", label: "À renouveler le" },
     { id: "Motif", type: "ChoiceList", label: "Motif du PAI", choices: "motifs_pai" },
     { id: "Note", type: "Text", label: "Note" },
+    { id: "Auteur", type: "Text", label: "Ouvert par", auto: true }
+  ]},
+  /* Protection de l'enfance : IP et signalements. Détails réservés au propriétaire (règles d'accès Grist, voir Réglages › Droits) ;
+     seules les colonnes Eleve et Etat restent lisibles par l'équipe (repère discret « suivi en cours »). */
+  { id: "Protection", cols: [
+    { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
+    { id: "Etat", type: "Choice", label: "État", choices: "etats_protection" },
+    { id: "Type", type: "Choice", label: "Nature", choices: "types_protection" },
+    { id: "Date", type: "Date", label: "Rédigée le" },
+    { id: "Fichier", type: "Attachments", label: "Fichier (IP ou signalement)" },
+    { id: "Reponses", type: "Text", label: "Réponses des services de la CRIP" },
+    { id: "Suivi_educatif", type: "Bool", label: "Suivi par des éducateurs" },
+    { id: "Precisions", type: "Text", label: "Précisions" },
     { id: "Auteur", type: "Text", label: "Ouvert par", auto: true }
   ]},
   { id: "Reglages", cols: [

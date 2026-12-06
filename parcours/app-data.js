@@ -122,8 +122,16 @@ const roleAChoisir=p=>ROLES_A_CHOISIR.includes(norm(p));
 function presentsListe(r){
   const L=[...listeReg("presents_reunion",LISTES.presents_reunion)],t=r&&r.Type||"";
   if(t==="ESS"||/éducative/i.test(t))L.push(...listeReg("presents_ee_ess",["Orthophoniste","Psychomotricienne","Ergothérapeute"]));
-  L.push("ATSEM","AESH","Orthophoniste");
+  if(!migrePresents())L.push("ATSEM","AESH","Orthophoniste");
   const vus=new Set();return L.filter(x=>{const k=norm(x);if(vus.has(k))return false;vus.add(k);return true});
+}
+/* Une fois : la liste enregistrée des présents (souvent « Enseignant; Père; Mère ») reçoit les choix qui n'étaient ajoutés que par le code, pour qu'ils soient visibles et modifiables dans Réglages. */
+const migrePresents=()=>(T.Reglages||[]).some(r=>r.Cle==="presents_migre");
+async function migrerPresents(){
+  if(migrePresents())return;
+  const vus=new Set(),L=[...itemsListe("presents_reunion"),"ATSEM","AESH","Orthophoniste",...itemsListe("presents_ee_ess"),"Psychologue","Enseignant référent"].filter(x=>{const k=norm(x);if(vus.has(k))return false;vus.add(k);return true});
+  await ecrireReglage("presents_reunion",L.join("; "));
+  await ecrireReglage("presents_migre","1");
 }
 /* Éléments rangés sous « Autres » dans une liste de choix (réglage <liste>_autres ; « - » = aucun). */
 const autresListe=cle=>decoupeListe(reglage(cle+"_autres",defautListe(cle+"_autres"))).filter(x=>x!=="-");

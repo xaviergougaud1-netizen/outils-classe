@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.9.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.5.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.39.3 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.39.4 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -115,3 +115,4 @@ Licence : CC BY-NC-SA 4.0.
 - 2026-11-15 · Correcteur 1.0.0 : installation sur l'écran d'accueil, hors ligne, bouton Retour du téléphone, touche Échap = nouvelle fiche, numéro de version en bas de page.
 - 2026-12-06 · Parcours élève 0.39.2 : onglet Protection (IP, signalements, réservé au directeur), bilans de réunion en texte riche, préconisation CMP, éditeur de listes dans Réglages (glisser, ajouter, renommer), en-tête de fiche compact, onglets sans barre de défilement, types de suivi (SESSAD) et natures MDPH (ITEP) modifiables.
 - 2026-12-06 · Parcours élève 0.39.3 : présents d'une réunion (Enseignant, Père, Mère, Orthophoniste visibles ; ATSEM en maternelle, AESH si MDPH ; les autres sous « Autre » avec saisie libre), bouton « Autres » réglable par élément (présents, préconisations, troubles), question à l'ajout d'un nouveau type de professionnel.
+- 2026-12-06 · Parcours élève 0.39.4 : la liste des présents affiche tous les choix dans Réglages (migration unique), rangeables sous « Autres ».

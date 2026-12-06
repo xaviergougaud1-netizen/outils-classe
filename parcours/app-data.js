@@ -1,7 +1,7 @@
 /* Parcours élève : couche données (lecture / écriture Grist), dates, annulation, installation.
    Aucune donnée n'est conservée ici : tout vient du document Grist. */
 let G=null;                       // API Grist
-const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","Participants","Classes","Notes","Rappels","AESH","Creneaux","SuiviCreneaux","MDPH","PAI","Protection","Reglages"];
+const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","Participants","Classes","Notes","Rappels","AESH","Creneaux","SuiviCreneaux","MDPH","DocsMDPH","PAI","Protection","Reglages"];
 const T={};                       // T.Eleves = [{id, Nom, ...}]
 let ATT={};                       // pièces jointes : id -> nom de fichier
 const $=id=>document.getElementById(id);
@@ -61,8 +61,9 @@ async function detecterDroits(){
 }
 const forcerSuppr=()=>{try{return localStorage.getItem("parcours-forcer-suppr")==="1"}catch(e){return false}};
 const peutSupprimer=()=>PROPRIO===true||forcerSuppr();
+const TABLES_OK=new Set(),tableConnue=n=>TABLES_OK.has(n);
 async function charger(){
-  for(const n of TABLES){try{T[n]=lignes(await G.docApi.fetchTable(n))}catch(e){T[n]=[]}} // une table pas encore créée (ancien document) = vide
+  for(const n of TABLES){try{T[n]=lignes(await G.docApi.fetchTable(n));TABLES_OK.add(n)}catch(e){T[n]=[];TABLES_OK.delete(n)}} // une table pas encore créée (ancien document) = vide
   if(typeof lirePref==="function")PREF=lirePref();
 }
 /* Dates des rappels : jour, semaine (jusqu'au dimanche), mois (jusqu'à la fin du mois) ou période scolaire. */

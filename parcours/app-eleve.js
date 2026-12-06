@@ -1,6 +1,6 @@
 /* Parcours élève : fiche d'un élève (en-tête, onglets Résumé, Parcours, Suivi extérieur, RDV parents, Entretiens, MDPH et PAI). */
 function contact(pr){if(!pr)return "";return `<span class="aide">${esc(pr.Type||"")}${pr.Telephone?` · <a href="tel:${esc(pr.Telephone.replace(/\s/g,""))}">${esc(pr.Telephone)}</a>`:""}${pr.Mail?` · <a href="mailto:${esc(pr.Mail)}">${esc(pr.Mail)}</a>`:""}</span>`}
-const ONGLETS=[["resume","Résumé"],["parcours","Parcours"],["suivis","Suivi extérieur"],["rencontres","RDV parents"],["entretiens","Entretiens élève"],["mdph","MDPH et PAI"],["protection","Protection"]];
+const ONGLETS=[["resume","Résumé"],["parcours","Parcours"],["suivis","Suivi extérieur"],["rencontres","RDV parents"],["entretiens","Entretiens élève"],["mdph","MDPH"],["pai","PAI"],["protection","Protection"]];
 /* L'onglet Protection (IP, signalements) n'existe que pour le propriétaire du document. */
 const ongletsVisibles=()=>ONGLETS.filter(([k])=>k!=="protection"||PROPRIO===true);
 function vueEleve(){
@@ -10,7 +10,7 @@ function vueEleve(){
     <details class="menu-plus"><summary class="btn petit" title="Imprimer, fiche de passage, supprimer…" aria-label="Plus d'actions">⋯</summary><div class="menu-liste"><button class="btn petit" data-act="imprimer">🖨 Imprimer la fiche</button><a class="btn petit" href="#passage/${e.id}" data-nav="passage/${e.id}">📄 Fiche de passage</a>${peutSupprimer()?`<a class="btn petit danger" href="#purge/${e.id}" data-nav="purge/${e.id}">🗑 Supprimer l'élève</a>`:""}</div></details></div></div>
    ${S.edit?`<div class="noprint">${champs("Eleves",e,F_ELEVE)}${present(e)||PROPRIO!==true?"":`<h3 style="margin-top:10px">Radiation</h3>${champs("Eleves",e,F_RADIE)}`}<div class="actions" style="margin-top:8px">${PROPRIO!==true?"":present(e)?`<button class="btn petit" data-act="archiver">Radier (l'élève quitte l'école)</button>`:`<button class="btn petit" data-act="reactiver">Réactiver (l'élève est de retour)</button>`}${peutSupprimer()?`<a class="btn petit danger" href="#purge/${e.id}" data-nav="purge/${e.id}">Effacer tout le dossier (droit d'effacement)…</a>`:""}</div></div>`:""}${suivreEleve(e)}</div>
    <div class="onglets noprint" role="tablist">${ongletsVisibles().map(([k,l])=>`<button role="tab" data-onglet="${k}" aria-selected="${S.onglet===k}">${l}</button>`).join("")}</div>`;
-  return h+({resume:ongletResume,parcours:ongletParcours,suivis:ongletSuivis,rencontres:ongletRencontres,entretiens:ongletEntretiens,mdph:ongletMdph,protection:ongletProtection})[PROPRIO===true||S.onglet!=="protection"?S.onglet:"resume"](e)+`<datalist id="classes">${[...new Set(T.Eleves.map(x=>x.Classe).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`;
+  return h+({resume:ongletResume,parcours:ongletParcours,suivis:ongletSuivis,rencontres:ongletRencontres,entretiens:ongletEntretiens,mdph:ongletMdph,pai:ongletPai,protection:ongletProtection})[PROPRIO===true||S.onglet!=="protection"?S.onglet:"resume"](e)+`<datalist id="classes">${[...new Set(T.Eleves.map(x=>x.Classe).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`;
 }
 const avis=v=>v==="OK"?"favorable":v==="N"?"défavorable":"en attente";
 function preconisations(id){
@@ -263,9 +263,10 @@ function carteRencontre(r,e){
    <div class="ch large" style="margin-top:8px"><span class="lab">Compte rendu joint</span><div class="pj">${puces("Rencontres",r,"CR")||`<span class="aide">Aucun</span>`}</div>
    ${zoneDepot("Rencontres",r,"CR")}${S.aidePJ===r.id?aidePJ(r):""}</div>${rappelsLies("Rencontres",r)}${parcours}<div class="noprint" style="margin-top:8px">${SUP("Rencontres",r.id)}</div>`:lectureRencontre(r)}</details>`;
 }
+const estEss=r=>norm(r.Type||"")==="ess";
 function ongletRencontres(e){
-  const L=deEleve("Rencontres",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0));
-  let h=`<div class="carte noprint"><button class="btn plein" data-nv-toggle="rencontres">+ Nouveau RDV parents ou réunion</button>${tuilesNouveau("rencontres")}<p class="aide">Entretien avec les parents, équipe éducative ou ESS : présents, résumé, compte rendu joint, à faire. Touche une rencontre pour l'ouvrir.</p></div>`;
+  const L=deEleve("Rencontres",e.id).filter(r=>!estEss(r)).sort((a,b)=>(b.Date||0)-(a.Date||0)),nEss=deEleve("Rencontres",e.id).filter(estEss).length;
+  let h=`<div class="carte noprint"><button class="btn plein" data-nv-toggle="rencontres">+ Nouveau RDV parents ou réunion</button>${tuilesNouveau("rencontres")}<p class="aide">Entretien avec les parents ou équipe éducative : présents, résumé, compte rendu joint, à faire. Touche une rencontre pour l'ouvrir. Les ESS sont dans l'onglet <a href="#eleve/${e.id}/mdph" data-nav="eleve/${e.id}/mdph">MDPH</a>${nEss?` (${nEss})`:""}.</p></div>`;
   if(!L.length)h+=`<div class="carte"><p class="aide">Aucun RDV parents ou réunion noté.</p></div>`;
   return h+L.map(r=>carteRencontre(r,e)).join("");
 }
@@ -275,7 +276,7 @@ function zoneDepot(t,r,c,photo){
   const k=`${t}:${r.id}:${c}`,enCours=S.envoiPJ===k;
   return `<label class="depot noprint ${enCours?"envoi":""}" data-depot="${k}"><input type="file" data-fichier="${k}" accept="application/pdf,image/*" multiple hidden>
    <span>${enCours?"⏳ Envoi en cours…":`📥 <b>Glisse un fichier ici</b> ou touche pour le choisir${photo?" (ou prendre une photo)":""}`}</span><span class="aide">PDF ou image, ${TAILLE_MAX_PJ} Mo au plus</span></label>
-   <button type="button" class="lien-aide noprint" ${t==="Suivis"?`data-pj-suivi="${r.id}"`:`data-act="aide-pj" data-id="${r.id}"`}>Ça ne marche pas ? Joindre par Grist</button>`;
+   <button type="button" class="lien-aide noprint" ${t==="Suivis"?`data-pj-suivi="${r.id}"`:`data-act="aide-pj" data-id="${r.id}"`} ${t==="DocsMDPH"?"hidden":""}>Ça ne marche pas ? Joindre par Grist</button>`;
 }
 function aidePJ(r,table="Rencontres",col="Compte rendu joint"){return `<div class="aidepj noprint"><p><b>Pour joindre un fichier (3 gestes) :</b></p><ol><li>Dans le menu de gauche de Grist, ouvre <b>Données source</b>, puis la table <b>${table}</b>.</li><li>Trouve la ligne du <b>${fr(r.Date)}</b> (${esc(nomEleve(par("Eleves",r.Eleve)))}) et dépose ton fichier dans la colonne <b>${col}</b>.</li><li>Reviens ici et touche <b>Actualiser</b>.</li></ol><button class="btn petit plein" data-act="actualiser">Actualiser</button></div>`}
 const F_ENT=[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.types_entretien}];
@@ -301,7 +302,7 @@ const TUILES_SUIVI=["Orthophoniste","Ergothérapeute","Psychomotricien"];
 /* Après « + Nouveau… » : le type se choisit en touchant une case, et la fiche est créée aussitôt. */
 function tuilesNouveau(kind){
   if(S.nouveau!==kind)return "";
-  const T1=kind==="rencontres"?LISTES.type_rencontre:kind==="entretiens"?LISTES.types_entretien:TUILES_SUIVI;
+  const T1=kind==="rencontres"?LISTES.type_rencontre.filter(t=>norm(t)!=="ess"):kind==="entretiens"?LISTES.types_entretien:TUILES_SUIVI;
   const autres=kind==="suivis"?typesSuivi("").filter(t=>!TUILES_SUIVI.some(x=>norm(x)===norm(t))):[];
   return `<div class="tuiles-types"><span class="aide" style="flex-basis:100%">Choisis le type :</span>${T1.map(t=>`<button type="button" class="chip tuile-type" data-nouveau="${kind}" data-val="${esc(t)}">${esc(t)}</button>`).join("")}
    ${kind==="suivis"?`<select data-nouveau-autre="suivis" class="tuile-type"><option value="">Autre…</option>${autres.map(t=>`<option>${esc(t)}</option>`).join("")}<option value="__libre">Autre (à préciser dans la fiche)</option></select>`:""}</div>`;
@@ -341,12 +342,31 @@ function ongletEntretiens(e){
 }
 function ongletMdph(e){
   const t=aujourdhui(),M=deEleve("MDPH",e.id).sort((a,b)=>(b.Date_notification||b.Debut||0)-(a.Date_notification||a.Debut||0)),P=deEleve("PAI",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0));
-  return `<div class="carte noprint"><button class="btn plein" data-act="ajout-mdph">+ Notification MDPH</button> <button class="btn" data-act="ajout-pai">+ PAI</button></div>`
+  const ESS=deEleve("Rencontres",e.id).filter(estEss).sort((a,b)=>(b.Date||0)-(a.Date||0));
+  return `<div class="carte noprint"><button class="btn plein" data-act="ajout-mdph">+ Notification MDPH</button> <button class="btn" data-nouveau="rencontres" data-val="ESS">+ ESS</button> <button class="btn" data-act="ajout-doc-mdph">+ Document (GEVA-Sco…)</button></div>`
+
    +(()=>{const C=(T.Creneaux||[]).filter(c=>c.Eleve===e.id);if(!C.length)return "";const J=joursEcole(),tot=C.reduce((x,c)=>x+heuresSem(c),0);
       return `<div class="carte"><h3>Accompagnement AESH prévu <span class="aide">${+tot.toFixed(2)} h par semaine</span></h3>${J.map(j=>{const L=C.filter(c=>c.Jour===j).sort((x,y)=>MOMENTS.findIndex(m=>m[0]===momentDe(x))-MOMENTS.findIndex(m=>m[0]===momentDe(y)));return L.length?`<p style="margin:0 0 4px"><b>${esc(j)}</b> : ${L.map(c=>`${esc((MOMENTS.find(m=>m[0]===momentDe(c))||["",""])[1].toLowerCase())}${c.Semaine?" (semaine "+esc(c.Semaine)+")":""}${precisionCren(c)?" ("+esc(precisionCren(c))+")":""} avec ${esc(nomAesh(par("AESH",c.AESH))||"?")}`).join(" · ")}</p>`:""}).join("")}<p class="aide noprint" style="margin:4px 0 0"><a href="#aesh" data-nav="aesh">Modifier dans la page AESH</a></p></div>`})()
-   +M.map(m=>`<div class="carte"><h3>Notification MDPH ${parDecision(m)?"":badgeMdph(m,t)}</h3>${!m.Enseignant_referent&&nomReferent()?`<p class="aide noprint" style="margin:0 0 6px">Enseignant référent vide. <button type="button" class="btn petit" data-ref-defaut="${m.id}">Mettre ${esc(nomReferent())}</button></p>`:""}${btnEdition("m"+m.id)}${enEdition("m"+m.id)?champs("MDPH",m,m.Nom_AESH?[...fMdph(m),{c:"Nom_AESH",kind:"text",label:"Nom de l'AESH (ancienne saisie)"}]:fMdph(m))+(parDecision(m)?blocDecisions(m,true):!("Fins_natures" in m)&&liste(m.Nature).length>1&&PROPRIO===true?`<p class="aide noprint">Pour une date « valable jusqu'au » par décision : bandeau « Mettre à jour maintenant » en haut de la page, ou Réglages › « Installation du document » › « Installer / compléter le document ».</p>`:""):lecture(m,m.Nom_AESH&&!m.AESH?[...fMdph(m),{c:"Nom_AESH",kind:"text",label:"AESH"}]:fMdph(m))+(parDecision(m)?blocDecisions(m,false):"")}${champAuteur("MDPH",m,"Ouvert par")}${aeshMdph(m)?`<p class="aide noprint" style="margin:6px 0 0">${(T.AESH||[]).length?"":"Aucune AESH dans la liste. "}<a href="#aesh" data-nav="aesh">${(T.AESH||[]).length?"Voir les AESH de l'école":"Ajouter les AESH de l'école"}</a></p>`:""}${rappelsLies("MDPH",m)}${enEdition("m"+m.id)?`<div class="noprint">${SUP("MDPH",m.id)}</div>`:""}</div>`).join("")
+   +(M.length?`<h3 class="titre-section">Notifications</h3>`:"")+M.map(m=>`<div class="carte"><h3>Notification MDPH ${parDecision(m)?"":badgeMdph(m,t)}</h3>${!m.Enseignant_referent&&nomReferent()?`<p class="aide noprint" style="margin:0 0 6px">Enseignant référent vide. <button type="button" class="btn petit" data-ref-defaut="${m.id}">Mettre ${esc(nomReferent())}</button></p>`:""}${btnEdition("m"+m.id)}${enEdition("m"+m.id)?champs("MDPH",m,m.Nom_AESH?[...fMdph(m),{c:"Nom_AESH",kind:"text",label:"Nom de l'AESH (ancienne saisie)"}]:fMdph(m))+(parDecision(m)?blocDecisions(m,true):!("Fins_natures" in m)&&liste(m.Nature).length>1&&PROPRIO===true?`<p class="aide noprint">Pour une date « valable jusqu'au » par décision : bandeau « Mettre à jour maintenant » en haut de la page, ou Réglages › « Installation du document » › « Installer / compléter le document ».</p>`:""):lecture(m,m.Nom_AESH&&!m.AESH?[...fMdph(m),{c:"Nom_AESH",kind:"text",label:"AESH"}]:fMdph(m))+(parDecision(m)?blocDecisions(m,false):"")}${champAuteur("MDPH",m,"Ouvert par")}${aeshMdph(m)?`<p class="aide noprint" style="margin:6px 0 0">${(T.AESH||[]).length?"":"Aucune AESH dans la liste. "}<a href="#aesh" data-nav="aesh">${(T.AESH||[]).length?"Voir les AESH de l'école":"Ajouter les AESH de l'école"}</a></p>`:""}${rappelsLies("MDPH",m)}${enEdition("m"+m.id)?`<div class="noprint">${SUP("MDPH",m.id)}</div>`:""}</div>`).join("")
+   +(ESS.length?`<h3 class="titre-section">ESS</h3>`+ESS.map(r=>carteRencontre(r,e)).join(""):"")
+   +blocDocsMdph(e)
+   +(M.length||ESS.length||deEleve("DocsMDPH",e.id).length?"":`<div class="carte"><p class="aide">Aucune notification, ESS ou document MDPH.</p></div>`);
+}
+function ongletPai(e){
+  const P=deEleve("PAI",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0));
+  return `<div class="carte noprint"><button class="btn plein" data-act="ajout-pai">+ PAI</button></div>`
    +P.map(p=>`<div class="carte"><h3>PAI ${btnEdition("p"+p.id)}</h3>${enEdition("p"+p.id)?champs("PAI",p,F_PAI):lecture(p,F_PAI)}${champAuteur("PAI",p,"Ouvert par")}${p.Renouvellement?"":`<p class="aide" style="margin:6px 0 0">Sans date saisie : à renouveler à la rentrée suivante, le <b>${fr(renouvPai(p))}</b>.</p>`}${enEdition("p"+p.id)?`<div class="noprint actions">${SUP("PAI",p.id)}</div>`:""}</div>`).join("")
-   +(M.length||P.length?"":`<div class="carte"><p class="aide">Rien de noté.</p></div>`);
+   +(P.length?"":`<div class="carte"><p class="aide">Aucun PAI.</p></div>`);
+}
+/* Documents du dossier MDPH (GEVA-Sco, PPS…) : un fichier joint ou un lien, avec une date. */
+const F_DOC=[{c:"Type",kind:"choice",label:"Document",choices:LISTES.types_doc_mdph},{c:"Date",kind:"date",label:"Date"},{c:"Note",kind:"text",label:"Note"}];
+function blocDocsMdph(e){
+  if(!(T.DocsMDPH||[]).length&&!tableConnue("DocsMDPH"))return PROPRIO===true?`<div class="carte"><p class="aide">Pour joindre les GEVA-Sco : bandeau « Mettre à jour maintenant » en haut de la page, ou Réglages › « Installation du document ».</p></div>`:"";
+  const D=deEleve("DocsMDPH",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0));if(!D.length)return "";
+  return `<div class="carte"><h3>Documents du dossier</h3>${D.map(d=>{const k="dm"+d.id,ok=/^https?:\/\//i.test(String(d.Lien||"").trim());
+    return `<div class="doc-mdph"><p style="margin:0"><b>${esc(d.Type||"Document")}</b>${d.Date?` · ${fr(d.Date)}`:""}${d.Note?` · <span class="aide">${esc(d.Note)}</span>`:""} ${btnEdition(k)}</p>
+     <div class="pj">${puces("DocsMDPH",d,"Fichier")}${ok?`<a class="btn petit" href="${esc(d.Lien.trim())}" target="_blank" rel="noopener">🔗 Ouvrir</a>`:""}</div>
+     ${enEdition(k)?champs("DocsMDPH",d,F_DOC)+zoneDepot("DocsMDPH",d,"Fichier")+champ("DocsMDPH",d,{c:"Lien",kind:"text",type:"url",label:"…ou un lien (Nuage, ENT…)"})+`<div class="noprint actions">${SUP("DocsMDPH",d.id)}</div>`:""}</div>`}).join("")}</div>`;
 }
 /* Protection de l'enfance (IP, signalement) : détails réservés au directeur ; les collègues voient seulement un repère « suivi en cours ». */
 const F_PROT=[{c:"Type",kind:"choice",label:"Nature",choices:LISTES.types_protection},{c:"Date",kind:"date",label:"Rédigée le"},{c:"Etat",kind:"choice",label:"État",choices:LISTES.etats_protection},{c:"Suivi_educatif",kind:"bool",label:"🧑‍🤝‍🧑 Suivi par des éducateurs"},{c:"Reponses",kind:"riche",rows:6,label:"Réponses des services de la CRIP (colle-les ici, avec leurs dates)"},{c:"Precisions",kind:"riche",rows:4,label:"Précisions"}];

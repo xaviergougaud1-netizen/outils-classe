@@ -18,6 +18,7 @@ const LISTES = {
   motifs_pai: ["Asthme", "Allergie alimentaire", "Diabète", "Épilepsie", "Autre"],
   types_protection: ["Information préoccupante (CRIP)", "Signalement au procureur", "Autre"],
   etats_protection: ["En cours", "Clos"],
+  types_doc_mdph: ["GEVA-Sco 1re demande", "GEVA-Sco réexamen", "PPS", "Notification", "Autre"],
   nature_mdph: ["AESH individuelle", "AESH mutualisée", "AESH collective (ULIS)", "Matériel pédagogique adapté", "ULIS", "UEMA", "UEEA", "DAR", "SESSAD", "IME", "ITEP / DITEP", "IES / IEM", "Transport", "Autre"],
   amenagements: ["Temps majoré", "Police adaptée", "Ordinateur", "Lecture des consignes", "Place près du tableau", "Fiche à compléter", "Pauses", "Secrétaire / scripteur"],
   echeance_type: ["Jour", "Semaine", "Mois", "Période"],
@@ -210,6 +211,16 @@ const SCHEMA = [
     { id: "Enseignant_referent", type: "Ref:Professionnels", label: "Enseignant référent", visible: "Nom" },
     { id: "Note", type: "Text", label: "Note" },
     { id: "Auteur", type: "Text", label: "Ouvert par", auto: true }
+  ]},
+  /* Documents du dossier MDPH (GEVA-Sco, PPS, notification) : fichier joint ou lien. */
+  { id: "DocsMDPH", cols: [
+    { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
+    { id: "Type", type: "Choice", label: "Document", choices: "types_doc_mdph" },
+    { id: "Date", type: "Date", label: "Date" },
+    { id: "Fichier", type: "Attachments", label: "Fichier" },
+    { id: "Lien", type: "Text", label: "Lien (Nuage, ENT…)" },
+    { id: "Note", type: "Text", label: "Note" },
+    { id: "Auteur", type: "Text", label: "Ajouté par", auto: true }
   ]},
   { id: "PAI", cols: [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },

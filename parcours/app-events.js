@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.41.3";
+const VERSION="0.42.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -77,6 +77,7 @@ async function action(a,el){
     case"creer-parcours-an":await ajouter("Parcours",{Eleve:S.id,Annee:el.dataset.an,Classe:par("Eleves",S.id).Classe||"",Enseignant:enseignantsDe(par("Eleves",S.id).Classe).join(", ")},"parcours");return rendre();
     case"ajout-entretien":{const id=await ajouter("Entretiens",{Eleve:S.id,Date:aujSec(),Type:"Conflit entre élèves"},"entretien");OUT.mem["e"+id]=true;return rendre()}
     case"ajout-rencontre":{const id=await ajouter("Rencontres",{Eleve:S.id,Date:aujSec(),Type:"Entretien avec les parents"},"rencontre");OUT.mem["r"+id]=true;return rendre()}
+    case"ajout-doc-mdph":{if(!tableConnue("DocsMDPH"))return toast("Il faut d'abord « Mettre à jour maintenant » (par le directeur)");const id=await ajouter("DocsMDPH",{Eleve:S.id,Date:aujSec(),Type:LISTES.types_doc_mdph[0]},"document MDPH");OUT.mem["eddm"+id]=true;return rendre()}
     case"ajout-mdph":{const id=await ajouter("MDPH",{Eleve:S.id,Date_notification:aujSec(),Fin:finMdphDefaut(aujSec()),Enseignant_referent:await referentEcole()},"notification MDPH");OUT.mem["edm"+id]=true;return rendre()}
     case"ajout-ip":{if(PROPRIO!==true)return toast("Réservé à la direction");const id=await ajouter("Protection",{Eleve:S.id,Date:aujSec(),Etat:"En cours",Type:LISTES.types_protection[0]},"fiche IP / signalement");OUT.mem["edip"+id]=true;return rendre()}
     case"ajout-pai":{const id=await ajouter("PAI",{Eleve:S.id,Date:aujSec()},"PAI");OUT.mem["edp"+id]=true;return rendre()}

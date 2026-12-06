@@ -165,3 +165,19 @@ function proposerTypePresent(type){
   });
   document.body.appendChild(el);
 }
+
+/* Réglages › Professionnels : ajouter une personne (fonction + nom) à l'annuaire ; elle est proposée dans les suivis et les réunions. */
+function sectionAnnuaireReglages(){
+  const P=T.Professionnels||[],par_type={};P.forEach(p=>{const t=p.Type||"Autres";par_type[t]=(par_type[t]||0)+1});
+  return `<p class="aide">Écris la fonction et le nom : la personne est ajoutée à l'annuaire si elle n'y est pas déjà, puis proposée dans les suivis extérieurs et les réunions.</p>
+  <div class="ajout-liste" style="flex-wrap:wrap"><input data-ann-fonction list="fonctions-ann" placeholder="Fonction (psychologue, SESSAD…)" aria-label="Fonction"><input data-ann-nom placeholder="Nom" aria-label="Nom"><button type="button" class="btn petit plein" data-ann-ajouter="1">+ Ajouter</button></div>
+  <datalist id="fonctions-ann">${fonctionsConnues().map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+  <p class="aide" style="margin-top:8px">Dans l'annuaire : ${Object.entries(par_type).sort((a,b)=>a[0].localeCompare(b[0],"fr")).map(([t,n])=>`<span class="pastille">${esc(t)} <b>${n}</b></span>`).join(" ")||"personne pour l'instant."}</p>`;
+}
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest&&ev.target.closest("[data-ann-ajouter]");if(!b)return;
+  const f=document.querySelector("[data-ann-fonction]"),n=document.querySelector("[data-ann-nom]"),fonc=f.value.trim(),nom=n.value.trim();
+  if(!fonc||!nom)return toast("Écris la fonction et le nom");
+  try{const t=await trouverOuCreerPro(fonc,nom);toast(t.cree?"✓ "+nom+" ajouté(e) à l'annuaire":nom+" est déjà dans l'annuaire");if(t.cree)proposerTypePresent(fonc);OUT.ouverts.annuaire=true;await rendre()}catch(e){toast("⚠ "+(e&&e.message||e))}
+});
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.matches&&ev.target.matches("[data-ann-fonction],[data-ann-nom]")){ev.preventDefault();const b=document.querySelector("[data-ann-ajouter]");if(b)b.click()}});

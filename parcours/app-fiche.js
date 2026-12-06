@@ -168,9 +168,30 @@ document.addEventListener("click",ev=>{
 });
 /* Réunions : présents à cocher, « Autre », réglages des champs affichés. */
 document.addEventListener("click",async ev=>{
-  const b=ev.target.closest("[data-presence],[data-presence-off],[data-presence-autre],[data-pres-qui],[data-pres-qui-annuler]");if(!b)return;
+  const b=ev.target.closest("[data-presence],[data-presence-off],[data-presence-autre],[data-pres-qui],[data-pres-qui-annuler],[data-pres-nouveau-ok],[data-aut-ajouter]");if(!b)return;
   try{
     if(b.dataset.presQuiAnnuler){S.presChoix=null;return rendre()}
+    if(b.dataset.presNouveauOk){
+      const inp=document.querySelector("[data-pres-nouveau]"),nom=inp?inp.value.trim():"";if(!nom||!S.presChoix)return toast("Écris d'abord le nom");
+      const [id,...rest]=S.presChoix.split("|"),role=rest.join("|"),r=par("Rencontres",+id),cur=liste(r.Presents_cases);
+      let nomFinal=nom,msg="";
+      if(!/^(enseignant|atsem)$/.test(norm(role))){
+        if(norm(role)==="aesh"){const ex=(T.AESH||[]).find(a=>norm(nomAesh(a))===norm(nom));if(!ex){await creerRef("AESH","",nom);msg=" ajoutée à la liste des AESH"}else nomFinal=nomAesh(ex)}
+        else{const t=await trouverOuCreerPro(role,nom);nomFinal=t.pro.Nom||nom;if(t.cree)msg=" ajouté(e) à l'annuaire"}
+      }
+      S.presChoix=null;const val=role+SEP_PRES+nomFinal;
+      if(!cur.includes(val))await modifier("Rencontres",+id,"Presents_cases",["L",...cur,val],"présents");
+      await suiviDepuisPresent(r,role,nomFinal);if(msg)toast("✓ "+nomFinal+msg);return rendre()}
+    if(b.dataset.autAjouter){
+      const id=b.dataset.autAjouter,r=par("Rencontres",+id),f=document.querySelector(`[data-aut-fonction="${id}"]`),n=document.querySelector(`[data-aut-nom="${id}"]`);
+      const fonc=f?f.value.trim():"",nom=n?n.value.trim():"";if(!fonc)return toast("Écris d'abord la fonction");
+      const cur=liste(r.Presents_cases);let nomFinal=nom,msg="";
+      if(nom){const t=await trouverOuCreerPro(fonc,nom);nomFinal=t.pro.Nom||nom;if(t.cree)msg=" ajouté(e) à l'annuaire"}
+      const val=nomFinal?fonc+SEP_PRES+nomFinal:fonc;
+      if(cur.includes(val))return toast("Déjà dans les présents");
+      await modifier("Rencontres",+id,"Presents_cases",["L",...cur,val],"présents");
+      await suiviDepuisPresent(r,fonc,nomFinal);try{proposerTypePresent(fonc)}catch(e){}
+      if(msg)toast("✓ "+nomFinal+msg);return rendre()}
     if(b.dataset.presQui!=null&&S.presChoix){const [id,...rest]=S.presChoix.split("|"),p=rest.join("|"),r=par("Rencontres",+id),cur=liste(r.Presents_cases);
       S.presChoix=null;await modifier("Rencontres",+id,"Presents_cases",["L",...cur,b.dataset.presQui?p+SEP_PRES+b.dataset.presQui:p],"présents");
       await suiviDepuisPresent(r,p,b.dataset.presQui);return rendre()}
@@ -317,4 +338,11 @@ document.addEventListener("click",async ev=>{
     }
     if(b.dataset.scSup){await supprimer("SuiviCreneaux",+b.dataset.scSup,"créneau retiré");toast("Retiré (↶ Annuler)");return rendre()}
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
+});
+
+/* Entrée dans les champs « nouvelle personne » d'une réunion. */
+document.addEventListener("keydown",ev=>{
+  if(ev.key!=="Enter")return;const t=ev.target;if(!t.matches)return;
+  if(t.matches("[data-pres-nouveau]")){ev.preventDefault();const b=document.querySelector("[data-pres-nouveau-ok]");if(b)b.click()}
+  else if(t.matches("[data-aut-fonction],[data-aut-nom]")){ev.preventDefault();const id=t.dataset.autFonction||t.dataset.autNom,b=document.querySelector(`[data-aut-ajouter="${id}"]`);if(b)b.click()}
 });

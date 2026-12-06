@@ -118,7 +118,7 @@ async function creerRef(table,type,nom){
   try{proposerTypePresent(type)}catch(e){}return id;
 }
 const ROLES_A_CHOISIR=["enseignant","orthophoniste","psychomotricienne","psychomotricien","ergotherapeute","aesh","atsem"];
-const roleAChoisir=p=>ROLES_A_CHOISIR.includes(norm(p));
+const roleAChoisir=p=>!/^(pere|mere)$/.test(norm(p));
 function presentsListe(r){
   const L=[...listeReg("presents_reunion",LISTES.presents_reunion)],t=r&&r.Type||"";
   if(t==="ESS"||/éducative/i.test(t))L.push(...listeReg("presents_ee_ess",["Orthophoniste","Psychomotricienne","Ergothérapeute"]));
@@ -126,6 +126,16 @@ function presentsListe(r){
   const vus=new Set();return L.filter(x=>{const k=norm(x);if(vus.has(k))return false;vus.add(k);return true});
 }
 /* Une fois : la liste enregistrée des présents (souvent « Enseignant; Père; Mère ») reçoit les choix qui n'étaient ajoutés que par le code, pour qu'ils soient visibles et modifiables dans Réglages. */
+/* Annuaire : retrouve une personne (même nom, accents et majuscules près, même fonction) ou la crée. */
+async function trouverOuCreerPro(type,nom){
+  nom=String(nom||"").trim();type=String(type||"").trim();if(!nom)return null;
+  const k=norm(nom),t=norm(type).slice(0,6);
+  const ex=(T.Professionnels||[]).find(p=>norm(p.Nom)===k&&(!type||!p.Type||norm(p.Type).slice(0,6)===t));
+  if(ex)return {pro:ex,cree:false};
+  const id=await ajouter("Professionnels",{Type:type,Nom:nom},"professionnel ajouté à l'annuaire");
+  return {pro:par("Professionnels",id)||{id,Type:type,Nom:nom},cree:true};
+}
+const fonctionsConnues=()=>[...new Set([...decoupeListe(reglage("presents_reunion","")),...(T.Professionnels||[]).map(p=>p.Type).filter(Boolean),...decoupeListe(reglage("types_suivi",""))].filter(x=>!/^(père|mère)$/i.test(x)))].sort((a,b)=>a.localeCompare(b,"fr"));
 const migrePresents=()=>(T.Reglages||[]).some(r=>r.Cle==="presents_migre");
 async function migrerPresents(){
   if(migrePresents())return;

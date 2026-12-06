@@ -17,6 +17,7 @@ function vueReglages(){
   +section("reunions","Fiche des réunions (RDV parents, équipe éducative, ESS)",`<p class="aide">Par défaut, une réunion ne garde que les présents et le résumé. Coche ce que tu veux remettre (pour toute l'équipe). Un champ déjà rempli reste toujours visible.</p>
     ${CHAMPS_REUNION.map(([c,l])=>`<label class="ch"><input type="checkbox" data-reunion-champ="${c}" ${reunionChamps().includes(c)?"checked":""}> ${esc(l)}</label>`).join("")}
     <label class="ch"><input type="checkbox" data-reunion-modeles ${reglage("reunion_modeles_afaire","0")==="1"?"checked":""}> Modèles d'« À faire » proposés après une réunion (envoyer le compte rendu, programmer la prochaine…)</label>`)
+  +section("annuaire","Professionnels : ajouter une personne à l'annuaire",sectionAnnuaireReglages(),false)
   +section("riche","Bilans de réunion : couleurs du texte",sectionRicheReglages(),false)
   +section("alertes","Alertes et délais",`<div class="grille">${reg(ALERTES_R)}</div>`)
   +section("periodes","Périodes de l'année",`<div class="grille">${reg(CAL_R)}</div>`)

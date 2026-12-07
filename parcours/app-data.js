@@ -415,8 +415,30 @@ document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.matches&
 document.addEventListener("click",ev=>{
   const b=ev.target.closest&&ev.target.closest("[data-cal]");if(!b)return;
   const t=b.parentNode.querySelector("[data-date]"),c=b.parentNode.querySelector(".cal-cache");
-  c.value=isoSaisie(t.value)||"";try{c.showPicker()}catch(e){c.focus();c.click()}
+  const dejaOuvert=b.parentNode.querySelector(".mini-cal");if(dejaOuvert){dejaOuvert.remove();return}
+  c.value=isoSaisie(t.value)||"";try{c.showPicker()}catch(e){miniCalendrier(b.parentNode,t)}   // showPicker est refusé dans l'iframe de Grist : calendrier maison
 });
+/* Calendrier de secours (sans dépendance) : mois affiché, flèches, « Aujourd'hui », se ferme au choix ou en touchant ailleurs. */
+function miniCalendrier(zone,champ){
+  document.querySelectorAll(".mini-cal").forEach(x=>x.remove());
+  const base=isoSaisie(champ.value)||isoJour(aujourdhui());let an=+base.slice(0,4),mo=+base.slice(5,7)-1;const choisi=isoSaisie(champ.value)||"";
+  const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],pad=n=>String(n).padStart(2,"0");
+  const box=document.createElement("div");box.className="mini-cal noprint";zone.appendChild(box);
+  const dessiner=()=>{
+    const premier=(new Date(an,mo,1).getDay()+6)%7,nb=new Date(an,mo+1,0).getDate(),auj=isoJour(aujourdhui());let g="";
+    for(let i=0;i<premier;i++)g+="<span></span>";
+    for(let d=1;d<=nb;d++){const iso=an+"-"+pad(mo+1)+"-"+pad(d);g+=`<button type="button" data-mc-jour="${iso}" class="${iso===choisi?"sel":""}${iso===auj?" auj":""}">${d}</button>`}
+    box.innerHTML=`<div class="mc-tete"><button type="button" data-mc-nav="-1" aria-label="Mois précédent">‹</button><b>${MOIS[mo]} ${an}</b><button type="button" data-mc-nav="1" aria-label="Mois suivant">›</button></div><div class="mc-sem"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="mc-grille">${g}</div><div class="mc-pied"><button type="button" data-mc-jour="${auj}">Aujourd'hui</button><button type="button" data-mc-fermer="1">Fermer</button></div>`;
+  };
+  box.addEventListener("click",ev=>{
+    ev.stopPropagation();const b=ev.target.closest("button");if(!b)return;
+    if(b.dataset.mcNav){mo+=+b.dataset.mcNav;if(mo<0){mo=11;an--}if(mo>11){mo=0;an++}dessiner();return}
+    if(b.dataset.mcFermer){box.remove();return}
+    if(b.dataset.mcJour){champ.value=frIso(b.dataset.mcJour);box.remove();champ.dispatchEvent(new Event("change",{bubbles:true}))}
+  });
+  setTimeout(()=>document.addEventListener("click",function f(ev){if(!box.contains(ev.target)){box.remove()}document.removeEventListener("click",f)}),0);
+  dessiner();
+}
 document.addEventListener("change",ev=>{
   const c=ev.target;if(!c.classList||!c.classList.contains("cal-cache"))return;ev.stopImmediatePropagation();
   const t=c.parentNode.querySelector("[data-date]");t.value=frIso(c.value);t.dispatchEvent(new Event("change",{bubbles:true}));

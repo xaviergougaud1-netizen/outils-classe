@@ -122,7 +122,7 @@ function ongletResume(e){
      ${liste(p.Amenagements).length?`<p><b>Aménagements :</b> ${liste(p.Amenagements).map(esc).join(", ")}</p>`:""}${p.Points_appui?`<p><b>Points d'appui :</b> ${esc(p.Points_appui)}</p>`:""}`;
   }else h+=`<p class="aide">Rien de noté pour cette année. <a href="#" data-onglet="parcours">Voir l'onglet Années</a></p>`;
   B.annee=h+`</div>`;
-  return ordreResume().filter(k=>!(PREF.masquesResume||[]).includes(k)).map(k=>B[k]||"").join("");
+  return `<div class="resume">`+ordreResume().filter(k=>!(PREF.masquesResume||[]).includes(k)).map(k=>B[k]||"").join("")+`</div>`;
 }
 function badgeMdph(m,t){const f=versDate(m.Fin);if(f&&f<t)return `<span class="pastille rouge">échue</span>`;if(f&&f<=plusMois(t,reglageNb("alerte_mdph_mois",6)))return `<span class="pastille orange">bientôt échue</span>`;return `<span class="pastille ok">en cours</span>`}
 /* Le bilan ortho réalisé se note une seule fois : « Bilan effectué » dans le suivi extérieur. */

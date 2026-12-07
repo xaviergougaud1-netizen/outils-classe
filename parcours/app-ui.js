@@ -95,7 +95,11 @@ const champAuteur=(table,r,label="Noté par",col="Auteur")=>{
   const moi=(lsGet("parcours-auteur","")||"").trim(),cur=r[col]||moi,L=[...new Set([cur,moi,...tousEnseignants().sort((a,b)=>a.localeCompare(b,"fr"))].filter(Boolean))];
   return champ(table,{...r,[col]:cur},{c:col,kind:"choice",label,choices:L});
 };
-const SUP=(table,id,txt)=>!peutSupprimer()?"":`<button type="button" class="btn petit danger" data-sup="${table}:${id}">${txt||"Supprimer"}</button>`;
+/* Un collègue (éditeur) peut supprimer ce qu'il a lui-même noté : Auteur de la ligne = son nom de compte Grist (mémorisé dans « parcours-auteur » dès sa première écriture). Grist doit aussi l'autoriser (Réglages › Verrous). */
+const monAuteur=()=>(lsGet("parcours-auteur","")||"").trim();
+const estMonAjout=(table,id)=>{const m=monAuteur(),r=m&&typeof par==="function"?par(table,id):null;return !!(r&&r.Auteur&&String(r.Auteur).trim()===m)};
+const peutSupprLigne=(table,id)=>peutSupprimer()||(table!=="Protection"&&estMonAjout(table,id));
+const SUP=(table,id,txt)=>!peutSupprLigne(table,id)?"":`<button type="button" class="btn petit danger" data-sup="${table}:${id}">${txt||"Supprimer"}</button>`;
 
 /* ---------- Définitions des champs ---------- */
 const bool=(c,label)=>({c,kind:"bool",label});

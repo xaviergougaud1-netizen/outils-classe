@@ -35,11 +35,13 @@ async function purger(ids){
     actions.push(...actionsSuppressionEleve(id))}
   if(!actions.length)return;
   await envoyer(actions);
-  const j=(reglage("purge_journal","")||"").split("\n").filter(Boolean);
-  for(const l of lignes)j.push(`${l.date} · ${l.par} · ${l.ini} · ${l.classe} · ${l.fiches} fiche(s)`);
-  await ecrireReglage("purge_journal",j.slice(-300).join("\n"));
-  await charger();
-  S.preuve=textePreuve(lignes);S.purgeSel=null;PILE.length=0;majBoutonAnnuler();
+  S.preuve=textePreuve(lignes);S.purgeSel=null;PILE.length=0;majBoutonAnnuler(); // preuve d'abord : si le journal échoue, elle reste affichée
+  try{
+    const j=(reglage("purge_journal","")||"").split("\n").filter(Boolean);
+    for(const l of lignes)j.push(`${l.date} · ${l.par} · ${l.ini} · ${l.classe} · ${l.fiches} fiche(s)`);
+    await ecrireReglage("purge_journal",j.slice(-300).join("\n"));
+  }catch(e){toast("⚠ Dossiers supprimés, mais journal non écrit : copie la preuve ci-dessous")}
+  try{await charger()}catch(e){}
 }
 const par_=id=>T.Eleves.find(e=>e.id===id);
 function blocPreuve(){

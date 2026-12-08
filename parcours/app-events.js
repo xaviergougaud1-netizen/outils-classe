@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.48.0";
+const VERSION="0.48.1";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -86,7 +86,7 @@ async function action(a,el){
     case"ajout-pai":{const id=await ajouter("PAI",{Eleve:S.id,Date:aujSec()},"PAI");OUT.mem["edp"+id]=true;return rendre()}
     case"tout-deplier":case"tout-replier":["listes","classes","reunions","alertes","periodes","accueil","droits","import","install","apropos"].forEach(k=>OUT.ouverts[k]=a==="tout-deplier");lsSet("parcours-ui",OUT.ouverts);return rendre();
     case"aide-pj":S.aidePJ=S.aidePJ===+el.dataset.id?null:+el.dataset.id;return rendre();
-    case"recharger-page":{const u=new URL(location.href);u.searchParams.set("v",S.versionEnLigne+"-"+Date.now());location.replace(u.toString());return}
+    case"recharger-page":{const u=new URL(location.href);u.searchParams.set("v",(S.versionEnLigne||VERSION)+"-"+Date.now());location.replace(u.toString());return}
     case"actualiser":await recharger();toast("✓ À jour");return;
     case"maj-doc":try{await installer(()=>{});await charger();S.maj=false;toast("✓ Document à jour")}catch(x){toast("⚠ Mise à jour impossible : "+(x&&x.message||x))}return rendre();
     case"installer":{

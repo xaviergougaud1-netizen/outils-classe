@@ -63,9 +63,11 @@ async function detecterDroits(){
 }
 const forcerSuppr=()=>{try{return localStorage.getItem("parcours-forcer-suppr")==="1"}catch(e){return false}};
 const peutSupprimer=()=>PROPRIO===true||forcerSuppr();
-const TABLES_OK=new Set(),tableConnue=n=>TABLES_OK.has(n);
+const TABLES_OK=new Set(),tableConnue=n=>TABLES_OK.has(n),ECHECS=new Set(); // ECHECS : tables qui existent mais n'ont pas pu être lues (réseau) ≠ table pas encore créée
 async function charger(){
-  for(const n of TABLES){try{T[n]=lignes(await G.docApi.fetchTable(n));TABLES_OK.add(n)}catch(e){T[n]=[];TABLES_OK.delete(n)}} // une table pas encore créée (ancien document) = vide
+  let presentes=null;try{presentes=await tablesPresentes()}catch(e){}
+  ECHECS.clear();
+  for(const n of TABLES){try{T[n]=lignes(await G.docApi.fetchTable(n));TABLES_OK.add(n)}catch(e){T[n]=[];TABLES_OK.delete(n);if(!presentes||presentes.has(n))ECHECS.add(n)}} // une table pas encore créée (ancien document) = vide, sans alerte
   if(typeof lirePref==="function")PREF=lirePref();
 }
 /* Dates des rappels : jour, semaine (jusqu'au dimanche), mois (jusqu'à la fin du mois) ou période scolaire. */
@@ -326,7 +328,7 @@ async function lienPJ(id){const j=await G.docApi.getAccessToken({readOnly:true})
 function chargerScript(src){return new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function chargerGrist(){
   if(window.grist)return window.grist;
-  for(const src of ["https://grist.numerique.gouv.fr/grist-plugin-api.js","https://docs.getgrist.com/grist-plugin-api.js"]){
+  for(const src of ["https://grist.numerique.gouv.fr/grist-plugin-api.js"]){ // pas de secours sur un autre domaine : ce script reçoit l'accès à tout le document
     try{await chargerScript(src);if(window.grist)return window.grist}catch(e){}
   }
   return null;

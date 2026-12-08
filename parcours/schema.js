@@ -116,7 +116,8 @@ const SCHEMA = [
     { id: "Troubles_plausibles", type: "ChoiceList", label: "Troubles seulement plausibles (les autres sont diagnostiqués)", choices: "troubles" },
     { id: "CR", type: "Attachments", label: "Compte rendu (fichier)" },
     { id: "Lien", type: "Text", label: "Lien vers le fichier (Nuage)" },
-    { id: "Bilan_par", type: "Text", label: "Bilan saisi par", auto: "Bilan_date" }
+    { id: "Bilan_par", type: "Text", label: "Bilan saisi par", auto: "Bilan_date" },
+    { id: "Auteur", type: "Text", label: "Ajouté par", auto: true }
   ]},
   { id: "SuiviCreneaux", cols: [
     { id: "Suivi", type: "Ref:Suivis", label: "Suivi", visible: "Type" },

@@ -417,15 +417,16 @@ document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.matches&
 document.addEventListener("click",ev=>{
   const b=ev.target.closest&&ev.target.closest("[data-cal]");if(!b)return;
   const t=b.parentNode.querySelector("[data-date]"),c=b.parentNode.querySelector(".cal-cache");
-  const dejaOuvert=b.parentNode.querySelector(".mini-cal");if(dejaOuvert){dejaOuvert.remove();return}
-  c.value=isoSaisie(t.value)||"";try{c.showPicker()}catch(e){miniCalendrier(b.parentNode,t)}   // showPicker est refusé dans l'iframe de Grist : calendrier maison
+  const dejaOuvert=document.querySelector(".mini-cal");if(dejaOuvert&&dejaOuvert._champ===t){dejaOuvert.remove();return}
+  c.value=isoSaisie(t.value)||"";try{c.showPicker()}catch(e){miniCalendrier(t)}   // showPicker est refusé dans l'iframe de Grist : calendrier maison
 });
 /* Calendrier de secours (sans dépendance) : mois affiché, flèches, « Aujourd'hui », se ferme au choix ou en touchant ailleurs. */
-function miniCalendrier(zone,champ){
+function miniCalendrier(champ){
   document.querySelectorAll(".mini-cal").forEach(x=>x.remove());
   const base=isoSaisie(champ.value)||isoJour(aujourdhui());let an=+base.slice(0,4),mo=+base.slice(5,7)-1;const choisi=isoSaisie(champ.value)||"";
   const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],pad=n=>String(n).padStart(2,"0");
-  const box=document.createElement("div");box.className="mini-cal noprint";zone.appendChild(box);
+  const box=document.createElement("div");box.className="mini-cal noprint";box._champ=champ;document.body.appendChild(box); // sur la page (position fixe), pas dans la carte : sinon une carte à défilement le coupe
+  const placer=()=>{const r=champ.getBoundingClientRect(),h=box.offsetHeight,W=innerWidth;box.style.left=Math.max(8,Math.min(r.left,W-box.offsetWidth-8))+"px";box.style.top=(r.bottom+4+h>innerHeight&&r.top-4-h>0?r.top-4-h:r.bottom+4)+"px"};
   const dessiner=()=>{
     const premier=(new Date(an,mo,1).getDay()+6)%7,nb=new Date(an,mo+1,0).getDate(),auj=isoJour(aujourdhui());let g="";
     for(let i=0;i<premier;i++)g+="<span></span>";
@@ -434,12 +435,13 @@ function miniCalendrier(zone,champ){
   };
   box.addEventListener("click",ev=>{
     ev.stopPropagation();const b=ev.target.closest("button");if(!b)return;
-    if(b.dataset.mcNav){mo+=+b.dataset.mcNav;if(mo<0){mo=11;an--}if(mo>11){mo=0;an++}dessiner();return}
+    if(b.dataset.mcNav){mo+=+b.dataset.mcNav;if(mo<0){mo=11;an--}if(mo>11){mo=0;an++}dessiner();placer();return}
     if(b.dataset.mcFermer){box.remove();return}
     if(b.dataset.mcJour){champ.value=frIso(b.dataset.mcJour);box.remove();champ.dispatchEvent(new Event("change",{bubbles:true}))}
   });
   setTimeout(()=>document.addEventListener("click",function f(ev){if(!box.contains(ev.target)){box.remove()}document.removeEventListener("click",f)}),0);
-  dessiner();
+  dessiner();placer();
+  const fermer=ev=>{if(ev&&box.contains(ev.target))return;box.remove();removeEventListener("scroll",fermer,true);removeEventListener("resize",fermer)};addEventListener("scroll",fermer,true);addEventListener("resize",fermer);
 }
 document.addEventListener("change",ev=>{
   const c=ev.target;if(!c.classList||!c.classList.contains("cal-cache"))return;ev.stopImmediatePropagation();

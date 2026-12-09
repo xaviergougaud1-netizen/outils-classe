@@ -269,7 +269,7 @@ async function envoyerPJ(t,id,c,fichiers){
   for(const f of ok)fd.append("upload",f,f.name);
   let rep;
   try{rep=await fetch(`${j.baseUrl}/attachments?auth=${encodeURIComponent(j.token)}`,{method:"POST",body:fd,headers:{"X-Requested-With":"XMLHttpRequest"}})}
-  catch(e){let h="Grist";try{h=new URL(j.baseUrl).host}catch(x){}throw new Error(`le navigateur bloque l'envoi vers ${h} (réseau, pare-feu ou extension). Ajoute le fichier directement dans la case de la table dans Grist : il s'affichera ici. Essaie aussi un autre navigateur ou un autre réseau.`)}
+  catch(e){let h="Grist";try{h=new URL(j.baseUrl).host}catch(x){}throw new Error(`${h} n'a pas accepté le fichier (le plus souvent une erreur du serveur Grist, parfois le réseau ou une extension). Ajoute le fichier directement dans la case de la table dans Grist : il s'affichera ici. Si l'envoi direct échoue aussi, le problème vient de Grist : réessaie plus tard ou préviens son support.`)}
   if(!rep.ok)throw new Error("Grist a refusé le fichier ("+rep.status+")");
   const ids=await rep.json(),r=par(t,id),avant=liste(r[c]);
   await modifier(t,id,c,["L",...avant,...ids],"fichier joint");

@@ -209,7 +209,7 @@ function barre(){
   const b=document.createElement("div");b.id="demo-bar";b.className="noprint";
   b.innerHTML=`<b>🎓 Démo</b><span>données fictives, rien n'est enregistré</span><span class="dm-sp"></span><span>Voir comme :</span>
   <button type="button" data-dm-role="directeur" aria-pressed="true">Directeur</button><button type="button" data-dm-role="collegue" aria-pressed="false">Collègue</button>
-  <button type="button" data-dm-visite="1">🧭 Visite guidée</button><a href="notice.html" target="_blank" rel="noopener">📖 Notice</a><button type="button" data-dm-reinit="1">↺ Réinitialiser</button>`;
+  <button type="button" data-dm-visite="1">🧭 Visite guidée</button><a href="notice-demo.html" target="_blank" rel="noopener">📖 Notice</a><button type="button" data-dm-reinit="1">↺ Réinitialiser</button>`;
   document.body.insertBefore(b,document.body.firstChild);
   b.addEventListener("click",async ev=>{
     const r=ev.target.closest("[data-dm-role]");
@@ -238,7 +238,7 @@ const ETAPES=[
  {t:"L'onglet Protection (direction seulement)",x:"Informations préoccupantes et signalements : date, fichier, réponses de la CRIP, suivi éducatif. Seul le directeur voit les détails.",e:"Ouvre la fiche de Camille, onglet « Protection ».",a:async()=>{await basculer("directeur");aller("eleve/"+IDS.camille+"/protection")}},
  {t:"Et pour un collègue ?",x:"En vue collègue, l'onglet Protection disparaît, la radiation et les réglages de la direction aussi. Dans le vrai outil, les règles d'accès de Grist garantissent ce verrouillage.",e:"Reviens en « Directeur » avec le bouton du bandeau quand tu veux.",a:async()=>{await basculer("collegue");aller("eleve/"+IDS.camille)}},
  {t:"Les réglages",x:"Listes modifiables (glisser pour réordonner, « Autres »), couleurs du texte, délais des alertes, périodes, couleurs, verrouillage des tables.",a:async()=>{await basculer("directeur");aller("reglages")}},
- {t:"À toi de jouer",x:"Ajoute un élève avec le guide en 5 étapes, importe une liste ONDE, ou imprime une fiche de passage. Pour l'installer dans ton Grist, ouvre la notice.",a:()=>aller("accueil"),fin:true}
+ {t:"À toi de jouer",x:"Ajoute un élève avec le guide en 5 étapes, importe une liste ONDE, ou imprime une fiche de passage. Un doute ? Ouvre la notice.",a:()=>aller("accueil"),fin:true}
 ];
 let K=-1;
 function demarrer(i){K=i;carte()}
@@ -250,7 +250,7 @@ async function carte(){
   c=document.getElementById("demo-tour");if(c)c.remove();
   c=document.createElement("div");c.id="demo-tour";c.className="noprint";c.setAttribute("role","dialog");
   c.innerHTML=`<h4>${e.t}</h4><p>${e.x}</p>${e.e?`<p class="dm-essai">👉 ${e.e}</p>`:""}
-   <div class="dm-act"><button type="button" data-dm-reduire="1" title="Réduire ou agrandir cette fenêtre">▾</button>${K>0?`<button type="button" data-dm-prec="1">← Précédent</button>`:""}<button type="button" class="dm-ok" data-dm-suiv="1">${e.fin?"Terminer":"Suivant →"}</button>${e.fin?`<a href="notice.html" target="_blank" rel="noopener">📖 Notice</a>`:""}<button type="button" data-dm-fermer="1">Fermer</button><span class="dm-n">${K+1} / ${ETAPES.length}</span></div>`;
+   <div class="dm-act"><button type="button" data-dm-reduire="1" title="Réduire ou agrandir cette fenêtre">▾</button>${K>0?`<button type="button" data-dm-prec="1">← Précédent</button>`:""}<button type="button" class="dm-ok" data-dm-suiv="1">${e.fin?"Terminer":"Suivant →"}</button>${e.fin?`<a href="notice-demo.html" target="_blank" rel="noopener">📖 Notice</a>`:""}<button type="button" data-dm-fermer="1">Fermer</button><span class="dm-n">${K+1} / ${ETAPES.length}</span></div>`;
   c.addEventListener("click",ev=>{
     if(ev.target.closest("[data-dm-reduire]")){const r=c.classList.toggle("dm-r");c.querySelectorAll("p").forEach(x=>x.style.display=r?"none":"");ev.target.closest("button").textContent=r?"▴":"▾"}
     else if(ev.target.closest("[data-dm-fermer]")){K=-1;carte()}

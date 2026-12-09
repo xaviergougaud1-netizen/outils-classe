@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parcours élève : notice de la démo</title>
+<style>
+:root{--c:#0f766e;--t:#1b1b1b;--g:#5b6470;--f:#f3f6f8}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif;color:var(--t);background:#fff}
+main{max-width:860px;margin:0 auto;padding:20px 18px 60px}
+h1{font-size:1.9rem;margin:.2em 0}h2{font-size:1.35rem;margin:1.8em 0 .4em;padding-bottom:4px;border-bottom:3px solid var(--c)}h3{font-size:1.08rem;margin:1.2em 0 .3em}
+.sous{color:var(--g);margin:0 0 14px}
+.bandeau{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.bandeau a{display:inline-block;padding:10px 16px;border-radius:12px;background:var(--c);color:#fff;font-weight:700;text-decoration:none}
+.bandeau a.sec{background:#fff;color:var(--c);border:2px solid var(--c)}
+.encadre{background:var(--f);border-left:5px solid var(--c);border-radius:10px;padding:10px 14px;margin:12px 0}
+.alerte{background:#fff6e5;border-left-color:#b45309}
+ol.etapes{counter-reset:e;list-style:none;padding:0}ol.etapes>li{counter-increment:e;position:relative;padding:4px 0 10px 46px}
+ol.etapes>li::before{content:counter(e);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+code{background:#eef1f4;padding:1px 6px;border-radius:6px;font-size:.92em;word-break:break-all}
+table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #d6dbe0;padding:6px 10px;text-align:left;vertical-align:top}th{background:var(--f)}
+figure{margin:14px 0}figure img{max-width:100%;border:1px solid #d6dbe0;border-radius:10px}figcaption{color:var(--g);font-size:.9rem}
+.petit{font-size:.9rem;color:var(--g)}
+@media print{.bandeau{display:none}main{padding:0}h2{break-after:avoid}figure,.encadre,ol.etapes>li{break-inside:avoid}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body><main>
+<h1>Parcours élève</h1>
+<p class="sous">Suivre les élèves d'une école (suivis extérieurs, réunions, MDPH, PAI, rappels) dans un document Grist, à la place de la fiche de suivi papier. Notice pour essayer la démo.</p>
+<div class="bandeau"><a href="./?demo=1">🎓 Essayer la démo (données fictives)</a><a class="sec" href="javascript:window.print()">🖨 Imprimer / enregistrer en PDF</a></div>
+
+<h2>1. En bref</h2>
+<p>« Parcours élève » est un <b>widget personnalisé pour Grist</b>. Il a été conçu par un directeur d'école pour l'équipe de son école.</p>
+<table>
+<tr><th>Ce qu'il fait</th><th>Ce qu'il ne fait pas</th></tr>
+<tr><td>
+Fiche par élève : récapitulatif, parcours de l'année, suivis extérieurs (orthophoniste, SESSAD, CMP…) avec jours et heures, bilans et troubles, RDV parents, équipes éducatives et ESS, entretiens avec l'élève (conflits, confidences), notifications MDPH, PAI, AESH et emplois du temps, rappels « À faire », calendrier des échéances, fiche de passage imprimable, aide à la suppression des données (RGPD), import ONDE, trace des informations préoccupantes réservée à la direction.</td>
+<td>Il ne remplace ni le LPI (PPRE, PAP, PPS officiels), ni ONDE, ni les outils de signalement. Il ne rédige pas les comptes rendus officiels. Il n'envoie rien à personne.</td></tr>
+</table>
+<div class="encadre"><b>La démo ne contient que des personnes inventées.</b> Rien de ce que vous saisissez n'est enregistré.</div>
+
+<h2>2. Utiliser la démo</h2>
+<p>La <a href="./?demo=1">démo</a> est le vrai outil, branché sur des données fictives (3 classes, 15 élèves, suivis, réunions, MDPH, rappels). Il n'y a rien à installer : ouvrez-la dans votre navigateur, sur ordinateur ou téléphone.</p>
+<ol class="etapes">
+<li><b>Ouvrez la démo</b> avec le bouton vert ci-dessus.</li>
+<li><b>Touchez « 🧭 Visite guidée »</b> : 12 étapes en deux minutes, avec ce qu'il faut essayer à chaque fois.</li>
+<li><b>Essayez librement</b> : ajoutez un élève, ouvrez une fiche, notez une réunion, imprimez une fiche de passage.</li>
+<li><b>« ↺ Réinitialiser »</b> remet les données fictives à zéro, autant de fois que vous voulez.</li>
+</ol>
+<ul>
+<li><b>Voir comme directeur / collègue</b> : montre ce que chacun voit (l'onglet Protection, la radiation et certains réglages sont réservés à la direction).</li>
+<li>Les pièces jointes sont désactivées dans la démo.</li>
+</ul>
+<figure><img src="demo/img/accueil.png" alt="Accueil : classes, élèves à suivre, alertes" loading="lazy"><figcaption>L'accueil : classes, listes rapides (à suivre, PAI, MDPH…) et alertes.</figcaption></figure>
+
+<h2>3. Ce que vous pouvez essayer</h2>
+<table>
+<tr><th>Où</th><th>À quoi ça sert</th></tr>
+<tr><td><b>Accueil</b></td><td>Recherche d'un élève, classes, listes rapides (à suivre, PAI, MDPH, troubles…), alertes (fin de notification MDPH, PAI à renouveler, ESS à programmer, suivis sans nouvelles, dossier d'origine à demander).</td></tr>
+<tr><td><b>Résumé</b> (fiche élève)</td><td>Notes rapides datées, récapitulatif (ordre des blocs réglable dans Réglages), dernière réunion, derniers entretiens, suivis, rappels.</td></tr>
+<tr><td><b>Années</b></td><td>Une carte par année scolaire, remplie toute seule : classe, enseignant, réunions et ESS, aides et dispositifs avec leurs étapes, suivis extérieurs, MDPH, PAI, entretiens. À la main : travail et comportement (1 à 4), bilan de l'année, rappels pour l'année suivante (tâche datée de la rentrée).</td></tr>
+<tr><td><b>Suivi extérieur</b></td><td>Orthophoniste, psychomotricien, SESSAD, CMP… : professionnel de l'annuaire, jours et heures, état (préconisé, en cours, terminé), bilan et troubles.</td></tr>
+<tr><td><b>RDV parents</b></td><td>Entretiens avec les parents et équipes éducatives (bouton « Prévoir la prochaine EE » : un jour, un mois ou une période, avec rappels ; les ESS sont dans MDPH) : présents à cocher, texte mis en forme (gras, couleurs, listes), <b>aides, dispositifs et préconisations</b> à cocher (RASED, PPRE, PAP, APC, aménagements, maintien, saut de classe, dossier MDPH, orthophoniste…).</td></tr>
+<tr><td><b>Aides et dispositifs</b></td><td>Chaque aide cochée en réunion se suit d'une réunion à l'autre : proposé → accepté → en place → terminé (ou refusé), chaque étape datée et corrigeable. Tant qu'une aide n'est pas en place, une alerte apparaît à l'accueil (délai réglable). Pour les soins (orthophoniste, ergothérapeute, psychomotricien, CMP), un suivi extérieur « préconisé » est aussi créé et avance avec l'aide : en place = suivi en cours, terminé = suivi terminé (et inversement). Dans Réglages › Listes, le bouton « Étapes » choisit les aides suivies ainsi ; les autres restent de simples cases.</td></tr>
+<tr><td><b>Entretiens élève</b></td><td>Conflits (rôles : agresseur, victime, témoin), confidences, régulation ; suites données ; comptage par période.</td></tr>
+<tr><td><b>MDPH</b></td><td>Tout le dossier : prochaine ESS (un rappel 15 jours avant pour remplir le GEVA-Sco et l'envoyer à l'enseignant référent), ESS, documents (GEVA-Sco 1re demande ou réexamen, PPS, notification) en fichier joint ou en lien, notifications avec une date de notification et un « valable jusqu'au » par décision (ULIS, SESSAD, AESH…), AESH et quotité si la notification en comporte.</td></tr>
+<tr><td><b>PAI</b></td><td>Date, motif, renouvellement (par défaut à la rentrée suivante) et alerte en juillet.</td></tr>
+<tr><td><b>Protection</b></td><td>Direction seulement : trace d'une information préoccupante ou d'un signalement (date, fichier, réponses de la CRIP, suivi éducatif, précisions). Les collègues voient seulement un repère « suivi en cours ».</td></tr>
+<tr><td><b>À faire</b> (📋)</td><td>Rappels au jour, à la semaine, au mois ou à la période, avec répétition ; filtre « mes rappels ».</td></tr>
+<tr><td><b>AESH</b></td><td>Liste des AESH, quotités, emploi du temps par créneau.</td></tr>
+<tr><td><b>Calendrier</b></td><td>Échéances par mois ou par période, impression, envoi vers une appli de notes.</td></tr>
+</table>
+<figure><img src="demo/img/fiche.png" alt="Fiche d'un élève" loading="lazy"><figcaption>Fiche d'un élève : en-tête, onglets, notes et récapitulatif.</figcaption></figure>
+<figure><img src="demo/img/reunion.png" alt="Une ESS dans l'onglet MDPH" loading="lazy"><figcaption>Une ESS, rangée dans l'onglet MDPH avec les documents du dossier : présents, à retenir, aides et préconisations, texte mis en forme.</figcaption></figure>
+<figure><img src="demo/img/annees.png" alt="Onglet Années" loading="lazy"><figcaption>Onglet Années : une carte par année, remplie toute seule, avec le bilan de l'année.</figcaption></figure>
+<h3>Gestes utiles</h3>
+<ul>
+<li><b>Ctrl+Z</b> (ou le bouton ↶ Annuler) annule la dernière modification, y compris sur téléphone via le bouton.</li>
+<li><b>Alt+H</b> ramène à l'accueil. La touche « retour » du téléphone revient à l'écran précédent.</li>
+<li><b>Ctrl+Entrée</b> enregistre une note rapide.</li>
+<li><b>Dates</b> : tapez-les au clavier (31082027 devient 31/08/2027 ; 1/9 = 1er septembre de l'année en cours), ou touchez 📅 pour le calendrier. Une date illisible s'affiche en rouge et n'est pas enregistrée.</li>
+<li><b>Début d'un suivi extérieur</b> : si la date exacte est inconnue, écrivez l'année seule (2024) ou le mois et l'année (09/2024, sept 2024).</li>
+<li><b>MDPH</b> : « valable jusqu'au » est proposé par défaut au 31/08 de l'année qui suit la notification.</li>
+<li>Dans les réunions, « <b>Autre</b> » ouvre les autres professionnels et permet d'en ajouter (fonction + nom) ; un nouveau nom est ajouté à l'annuaire.</li>
+<li>Dans Réglages › Listes, <b>« Autres »</b> range un élément sous un bouton pour alléger les écrans.</li>
+</ul>
+
+<h2>4. Directeur et collègue</h2>
+<ul>
+<li><b>Propriétaire (directeur)</b> : tout, y compris la table Protection, la radiation d'un élève, les réglages communs et la suppression.</li>
+<li><b>Éditeur (collègue)</b> : consulte et complète les fiches, les suivis, les réunions, les rappels, l'annuaire des professionnels ; pas de suppression, pas de réglages communs, pas de détail de la table Protection.</li>
+<li>Aide à la suppression RGPD : liste des élèves partis depuis plus de N mois, suppression validée en deux temps, preuve conservée sans donnée de santé.</li>
+<li>Dans la démo, rien n'est enregistré ni envoyé.</li>
+</ul>
+
+<h2>5. Questions fréquentes</h2>
+<h3>Rien ne s'affiche, ou la démo semble figée.</h3>
+<p>Rechargez la page (Ctrl + Maj + R sur ordinateur), puis rouvrez la <a href="./?demo=1">démo</a>.</p>
+<h3>Une liste (troubles, présents…) ne propose pas ce dont j'ai besoin.</h3>
+<p>Réglages › « Listes proposées » : ajoutez, renommez, réordonnez ou rangez sous « Autres » (réservé au directeur : touchez « Voir comme Directeur »).</p>
+<h3>Et sur téléphone ?</h3>
+<p>La démo s'ouvre dans le navigateur du téléphone : elle est pensée pour le pouce (gros boutons, onglets qui passent à la ligne).</p>
+
+<h2>6. Crédits et licence</h2>
+<p class="petit">Conçu par Xavier Gougaud, directeur d'école, avec l'aide de Claude (Anthropic). Outil non officiel : il n'est ni un produit de l'Éducation nationale ni un outil validé par l'académie. Code publié sous licence CC BY-NC-SA 4.0 (réutilisation non commerciale, avec attribution et partage à l'identique). Les personnes, élèves et professionnels de la démo sont entièrement inventés.</p>
+</main></body></html>

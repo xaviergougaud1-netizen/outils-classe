@@ -267,7 +267,9 @@ async function envoyerPJ(t,id,c,fichiers){
   if(trop.length)throw new Error(`« ${trop[0].name} » dépasse ${TAILLE_MAX_PJ} Mo`);
   const j=await G.docApi.getAccessToken({readOnly:false}),fd=new FormData();
   for(const f of ok)fd.append("upload",f,f.name);
-  const rep=await fetch(`${j.baseUrl}/attachments?auth=${encodeURIComponent(j.token)}`,{method:"POST",body:fd,headers:{"X-Requested-With":"XMLHttpRequest"}});
+  let rep;
+  try{rep=await fetch(`${j.baseUrl}/attachments?auth=${encodeURIComponent(j.token)}`,{method:"POST",body:fd,headers:{"X-Requested-With":"XMLHttpRequest"}})}
+  catch(e){let h="Grist";try{h=new URL(j.baseUrl).host}catch(x){}throw new Error(`le navigateur bloque l'envoi vers ${h} (réseau, pare-feu ou extension). Ajoute le fichier directement dans la case de la table dans Grist : il s'affichera ici. Essaie aussi un autre navigateur ou un autre réseau.`)}
   if(!rep.ok)throw new Error("Grist a refusé le fichier ("+rep.status+")");
   const ids=await rep.json(),r=par(t,id),avant=liste(r[c]);
   await modifier(t,id,c,["L",...avant,...ids],"fichier joint");

@@ -8,6 +8,7 @@ Fiche d'identité
 - Écran n° 1 : la prochaine dictée de l'année (d'après les cycles de Classe), telle que l'élève la verra.
 - Ce qu'il ne fait pas : les dates des cycles (journal de Classe, vue Dictées), les dictées originales (page « Dictées et dictées adaptées »).
 Version : voir VERSION
+- 2.10.1 (09/12/2026) : nombre de mots à apprendre réglable jusqu'à 20 par élève (borne() : 12 avant) ; bandeau des mots : taille des mots réduite au-delà de 12 (23 px) et de 16 mots (19 px) pour qu'ils tiennent dans le cadre.
 - 2.10.0 (09/12/2026) : trois niveaux de dictée par élève, au choix dans Réglages › Élèves (et pour la fiche sans prénom) : jaune (bande jaune seule), vert (jaune + vert, comme avant, par défaut), violet (jaune + vert + violet).
   Les bandes jaune et verte viennent de dictees-adaptees.json (src ; nJ = nombre de paragraphes de la bande jaune) ; la bande violette est saisie pour les 26 dictées (srcV = src + bande violette, grasV = ses mots en gras).
   eleves[].niv = 'j' | 'v' | 'p' (défaut 'v') ; data.nivBase pour la fiche sans prénom. parse(n,niv), construire(n,{niv}), motsEl(n,niv) : liste des mots à apprendre propre au niveau
@@ -252,7 +253,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="2.10.0", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="2.10.1", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */
@@ -284,7 +285,7 @@ function toast(t){var m=$("#msg");m.textContent=t;m.style.opacity=1;clearTimeout
 /* ---------- données et migration ---------- */
 function defaut(){var f={};PROGRAMME.forEach(function(n){f[n]=true});var no={};NOTIONS.forEach(function(x){no[x[0]]=x[3]});
   return {v:2,maj:"",detBase:true,proBase:true,faites:f,notions:no,eleves:[],ficheBase:false,nbDefaut:8,mots:{},non:{},ov:{},periodes:[1,4,8,11,15],copies:4,theme:"auto",tout:false}}
-function borne(n,mx){return Math.max(1,Math.min(mx||12,Math.round(n)))}
+function borne(n,mx){return Math.max(1,Math.min(mx||20,Math.round(n)))}
 function migrer(d){
   var b=defaut(); d=(d&&typeof d==="object")?d:{};
   var r=Object.assign(b,d);
@@ -1097,7 +1098,7 @@ function pageFiche(n,pour){
 }
 function pagesBandeaux(n,qui){
   var liste=qui==="tous"?S.data.eleves.map(function(e){return e.id}):Array(S.data.copies).fill(qui);
-  function ban(p){var m=motsEl(n,nivDe(p)).slice(0,nbPour(p)),nom=nomPour(p);return '<div class="ban"><div class="bh"><span><b>Mes mots à apprendre</b> · '+esc(titreDictee(n))+'</span><span>'+(nom?esc(nom):"")+'</span></div><div class="bw">'+m.map(function(w){return '<span>'+esc(w)+'</span>'}).join("")+'</div></div>'}
+  function ban(p){var m=motsEl(n,nivDe(p)).slice(0,nbPour(p)),nom=nomPour(p),fs=m.length>16?19:m.length>12?23:28; /* 2.10.1 : le bandeau (hauteur fixe) garde tous les mots */return '<div class="ban"><div class="bh"><span><b>Mes mots à apprendre</b> · '+esc(titreDictee(n))+'</span><span>'+(nom?esc(nom):"")+'</span></div><div class="bw">'+m.map(function(w){return '<span'+(fs<28?' style="font-size:'+fs+'px"':'')+'>'+esc(w)+'</span>'}).join("")+'</div></div>'}
   var pages=[];for(var i=0;i<liste.length;i+=4)pages.push('<div class="page">'+liste.slice(i,i+4).map(ban).join("")+'</div>');return pages;
 }
 function pagesEtiquettes(n,pour){var m=motsEl(n,nivDe(pour)).slice(0,nbPour(pour)),nom=nomPour(pour),pages=[];

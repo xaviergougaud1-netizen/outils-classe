@@ -14,7 +14,7 @@ Licence : CC BY-NC-SA 4.0.
 
 | Outil | Adresse | Version |
 |---|---|---|
-| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.5.1 |
+| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.5.2 |
 | Ma classe (liste d'élèves commune, sauvegarde complète) | https://xaviergougaud1-netizen.github.io/outils-classe/ma-classe/ | 1.1.0 |
 | Correcteur de calcul posé (ceintures Charivari) | https://xaviergougaud1-netizen.github.io/outils-classe/correcteur/ | 2.6.0 |
 | Ateliers de problèmes (corrigés Accès Maths CM1 et CM2) | https://xaviergougaud1-netizen.github.io/outils-classe/problemes/ | 2.2.0 |
@@ -22,7 +22,7 @@ Licence : CC BY-NC-SA 4.0.
 | Flash maths (exercices en photo du collègue) | https://xaviergougaud1-netizen.github.io/outils-classe/flash/ | 4.8 |
 | Fiches Claires | https://xaviergougaud1-netizen.github.io/outils-classe/fiches-claires/ | 1.11 |
 | Groupes (groupes de travail, rôles, minuteur) | https://xaviergougaud1-netizen.github.io/outils-classe/groupes/ | 1.10.0 |
-| Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.10.0 |
+| Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.10.1 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.7.1 |
 | Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.48.1 |
@@ -52,6 +52,7 @@ Licence : CC BY-NC-SA 4.0.
 4. Ajouter une ligne dans « Nouveautés ».
 
 ## Nouveautés
+- 2026-12-09 · Dictées adaptées 2.10.1 + portail 1.5.2 : le nombre de mots à apprendre se règle jusqu'à 20 par élève (12 avant) ; dans le bandeau des mots, la taille des mots diminue au-delà de 12 puis de 16 mots pour qu'ils tiennent dans le cadre.
 - 2026-12-09 · Dictées adaptées 2.10.0 + portail 1.5.1 : dans Classe, trois niveaux de dictée par élève (jaune, vert, violet) ; rien de visible dans le kit (les textes Retz n'y sont pas). Les adjectifs en -eux (mystérieux, luxueux…) ne sont plus mal singularisés dans les mots ajoutés seuls.
 - 2026-12-04 · Boussole élève 1.5.0 : deux numéros par contact (fixe et portable, deux boutons Appeler ; les 06 / 07 déjà saisis passent seuls dans « portable »). Nouveaux contacts : ERUN (Audrey Ragot), PREV (Benjamin Boureau), animatrice départementale OCCE 44 (Pauline Papin), SESSAD Nord, et une rubrique « Pays de Blain Communauté » (service transports, centre aquatique Canal Forêt). Migration sans perte.
 - 2026-12-03 · Boussole élève 1.4.0 + portail 1.5.0 : onglet **Contacts** (IEN, CPC, enseignant référent, PIAL, RASED par commune, santé scolaire, PMI, DSDEN, structures, mairie, gendarmerie ; appeler / écrire / copier, épingles, recherche, annuaire A4 à imprimer), tuile « Contacts de l'école » dans le portail, PMI rangée dans « À l'école ». Réglages : contacts avec rubrique, rôle, horaires et communes ; rubriques modifiables ; fiches du répertoire modifiables, masquables, déplaçables et ajoutables. Migration sans perte des réglages de l'appareil.

@@ -92,14 +92,14 @@ function ongletResume(e){
   const an=anneeScolaire(),p=parcoursAnnee(e.id,an),t=aujourdhui();
   const ba=blocAides(e.id,null);
   const B={};
-  B.notes=blocNotesRapides(e);B.recap=`<div class="carte recap-carte"><h3>Récapitulatif</h3>${recapEleve(e,true)}</div>`;B.aides=ba?`<div class="carte">${ba}</div>`:"";
+  B.notes=blocNotesRapides(e);B.recap=`<div class="carte recap-carte"><h3>Récapitulatif</h3>${recapEleve(e,true)}</div>`;B.aides=ba?`<div class="carte"><h3>Où en sont les aides et dispositifs</h3>${ba.replace('<span class="lab">Où en sont les aides et dispositifs</span>',"")}</div>`:"";
   let h=`<div class="carte"><h3>Dernière réunion ou RDV parents</h3>`;
   const r=deEleve("Rencontres",e.id).sort((a,b)=>(b.Date||0)-(a.Date||0))[0];
   if(r){
     h+=`<p><button type="button" class="lien-cren" data-voir="rencontres|${r.id}" title="Ouvrir cette réunion">${fr(r.Date)} · ${esc(r.Type||"Rencontre")}</button>${r.Auteur?` · noté par ${esc(r.Auteur)}`:""}${(()=>{const pr=[...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", ");return pr})()?`<br><span class="aide">Présents : ${esc([...liste(r.Presents_cases),r.Presents].filter(Boolean).join(", "))}</span>`:""}</p>`
      +(r.Important?`<div class="important"><b>À retenir</b>${rendreRiche(r.Important)}</div>`:"")
-     +(r.Decisions||liste(r.Preconisations).length?`<div class="bloc-riche"><b>Aides, dispositifs et préconisations</b><br>${liste(r.Preconisations).map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")}${rendreRiche(r.Decisions)}</div>`:"")
      +(r.Resume?`<div class="bloc-riche"><b>Résumé du bilan</b>${rendreRiche(r.Resume)}</div>`:"")
+     +(r.Decisions||liste(r.Preconisations).length?`<div class="bloc-riche"><b>Aides, dispositifs et préconisations</b><br>${liste(r.Preconisations).map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")}${rendreRiche(r.Decisions)}</div>`:"")
      +(!r.Important&&!r.Decisions&&!liste(r.Preconisations).length&&!r.Resume?`<p class="aide">Rien de rempli pour cette réunion.</p>`:"")
      +`<p class="noprint"><a href="#" data-onglet="${estEss(r)?"mdph":"rencontres"}">Voir ${estEss(r)?"les ESS":"tous les RDV parents et réunions"}</a></p>`;
   }else h+=`<p class="aide">Aucune réunion ou RDV parents noté. <a href="#" data-onglet="rencontres">En noter un</a></p>`;
@@ -122,7 +122,7 @@ function ongletResume(e){
      ${liste(p.Amenagements).length?`<p><b>Aménagements :</b> ${liste(p.Amenagements).map(esc).join(", ")}</p>`:""}${p.Points_appui?`<p><b>Points d'appui :</b> ${esc(p.Points_appui)}</p>`:""}`;
   }else h+=`<p class="aide">Rien de noté pour cette année. <a href="#" data-onglet="parcours">Voir l'onglet Années</a></p>`;
   B.annee=h+`</div>`;
-  return `<div class="resume">`+ordreResume().filter(k=>!(PREF.masquesResume||[]).includes(k)).map(k=>B[k]||"").join("")+`</div>`;
+  return `<div class="resume">`+ordreResume().filter(k=>!(PREF.masquesResume||[]).includes(k)).map(k=>cadreResume(k,B[k])).join("")+`</div>`;
 }
 function badgeMdph(m,t){const f=versDate(m.Fin);if(f&&f<t)return `<span class="pastille rouge">échue</span>`;if(f&&f<=plusMois(t,reglageNb("alerte_mdph_mois",6)))return `<span class="pastille orange">bientôt échue</span>`;return `<span class="pastille ok">en cours</span>`}
 /* Le bilan ortho réalisé se note une seule fois : « Bilan effectué » dans le suivi extérieur. */
@@ -182,12 +182,12 @@ function carteSuivi(s){
   const k="s"+s.id,ed=enEdition(k)||!s.Type;
   const nom=pr?`<button type="button" class="lien-cren" data-pro-fiche="${s.id}|${pr.id}" title="Voir sa fiche">${esc(pr.Nom)}</button>`:esc(s.Nom_libre||"");
   const tete=`<div class="entete-eleve" data-ancre="s${s.id}"><span><b>${esc(s.Type||"Suivi à préciser")}</b>${nom?` · ${nom}`:""}</span>${ed&&!s.Type?"":btnEdition(k)}</div>${pr?contact(pr):""}${S.proFiche===s.id+"|"+(pr&&pr.id)?ficheSpecialiste(pr):""}`;
-  if(ed)return `<div class="carte">${tete}${champs("Suivis",s,defs.slice(0,1))}${choixNomPro(s)}${champs("Suivis",s,defs.slice(1))}${etat==="En cours"||creneauxSuivi(s).length?blocCreneauxSuivi(s):""}${reunionsDuSuivi(s)}${blocBilan(s)}${blocFichiers(s)}${modelesRappel(s)}<div class="noprint">${SUP("Suivis",s.id)}</div></div>`;
+  if(ed)return `<div class="carte">${tete}${champs("Suivis",s,defs.slice(0,1))}${choixNomPro(s)}${champs("Suivis",s,defs.slice(1))}${etat==="En cours"||creneauxSuivi(s).length?blocCreneauxSuivi(s):""}${reunionsDuSuivi(s)}${blocBilan(s)}${blocFichiers(s)}<div class="actions noprint" style="margin-top:6px">${boutonRappel("suivi",s)}</div><div class="noprint">${SUP("Suivis",s.id)}</div></div>`;
   const coches=liste(s.Troubles),pj=puces("Suivis",s,"CR"),ok=/^https?:\/\//i.test(String(s.Lien||"").trim());
   return `<div class="carte">${tete}${lecture(s,defs.slice(1))}${creneauxTexte(s)?`<dl class="lecture"><div><dt>Jour et heure</dt><dd>${esc(creneauxTexte(s)).replace(/, /g,"<br>")}</dd></div></dl>`:""}
    ${s.Bilan_date?`<dl class="lecture"><div><dt>Bilan</dt><dd>${fr(s.Bilan_date)}${s.Bilan_par?` <span class="aide">· saisi par ${esc(s.Bilan_par)}</span>`:""}${coches.length?"<br>"+coches.map(t=>`<span class="pastille ${statutTrouble(s,t)==="plausible"?"orange":""}">${escSigles(t)} · ${statutTrouble(s,t)}</span>`).join(" "):""}</dd></div></dl>`:`<div class="noprint" style="margin-top:6px"><button type="button" class="btn petit plein" data-bilan="${s.id}">✓ Bilan effectué</button></div>`}
    ${pj||ok?`<div class="pj" style="margin-top:6px">${pj}${ok?`<a class="btn petit" href="${esc(s.Lien.trim())}" target="_blank" rel="noopener">🔗 Ouvrir le lien</a>`:""}</div>`:""}
-   ${reunionsDuSuivi(s)}${modelesRappel(s)}</div>`;
+   ${reunionsDuSuivi(s)}<div class="actions noprint" style="margin-top:6px">${boutonRappel("suivi",s)}</div></div>`;
 }
 /* Bilan : un bouton, puis la date et les troubles à cocher (liste commune, réglable, complétable sur place). */
 /* Chaque trouble coché : diagnostiqué ou plausible. */
@@ -236,31 +236,41 @@ function champsRencontre(r){
   const vis=reunionChamps(),autre=!!(r.Presents||OUT.mem["pa"+r.id]);
   const opt=CHAMPS_REUNION.filter(([c])=>vis.includes(c)||String(r[c]||"").trim()).map(([c,l])=>({c,kind:"riche",label:l,rows:c==="Dit"?5:3}));
   return champs("Rencontres",r,[{c:"Date",kind:"date",label:"Date"},{c:"Type",kind:"choice",label:"Type",choices:LISTES.type_rencontre.filter(t=>t!=="Autre"||r.Type==="Autre")}])+champAuteur("Rencontres",r)
-   +blocPresents(r,autre)
-   +blocPreconisations(r)
-   +champs("Rencontres",r,[...opt,{c:"Resume",kind:"riche",label:"Résumé",rows:5}]);
+   +repliRencontre("pr"+r.id,"Présents",(()=>{const p=[...liste(r.Presents_cases),r.Presents].filter(Boolean);return p.length?p.length+" : "+p.slice(0,4).join(", ")+(p.length>4?"…":""):"personne"})(),blocPresents(r,autre))
+   +champs("Rencontres",r,[...opt,{c:"Resume",kind:"riche",label:"Résumé",rows:5}])
+   +blocPreconisations(r);
 }
-/* Décisions et préconisations : cases à cocher ; chaque case cochée propose un rappel (1 mois, période prochaine, autre date ou aucun). */
+/* Dans une réunion en modification, Présents et Aides sont repliés : une ligne de résumé, le détail au toucher (état gardé pendant la séance). */
+function repliRencontre(k,titre,resume,corps){
+  return `<details class="sous repli-reunion" data-mem="${k}" ${OUT.mem[k]?"open":""}><summary><b>${titre}</b> <span class="aide">${esc(resume)}</span></summary>${corps}</details>`;
+}
+/* Aides, dispositifs et préconisations : trois groupes séparés, chacun avec ses propres propositions (Réglages › Listes).
+   Chaque case cochée propose un rappel (1 mois, période prochaine, autre date ou aucun). */
 function blocPreconisations(r){
   const L=preconisationsListe(),coches=liste(r.Preconisations),autres=coches.filter(x=>!L.includes(x)),choix=S.preco&&S.preco.startsWith(r.id+"|")?S.preco.slice(String(r.id).length+1):null;
-  const pp=Math.min(5,periodeDe(aujourdhuiSec())+1);
-  return `<div class="ch large" style="margin-top:8px"><span class="lab">Aides, dispositifs et préconisations</span><span class="aide" style="display:block;margin-bottom:4px">Coche ce qui est proposé : les aides choisies dans Réglages › Listes (« Étapes ») se suivent ensuite étape par étape, avec une alerte tant qu'elles ne sont pas en place.</span>
-   <div class="chips">${(()=>{const {vis,aut}=repartir([...L,...autres],autresListe("preconisations_reunion"),coches),cp=p=>`<button type="button" class="chip" data-preco="${r.id}|${esc(p)}" aria-pressed="${coches.includes(p)}">${esc(p)}</button>`;return vis.map(cp).join("")+(aut.length?boutonAutres("pcA"+r.id,aut.length)+(OUT.mem["pcA"+r.id]?aut.map(cp).join(""):""):"")})()}</div>
+  const pp=Math.min(5,periodeDe(aujourdhuiSec())+1),tous=[...L,...autres],A=autresListe("preconisations_reunion");
+  const cp=p=>`<button type="button" class="chip" data-preco="${r.id}|${esc(p)}" aria-pressed="${coches.includes(p)}">${esc(p)}</button>`;
+  const groupes=CAT_PRECO.map(([cat,titre])=>{const items=tous.filter(x=>catPreco(x)===cat);if(!items.length)return "";
+    const {vis,aut}=repartir(items,A,coches),mk="pc"+cat+r.id;
+    return `<div class="groupe-preco"><span class="lab">${titre}</span><div class="chips">${vis.map(cp).join("")}${aut.length?boutonAutres(mk,aut.length)+(OUT.mem[mk]?aut.map(cp).join(""):""):""}</div></div>`}).join("");
+  const corps=`<span class="aide" style="display:block;margin-bottom:4px">Coche ce qui est proposé : les aides suivies « étape par étape » (Réglages › Listes) ont ensuite une alerte tant qu'elles ne sont pas en place.</span>${groupes}
    ${choix?`<div class="choix-cren noprint" style="margin-top:6px"><b>${esc(choix)}</b> : rappel à faire<div class="chips" style="margin-top:6px">
      <button type="button" class="chip" data-preco-ech="mois">Dans 1 mois</button><button type="button" class="chip" data-preco-ech="periode">Période prochaine (P${pp})</button>
      <span class="ch" style="margin:0">${champDate('id="preco-date" aria-label="Autre date"',"")} <button type="button" class="chip" data-preco-ech="date">Autre date</button></span>
      <button type="button" class="chip" data-preco-ech="aucun">Pas de rappel</button><button type="button" class="lien-aide" data-preco-ech="annuler">Annuler</button></div>
      ${/orthophon|ergo|psychomot|\bcmp\b/i.test(choix)?`<p class="aide" style="margin:6px 0 0">Le suivi extérieur « préconisé » sera aussi créé.</p>`:""}</div>`:""}
    ${blocAides(r.Eleve,r)}
-   ${champ("Rencontres",r,{c:"Decisions",kind:"riche",rows:3,label:"Précisions"})}</div>`;
+   ${champ("Rencontres",r,{c:"Decisions",kind:"riche",rows:3,label:"Précisions"})}`;
+  if(choix)OUT.mem["pc"+r.id]=true; // un rappel à choisir : le bloc reste ouvert
+  return repliRencontre("pc"+r.id,"Aides, dispositifs et préconisations",coches.length?coches.join(", "):"rien de coché",corps);
 }
 function lectureRencontre(r){
   const pres=[...liste(r.Presents_cases),r.Presents].filter(Boolean),pre=liste(r.Preconisations),pj=puces("Rencontres",r,"CR");
   const txt=(l,v)=>v?`<div><dt>${l}</dt><dd>${rendreRiche(v)}</dd></div>`:"";
   return `<div class="actions noprint" style="justify-content:flex-end">${btnEdition("r"+r.id)}</div><dl class="lecture">
    ${pres.length?`<div><dt>Présents</dt><dd>${pres.map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")}</dd></div>`:""}
-   ${txt("À retenir",r.Important)}${pre.length||r.Decisions?`<div><dt>Aides, dispositifs et préconisations</dt><dd>${pre.map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")}${r.Decisions?rendreRiche(r.Decisions):""}</dd></div>`:""}
-   ${txt("Ce qui a été dit",r.Dit)}${txt("Résumé",r.Resume)}</dl>
+   ${txt("À retenir",r.Important)}${txt("Ce qui a été dit",r.Dit)}${txt("Résumé",r.Resume)}
+   ${pre.length||r.Decisions?`<div><dt>Aides, dispositifs et préconisations</dt><dd>${CAT_PRECO.map(([c,t])=>{const L=pre.filter(x=>catPreco(x)===c);return L.length?`<div style="margin:0 0 4px"><span class="aide">${t} :</span> ${L.map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")}</div>`:""}).join("")}${r.Decisions?rendreRiche(r.Decisions):""}</dd></div>`:""}</dl>
    ${pj?`<div class="pj">${pj}</div>`:""}${rappelsLies("Rencontres",r)}`;
 }
 function carteRencontre(r,e){
@@ -353,7 +363,7 @@ function ongletMdph(e){
 
    +(()=>{const C=(T.Creneaux||[]).filter(c=>c.Eleve===e.id);if(!C.length)return "";const J=joursEcole(),tot=C.reduce((x,c)=>x+heuresSem(c),0);
       return `<div class="carte"><h3>Accompagnement AESH prévu <span class="aide">${+tot.toFixed(2)} h par semaine</span></h3>${J.map(j=>{const L=C.filter(c=>c.Jour===j).sort((x,y)=>MOMENTS.findIndex(m=>m[0]===momentDe(x))-MOMENTS.findIndex(m=>m[0]===momentDe(y)));return L.length?`<p style="margin:0 0 4px"><b>${esc(j)}</b> : ${L.map(c=>`${esc((MOMENTS.find(m=>m[0]===momentDe(c))||["",""])[1].toLowerCase())}${c.Semaine?" (semaine "+esc(c.Semaine)+")":""}${precisionCren(c)?" ("+esc(precisionCren(c))+")":""} avec ${esc(nomAesh(par("AESH",c.AESH))||"?")}`).join(" · ")}</p>`:""}).join("")}<p class="aide noprint" style="margin:4px 0 0"><a href="#aesh" data-nav="aesh">Modifier dans la page AESH</a></p></div>`})()
-   +(M.length?`<h3 class="titre-section">Notifications</h3>`:"")+M.map(m=>`<div class="carte"><h3>Notification MDPH ${parDecision(m)?"":badgeMdph(m,t)}</h3>${!m.Enseignant_referent&&nomReferent()?`<p class="aide noprint" style="margin:0 0 6px">Enseignant référent vide. <button type="button" class="btn petit" data-ref-defaut="${m.id}">Mettre ${esc(nomReferent())}</button></p>`:""}${btnEdition("m"+m.id)}${enEdition("m"+m.id)?champs("MDPH",m,m.Nom_AESH?[...fMdph(m),{c:"Nom_AESH",kind:"text",label:"Nom de l'AESH (ancienne saisie)"}]:fMdph(m))+(parDecision(m)?blocDecisions(m,true):!("Fins_natures" in m)&&liste(m.Nature).length>1&&PROPRIO===true?`<p class="aide noprint">Pour une date « valable jusqu'au » par décision : bandeau « Mettre à jour maintenant » en haut de la page, ou Réglages › « Installation du document » › « Installer / compléter le document ».</p>`:""):lecture(m,m.Nom_AESH&&!m.AESH?[...fMdph(m),{c:"Nom_AESH",kind:"text",label:"AESH"}]:fMdph(m))+(parDecision(m)?blocDecisions(m,false):"")}${champAuteur("MDPH",m,"Ouvert par")}${aeshMdph(m)?`<p class="aide noprint" style="margin:6px 0 0">${(T.AESH||[]).length?"":"Aucune AESH dans la liste. "}<a href="#aesh" data-nav="aesh">${(T.AESH||[]).length?"Voir les AESH de l'école":"Ajouter les AESH de l'école"}</a></p>`:""}${rappelsLies("MDPH",m)}${enEdition("m"+m.id)?`<div class="noprint">${SUP("MDPH",m.id)}</div>`:""}</div>`).join("")
+   +(M.length?`<h3 class="titre-section">Notifications</h3>`:"")+M.map(m=>`<div class="carte"><h3>Notification MDPH ${parDecision(m)?"":badgeMdph(m,t)}</h3>${!m.Enseignant_referent&&nomReferent()?`<p class="aide noprint" style="margin:0 0 6px">Enseignant référent vide. <button type="button" class="btn petit" data-ref-defaut="${m.id}">Mettre ${esc(nomReferent())}</button></p>`:""}<div class="actions noprint">${btnEdition("m"+m.id)}${boutonRappel("mdph",m)}</div>${enEdition("m"+m.id)?champs("MDPH",m,m.Nom_AESH?[...fMdph(m),{c:"Nom_AESH",kind:"text",label:"Nom de l'AESH (ancienne saisie)"}]:fMdph(m))+(parDecision(m)?blocDecisions(m,true):!("Fins_natures" in m)&&liste(m.Nature).length>1&&PROPRIO===true?`<p class="aide noprint">Pour une date « valable jusqu'au » par décision : bandeau « Mettre à jour maintenant » en haut de la page, ou Réglages › « Installation du document » › « Installer / compléter le document ».</p>`:""):lecture(m,m.Nom_AESH&&!m.AESH?[...fMdph(m),{c:"Nom_AESH",kind:"text",label:"AESH"}]:fMdph(m))+(parDecision(m)?blocDecisions(m,false):"")}${champAuteur("MDPH",m,"Ouvert par")}${aeshMdph(m)?`<p class="aide noprint" style="margin:6px 0 0">${(T.AESH||[]).length?"":"Aucune AESH dans la liste. "}<a href="#aesh" data-nav="aesh">${(T.AESH||[]).length?"Voir les AESH de l'école":"Ajouter les AESH de l'école"}</a></p>`:""}${enEdition("m"+m.id)?`<div class="noprint">${SUP("MDPH",m.id)}</div>`:""}</div>`).join("")
    +(ESS.length?`<h3 class="titre-section">ESS</h3>`+ESS.map(r=>carteRencontre(r,e)).join(""):"")
    +blocDocsMdph(e)
    +(M.length||ESS.length||deEleve("DocsMDPH",e.id).length?"":`<div class="carte"><p class="aide">Aucune notification, ESS ou document MDPH.</p></div>`);

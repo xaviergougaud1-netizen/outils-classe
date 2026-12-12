@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.48.4";
+const VERSION="0.49.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -7,6 +7,8 @@ function prefAction(a,k){
   const bascule=(l,x)=>{const i=l.indexOf(x);if(i<0)l.push(x);else l.splice(i,1)};
   if(a==="haut"||a==="bas"){const o=ordreBlocs(),i=o.indexOf(k),j=a==="haut"?i-1:i+1;if(j>=0&&j<o.length){[o[i],o[j]]=[o[j],o[i]];PREF.ordre=o}}
   else if(a==="rhaut"||a==="rbas"){const o=ordreResume(),i=o.indexOf(k),j=a==="rhaut"?i-1:i+1;if(j>=0&&j<o.length){[o[i],o[j]]=[o[j],o[i]];PREF.ordreResume=o}}
+  else if(a==="ordre"||a==="ordreResume"){const [cle,...L]=k.split(",");PREF[cle==="resume"?"ordreResume":"ordre"]=L}
+  else if(a==="repli"){PREF.repliesResume=PREF.repliesResume||[];bascule(PREF.repliesResume,k);delete OUT.mem["rs"+k]}
   else if(a==="rbloc"){PREF.masquesResume=PREF.masquesResume||[];bascule(PREF.masquesResume,k)}
   else if(a==="bloc")bascule(PREF.masques,k);
   else if(a==="liste")bascule(PREF.listes,k);
@@ -75,7 +77,7 @@ async function action(a,el){
     case"archiver":await modifier("Eleves",S.id,"Statut","Archivé","archivage");await modifier("Eleves",S.id,"Depart",aujSec(),"date de départ");return rendre();
     case"reactiver":await modifier("Eleves",S.id,"Statut","Présent","réactivation");await modifier("Eleves",S.id,"Depart",null,"date de départ");return rendre();
     case"creer-parcours":{const e=par("Eleves",S.id);await ajouter("Parcours",{Eleve:S.id,Annee:S.annee,Classe:e.Classe||"",Enseignant:enseignantsDe(e.Classe).join(", ")},"parcours");return rendre()}
-    case"ajout-suivi":await ajouter("Suivis",{Eleve:S.id,Etat:"Préconisé",Date_preconisation:aujSec()},"suivi");return rendre();
+    case"ajout-suivi":await ajouter("Suivis",{Eleve:S.id,Etat:"En cours"},"suivi");return rendre();
     case"nouveau-pro":S.nouveauPro=!S.nouveauPro;return rendre();
     case"creer-parcours-an":await ajouter("Parcours",{Eleve:S.id,Annee:el.dataset.an,Classe:par("Eleves",S.id).Classe||"",Enseignant:enseignantsDe(par("Eleves",S.id).Classe).join(", ")},"parcours");return rendre();
     case"ajout-entretien":{const id=await ajouter("Entretiens",{Eleve:S.id,Date:aujSec(),Type:"Conflit entre élèves"},"entretien");OUT.mem["e"+id]=true;return rendre()}
@@ -84,7 +86,7 @@ async function action(a,el){
     case"ajout-mdph":{const id=await ajouter("MDPH",{Eleve:S.id,Date_notification:aujSec(),Fin:finMdphDefaut(aujSec()),Enseignant_referent:await referentEcole()},"notification MDPH");OUT.mem["edm"+id]=true;return rendre()}
     case"ajout-ip":{if(PROPRIO!==true)return toast("Réservé à la direction");const id=await ajouter("Protection",{Eleve:S.id,Date:aujSec(),Etat:"En cours",Type:LISTES.types_protection[0]},"fiche IP / signalement");OUT.mem["edip"+id]=true;return rendre()}
     case"ajout-pai":{const id=await ajouter("PAI",{Eleve:S.id,Date:aujSec()},"PAI");OUT.mem["edp"+id]=true;return rendre()}
-    case"tout-deplier":case"tout-replier":["listes","classes","reunions","alertes","periodes","accueil","droits","import","install","apropos"].forEach(k=>OUT.ouverts[k]=a==="tout-deplier");lsSet("parcours-ui",OUT.ouverts);return rendre();
+    case"tout-deplier":case"tout-replier":document.querySelectorAll("details[data-sec]").forEach(d=>OUT.ouverts[d.dataset.sec]=a==="tout-deplier");lsSet("parcours-ui",OUT.ouverts);return rendre();
     case"aide-pj":S.aidePJ=S.aidePJ===+el.dataset.id?null:+el.dataset.id;return rendre();
     case"recharger-page":{const u=new URL(location.href);u.searchParams.set("v",(S.versionEnLigne||VERSION)+"-"+Date.now());location.replace(u.toString());return}
     case"actualiser":await recharger();toast("✓ À jour");return;
@@ -143,6 +145,9 @@ document.addEventListener("keydown",ev=>{
   else if(ev.key==="/"&&!typ&&S.vue==="accueil"){const r=$("recherche");if(r){ev.preventDefault();r.focus()}}
 });
 document.addEventListener("toggle",ev=>{const m=ev.target.dataset&&ev.target.dataset.mem;if(m)OUT.mem[m]=ev.target.open;const s=ev.target.dataset&&ev.target.dataset.sec;if(s){OUT.ouverts[s]=ev.target.open;lsSet("parcours-ui",OUT.ouverts)}},true);
+/* À l'impression, les cadres repliés s'ouvrent (sinon leur contenu manquerait sur le papier). */
+window.addEventListener("beforeprint",()=>document.querySelectorAll("details.cadre-resume:not([open])").forEach(d=>{d.open=true;d.dataset.rouvrir="1"}));
+window.addEventListener("afterprint",()=>document.querySelectorAll("details[data-rouvrir]").forEach(d=>{d.open=false;delete d.dataset.rouvrir}));
 window.addEventListener("popstate",()=>{lireHash();rendre()});
 /* Rafraîchissement doux : un collègue a pu modifier le document */
 /* Mise à jour de l'outil : le téléphone garde souvent l'ancienne version en cache.

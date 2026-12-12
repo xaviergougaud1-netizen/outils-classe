@@ -57,18 +57,19 @@ const liste=v=>Array.isArray(v)?(v[0]==="L"?v.slice(1):v):[];
 /* ---------- Lecture ---------- */
 function lignes(raw){const ids=raw.id||[];return ids.map((id,i)=>{const o={id};for(const k of Object.keys(raw))if(k!=="id"&&k!=="manualSort")o[k]=raw[k][i];return o})}
 /* Droits : seul le propriétaire du document lit les règles d'accès (_grist_ACLRules). Un éditeur ne voit donc pas les boutons de suppression, que Grist lui refuserait de toute façon. */
-let PROPRIO=null;
+let PROPRIO=null,VUE_ENS=null; // VUE_ENS : nom de l'enseignant dont le directeur prend la vue (app-acces.js)
 async function detecterDroits(){
   try{const r=await G.docApi.fetchTable("_grist_ACLRules");PROPRIO=(r.id||[]).length>0}catch(e){PROPRIO=false}
 }
 const forcerSuppr=()=>{try{return localStorage.getItem("parcours-forcer-suppr")==="1"}catch(e){return false}};
-const peutSupprimer=()=>PROPRIO===true||forcerSuppr();
+const peutSupprimer=()=>!VUE_ENS&&(PROPRIO===true||forcerSuppr());
 const TABLES_OK=new Set(),tableConnue=n=>TABLES_OK.has(n),ECHECS=new Set(); // ECHECS : tables qui existent mais n'ont pas pu être lues (réseau) ≠ table pas encore créée
 async function charger(){
   let presentes=null;try{presentes=await tablesPresentes()}catch(e){}
   ECHECS.clear();
   for(const n of TABLES){try{T[n]=lignes(await G.docApi.fetchTable(n));TABLES_OK.add(n)}catch(e){T[n]=[];TABLES_OK.delete(n);if(!presentes||presentes.has(n))ECHECS.add(n)}} // une table pas encore créée (ancien document) = vide, sans alerte
   if(typeof lirePref==="function")PREF=lirePref();
+  if(typeof restreindre==="function")restreindre();
 }
 /* Dates des rappels : jour, semaine (jusqu'au dimanche), mois (jusqu'à la fin du mois) ou période scolaire. */
 const JOUR_MS=86400000,secDe=d=>Math.floor(d.getTime()/1000);
@@ -215,6 +216,18 @@ const boutonAutres=(memKey,n)=>`<button type="button" class="chip plus-pres nopr
 /* Réunions : champs facultatifs affichés (réglage commun) ; un champ déjà rempli reste toujours visible. */
 const CHAMPS_REUNION=[["Important","À retenir : information importante"],["Dit","Ce qui a été dit"]];
 const preconisationsListe=()=>listeReg("preconisations_reunion",LISTES.preconisations_reunion);
+/* Trois groupes séparés dans une réunion : aides, dispositifs, préconisations (soins, bilans).
+   Le groupe de chaque élément se règle dans Réglages › Listes (réglage « preconisations_categories », JSON {élément: groupe}) ;
+   sans réglage, il est deviné d'après le nom. */
+const CAT_PRECO=[["aide","Aides"],["dispositif","Dispositifs"],["preco","Préconisations (soins, bilans)"]];
+function catPrecoDefaut(x){
+  const n=norm(x);
+  if(/rased|apc|aide perso|stage|psychologue en|upe2a|soutien|tutorat/.test(n))return "aide";
+  if(/ppre|pap\b|pps|pai\b|amenagement|maintien|saut de classe|mdph|ulis|segpa|orientation|redoublement/.test(n))return "dispositif";
+  return "preco";
+}
+function catsPreco(){try{const o=JSON.parse(reglage("preconisations_categories","{}")||"{}");return o&&typeof o==="object"?o:{}}catch(e){return {}}}
+function catPreco(x){const o=catsPreco(),c=o[norm(x)];return CAT_PRECO.some(k=>k[0]===c)?c:catPrecoDefaut(x)}
 const reunionChamps=()=>String(reglage("reunion_champs","")).split(";").map(x=>x.trim()).filter(Boolean);
 const troublesListe=()=>listeReg("troubles",LISTES.troubles);
 const nomAesh=a=>a?[a.Prenom,a.Nom].filter(Boolean).join(" ")||"AESH sans nom":"";
@@ -287,13 +300,27 @@ const reglageNb=(cle,def)=>{const n=parseFloat(reglage(cle,def));return isNaN(n)
 /* ---------- Écriture, avec annulation (Ctrl+Z) ---------- */
 const PILE=[];
 function majLocal(table,id,col,val){const r=par(table,id);if(r)r[col]=val}
-async function envoyer(actions){return G.docApi.applyUserActions(actions)}
+/* Vue enseignant du directeur : les écritures qu'un collègue n'a pas le droit de faire sont refusées comme Grist le ferait. */
+const AJOUTS=new Set(); // lignes créées pendant la séance (vue enseignant : comptent comme « ses » ajouts)
+const VERROU_ENS=new Set(["Reglages","Classes","AESH","Creneaux","Protection"]),COLS_DIRECTION=["Statut","Depart","Motif_depart","Destination"];
+function refusVueEns(actions){
+  for(const a of actions){const [type,table,id,v]=a;
+    if(VERROU_ENS.has(table))return "réservé à la direction (table "+table+" verrouillée)";
+    if(table==="Eleves"&&v&&COLS_DIRECTION.some(c=>c in v))return "la radiation est réservée à la direction";
+    if(/^(Bulk)?RemoveRecord$/.test(type)&&!(Array.isArray(id)?id:[id]).every(x=>estMonAjout(table,x)))return "un enseignant ne supprime que ce qu'il a lui-même noté";
+  }
+  return "";
+}
+async function envoyer(actions){
+  if(VUE_ENS){const r=refusVueEns(actions);if(r)throw new Error("Vue enseignant : refusé, "+r)}
+  return G.docApi.applyUserActions(actions);
+}
 /* Colonnes « auteur » remplies par Grist : après une action qui les déclenche, on relit la table pour les afficher.
    Le nom du compte ainsi lu sert aussi à reconnaître « mes » rappels. */
 const AUTO_DEPS={"Suivis.Bilan_date":"Bilan_par","Rappels.Fait":"Fait_par"};
 const AUTO_TABLES=new Set(SCHEMA.filter(t=>t.cols.some(c=>c.auto)).map(t=>t.id));
 async function rafraichirAuto(table,id,col){
-  try{T[table]=lignes(await G.docApi.fetchTable(table));const r=par(table,id);if(r&&r[col])lsSet("parcours-auteur",r[col])}catch(e){}
+  try{T[table]=lignes(await G.docApi.fetchTable(table));if(typeof restreindre==="function")restreindre();const r=par(table,id);if(r&&r[col]&&!VUE_ENS)lsSet("parcours-auteur",r[col])}catch(e){}
 }
 async function modifier(table,id,col,val,etiquette){
   const r=par(table,id);const ancien=r?r[col]:null;
@@ -307,6 +334,7 @@ async function ajouter(table,valeurs,etiquette){
   const res=await envoyer([["AddRecord",table,null,valeurs]]);
   let id=res&&res.retValues&&res.retValues[0];
   if(id==null){await charger();id=Math.max(...T[table].map(r=>r.id))}else{T[table].push({id,...valeurs})}
+  AJOUTS.add(table+":"+id);
   if(AUTO_TABLES.has(table))await rafraichirAuto(table,id,"Auteur");
   PILE.push({label:etiquette||"ajout",undo:async()=>{await envoyer([["RemoveRecord",table,id]]);T[table]=T[table].filter(r=>r.id!==id)}});
   majBoutonAnnuler();return id;

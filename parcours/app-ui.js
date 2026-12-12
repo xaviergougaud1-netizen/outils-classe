@@ -3,7 +3,7 @@ const S={vue:"accueil",id:null,onglet:"resume",annee:null,recherche:"",edit:fals
 const OUT={ouverts:{},mem:{},freqAutre:{}};
 const BLOCS={recherche:"Recherche d'un élève",listes:"Listes (PAI, MDPH…)",alertes:"Alertes",rappels:"À faire (rappels)",entretiens:"Entretiens de conflit (élèves les plus concernés)",nouveau:"Bouton « Nouvel élève »",classes:"Élèves classe par classe",archives:"Élèves radiés"};
 const ALERTES_T={mdph:"Fin de notification MDPH",pai:"PAI à renouveler",ess:"ESS annuelle à programmer",suivi:"Suivi sans nouvelles",conflit:"Entretiens de conflit répétés",aide:"Aide proposée pas encore en place",dossier:"Dossier de l'école d'origine à demander"};
-const PREF_DEF={v:18,ordre:["recherche","listes","alertes","rappels","entretiens","nouveau","classes","archives"],masques:[],listes:["SUIVRE","PAI","MDPH","PAP","PPRE","TROUBLES"],alertes:["mdph","pai","ess","suivi","conflit","dossier","aide"],pastilles:["SUIVRE","PAI","MDPH","PAP","PPRE"],pastilleRappels:true,rappelsFiche:true,theta:true,ordreResume:[],masquesResume:[]};
+const PREF_DEF={v:19,ordre:["recherche","listes","alertes","rappels","entretiens","nouveau","classes","archives"],masques:[],listes:["SUIVRE","PAI","MDPH","PAP","PPRE","TROUBLES"],alertes:["mdph","pai","ess","suivi","conflit","dossier","aide"],pastilles:["SUIVRE","PAI","MDPH","PAP","PPRE"],pastilleRappels:true,rappelsFiche:true,theta:true,ordreResume:[],masquesResume:[],repliesResume:["reunion","entretien"]};
 let PREF=structuredClone(PREF_DEF);
 // Réglage COMMUN à toute l'équipe : stocké en JSON dans la table Reglages (clé « accueil_prefs »).
 function lirePref(){
@@ -20,11 +20,19 @@ function lirePref(){
   }
   if((p.v||0)<17&&!o.listes.includes("TROUBLES"))o.listes.push("TROUBLES"); // 0.17 : liste des élèves avec un trouble identifié
   if((p.v||0)<18&&!o.alertes.includes("aide"))o.alertes.push("aide"); // 0.43 : aides et dispositifs
-  o.v=18;
+  if(!Array.isArray(o.repliesResume))o.repliesResume=["reunion","entretien"]; // 0.49 : cadres du Résumé repliables
+  o.v=19;
   return o;
 }
 /* Résumé de la fiche élève : blocs dans l'ordre choisi (Réglages › Page d'accueil et Résumé). */
-const BLOCS_RESUME={notes:"Ajouter une note",recap:"Récapitulatif",aides:"Où en sont les aides et dispositifs",reunion:"Dernière réunion ou RDV parents",entretien:"Dernier entretien",preco:"Préconisations en cours",suivi:"Suivi extérieur",mdph:"MDPH et PAI",rappels:"À faire pour cet élève",annee:"Cette année"};
+const BLOCS_RESUME={notes:"Ajouter une note",recap:"Récapitulatif",aides:"Où en sont les aides et dispositifs",reunion:"Dernière réunion ou RDV parents",entretien:"Entretiens avec l'élève",preco:"Préconisations en cours",suivi:"Suivi extérieur",mdph:"MDPH et PAI",rappels:"À faire pour cet élève",annee:"Cette année"};
+/* Cadre du Résumé : carte repliable (titre toujours visible). Ouvert ou replié par défaut selon Réglages › Fiche élève ;
+   un toucher sur le titre l'ouvre ou le replie pour la séance. */
+function cadreResume(k,html){
+  const m=String(html||"").match(/^\s*<div class="carte([^"]*)">\s*<h3>([\s\S]*?)<\/h3>([\s\S]*)<\/div>\s*$/);if(!m)return html||"";
+  const o=OUT.mem["rs"+k],ouvert=o===undefined?!(PREF.repliesResume||[]).includes(k):o;
+  return `<details class="carte cadre-resume${m[1]}" data-mem="rs${k}" ${ouvert?"open":""}><summary><h3>${m[2]}</h3></summary>${m[3]}</details>`;
+}
 function ordreResume(){const o=(PREF.ordreResume||[]).filter(k=>BLOCS_RESUME[k]);for(const k of Object.keys(BLOCS_RESUME))if(!o.includes(k))o.push(k);return o}
 function ordreBlocs(){const o=PREF.ordre.filter(k=>BLOCS[k]);for(const k of Object.keys(BLOCS))if(!o.includes(k))o.push(k);return o}
 const nomEleve=e=>e?`${e.Prenom||""} ${(e.Nom||"").toUpperCase()}`.trim()||"(sans nom)":"";
@@ -96,8 +104,8 @@ const champAuteur=(table,r,label="Noté par",col="Auteur")=>{
   return champ(table,{...r,[col]:cur},{c:col,kind:"choice",label,choices:L});
 };
 /* Un collègue (éditeur) peut supprimer ce qu'il a lui-même noté : Auteur de la ligne = son nom de compte Grist (mémorisé dans « parcours-auteur » dès sa première écriture). Grist doit aussi l'autoriser (Réglages › Verrous). */
-const monAuteur=()=>(lsGet("parcours-auteur","")||"").trim();
-const estMonAjout=(table,id)=>{const m=monAuteur(),r=m&&typeof par==="function"?par(table,id):null;return !!(r&&r.Auteur&&String(r.Auteur).trim()===m)};
+const monAuteur=()=>VUE_ENS||(lsGet("parcours-auteur","")||"").trim();
+const estMonAjout=(table,id)=>{if(VUE_ENS&&AJOUTS.has(table+":"+id))return true;const m=monAuteur(),r=m&&typeof par==="function"?par(table,id):null;return !!(r&&r.Auteur&&String(r.Auteur).trim()===m)};
 const peutSupprLigne=(table,id)=>peutSupprimer()||(table!=="Protection"&&estMonAjout(table,id));
 const SUP=(table,id,txt)=>!peutSupprLigne(table,id)?"":`<button type="button" class="btn petit danger" data-sup="${table}:${id}">${txt||"Supprimer"}</button>`;
 
@@ -234,7 +242,7 @@ function barre(){
   const maj=S.maj?`<div class="bandeau noprint">Le document a besoin d'une petite mise à jour (nouvelles colonnes). Rien n'est supprimé. <button class="btn petit plein" data-act="maj-doc">Mettre à jour maintenant</button></div>`:"";
   const nv=S.versionEnLigne?`<div class="bandeau noprint">La version ${esc(S.versionEnLigne)} est en ligne, mais cet appareil affiche encore la ${VERSION}. <button class="btn petit plein" data-act="recharger-page">Recharger</button><br><span class="aide">Si rien ne change : ferme l'onglet ou l'appli et rouvre le document, ou vide le cache du navigateur pour xaviergougaud1-netizen.github.io.</span></div>`:"";
   const lec=ECHECS.size?`<div class="bandeau noprint">⚠ Lecture impossible : ${esc([...ECHECS].join(", "))}. Ce que tu vois peut être incomplet : n'ajoute rien. <button class="btn petit plein" data-act="recharger-page">Recharger</button></div>`:"";
-  return maj+lec+nv+`<div class="barre noprint">${retour}<span class="titre"></span>
+  return bandeauVueEns()+maj+lec+nv+`<div class="barre noprint">${retour}<span class="titre"></span>${boutonVueEns()}
    ${PREF.pastilleRappels?(()=>{const n=rappelsBientot();return `<a class="btn petit" href="#rappels" data-nav="rappels" title="Rappels en retard ou à faire bientôt" aria-label="À faire">📋 <span class="mot">À faire</span> <span class="pastille ${n.some(enRetard)?"rouge":"orange"}">${n.length}</span></a>`})():""}
    <button class="btn petit" id="btn-annuler" data-act="annuler" aria-label="Annuler (Ctrl+Z)" title="Annuler (Ctrl+Z)">↶ <span class="mot">Annuler</span></button>
    <a class="btn petit" href="#reglages" data-nav="reglages" aria-label="Réglages" title="Réglages">⚙ <span class="mot">Réglages</span></a></div>`;
@@ -243,7 +251,8 @@ function barre(){
 async function rendre(){
   const y=window.scrollY;
   if(S.vue==="reglages"&&S.pret&&PROPRIO===true&&!ECHECS.size){try{for(const [k,l] of REGLAGES_DEFAUT){if(!(T.Reglages||[]).some(r=>r.Cle===k)){const v=REGLAGES_DEFAUT.find(x=>x[0]===k)[1];await ajouter("Reglages",{Cle:k,Valeur:v},"réglage");PILE.pop()}}await migrerPresents();await fusionnerPresents();await migrerAides();await migrerParcoursAides();await migrerPrev()}catch(e){}}
-  $("app").innerHTML=barre()+({accueil:vueAccueil,eleve:vueEleve,reglages:vueReglages,import:vueImport,guide:vueGuide,rappels:vueRappels,tableau:vueTableau,purge:vuePurge,calendrier:vueCalendrier,passage:vuePassage,aesh:vueAesh,"aesh-pdf":vueAeshPdf})[S.vue]();
+  const inconnu=S.pret&&enseignantCourant()===""&&S.vue!=="reglages";
+  $("app").innerHTML=barre()+(inconnu?ecranQuiEsTu:{accueil:vueAccueil,eleve:vueEleve,reglages:vueReglages,import:vueImport,guide:vueGuide,rappels:vueRappels,tableau:vueTableau,purge:vuePurge,calendrier:vueCalendrier,passage:vuePassage,aesh:vueAesh,"aesh-pdf":vueAeshPdf}[S.vue])();
   majBoutonAnnuler();window.scrollTo(0,y);
 }
 function lireHash(){

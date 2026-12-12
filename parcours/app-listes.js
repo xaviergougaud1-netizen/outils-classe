@@ -15,10 +15,12 @@ const LISTES_EDIT=[
  ["motifs_pai","💊 Motifs de PAI"],
  ["atsem_ecole","🧸 ATSEM de l'école"],
  ["jours_ecole","📅 Jours d'école (emploi du temps des AESH)"],
- ["rappel_modeles","🔔 Modèles de rappel d'un suivi ({type} = suivi, {pro} = professionnel)"],
- ["rappel_modeles_reunion","🔔 Rappels proposés après un RDV parents, une EE ou une ESS ({type} = type de réunion)"],
- ["rappel_modeles_entretien","🔔 Rappels proposés après un entretien élève"],
- ["rappel_modeles_mdph","🔔 Rappels proposés pour une notification MDPH"]
+ ["rappel_modeles_eleve","🔔 Fiche élève (À faire pour cet élève)"],
+ ["rappel_modeles","🔔 Suivi extérieur ({type} = suivi, {pro} = professionnel)"],
+ ["rappel_modeles_reunion","🔔 RDV parents, équipe éducative, ESS ({type} = type de réunion)"],
+ ["rappel_modeles_entretien","🔔 Entretien avec l'élève"],
+ ["rappel_modeles_mdph","🔔 Notification MDPH"],
+ ["rappel_modeles_general","🔔 Accueil et page À faire (rappel sans élève)"]
 ];
 const LISTES_AUTRES=["presents_reunion","preconisations_reunion","troubles"];
 const defautListe=cle=>String((REGLAGES_DEFAUT.find(x=>x[0]===cle)||[])[1]||"");
@@ -32,11 +34,11 @@ async function ecrireListe(cle,items,etiquette){
   majBoutonAnnuler();
   toast("✓ Liste enregistrée pour toute l'équipe");
 }
-function editeursListes(){
+function editeursListes(cles){
   const ecrit=PROPRIO===true;
-  return LISTES_EDIT.map(([cle,lib])=>{
+  return LISTES_EDIT.filter(([c])=>!cles||cles.includes(c)).map(([cle,lib])=>{
     const L=itemsListe(cle),A=LISTES_AUTRES.includes(cle)?autresListe(cle).map(norm):[],k="lst"+cle,choisi=OUT.mem.listeChoix&&OUT.mem.listeChoix.startsWith(cle+"|")?+OUT.mem.listeChoix.split("|")[1]:-1;
-    const corps=ecrit?`${cle==="preconisations_reunion"?`<p class="aide" style="margin:4px 0">« Étapes » allumé : l'aide cochée en réunion se suit étape par étape (proposé, accepté, en place, terminé), avec une alerte tant qu'elle n'est pas en place. Éteint : simple case cochée dans la réunion. Pour l'orthophoniste, l'ergothérapeute, le psychomotricien et le CMP, le suivi extérieur « préconisé » est créé dans tous les cas et avance avec l'aide (en place = en cours).</p>`:""}${LISTES_AUTRES.includes(cle)?`<p class="aide" style="margin:4px 0">Touche « Autres » devant un élément pour le ranger sous le bouton « Autres » (il reste visible quand il est coché).</p>`:""}<ul class="liste-edit" data-liste="${cle}">${L.map((x,i)=>`<li class="${i===choisi?"choisi":""}"><span class="poignee" role="button" tabindex="0" data-poignee="${cle}|${i}" title="Glisser pour déplacer (au doigt : touche ici, puis la nouvelle place)" aria-label="Déplacer ${esc(x)}">⠿</span>${cle==="troubles"?(()=>{const m=String(x).match(/(?:^|[^A-Za-zÀ-ÿ])([A-Z][A-Z0-9]{1,6})(?![A-Za-zÀ-ÿ])/g);return m?`<span class="sigle-tag">${m.map(y=>esc(y.replace(/^[^A-Z]/,""))).join(" ")}</span>`:""})():""}<input data-liste-item="${cle}|${i}" value="${esc(x)}" aria-label="Élément ${i+1}">${cle==="preconisations_reunion"?`<button type="button" class="chip petit-chip" data-aide-suivi="${i}" aria-pressed="${!sansSuivi().includes(norm(x))}" title="Suivre étape par étape (proposé, accepté, en place…) avec une alerte tant que ce n'est pas en place${TYPE_SUIVI_PRECO(x)?" ; le suivi extérieur avance avec":""}">Étapes</button>`:""}${LISTES_AUTRES.includes(cle)?`<button type="button" class="chip petit-chip" data-liste-autre="${cle}|${i}" aria-pressed="${A.includes(norm(x))}" title="Ranger sous « Autres » : l'élément n'apparaît que si on ouvre « Autres »">Autres</button>`:""}<button type="button" class="lien-sup" data-liste-retirer="${cle}|${i}" title="Retirer de la liste" aria-label="Retirer ${esc(x)}">✕</button></li>`).join("")||`<li class="aide">Liste vide.</li>`}</ul>
+    const corps=ecrit?`${cle==="preconisations_reunion"?`<p class="aide" style="margin:4px 0">« Étapes » allumé : l'aide cochée en réunion se suit étape par étape (proposé, accepté, en place, terminé), avec une alerte tant qu'elle n'est pas en place. Éteint : simple case cochée dans la réunion. Pour l'orthophoniste, l'ergothérapeute, le psychomotricien et le CMP, le suivi extérieur « préconisé » est créé dans tous les cas et avance avec l'aide (en place = en cours).</p>`:""}${LISTES_AUTRES.includes(cle)?`<p class="aide" style="margin:4px 0">Touche « Autres » devant un élément pour le ranger sous le bouton « Autres » (il reste visible quand il est coché).</p>`:""}<ul class="liste-edit" data-liste="${cle}">${L.map((x,i)=>`<li class="${i===choisi?"choisi":""}"><span class="poignee" role="button" tabindex="0" data-poignee="${cle}|${i}" title="Glisser pour déplacer (au doigt : touche ici, puis la nouvelle place)" aria-label="Déplacer ${esc(x)}">⠿</span>${cle==="troubles"?(()=>{const m=String(x).match(/(?:^|[^A-Za-zÀ-ÿ])([A-Z][A-Z0-9]{1,6})(?![A-Za-zÀ-ÿ])/g);return m?`<span class="sigle-tag">${m.map(y=>esc(y.replace(/^[^A-Z]/,""))).join(" ")}</span>`:""})():""}<input data-liste-item="${cle}|${i}" value="${esc(x)}" aria-label="Élément ${i+1}">${cle==="preconisations_reunion"?`<select class="cat-preco" data-cat-preco="${esc(x)}" aria-label="Groupe de ${esc(x)}" title="Groupe dans la réunion">${CAT_PRECO.map(([c,t])=>`<option value="${c}" ${catPreco(x)===c?"selected":""}>${t.replace(/ \(.*/,"")}</option>`).join("")}</select>`:""}${cle==="preconisations_reunion"?`<button type="button" class="chip petit-chip" data-aide-suivi="${i}" aria-pressed="${!sansSuivi().includes(norm(x))}" title="Suivre étape par étape (proposé, accepté, en place…) avec une alerte tant que ce n'est pas en place${TYPE_SUIVI_PRECO(x)?" ; le suivi extérieur avance avec":""}">Étapes</button>`:""}${LISTES_AUTRES.includes(cle)?`<button type="button" class="chip petit-chip" data-liste-autre="${cle}|${i}" aria-pressed="${A.includes(norm(x))}" title="Ranger sous « Autres » : l'élément n'apparaît que si on ouvre « Autres »">Autres</button>`:""}<button type="button" class="lien-sup" data-liste-retirer="${cle}|${i}" title="Retirer de la liste" aria-label="Retirer ${esc(x)}">✕</button></li>`).join("")||`<li class="aide">Liste vide.</li>`}</ul>
       <div class="ajout-liste"><input data-liste-ajout="${cle}" placeholder="Ajouter un élément…" aria-label="Nouvel élément"><button type="button" class="btn petit plein" data-liste-ajouter="${cle}">+ Ajouter</button></div>
       <button type="button" class="lien-aide" data-liste-defaut="${cle}">Rétablir la liste d'origine</button>`
      :L.map(x=>`<span class="pastille">${esc(x)}</span>`).join(" ")+`<p class="aide">Modifiable par la direction.</p>`;
@@ -181,6 +183,13 @@ document.addEventListener("click",async ev=>{
 });
 document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target.matches&&ev.target.matches("[data-ann-fonction],[data-ann-nom]")){ev.preventDefault();const b=document.querySelector("[data-ann-ajouter]");if(b)b.click()}});
 
+/* Groupe d'un élément (aides, dispositifs, préconisations), annulable. */
+document.addEventListener("change",async ev=>{
+  const el=ev.target.closest&&ev.target.closest("[data-cat-preco]");if(!el)return;
+  const avant=String(reglage("preconisations_categories","{}")||"{}"),o=catsPreco();o[norm(el.dataset.catPreco)]=el.value;
+  try{await ecrireReglage("preconisations_categories",JSON.stringify(o));PILE.push({label:"groupe de l'aide",undo:async()=>{await ecrireReglage("preconisations_categories",avant)}});majBoutonAnnuler();toast("✓ Rangé dans « "+(CAT_PRECO.find(c=>c[0]===el.value)||["",""])[1]+" »")}
+  catch(e){toast("⚠ "+(e&&e.message||e))}
+});
 /* Aides suivies étape par étape : réglage « preconisations_sans_suivi » (ce qu'on ne suit PAS ; « - » = tout est suivi). */
 const sansSuivi=()=>decoupeListe(reglage("preconisations_sans_suivi","-")).filter(x=>x!=="-").map(norm);
 document.addEventListener("click",async ev=>{
@@ -191,4 +200,44 @@ document.addEventListener("click",async ev=>{
   try{await ecrireReglage("preconisations_sans_suivi",apres);PILE.push({label:"suivi des aides",undo:async()=>{await ecrireReglage("preconisations_sans_suivi",avant)}});majBoutonAnnuler();
     toast(apres.split("; ").map(norm).includes(k)?`« ${x} » : simple case, sans suivi`:`« ${x} » : suivi étape par étape`);await rendre()}
   catch(e){toast("⚠ "+(e&&e.message||e))}
+});
+
+/* ---------- Ordre par glissement (blocs de l'accueil, cadres du Résumé…) ----------
+   Même geste que les listes : glisser la poignée ⠿ à la souris ou au stylet ; au doigt, toucher la poignée puis celle de la
+   nouvelle place ; au clavier, flèches haut / bas. À la fin, fin(id, clés dans le nouvel ordre) enregistre. */
+const ORDRES={accueil:L=>prefAction("ordre","accueil,"+L.join(",")),resume:L=>prefAction("ordre","resume,"+L.join(","))};
+function listeOrdre(id,cles,libelle,extra){
+  const ch=OUT.mem.ordreChoix;
+  return `<ul class="liste-edit liste-ordre" data-ordre="${id}">${cles.map((k,i)=>`<li data-k="${esc(k)}" class="${ch===id+"|"+i?"choisi":""}"><span class="poignee" role="button" tabindex="0" data-poignee-o="${id}|${i}" title="Glisser pour déplacer (au doigt : touche ici, puis la nouvelle place)" aria-label="Déplacer">⠿</span>${libelle(k)}${extra?extra(k):""}</li>`).join("")}</ul>`;
+}
+const clesOrdre=ul=>[...ul.querySelectorAll(":scope>li")].map(li=>li.dataset.k);
+function deplacerOrdre(id,de,vers){
+  const ul=document.querySelector(`[data-ordre="${id}"]`);if(!ul)return;const L=clesOrdre(ul);
+  OUT.mem.ordreChoix=null;if(de===vers||vers<0||vers>=L.length){rendre();return}
+  const [x]=L.splice(de,1);L.splice(vers,0,x);ORDRES[id](L);
+}
+let DRAG_O=null;
+document.addEventListener("pointerdown",ev=>{
+  const h=ev.target.closest&&ev.target.closest("[data-poignee-o]");if(!h)return;
+  const [id,i]=parseCle(h.dataset.poigneeO);
+  if(ev.pointerType==="touch"){const ch=OUT.mem.ordreChoix;
+    if(ch&&ch.startsWith(id+"|"))deplacerOrdre(id,+ch.split("|")[1],i);else{OUT.mem.ordreChoix=id+"|"+i;rendre()}
+    ev.preventDefault();return}
+  const li=h.closest("li");DRAG_O={li,ul:li.parentNode,avant:clesOrdre(li.parentNode).join()};li.classList.add("deplace");
+  try{h.setPointerCapture(ev.pointerId)}catch(e){}
+  ev.preventDefault();
+});
+document.addEventListener("pointermove",ev=>{
+  if(!DRAG_O)return;
+  const el=document.elementFromPoint(ev.clientX,ev.clientY),cible=el&&el.closest&&el.closest("li");
+  if(!cible||cible===DRAG_O.li||cible.parentNode!==DRAG_O.ul)return;
+  const r=cible.getBoundingClientRect();DRAG_O.ul.insertBefore(DRAG_O.li,ev.clientY>r.top+r.height/2?cible.nextSibling:cible);
+});
+const finDragO=()=>{if(!DRAG_O)return;const {li,ul,avant}=DRAG_O;DRAG_O=null;li.classList.remove("deplace");const L=clesOrdre(ul);if(L.join()!==avant)ORDRES[ul.dataset.ordre](L)};
+document.addEventListener("pointerup",finDragO);
+document.addEventListener("pointercancel",finDragO);
+document.addEventListener("keydown",ev=>{
+  const h=ev.target.closest&&ev.target.closest("[data-poignee-o]");if(!h||(ev.key!=="ArrowUp"&&ev.key!=="ArrowDown"))return;
+  ev.preventDefault();const [id,i]=parseCle(h.dataset.poigneeO),vers=i+(ev.key==="ArrowUp"?-1:1);
+  deplacerOrdre(id,i,vers);setTimeout(()=>{const n=document.querySelector(`[data-poignee-o="${id}|${vers}"]`);if(n)n.focus()},50);
 });

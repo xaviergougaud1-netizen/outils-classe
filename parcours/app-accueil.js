@@ -1,4 +1,10 @@
 /* Parcours élève : page d'accueil (recherche, classes, listes, alertes, blocs réglables). */
+/* AESH qui accompagnent un élève : celles de son emploi du temps, sinon celle de sa notification MDPH en cours. */
+function aeshDe(id){
+  const ids=new Set((T.Creneaux||[]).filter(c=>c.Eleve===id&&c.AESH).map(c=>c.AESH));
+  if(!ids.size)for(const m of (T.MDPH||[]).filter(m=>m.Eleve===id&&m.AESH&&mdphActif(m,aujourdhui())))ids.add(m.AESH);
+  return [...ids].map(a=>nomAesh(par("AESH",a))).filter(Boolean).sort((a,b)=>a.localeCompare(b,"fr"));
+}
 /* Une petite pastille par classe, sous la recherche : toucher affiche les élèves de la classe, retoucher les masque. */
 function pastillesClasses(){
   const pr=T.Eleves.filter(present),cl={};pr.forEach(e=>{const c=e.Classe||"Sans classe";cl[c]=(cl[c]||0)+1});
@@ -7,9 +13,9 @@ function pastillesClasses(){
 }
 function vueAccueil(){
   const q=norm(S.recherche),pres=T.Eleves.filter(present),vis=k=>!PREF.masques.includes(k),classes=[...new Set(T.Eleves.map(e=>e.Classe).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
-  const ligne=e=>`<a class="eleve" href="#eleve/${e.id}" data-nav="eleve/${e.id}"><b>${esc(nomEleve(e))}</b><span class="aide">${esc(e.Classe||"")}${e.Statut==="Archivé"?" · radié":""}</span><span class="pastilles">${pastilles(e.id)}</span></a>`;
+  const ligne=e=>`<a class="eleve" href="#eleve/${e.id}" data-nav="eleve/${e.id}"><b>${esc(nomEleve(e))}</b><span class="aide">${esc(e.Classe||"")}${e.Statut==="Archivé"?" · radié":""}${present(e)&&aeshDe(e.id).length?` · AESH : ${esc(aeshDe(e.id).join(", "))}`:""}</span><span class="pastilles">${pastilles(e.id)}</span></a>`;
   const B={
-    recherche:()=>`<div class="carte"><div class="ligne-recherche"><input id="recherche" type="search" placeholder="Chercher un élève (nom ou prénom)" value="${esc(S.recherche)}" aria-label="Chercher un élève">${vis("nouveau")?`<button class="btn plein" data-act="nouveau">+ Nouvel élève</button>`:""}<a class="btn" href="#aesh" data-nav="aesh">👥 AESH</a></div>${pastillesClasses()}</div>`,
+    recherche:()=>`<div class="carte"><div class="ligne-recherche"><input id="recherche" type="search" placeholder="Chercher un élève (nom ou prénom)" value="${esc(S.recherche)}" aria-label="Chercher un élève">${vis("nouveau")?`<button class="btn plein" data-act="nouveau">+ Nouvel élève</button>`:""}</div>${pastillesClasses()}</div>`,
     listes:()=>`<div class="carte noprint"><span class="lab">Voir la liste des élèves avec :</span><div class="chips" style="margin-top:6px">${FILTRES.filter(f=>PREF.listes.includes(f[0])).map(([k,l])=>`<button type="button" class="chip" data-filtre="${k}" aria-pressed="${S.filtre===k}">${l} <b>${pres.filter(e=>aFlag(e.id,k)).length}</b></button>`).join("")}</div></div>`,
     alertes:()=>{const A=alertes().filter(a=>PREF.alertes.includes(a.k));return `<details class="carte alertes" ${A.length?"open":""}><summary>Alertes <span class="pastille ${A.some(a=>a.n===0)?"rouge":"orange"}">${A.length}</span></summary>${A.length?A.map(a=>`<a class="alerte n${a.n}" href="#eleve/${a.e}" data-nav="eleve/${a.e}"><b>${esc(nomEleve(par("Eleves",a.e)))}</b> ${esc(a.txt)}</a>`).join(""):`<p class="aide">Rien à signaler. Les délais se règlent dans ⚙ Réglages.</p>`}</details>`},
     rappels:()=>blocRappelsAccueil(),

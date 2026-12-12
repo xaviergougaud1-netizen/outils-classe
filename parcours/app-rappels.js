@@ -106,13 +106,13 @@ function blocRappelsAccueil(){
   const L=rappelsVisibles(),vend=[5,6,0].includes(aujourdhui().getUTCDay()),G=groupesRappels(L).filter(g=>["En retard","Aujourd'hui","Cette semaine"].includes(g[0])||(vend&&g[0]==="Semaine prochaine")),n=G.reduce((a,g)=>a+g[1].length,0);
   return `<div class="carte"><div class="entete-eleve"><h3 style="margin:0">À faire <span class="pastille ${L.some(enRetard)?"rouge":"orange"}">${rappelsOuverts().length}</span></h3><span class="noprint">${choixMes()}</span></div>
    ${G.map(g=>`<h4 class="grp ${g[0]==="En retard"?"retard":""}">${g[0]}</h4>${g[1].slice(0,8).map(r=>carteRappel(r)).join("")}`).join("")||`<p class="aide">${L.length?"Rien d'urgent cette semaine.":"Aucun rappel."}</p>`}
-   <div class="actions noprint" style="margin-top:8px"><button class="btn petit plein" data-rap-nouveau="0">+ Rappel</button><a class="btn petit" href="#calendrier" data-nav="calendrier">Calendrier</a><a class="btn petit" href="#rappels" data-nav="rappels">Tous les rappels${L.length>n?` (${L.length})`:""}</a></div></div>`;
+   <div class="actions noprint" style="margin-top:8px">${boutonRappel("general",null)}<a class="btn petit" href="#calendrier" data-nav="calendrier">Calendrier</a><a class="btn petit" href="#rappels" data-nav="rappels">Tous les rappels${L.length>n?` (${L.length})`:""}</a></div></div>`;
 }
 function vueRappels(){
   const L=rappelsVisibles(),faits=(T.Rappels||[]).filter(r=>r.Fait&&(!S.rappelsMes||estMien(r))).sort((a,b)=>(b.Date_fait||0)-(a.Date_fait||0));
   return `<div class="carte"><div class="entete-eleve"><h2 style="margin:0">À faire</h2><span class="noprint">${choixMes()}</span></div>
    <p class="aide noprint">Le point de la semaine : en retard, aujourd'hui, cette semaine, la semaine prochaine et le reste du mois. Chaque rappel a une échéance : un jour, une semaine, un mois ou une période scolaire. Touche le rond pour le cocher ; un rappel répétitif se recrée tout seul.</p>
-   <div class="actions noprint"><button class="btn plein" data-rap-nouveau="0">+ Nouveau rappel</button><a class="btn" href="#calendrier" data-nav="calendrier">Calendrier des échéances</a></div></div>`
+   <div class="actions noprint">${boutonRappel("general",null,{cls:"btn plein"})}<a class="btn" href="#calendrier" data-nav="calendrier">Calendrier des échéances</a></div></div>`
    +(groupesRappels(L).map(g=>`<div class="carte"><h3 class="grp ${g[0]==="En retard"?"retard":""}">${g[0]} <span class="aide">${g[1].length}</span></h3>${g[1].map(r=>carteRappel(r)).join("")}</div>`).join("")||`<div class="carte"><p class="aide">Aucun rappel à faire.</p></div>`)
    +(faits.length?`<details class="carte"><summary>Faits récemment <span class="aide">${faits.length}</span></summary>${faits.slice(0,20).map(r=>carteRappel(r)).join("")}</details>`:"");
 }
@@ -120,33 +120,44 @@ function sectionRappelsEleve(e){
   if(!PREF.rappelsFiche)return "";
   const tous=deEleve("Rappels",e.id),ouv=tous.filter(r=>!r.Fait).sort((a,b)=>(a.Echeance||9e12)-(b.Echeance||9e12)),faits=tous.filter(r=>r.Fait).sort((a,b)=>(b.Date_fait||0)-(a.Date_fait||0));
   return `<div class="carte"><h3>À faire pour cet élève</h3>${ouv.map(r=>carteRappel(r,false)).join("")||`<p class="aide">Rien à faire pour l'instant.</p>`}
-   <div class="actions noprint"><button class="btn petit plein" data-rap-nouveau="${e.id}">+ Rappel</button></div>
+   <div class="actions noprint">${boutonRappel("eleve",e)}</div>
    ${faits.length?`<details class="sous"><summary>Faits (${faits.length})</summary>${faits.slice(0,10).map(r=>carteRappel(r,false)).join("")}</details>`:""}</div>`;
 }
-/* À faire lié à une carte (RDV parents, EE, ESS, entretien élève, notification MDPH) : rappels de cette carte + modèles en un toucher. */
-const MOD_DEF={Rencontres:["rappel_modeles_reunion","Envoyer le compte rendu à la famille; Programmer la prochaine {type}; Relancer la famille; Transmettre les décisions à l'équipe"],
- Entretiens:["rappel_modeles_entretien","Revoir l'élève; Informer la famille; Vérifier que la réparation est faite; Faire le point avec l'enseignant"],
- MDPH:["rappel_modeles_mdph","Préparer le dossier de renouvellement; Programmer l'ESS; Contacter l'enseignant référent"]};
-const modelesDe=t=>String(reglage(MOD_DEF[t][0],MOD_DEF[t][1])).split(";").map(x=>x.trim()).filter(Boolean);
+/* Bouton « 🔔 Rappel » : le même partout (fiche élève, suivi, réunion, entretien, MDPH, accueil). Un toucher ouvre les propositions
+   réglées pour cet endroit (Réglages › Rappels) ; sans proposition, le rappel s'ouvre directement, vide. */
+const MOD_DEF={
+ suivi:["rappel_modeles","Relancer la famille pour le suivi {type}; Téléphoner à {pro}; Demander un compte rendu à {pro}","Suivi extérieur ({type} = suivi, {pro} = professionnel)"],
+ reunion:["rappel_modeles_reunion","Envoyer le compte rendu à la famille; Programmer la prochaine {type}; Relancer la famille; Transmettre les décisions à l'équipe","RDV parents, équipe éducative, ESS ({type} = type de réunion)"],
+ entretien:["rappel_modeles_entretien","Revoir l'élève; Informer la famille; Vérifier que la réparation est faite; Faire le point avec l'enseignant","Entretien avec l'élève"],
+ mdph:["rappel_modeles_mdph","Préparer le dossier de renouvellement; Programmer l'ESS; Contacter l'enseignant référent","Notification MDPH"],
+ eleve:["rappel_modeles_eleve","Appeler la famille; Faire le point avec l'enseignant; Vérifier les aménagements en classe","Fiche élève (À faire pour cet élève)"],
+ general:["rappel_modeles_general","Préparer le conseil des maîtres; Préparer le conseil de cycle; Relancer les dossiers en attente","Accueil et page À faire (sans élève)"]};
+const LIEU_TABLE={suivi:"Suivis",reunion:"Rencontres",entretien:"Entretiens",mdph:"MDPH",eleve:"Eleves"};
+const modelesLieu=l=>decoupeListe(reglage(MOD_DEF[l][0],MOD_DEF[l][1]));
 const typeCourt=r=>r.Type==="ESS"?"ESS":/éducative/i.test(r.Type||"")?"équipe éducative":/parents/i.test(r.Type||"")?"rencontre avec les parents":"réunion";
-const TITRE_LIES={Rencontres:"À faire après cette réunion",Entretiens:"À faire après cet entretien",MDPH:"À faire pour ce dossier"};
+/* Texte d'une proposition, avec ses jokers remplacés ; pourAffichage : {pro} reste « … » sur le bouton. */
+function texteProposition(l,m,x,pourAffichage){
+  if(l==="suivi"){const pr=x.Professionnel?par("Professionnels",x.Professionnel):null,type=(x.Type||"").toLowerCase();
+    return m.replace(/\{type\}/g,type||"suivi").replace(/\{pro\}/g,pourAffichage?"…":pr?pr.Nom:(x.Nom_libre||(type?`le professionnel (${type})`:"le professionnel")))}
+  if(l==="reunion")return m.replace(/\{type\}/g,typeCourt(x));
+  return m;
+}
+/* Valeurs de départ du rappel créé à cet endroit. */
+function baseRappel(l,x){
+  if(l==="general")return {};
+  if(l==="eleve")return {Eleve:x.id};
+  if(l==="suivi")return {Eleve:x.Eleve,Suivi:x.id};
+  return {Eleve:x.Eleve,Source:LIEU_TABLE[l]+":"+x.id};
+}
+function boutonRappel(l,x,{libelle="🔔 Rappel",cls="btn petit plein"}={}){
+  const cle=`${l}:${x?x.id:0}`,M=modelesLieu(l),ouvert=S.rapMenu===cle;
+  return `<span class="rap-menu noprint"><button type="button" class="${cls}" data-rap-menu="${cle}" aria-expanded="${ouvert}" ${M.length?`title="Propositions de rappel"`:""}>${libelle}${M.length?(ouvert?" ▴":" ▾"):""}</button>${ouvert?`<span class="rap-props chips">${M.map((m,i)=>`<button type="button" class="chip" data-rap-prop="${cle}:${i}">${esc(texteProposition(l,m,x||{},true))}</button>`).join("")}<button type="button" class="chip" data-rap-prop="${cle}:-1">✏️ Autre…</button></span>`:""}</span>`;
+}
+/* À faire lié à une carte (RDV parents, EE, ESS, entretien élève) : ses rappels, puis le bouton Rappel. */
 function rappelsLies(t,r){
-  const k=t+":"+r.id,L=(T.Rappels||[]).filter(x=>x.Source===k),ouv=L.filter(x=>!x.Fait),faits=L.filter(x=>x.Fait);
-  if(t==="Rencontres"&&reglage("reunion_modeles_afaire","0")!=="1") // réunions : un simple « + À faire » (les modèles se remettent dans Réglages)
-    return `<div class="ch large" style="margin-top:10px"><span class="lab">À faire</span>${ouv.map(x=>carteRappel(x,false)).join("")}${faits.length?`<details class="sous"><summary>Faits (${faits.length})</summary>${faits.map(x=>carteRappel(x,false)).join("")}</details>`:""}
-     <div class="noprint" style="margin-top:4px"><button type="button" class="btn petit plein" data-rap-lie="${k}:-1">+ À faire</button> ${boutonProchaineEE(r)}</div></div>`;
-  return `<div class="ch large" style="margin-top:10px"><span class="lab">${TITRE_LIES[t]}</span>
-   ${ouv.map(x=>carteRappel(x,false)).join("")}${faits.length?`<details class="sous"><summary>Faits (${faits.length})</summary>${faits.map(x=>carteRappel(x,false)).join("")}</details>`:""}
-   <div class="noprint modeles">${modelesDe(t).map((m,i)=>`<button type="button" class="chip" data-rap-lie="${k}:${i}">${esc(m.replace(/\{type\}/g,typeCourt(r)))}</button>`).join("")}<button type="button" class="btn petit plein" data-rap-lie="${k}:-1">+ Autre</button></div></div>`;
-}
-function modelesRappel(s){
-  const mod=String(reglage("rappel_modeles","")).split(";").map(x=>x.trim()).filter(Boolean);if(!mod.length)return "";
-  return `<div class="noprint modeles"><span class="aide">Rappel : </span>${mod.map((m,i)=>`<button type="button" class="chip" data-rap-modele="${s.id}:${i}">${esc(m.replace(/\{type\}/g,(s.Type||"").toLowerCase()).replace(/\{pro\}/g,"…"))}</button>`).join("")}</div>`;
-}
-function texteModele(s,i){
-  const mod=String(reglage("rappel_modeles","")).split(";").map(x=>x.trim()).filter(Boolean)[i]||"";
-  const pr=s.Professionnel?par("Professionnels",s.Professionnel):null,type=(s.Type||"").toLowerCase();
-  return mod.replace(/\{type\}/g,type||"suivi").replace(/\{pro\}/g,pr?pr.Nom:(s.Nom_libre||(type?`le professionnel (${type})`:"le professionnel")));
+  const k=t+":"+r.id,L=(T.Rappels||[]).filter(x=>x.Source===k),ouv=L.filter(x=>!x.Fait),faits=L.filter(x=>x.Fait),l=t==="Rencontres"?"reunion":"entretien";
+  return `<div class="ch large" style="margin-top:10px"><span class="lab">À faire</span>${ouv.map(x=>carteRappel(x,false)).join("")}${faits.length?`<details class="sous"><summary>Faits (${faits.length})</summary>${faits.map(x=>carteRappel(x,false)).join("")}</details>`:""}
+   <div class="noprint actions" style="margin-top:4px">${boutonRappel(l,r)}${t==="Rencontres"?" "+boutonProchaineEE(r):""}</div></div>`;
 }
 
 /* ---------- Élèves à suivre ---------- */
@@ -175,16 +186,22 @@ function vueTableau(){
 }
 
 /* ---------- Événements ---------- */
+async function creerDepuis(l,id,i){
+  const x=l==="general"?null:par(LIEU_TABLE[l],id);if(l!=="general"&&!x)return;
+  const mem={reunion:"r",entretien:"e",suivi:"s"}[l];if(mem)OUT.mem[mem+id]=true;
+  return creerRappel({...baseRappel(l,x),Texte:i<0?"":texteProposition(l,modelesLieu(l)[i]||"",x||{},false)});
+}
 document.addEventListener("click",async ev=>{
-  const b=ev.target.closest("[data-rap-fait],[data-rap-type],[data-rap-nouveau],[data-rap-modele],[data-rap-lie],[data-rap-mes],[data-tri]");if(!b)return;
+  const b=ev.target.closest("[data-rap-fait],[data-rap-type],[data-rap-menu],[data-rap-prop],[data-rap-mes],[data-tri]");if(!b)return;
   const d=b.dataset;
   try{
     if(d.rapFait)return basculerFait(+d.rapFait);
-    if(d.rapNouveau!==undefined)return creerRappel(+d.rapNouveau?{Eleve:+d.rapNouveau}:{});
+    if(d.rapMenu){const [l,id]=d.rapMenu.split(":");
+      if(!modelesLieu(l).length){S.rapMenu=null;return creerDepuis(l,+id,-1)}
+      S.rapMenu=S.rapMenu===d.rapMenu?null:d.rapMenu;return rendre()}
+    if(d.rapProp){const [l,id,i]=d.rapProp.split(":");S.rapMenu=null;return creerDepuis(l,+id,+i)}
     if(d.rapMes!==undefined){S.rappelsMes=d.rapMes==="1";return rendre()}
     if(d.tri){const c=d.tri;S.tri=S.tri&&S.tri.c===c?{c,d:-S.tri.d}:{c,d:1};return rendre()}
-    if(d.rapLie){const [t,rid,i]=d.rapLie.split(":"),r=par(t,+rid),mem={Rencontres:"r",Entretiens:"e"}[t];if(mem)OUT.mem[mem+rid]=true;return creerRappel({Eleve:r.Eleve,Source:t+":"+rid,Texte:+i<0?"":(modelesDe(t)[+i]||"").replace(/\{type\}/g,typeCourt(r))})}
-    if(d.rapModele){const [sid,i]=d.rapModele.split(":"),s=par("Suivis",+sid);return creerRappel({Eleve:s.Eleve,Suivi:s.id,Texte:texteModele(s,+i)})}
     if(d.rapType){
       const [id,t]=d.rapType.split(":"),r=par("Rappels",+id),base=versDate(r.Echeance)||aujourdhui();let e=null,p=r.Periode||"";
       if(t==="Jour")e=r.Echeance||aujourdhuiSec();

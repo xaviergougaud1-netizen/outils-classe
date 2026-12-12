@@ -40,7 +40,7 @@ function vueAesh(){
   const besoin=m=>(+m.Quotite_AESH>0)||liste(m.Nature).some(n=>/AESH/i.test(n));
   const sans=actives.filter(m=>besoin(m)&&!(m.AESH&&par("AESH",m.AESH)));
   const ligneE=m=>{const e=par("Eleves",m.Eleve);return `<a class="eleve" href="#eleve/${e.id}/mdph" data-nav="eleve/${e.id}/mdph"><b>${esc(nomEleve(e))}</b><span class="aide">${esc(e.Classe||"")}${m.Quotite_AESH?` · ${esc(m.Quotite_AESH)} h/sem.`:""}${liste(m.Nature).length?` · ${esc(liste(m.Nature).join(", "))}`:""}</span></a>`};
-  let h=`<div class="carte"><h2>AESH de l'école</h2><p class="aide">Chaque AESH avec les élèves qu'elle accompagne (notifications MDPH en cours). On choisit l'AESH d'un élève dans son onglet « MDPH et PAI ».</p><button class="btn plein noprint" data-aesh-add="1">+ Ajouter une AESH</button> ${A.length?`<a class="btn noprint" href="#aesh-pdf/0" data-nav="aesh-pdf/0">📄 PDF de toutes les AESH</a>`:""}</div>`;
+  let h=`<div class="carte"><div class="noprint" style="margin-bottom:6px"><a class="btn petit" href="#reglages" data-nav="reglages">← Réglages</a></div><h2>AESH de l'école</h2><p class="aide">Chaque AESH avec les élèves qu'elle accompagne (notifications MDPH en cours). On choisit l'AESH d'un élève dans son onglet « MDPH et PAI ».</p><button class="btn plein noprint" data-aesh-add="1">+ Ajouter une AESH</button> ${A.length?`<a class="btn noprint" href="#aesh-pdf/0" data-nav="aesh-pdf/0">📄 PDF de toutes les AESH</a>`:""}</div>`;
   if(sans.length)h+=`<div class="carte"><h3>Élèves avec une AESH notifiée, sans AESH attribuée <span class="pastille orange">${sans.length}</span></h3>${sans.map(ligneE).join("")}</div>`;
   if(!A.length)h+=`<div class="carte"><p class="aide">Aucune AESH dans la liste.</p></div>`;
   for(const a of A){

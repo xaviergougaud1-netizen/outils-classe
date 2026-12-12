@@ -3,7 +3,7 @@ async function creerAvecType(kind,val){
   const id0=S.id;
   if(kind==="rencontres"){const id=await ajouter("Rencontres",{Eleve:id0,Date:aujSec(),Type:val,Presents_cases:["L",...presentsParDefaut(par("Eleves",id0))]},"rencontre");OUT.mem["r"+id]=true;OUT.mem["edr"+id]=true}
   else if(kind==="entretiens"){const id=await ajouter("Entretiens",{Eleve:id0,Date:aujSec(),Type:val},"entretien");OUT.mem["e"+id]=true;OUT.mem["ede"+id]=true}
-  else if(kind==="suivis"){const id=await ajouter("Suivis",{Eleve:id0,Type:val==="__libre"?"":val,Etat:"Préconisé",Date_preconisation:aujSec()},"suivi extérieur");OUT.mem["s"+id]=true;OUT.mem["eds"+id]=true}
+  else if(kind==="suivis"){const id=await ajouter("Suivis",{Eleve:id0,Type:val==="__libre"?"":val,Etat:"En cours"},"suivi extérieur");OUT.mem["s"+id]=true;OUT.mem["eds"+id]=true}
   S.nouveau=null;rendre();
 }
 async function roleParticipant(cle,role){
@@ -206,13 +206,12 @@ document.addEventListener("click",async ev=>{
     await modifier("Rencontres",+id,"Presents_cases",["L",...cur,p],"présents");await suiviDepuisPresent(r,p,"");rendre();
   }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
 });
-document.addEventListener("change",async ev=>{
-  const c=ev.target.closest("[data-reunion-champ],[data-reunion-modeles]");if(!c)return;
-  try{
-    if(c.dataset.reunionChamp){const L=reunionChamps().filter(x=>x!==c.dataset.reunionChamp);if(c.checked)L.push(c.dataset.reunionChamp);await ecrireReglage("reunion_champs",L.join(";"))}
-    else await ecrireReglage("reunion_modeles_afaire",c.checked?"1":"0");
-    toast("✓ Réglage enregistré pour toute l'équipe");rendre();
-  }catch(e){toast("⚠ "+(e&&e.message||e))}
+/* Champs facultatifs d'une réunion (Réglages › Réunions) : un interrupteur par champ, commun à l'équipe. */
+document.addEventListener("click",async ev=>{
+  const c=ev.target.closest&&ev.target.closest("[data-reunion-champ]");if(!c)return;
+  const k=c.dataset.reunionChamp,on=reunionChamps().includes(k),L=reunionChamps().filter(x=>x!==k);if(!on)L.push(k);
+  try{await ecrireReglage("reunion_champs",L.join(";"));toast(on?"Champ masqué dans les nouvelles réunions":"✓ Champ affiché dans chaque réunion");rendre()}
+  catch(e){toast("⚠ "+(e&&e.message||e))}
 });
 
 /* Préconisations d'une réunion : cocher → choisir l'échéance du rappel ; ortho, ergo, psychomotricité → suivi extérieur « préconisé ». */

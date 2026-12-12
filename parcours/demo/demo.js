@@ -219,7 +219,7 @@ function barre(){
   });
 }
 async function basculer(role){
-  ROLE=role;PROPRIO=(role==="directeur");
+  ROLE=role;PROPRIO=(role==="directeur");VUE_ENS=null;if(role==="collegue")try{localStorage.setItem("demo-parcours-je-suis",JSON.stringify("M. Garnier"))}catch(e){}
   document.querySelectorAll("[data-dm-role]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.dmRole===role)));
   await charger();await rendre();
 }
@@ -237,7 +237,7 @@ const ETAPES=[
  {t:"Les rappels « À faire »",x:"Jour, semaine, mois ou période scolaire, répétition possible, lien vers un suivi. Les rappels en retard remontent à l'accueil.",e:"Coche un rappel comme fait, puis annule avec Ctrl+Z.",a:()=>aller("rappels")},
  {t:"L'onglet Protection (direction seulement)",x:"Informations préoccupantes et signalements : date, fichier, réponses de la CRIP, suivi éducatif. Seul le directeur voit les détails.",e:"Ouvre la fiche de Camille, onglet « Protection ».",a:async()=>{await basculer("directeur");aller("eleve/"+IDS.camille+"/protection")}},
  {t:"Et pour un collègue ?",x:"En vue collègue, l'onglet Protection disparaît, la radiation et les réglages de la direction aussi. Dans le vrai outil, les règles d'accès de Grist garantissent ce verrouillage.",e:"Reviens en « Directeur » avec le bouton du bandeau quand tu veux.",a:async()=>{await basculer("collegue");aller("eleve/"+IDS.camille)}},
- {t:"Les réglages",x:"Listes modifiables (glisser pour réordonner, « Autres »), couleurs du texte, délais des alertes, périodes, couleurs, verrouillage des tables.",a:async()=>{await basculer("directeur");aller("reglages")}},
+ {t:"Les réglages",x:"Rangés par catégorie : l'école (classes, adultes, AESH, accès des enseignants), la fiche élève (cadres du Résumé à glisser, ouverts ou repliés), les réunions, les rappels et alertes, l'accueil. Le bouton 👁 Vue enseignant montre ce que voit un collègue",a:async()=>{await basculer("directeur");aller("reglages")}},
  {t:"À toi de jouer",x:"Ajoute un élève avec le guide en 5 étapes, importe une liste ONDE, ou imprime une fiche de passage. Un doute ? Ouvre la notice.",a:()=>aller("accueil"),fin:true}
 ];
 let K=-1;

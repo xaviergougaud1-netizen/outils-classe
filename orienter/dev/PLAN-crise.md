@@ -75,7 +75,7 @@ Chaque étape = une version testée sur téléphone, puis publiée seulement qua
 - [x] **Étape 1 · Squelette** (faite le 2026-12-12) : `crise.js`, onglet « Crise » (icône, ordre, raccourci clavier, bouton Retour), choix Enseignant / Directeur, écran n° 1 à 4 tuiles, migration v9 (`role`, `protocole`). Test : premier lancement vide + rechargement avec réglages existants.
 - [x] **Étape 2 · Contenus 1 et 2** (faite le 2026-12-12) (pendant, juste après), avec la liste à cocher.
 - [x] **Étape 3 · Contenus 3, 4, 5** (faite le 2026-12-12) et sources, liens vers les fiches du répertoire et Protéger.
-- [ ] **Étape 4 · Rapport d'incident** (en mémoire, trois sorties, bouton Effacer, avertissement RGPD).
+- [x] **Étape 4 · Rapport d'incident** (faite le 2026-12-12) (en mémoire, trois sorties, bouton Effacer, avertissement RGPD).
 - [ ] **Étape 5 · Protocole de l'école** (prérempli, enregistré dans les réglages, impression A4).
 - [ ] **Étape 6 · Contacts** : rubrique « Appui en cas de crise » avec adresses fonctionnelles (migration sans perte).
 - [ ] **Étape 7 · Fiche réflexe A4** (PDF + Word) et tuile dans « Fiches à imprimer ».

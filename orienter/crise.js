@@ -128,7 +128,10 @@ function lignesC(L, role, fait) {
 
 function roleCrise() { return R.role === "directeur" ? "directeur" : "enseignant"; }
 
-function retourC() { return '<button class="btn petit" data-act="c-page" data-v="accueil">' + ic("retour") + 'Crise</button>'; }
+function retourC(vers) {
+  var nom = vers && vers !== "accueil" ? PAGES_C.find(function (x) { return x[0] === vers; })[1] : "Crise";
+  return '<button class="btn petit" data-act="c-page" data-v="' + (vers || "accueil") + '">' + ic("retour") + nom + '</button>';
+}
 
 function choixRoleC() {
   var r = roleCrise();
@@ -139,6 +142,7 @@ function choixRoleC() {
 
 function vueCrise() {
   var pg = S.p.page, ids = PAGES_C.map(function (x) { return x[0]; });
+  if (pg === "rapport") return retourC("apres") + '<h2>Rapport d\'incident</h2>' + vueRapport();
   if (ids.indexOf(pg) < 0) pg = "accueil";
   if (pg === "accueil") {
     var h = '<p class="muted">Un élève dont le comportement met en danger la classe ou lui-même. Choisis ce qui correspond à ta situation.</p>';
@@ -190,7 +194,7 @@ CRISE.pages.apres = function () {
     '<div class="rangee" style="margin-top:8px"><button class="btn petit" data-act="c-effacer">' + ic("poubelle") + '<span>Tout décocher</span></button></div>' +
     '<p class="muted" style="margin-bottom:0">Les cases restent seulement en mémoire : rien n\'est enregistré, et elles se vident si tu fermes la page.</p></div>';
   if (g.autre.length) h += sec("c-autre-a", role === "directeur" ? "Ce que fait l'enseignant" : "Ce que fait le directeur", "#64748B", "groupe", listeCoche(g.autre), "");
-  h += '<div class="rangee"><button class="btn" data-act="p-page" data-v="accueil">' + ic("bouclier") + 'Enfant en danger : Protéger</button></div>';
+  h += '<div class="rangee"><button class="btn plein" data-act="c-page" data-v="rapport">' + ic("crayon") + 'Rédiger le rapport d\'incident</button><button class="btn" data-act="p-page" data-v="accueil">' + ic("bouclier") + 'Enfant en danger : Protéger</button></div>';
   return h + sourcesC();
 };
 
@@ -214,3 +218,103 @@ CRISE.pages.touche = function () {
   h += sec("c-famille", "Famille menaçante ou agressive", "#B03A48", "alerte", '<ul>' + CRISE.famille.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>', "");
   return h + sourcesC();
 };
+
+/* ---------- Rapport d'incident : en mémoire seulement ---------- */
+var RAP_NATURES = ["Violence physique envers un adulte", "Violence physique envers un élève", "Menace ou insulte", "Mise en danger de l'élève lui-même", "Fugue", "Dégradation de matériel", "Autre"];
+var RAP_PREVENUS = [["famille", "La famille"], ["directeur", "Le directeur"], ["ien", "L'IEN"], ["15", "Le 15 (secours médicaux)"], ["17", "Le 17 (police ou gendarmerie)"], ["autre", "Un autre service"]];
+var RAP_TXT = [
+  ["avant", "Avant les faits", "Ce qui s'est passé juste avant : activité, consigne, événement déclencheur éventuel.", 3],
+  ["pendant", "Les faits observés", "Ce que tu as vu et entendu, dans l'ordre, sans interprétation. Pas « il a pété les plombs » mais ce qu'il a fait.", 5],
+  ["paroles", "Paroles exactes", "Les mots prononcés, entre « guillemets ».", 3],
+  ["apres", "Après les faits", "Comment la situation s'est terminée, retour au calme, durée.", 3],
+  ["blessures", "Blessures ou dégâts", "Qui, où sur le corps, soins donnés. Matériel abîmé.", 2],
+  ["mesures", "Mesures prises", "Ce que les adultes ont fait pendant et juste après.", 3],
+  ["suite", "Suite envisagée", "Rencontre avec la famille, équipe éducative, demande d'aide…", 2]
+];
+function rapVide() { return { date: "", heure: "", lieu: "", nature: "", avant: "", pendant: "", paroles: "", apres: "", blessures: "", mesures: "", suite: "", adultes: "", eleves: "", prev: {}, prevPrec: "", sortie: "ien" }; }
+var RAP = rapVide();
+function rapRempli() { return ["date", "heure", "lieu", "nature", "avant", "pendant", "paroles", "apres", "blessures", "mesures", "suite", "adultes", "eleves", "prevPrec"].some(function (k) { return (RAP[k] || "").trim(); }) || Object.keys(RAP.prev).length > 0; }
+
+function rapLigne(t, v) { return v && String(v).trim() ? t + " : " + String(v).trim() : ""; }
+function rapPrevenus() {
+  var l = RAP_PREVENUS.filter(function (x) { return RAP.prev[x[0]]; }).map(function (x) { return x[1]; });
+  return l.length ? l.join(", ") + (RAP.prevPrec.trim() ? " (" + RAP.prevPrec.trim() + ")" : "") : RAP.prevPrec.trim();
+}
+function rapQuand() { return [RAP.date ? "le " + fmtDate(RAP.date) : "", RAP.heure ? "à " + RAP.heure.replace(":", "h") : "", RAP.lieu.trim() ? ", lieu : " + RAP.lieu.trim() : ""].join(" ").replace(" ,", ",").trim(); }
+function rapTexte(sortie) {
+  var e = R.ecole, t = [], quand = rapQuand();
+  var bloc = function (titre, v) { if ((v || "").trim()) t.push(titre + "\n" + v.trim()); };
+  if (sortie === "ien") {
+    t.push("RAPPORT D'INCIDENT\n" + (e.nom || "École") + (e.ville ? ", " + e.ville : "") + (e.circo ? " (" + e.circo + ")" : ""));
+    if (quand) t.push("Date et lieu : " + quand);
+    if (RAP.nature) t.push("Nature : " + RAP.nature);
+    bloc("AVANT LES FAITS", RAP.avant); bloc("FAITS OBSERVÉS", RAP.pendant); bloc("PAROLES EXACTES", RAP.paroles); bloc("APRÈS LES FAITS", RAP.apres);
+    bloc("BLESSURES OU DÉGÂTS", RAP.blessures); bloc("ADULTES PRÉSENTS (fonctions)", RAP.adultes); bloc("ÉLÈVES TÉMOINS (initiales)", RAP.eleves);
+    bloc("MESURES PRISES", RAP.mesures); bloc("PERSONNES PRÉVENUES", rapPrevenus()); bloc("SUITE ENVISAGÉE", RAP.suite);
+    t.push("Fait à " + (e.ville || "…") + ", le …\nNom, fonction et signature : …");
+  } else if (sortie === "faits") {
+    t.push("FAITS ÉTABLISSEMENT (texte à recopier)");
+    if (quand) t.push("Date et lieu : " + quand);
+    if (RAP.nature) t.push("Nature des faits : " + RAP.nature);
+    bloc("Description", RAP.pendant); bloc("Conséquences (blessures, dégâts)", RAP.blessures); bloc("Mesures prises", RAP.mesures); bloc("Personnes informées", rapPrevenus());
+    t.push("Indique le niveau de gravité dans Faits établissement : les faits de gravité 2 et 3 sont à déclarer.");
+  } else {
+    t.push("FICHE RSST (texte à recopier, sans aucun nom)");
+    if (quand) t.push("Date et lieu : " + quand);
+    if (RAP.nature) t.push("Nature : " + RAP.nature);
+    bloc("Description des faits", RAP.pendant); bloc("Conséquences", RAP.blessures); bloc("Mesures prises", RAP.mesures);
+    t.push("Relis : ni nom d'élève, ni nom de collègue, ni paroles de l'élève.");
+  }
+  return rapRempli() ? t.join("\n\n") : "";
+}
+function rapControle() {
+  var av = [];
+  if (!rapRempli()) return "";
+  var tout = horsGuillemets([RAP.avant, RAP.pendant, RAP.apres, RAP.mesures, RAP.suite].join("\n")).toLowerCase();
+  PROTEGER.mots.forEach(function (m) { var f = tout.match(new RegExp("(" + m.re + ")[a-zàâçéèêëîïôûùüÿœ]*", "i")); if (f) av.push("« " + f[0] + " » : " + m.conseil); });
+  if (RAP.paroles.trim() && !/[«"“]/.test(RAP.paroles)) av.push("Paroles exactes : mets les mots entre guillemets.");
+  if (!RAP.date) av.push("Ajoute la date des faits.");
+  if (RAP.eleves.trim() && /[a-zéèêëàâîïôûùç]{4,}/.test(RAP.eleves)) av.push("Élèves témoins : écris seulement les initiales, pas les prénoms.");
+  if (!av.length) return '<div class="ok-msg">' + ic("ok") + ' Aucun mot de jugement repéré. Relis quand même : des faits, datés, sans interprétation.</div>';
+  return av.map(function (a) { return '<div class="mot-repere">' + ic("alerte") + ' ' + esc(a) + '</div>'; }).join("");
+}
+function majRap() {
+  var s = document.getElementById("rap-sortie"), c = document.getElementById("rap-controle");
+  if (s) s.textContent = rapTexte(RAP.sortie) || "Le texte apparaît ici au fur et à mesure.";
+  if (c) c.innerHTML = rapControle();
+}
+function champRap(k, titre, aide, rows) {
+  return '<div class="champ"><label for="rap-' + k + '">' + titre + '</label><p class="muted" style="margin:0 0 6px;font-size:14px">' + aide + '</p><textarea id="rap-' + k + '" data-rap="' + k + '" rows="' + (rows || 3) + '">' + esc(RAP[k]) + '</textarea></div>';
+}
+function vueRapport() {
+  var h = '<div class="bandeau-brouillon">' + ic("info") + '<div style="flex:1"><b>Rien n\'est enregistré</b>, ni sur l\'appareil ni sur internet. Si tu recharges ou fermes la page, le texte est perdu : copie-le ou imprime-le. Pour les élèves, écris seulement les initiales.</div><button class="btn petit danger" data-act="c-rap-effacer">' + ic("poubelle") + 'Effacer</button></div>';
+  h += '<div class="deux"><div>';
+  h += sec("rap-quand", "Quand et où", "#2453C7", "horloge",
+    '<div class="grille2"><div class="champ"><label for="rap-date">Date</label><input id="rap-date" type="date" data-rap="date" value="' + esc(RAP.date) + '"></div><div class="champ"><label for="rap-heure">Heure</label><input id="rap-heure" type="time" data-rap="heure" value="' + esc(RAP.heure) + '"></div></div>' +
+    '<div class="champ"><label for="rap-lieu">Lieu</label><input id="rap-lieu" data-rap="lieu" value="' + esc(RAP.lieu) + '" placeholder="classe, cour, couloir…"></div>' +
+    '<div class="champ"><label for="rap-nature">Nature des faits</label><select id="rap-nature" data-rap="nature"><option value="">Choisir…</option>' + RAP_NATURES.map(function (n) { return '<option' + (RAP.nature === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join("") + '</select></div>', "");
+  h += sec("rap-faits", "Ce qui s'est passé", "#D97706", "crayon", RAP_TXT.slice(0, 4).map(function (x) { return champRap(x[0], x[1], x[2], x[3]); }).join(""), "");
+  h += sec("rap-qui", "Qui était là", "#7C3AED", "groupe",
+    '<div class="champ"><label for="rap-adultes">Adultes présents (fonctions)</label><input id="rap-adultes" data-rap="adultes" value="' + esc(RAP.adultes) + '" placeholder="enseignante, AESH, directeur…"></div>' +
+    '<div class="champ"><label for="rap-eleves">Élèves témoins (initiales)</label><input id="rap-eleves" data-rap="eleves" value="' + esc(RAP.eleves) + '" placeholder="A.B., C.D."></div>', "");
+  h += sec("rap-suite", "Conséquences et suites", "#B03A48", "bouclier", RAP_TXT.slice(4).map(function (x) { return champRap(x[0], x[1], x[2], x[3]); }).join("") +
+    '<div class="champ"><label>Personnes prévenues</label>' + RAP_PREVENUS.map(function (x) { return '<label class="coche"><input type="checkbox" data-rapprev="' + x[0] + '" ' + (RAP.prev[x[0]] ? "checked" : "") + '><span>' + x[1] + '</span></label>'; }).join("") +
+    '<input data-rap="prevPrec" value="' + esc(RAP.prevPrec) + '" placeholder="heure, par qui, ce qui a été dit" aria-label="Précisions"></div>', "");
+  h += '</div><div class="apercu-col"><div class="rangee" style="margin-bottom:10px" role="group" aria-label="Texte à produire">' +
+    [["ien", "Rapport à l'IEN"], ["faits", "Faits établissement"], ["rsst", "Fiche RSST"]].map(function (x) { return '<button class="btn petit' + (RAP.sortie === x[0] ? ' plein' : '') + '" data-act="c-rap-sortie" data-v="' + x[0] + '" aria-pressed="' + (RAP.sortie === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>' +
+    '<div class="rangee" style="margin-bottom:10px"><button class="btn plein" data-act="c-rap-copier">' + ic("copier") + 'Copier le texte</button><button class="btn" data-act="c-rap-imprimer">' + ic("fichier") + 'Imprimer</button></div>' +
+    '<div id="rap-controle">' + rapControle() + '</div><div class="ip-sortie" id="rap-sortie">' + esc(rapTexte(RAP.sortie) || "Le texte apparaît ici au fur et à mesure.") + '</div></div></div>';
+  return h;
+}
+function copierRap() {
+  var t = rapTexte(RAP.sortie); if (!t) { toast("Le texte est vide"); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast("Texte copié"); }, function () { repli(t); }); else repli(t);
+}
+function imprimerRap() {
+  var t = rapTexte(RAP.sortie); if (!t) { toast("Le texte est vide"); return; }
+  imprimer('<div class="fiche"><div style="white-space:pre-wrap">' + esc(t) + '</div></div>');
+}
+function effacerRap() {
+  if (!rapRempli()) { toast("Le rapport est déjà vide"); return; }
+  if (confirm("Effacer tout le rapport ? Il n'est enregistré nulle part : il sera perdu.")) { RAP = rapVide(); rendre(); toast("Rapport effacé"); }
+}

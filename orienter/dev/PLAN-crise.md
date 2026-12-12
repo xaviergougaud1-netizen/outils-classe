@@ -77,7 +77,7 @@ Chaque étape = une version testée sur téléphone, puis publiée seulement qua
 - [x] **Étape 3 · Contenus 3, 4, 5** (faite le 2026-12-12) et sources, liens vers les fiches du répertoire et Protéger.
 - [x] **Étape 4 · Rapport d'incident** (faite le 2026-12-12) (en mémoire, trois sorties, bouton Effacer, avertissement RGPD).
 - [x] **Étape 5 · Protocole de l'école** (faite le 2026-12-12) (prérempli, enregistré dans les réglages, impression A4).
-- [ ] **Étape 6 · Contacts** : rubrique « Appui en cas de crise » avec adresses fonctionnelles (migration sans perte).
+- [x] **Étape 6 · Contacts** (faite le 2026-12-12, réglages passés en version 10) : rubrique « Appui en cas de crise » avec adresses fonctionnelles (migration sans perte).
 - [ ] **Étape 7 · Fiche réflexe A4** (PDF + Word) et tuile dans « Fiches à imprimer ».
 - [ ] **Étape 8 · Finitions** : VERSION 1.9.0, CACHE sw.js, README (Nouveautés + tableau), test téléphone et ordinateur, clair et sombre, console vide.
 

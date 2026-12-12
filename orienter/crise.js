@@ -210,6 +210,7 @@ CRISE.pages.dure = function () {
   CRISE.leviers.forEach(function (n) {
     h += sec(n.id, n.titre, n.couleur, n.picto, '<ul>' + n.items.map(ligneNiv).join("") + '</ul>', "");
   });
+  h += '<div class="rangee" style="margin-top:12px"><button class="btn" data-act="c-contacts">' + ic("tel") + 'Contacts d\'appui (DSDEN 44)</button></div>';
   return h + sourcesC();
 };
 CRISE.pages.touche = function () {
@@ -218,6 +219,7 @@ CRISE.pages.touche = function () {
   if (g.autre.length) h += sec("c-autre-t", role === "directeur" ? "Ce que fait l'enseignant" : "Ce que fait le directeur", "#64748B", "groupe", listeFaire(g.autre), "");
   h += sec("c-eleves", "Les autres élèves", "#0F8F6C", "groupe", '<ul>' + CRISE.autresEleves.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>', "");
   h += sec("c-famille", "Famille menaçante ou agressive", "#B03A48", "alerte", '<ul>' + CRISE.famille.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>', "");
+  h += '<div class="rangee" style="margin-top:12px"><button class="btn" data-act="c-contacts">' + ic("tel") + 'Contacts d\'appui (DSDEN 44)</button></div>';
   return h + sourcesC();
 };
 

@@ -325,7 +325,7 @@ function copie(x){return JSON.parse(JSON.stringify(x))}
 function rangerTel(c){var t=String(c.tel||"").replace(/[\s.]/g,"");if(/^0[67]\d{8}$/.test(t)&&!c.mobile){c.mobile=c.tel;c.tel=""}}
 function numsDe(c){var l=[];if(c.tel)l.push([c.tel,"Fixe","tel"]);if(c.mobile)l.push([c.mobile,"Portable","mobile"]);return l}
 function lienTel(n){return "tel:"+String(n).replace(/[\s.]/g,"")}
-function defautR(){return{v:9,theme:"auto",role:"enseignant",protocole:{},expire:30,commune:"Blain",ecole:{nom:"École primaire Andrée Chedid",ville:"Blain",circo:"Circonscription de Blain-Nozay",adresse:"",tel:"",mail:"",directeur:"Xavier Gougaud"},contacts:copie(CONTACTS_DEFAUT).map(function(c){rangerTel(c);return c}),groupes:copie(GROUPES_DEFAUT),fiches:{},fichesPerso:[],prot:{ien:{nom:"",tel:"",mail:""},ctss:{nom:"",tel:"",mail:""}}}}
+function defautR(){return{v:10,theme:"auto",role:"enseignant",protocole:{},expire:30,commune:"Blain",ecole:{nom:"École primaire Andrée Chedid",ville:"Blain",circo:"Circonscription de Blain-Nozay",adresse:"",tel:"",mail:"",directeur:"Xavier Gougaud"},contacts:copie(CONTACTS_DEFAUT).map(function(c){rangerTel(c);return c}),groupes:copie(GROUPES_DEFAUT),fiches:{},fichesPerso:[],prot:{ien:{nom:"",tel:"",mail:""},ctss:{nom:"",tel:"",mail:""}}}}
 function defautB(){return{v:1,savedAt:0,eleve:{prenom:"",nom:"",naissance:"",classe:"",enseignant:""},rencontre:"",niveau:"",domaines:[],rep:{},aides:{},autresAides:"",obs:"",persiste:true}}
 function lienMail(m){var mode=R.messagerie||"auto";if(mode==="auto")mode=(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?"appli":"gmail");
   if(mode==="gmail")return "https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(m);
@@ -791,7 +791,7 @@ function editeurContacts(opts){
   });
   return h;
 }
-const PICTOS_GRP=[["ecole","École"],["groupe","Personnes"],["sante","Santé"],["coeur","Cœur"],["bouclier","Protection"],["structure","Structure"],["bulle","Bulle"],["tel","Téléphone"],["fichier","Document"]];
+const PICTOS_GRP=[["ecole","École"],["groupe","Personnes"],["sante","Santé"],["coeur","Cœur"],["bouclier","Protection"],["structure","Structure"],["bulle","Bulle"],["tel","Téléphone"],["fichier","Document"],["alerte","Alerte"]];
 function editeurGroupes(){
   return R.groupes.map(function(g,i){
     return '<details class="ligne-contact"><summary><b>'+esc(g.nom)+'</b>'+(g.cache?' <span class="badge neutre">masquée</span>':"")+'</summary><div class="grille2" style="margin-top:8px"><div class="champ"><label>Nom de la rubrique</label><input data-grp="'+i+'" data-k="nom" value="'+esc(g.nom)+'"></div><div class="champ"><label>Couleur</label><input type="color" data-grp="'+i+'" data-k="couleur" value="'+esc(g.couleur||"#2453C7")+'" style="min-height:44px;padding:2px"></div><div class="champ"><label>Pictogramme</label><select data-grp="'+i+'" data-k="picto">'+selectOpts(PICTOS_GRP,g.picto)+'</select></div></div>'+
@@ -894,6 +894,7 @@ document.addEventListener("click",function(ev){
   else if(a==="fiche-suppr"){var fp=R.fichesPerso.find(function(f){return f.id===t.dataset.id});if(fp&&confirm("Supprimer la fiche « "+fp.nom+" » ?")){R.fichesPerso=R.fichesPerso.filter(function(f){return f.id!==t.dataset.id});appliquerFiches();sauverR();rendre()}}
   else if(a==="fiche-reinit"){delete R.fiches[t.dataset.id];appliquerFiches();sauverR();SEC["r-fiches"]=true;rendre();toast("Fiche rétablie")}
   else if(a==="c-page")aller("crise",null,{page:v,rep:{}});
+  else if(a==="c-contacts"){S.fg="crise";aller("contacts")}
   else if(a==="c-effacer")effacerC();
   else if(a==="c-rap-effacer")effacerRap();
   else if(a==="c-rap-aller"){var za=document.getElementById("rap-apercu");if(za)za.scrollIntoView({block:"start",behavior:"smooth"})}

@@ -48,7 +48,7 @@ const CRISE = {
   ],
   // Page « Ça dure » : niveaux du plus proche au plus spécialisé. « pro » = fiche du Répertoire.
   limites: [
-    "Il n'existe pas d'exclusion d'élève à l'école primaire : seules la suspension conservatoire de 5 jours au plus et le changement d'école, décidés par la procédure R411-11-1, sont prévus.",
+    "Pas d'exclusion définitive à l'école primaire. Deux mesures existent : la suspension conservatoire de l'accès à l'école, 5 jours au plus, et le changement d'école décidé par le DASEN (R411-11-1). Elles ne valent que si le comportement intentionnel et répété d'un élève fait peser un risque caractérisé sur la sécurité ou la santé d'un autre élève.",
     "L'élève n'est jamais laissé seul sans surveillance. Pas de châtiment corporel ni de traitement humiliant. Les réprimandes sont portées sans attendre à la connaissance des parents (règlement départemental 44).",
     "Pas de renvoi à la maison ni de réduction du temps de classe décidés seul : l'obligation scolaire s'applique. Un emploi du temps réduit ne se décide que dans le cadre d'un PPS (décision de la CDAPH) ou, à titre temporaire, avec l'IEN et l'accord écrit des parents.",
     "Le règlement départemental ne parle pas de la privation de récréation : en cas de doute, demande à ton IEN."
@@ -73,7 +73,7 @@ const CRISE = {
       { t: "IEN et conseiller pédagogique : appui, regard extérieur, décisions qui relèvent de l'inspection." },
       { t: "Pôle ressource de la circonscription : il peut être sollicité pour évaluer la situation et aider l'élève, l'enseignant et les parents (règlement départemental 44)." },
       { t: "Équipe éducative (article D321-16) : à réunir si le comportement perturbe gravement et durablement la classe malgré le dialogue avec les parents. Le psychologue scolaire et le médecin de l'Éducation nationale y sont associés.", pro: "ee" },
-      { t: "Comportement intentionnel et répété qui met un autre élève en risque (procédure R411-11-1) : équipe éducative obligatoire, mesures éducatives avec les parents, suspension conservatoire de 5 jours au plus, puis, si rien ne change, le DASEN peut demander au maire un changement d'école. Le directeur ne décide pas seul : parles-en à l'IEN dès le début." }
+      { t: "Comportement intentionnel et répété qui fait peser un risque caractérisé sur la sécurité ou la santé d'un autre élève (R411-11-1) : le directeur réunit l'équipe éducative, associe les parents et met en place des mesures éducatives. Il peut suspendre l'accès de l'élève à l'école à titre conservatoire, 5 jours au plus. Si le comportement persiste, il saisit le DASEN, qui peut demander au maire de radier l'élève et de l'inscrire dans une autre école ; la suspension de 5 jours au plus reste possible pendant cette procédure, et l'élève a un suivi renforcé dans sa nouvelle école. Informe ton IEN dès le début." }
     ] },
     { id: "c-niv-medsoc", titre: "4. Santé et médico-social", couleur: "#0E7490", picto: "sante", items: [
       { t: "Médecin de l'Éducation nationale.", pro: "medscol" },
@@ -104,14 +104,14 @@ const CRISE = {
   ],
   famille: [
     "Une famille menaçante ou agressive ne se gère pas seul : mets-toi en sécurité, préviens le directeur, puis l'IEN.",
-    "Décret n° 2026-687 du 28 juillet 2026 (article R411-11-1-1, en vigueur depuis le 30 juillet 2026) : le directeur saisit le DASEN, peut interdire à ce membre de la famille l'accès à l'école jusqu'à 5 jours, et un suivi renforcé est prévu.",
-    "Vérifie la procédure exacte avec ton IEN avant d'agir : le texte est récent."
+    "Décret n° 2026-687 du 28 juillet 2026 (article R411-11-1-1, en vigueur depuis le 30 juillet 2026) : quand le comportement d'un membre de la famille fait peser un risque caractérisé sur la sécurité ou la santé d'un membre de la communauté éducative, ou compromet gravement le fonctionnement de l'école, le directeur saisit le DASEN. Après un dialogue avec les parents, le DASEN peut demander au maire de radier l'élève et de l'inscrire dans une autre école. Pendant la procédure, le directeur peut suspendre l'accès à l'école de l'élève ou du membre de la famille, 5 jours au plus. L'élève a un suivi renforcé dans sa nouvelle école.",
+    "Le texte est récent et ses suites pratiques ne sont pas encore connues : préviens ton IEN avant d'agir."
   ],
   sources: [
     { t: "Règlement départemental des écoles de Loire-Atlantique (DSDEN 44)", u: "https://www.ac-nantes.fr/media/20122/download" },
     { t: "RSST dématérialisé de l'académie de Nantes (accès par ARENA)", u: "https://sconet.ac-nantes.fr/rsst44/webapp/" },
-    { t: "Décret n° 2023-782 : article R411-11-1 du code de l'éducation (élève dont le comportement met un autre élève en risque)" },
-    { t: "Décret n° 2026-687 du 28 juillet 2026 : article R411-11-1-1 (comportement d'un membre de la famille)" },
+    { t: "Décret n° 2023-782 du 16 août 2023 (Journal officiel du 17 août 2023) : article R411-11-1 du code de l'éducation (élève dont le comportement met un autre élève en risque)", u: "https://www.info.gouv.fr/upload/media/content/0001/06/2a54b0da2473066cb4fc56747d12715f93861a84.pdf" },
+    { t: "Décret n° 2026-687 du 28 juillet 2026 (Journal officiel du 29 juillet 2026) : article R411-11-1-1 (comportement d'un membre de la famille). Présentation : service-public.gouv.fr", u: "https://www.service-public.gouv.fr/particuliers/actualites/A19024" },
     { t: "Code de l'éducation, article D321-16 (équipe éducative) et article L911-4 (protection fonctionnelle)" },
     { t: "Guide ministériel de prévention des risques professionnels (accident de service, protection fonctionnelle)" },
     { t: "Faits établissement : à déclarer par le directeur (gravité 2 et 3)" }

@@ -261,6 +261,16 @@ const SCHEMA = [
     { id: "Precisions", type: "Text", label: "Précisions" },
     { id: "Auteur", type: "Text", label: "Ouvert par", auto: true }
   ]},
+  { id: "Propositions", cols: [
+    { id: "Date", type: "Date", label: "Envoyée le" },
+    { id: "Table", type: "Text", label: "Table concernée" },
+    { id: "Ligne", type: "Int", label: "Ligne modifiée (0 = ajout)" },
+    { id: "Valeurs", type: "Text", label: "Valeurs proposées (JSON)" },
+    { id: "Message", type: "Text", label: "Message pour la direction" },
+    { id: "Etat", type: "Text", label: "État (En attente, Validée, Refusée)" },
+    { id: "Traite_le", type: "Date", label: "Traitée le" },
+    { id: "Auteur", type: "Text", label: "Proposée par", auto: true }
+  ]},
   { id: "Reglages", cols: [
     { id: "Cle", type: "Text", label: "Réglage" },
     { id: "Valeur", type: "Text", label: "Valeur" }

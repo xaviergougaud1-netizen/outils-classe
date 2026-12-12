@@ -2,8 +2,8 @@
 const S={vue:"accueil",id:null,onglet:"resume",annee:null,recherche:"",edit:false,nouveau:false};
 const OUT={ouverts:{},mem:{},freqAutre:{}};
 const BLOCS={recherche:"Recherche d'un élève",listes:"Listes (PAI, MDPH…)",alertes:"Alertes",rappels:"À faire (rappels)",entretiens:"Entretiens de conflit (élèves les plus concernés)",nouveau:"Bouton « Nouvel élève »",classes:"Élèves classe par classe",archives:"Élèves radiés"};
-const ALERTES_T={mdph:"Fin de notification MDPH",pai:"PAI à renouveler",ess:"ESS annuelle à programmer",suivi:"Suivi sans nouvelles",conflit:"Entretiens de conflit répétés",aide:"Aide proposée pas encore en place",dossier:"Dossier de l'école d'origine à demander"};
-const PREF_DEF={v:19,ordre:["recherche","listes","alertes","rappels","entretiens","nouveau","classes","archives"],masques:[],listes:["SUIVRE","PAI","MDPH","PAP","PPRE","TROUBLES"],alertes:["mdph","pai","ess","suivi","conflit","dossier","aide"],pastilles:["SUIVRE","PAI","MDPH","PAP","PPRE"],pastilleRappels:true,rappelsFiche:true,theta:true,ordreResume:[],masquesResume:[],repliesResume:["reunion","entretien"],ordreOnglets:[],masquesOnglets:[]};
+const ALERTES_T={mdph:"Fin de notification MDPH",pai:"PAI à renouveler",ess:"ESS annuelle à programmer",suivi:"Suivi sans nouvelles",conflit:"Entretiens de conflit répétés",aide:"Aide proposée pas encore en place",dossier:"Dossier de l'école d'origine à demander",proposition:"Proposition de contact à valider (direction)"};
+const PREF_DEF={v:20,ordre:["recherche","listes","alertes","rappels","entretiens","nouveau","classes","archives"],masques:[],listes:["SUIVRE","PAI","MDPH","PAP","PPRE","TROUBLES"],alertes:["mdph","pai","ess","suivi","conflit","dossier","aide","proposition"],pastilles:["SUIVRE","PAI","MDPH","PAP","PPRE"],pastilleRappels:true,rappelsFiche:true,theta:true,ordreResume:[],masquesResume:[],repliesResume:["reunion","entretien"],ordreOnglets:[],masquesOnglets:[]};
 let PREF=structuredClone(PREF_DEF);
 // Réglage COMMUN à toute l'équipe : stocké en JSON dans la table Reglages (clé « accueil_prefs »).
 function lirePref(){
@@ -21,7 +21,8 @@ function lirePref(){
   if((p.v||0)<17&&!o.listes.includes("TROUBLES"))o.listes.push("TROUBLES"); // 0.17 : liste des élèves avec un trouble identifié
   if((p.v||0)<18&&!o.alertes.includes("aide"))o.alertes.push("aide"); // 0.43 : aides et dispositifs
   if(!Array.isArray(o.repliesResume))o.repliesResume=["reunion","entretien"]; // 0.49 : cadres du Résumé repliables
-  o.v=19;
+  if((p.v||0)<20&&!o.alertes.includes("proposition"))o.alertes.push("proposition"); // 0.53 : propositions de contacts
+  o.v=20;
   return o;
 }
 /* Résumé de la fiche élève : blocs dans l'ordre choisi (Réglages › Page d'accueil et Résumé). */
@@ -210,6 +211,7 @@ function alertes(){
   for(const id of ids){if(par("Eleves",id).Dossier_origine==="À demander")A.push({k:"dossier",n:1,e:id,txt:"Dossier de l'école d'origine à demander"})}
   const seuil=reglageNb("conflit_seuil",3),an0=anneeScolaire();
   if(seuil>0)for(const id of ids){const c=entretiensEleve(id,an0);if(c.agresseur>=seuil)A.push({k:"conflit",n:1,e:id,txt:`${c.agresseur} entretiens de conflit comme agresseur cette année`})}
+  if(PROPRIO===true)for(const p of propositionsEnAttente())A.push({k:"proposition",n:1,prop:p});
   return A.sort((a,b)=>a.n-b.n);
 }
 const FILTRES=[["SUIVRE","👁 À suivre"],["PAI","PAI"],["MDPH","MDPH"],["PPS","PPS"],["PAP","PAP"],["PPRE","PPRE"],["UPE2A","Allophones"],["TROUBLES","Troubles (bilan)"]];
@@ -247,6 +249,7 @@ function barre(){
   const lec=ECHECS.size?`<div class="bandeau noprint">⚠ Lecture impossible : ${esc([...ECHECS].join(", "))}. Ce que tu vois peut être incomplet : n'ajoute rien. <button class="btn petit plein" data-act="recharger-page">Recharger</button></div>`:"";
   return bandeauVueEns()+maj+lec+nv+`<div class="barre noprint">${retour}<span class="titre"></span>${boutonVueEns()}
    ${PREF.pastilleRappels?(()=>{const n=rappelsBientot();return `<a class="btn petit" href="#rappels" data-nav="rappels" title="Rappels en retard ou à faire bientôt" aria-label="À faire">📋 <span class="mot">À faire</span> <span class="pastille ${n.some(enRetard)?"rouge":"orange"}">${n.length}</span></a>`})():""}
+   <a class="btn petit" href="#contacts" data-nav="contacts" title="Contacts des professionnels extérieurs" aria-label="Contacts">📇 <span class="mot">Contacts</span>${estDirection()&&propositionsEnAttente().length?` <span class="pastille orange">${propositionsEnAttente().length}</span>`:""}</a>
    <button class="btn petit" id="btn-annuler" data-act="annuler" aria-label="Annuler (Ctrl+Z)" title="Annuler (Ctrl+Z)">↶ <span class="mot">Annuler</span></button>
    <a class="btn petit" href="#reglages" data-nav="reglages" aria-label="Réglages" title="Réglages">⚙ <span class="mot">Réglages</span></a></div>`;
 }
@@ -255,18 +258,18 @@ async function rendre(){
   const y=window.scrollY;
   if(S.vue==="reglages"&&S.pret&&PROPRIO===true&&!ECHECS.size){try{for(const [k,l] of REGLAGES_DEFAUT){if(!(T.Reglages||[]).some(r=>r.Cle===k)){const v=REGLAGES_DEFAUT.find(x=>x[0]===k)[1];await ajouter("Reglages",{Cle:k,Valeur:v},"réglage");PILE.pop()}}await migrerPresents();await fusionnerPresents();await migrerAides();await migrerParcoursAides();await migrerPrev()}catch(e){}}
   const inconnu=S.pret&&enseignantCourant()===""&&S.vue!=="reglages";
-  $("app").innerHTML=barre()+(inconnu?ecranQuiEsTu:{accueil:vueAccueil,eleve:vueEleve,reglages:vueReglages,import:vueImport,guide:vueGuide,rappels:vueRappels,tableau:vueTableau,purge:vuePurge,calendrier:vueCalendrier,passage:vuePassage,aesh:vueAesh,"aesh-pdf":vueAeshPdf}[S.vue])();
+  $("app").innerHTML=barre()+(inconnu?ecranQuiEsTu:{accueil:vueAccueil,eleve:vueEleve,reglages:vueReglages,import:vueImport,guide:vueGuide,rappels:vueRappels,tableau:vueTableau,purge:vuePurge,calendrier:vueCalendrier,passage:vuePassage,aesh:vueAesh,"aesh-pdf":vueAeshPdf,contacts:vueContacts}[S.vue])();
   majBoutonAnnuler();window.scrollTo(0,y);
 }
 function lireHash(){
   const h=location.hash.replace(/^#/,"").split("/");
   if(h[0]==="eleve"&&par("Eleves",+h[1])){S.vue="eleve";S.id=+h[1];S.onglet=h[2]||"resume"}
-  else if(h[0]==="reglages")S.vue="reglages";else if(h[0]==="import")S.vue="import";else if(h[0]==="nouvel-eleve")S.vue="guide";else if(h[0]==="rappels")S.vue="rappels";else if(h[0]==="calendrier")S.vue="calendrier";else if(h[0]==="aesh")S.vue="aesh";else if(h[0]==="aesh-pdf"){S.vue="aesh-pdf";S.pdfAesh=+h[1]||0}else if(h[0]==="passage"){S.vue="passage";S.passageId=+h[1]||0}else if(h[0]==="purge"){S.vue="purge";S.purgeId=+h[1]||0}else if(h[0]==="tableau"){S.vue="tableau";S.dernierListe="liste/SUIVRE"}else S.vue="accueil";
+  else if(h[0]==="reglages")S.vue="reglages";else if(h[0]==="import")S.vue="import";else if(h[0]==="nouvel-eleve")S.vue="guide";else if(h[0]==="rappels")S.vue="rappels";else if(h[0]==="calendrier")S.vue="calendrier";else if(h[0]==="aesh")S.vue="aesh";else if(h[0]==="contacts")S.vue="contacts";else if(h[0]==="aesh-pdf"){S.vue="aesh-pdf";S.pdfAesh=+h[1]||0}else if(h[0]==="passage"){S.vue="passage";S.passageId=+h[1]||0}else if(h[0]==="purge"){S.vue="purge";S.purgeId=+h[1]||0}else if(h[0]==="tableau"){S.vue="tableau";S.dernierListe="liste/SUIVRE"}else S.vue="accueil";
   if(S.vue!=="guide")razGuide();
   if(S.vue!=="import")razImport(); // les données du fichier ne restent pas en mémoire
   S.filtre=(S.vue==="accueil"&&h[0]==="liste"&&FILTRES.some(f=>f[0]===h[1]))?h[1]:null;
   if(S.vue==="accueil")S.dernierListe=S.filtre?"liste/"+S.filtre:"accueil";
-  S.edit=false;S.nouveauPro=false;
+  S.edit=false;S.nouveauPro=false;if(S.vue!=="contacts"){S.contactNouveau=false;S.contactProp=null}
 }
 function aller(h){if(h==="accueil"){S.recherche="";S.filtre=null} // « Accueil » = vraie page d'accueil, recherche effacée
   history.pushState(null,"","#"+h);lireHash();window.scrollTo(0,0);rendre()}

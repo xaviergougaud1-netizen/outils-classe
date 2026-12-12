@@ -169,14 +169,13 @@ function choixNomPro(s){
 }
 /* Fiche du spécialiste (annuaire), ouverte depuis le nom dans un suivi : coordonnées cliquables, « Modifier » pour les compléter. */
 function ficheSpecialiste(pr){
-  if(!pr)return "";const k="pro"+pr.id,F=[{c:"Type",kind:"text",label:"Spécialité"},{c:"Nom",kind:"text",label:"Nom"},{c:"Structure",kind:"text",label:"Structure, cabinet"},{c:"Telephone",kind:"text",type:"tel",label:"Téléphone"},{c:"Mail",kind:"text",type:"email",label:"Mail"},{c:"Adresse",kind:"area",rows:2,label:"Adresse"},{c:"Lien",kind:"text",type:"url",label:"Site, prise de rendez-vous"}];
+  if(!pr)return "";const k="pro"+pr.id,b=boutonsContact(pr);
   const nbEl=new Set((T.Suivis||[]).filter(s=>s.Professionnel===pr.id).map(s=>s.Eleve)).size;
-  if(enEdition(k))return `<div class="fiche-pro">${champs("Professionnels",pr,F)}<div class="actions noprint">${btnEdition(k)}</div></div>`;
-  const tel=pr.Telephone?`<a class="btn petit" href="tel:${esc(pr.Telephone.replace(/\s/g,""))}">📞 ${esc(pr.Telephone)}</a>`:"",mail=pr.Mail?`<a class="btn petit" href="mailto:${esc(pr.Mail)}">✉ ${esc(pr.Mail)}</a>`:"";
-  const adr=pr.Adresse?`<a class="btn petit" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(pr.Adresse)}" target="_blank" rel="noopener">📍 ${esc(pr.Adresse)}</a>`:"",web=/^https?:\/\//i.test(pr.Lien||"")?`<a class="btn petit" href="${esc(pr.Lien)}" target="_blank" rel="noopener">🔗 Site</a>`:"";
+  if(estDirection()&&enEdition(k))return `<div class="fiche-pro">${champs("Professionnels",pr,F_PRO)}${barreActions("",k,"")}</div>`;
   return `<div class="fiche-pro"><b>${esc(pr.Nom||"")}</b> <span class="aide">${esc(pr.Type||"")}${pr.Structure?" · "+esc(pr.Structure):""} · suit ${nbEl} élève${nbEl>1?"s":""}</span>
-   <div class="actions" style="margin-top:6px">${tel}${mail}${adr}${web}${!tel&&!mail&&!adr?`<span class="aide">Aucune coordonnée : touche « Modifier ».</span>`:""}</div><div class="actions noprint">${btnEdition(k)}</div></div>`;
+   <div class="actions" style="margin-top:6px">${b||`<span class="aide">Aucune coordonnée.</span>`}</div>${estDirection()?barreActions("",k,""):`<div class="actions noprint"><a class="btn petit" href="#contacts" data-nav="contacts" data-contact-go="${pr.id}">✏️ Proposer une modification</a></div>`}</div>`;
 }
+
 function carteSuivi(s){
   const pr=par("Professionnels",s.Professionnel),etat=s.Etat||"",L=s.Type?T.Professionnels.filter(p=>norm(p.Type)===norm(s.Type)):[];
   const defs=[{c:"Type",kind:"choice",label:"Type de suivi",choices:typesSuivi(s.Type)}];
@@ -217,7 +216,7 @@ function blocFichiers(s){
 }
 function ongletSuivis(e){
   const L=deEleve("Suivis",e.id).sort((a,b)=>(b.Date_preconisation||0)-(a.Date_preconisation||0));
-  let h=`<div class="carte noprint"><button class="btn plein" data-nv-toggle="suivis">+ Ajouter un suivi extérieur</button> <button class="btn" data-act="nouveau-pro">+ Nouveau professionnel dans l'annuaire</button>${S.nouveauPro?formPro():""}${tuilesNouveau("suivis")}</div>`;
+  let h=`<div class="carte noprint"><button class="btn plein" data-nv-toggle="suivis">+ Ajouter un suivi extérieur</button> ${estDirection()?`<button class="btn" data-act="nouveau-pro">+ Nouveau professionnel dans l'annuaire</button>${S.nouveauPro?formPro():""}`:`<a class="btn" href="#contacts" data-nav="contacts" data-contact-go="0">📇 Proposer un nouveau contact</a>`}${tuilesNouveau("suivis")}</div>`;
   if(!L.length)h+=`<div class="carte"><p class="aide">Aucun suivi extérieur noté.</p></div>`;
   return h+L.map(carteSuivi).join("");
 }

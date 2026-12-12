@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.10.1 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.7.1 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.52.0 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.53.0 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -52,6 +52,7 @@ Licence : CC BY-NC-SA 4.0.
 4. Ajouter une ligne dans « Nouveautés ».
 
 ## Nouveautés
+- 2026-12-12 · Parcours élève 0.53.0 : bouton 📇 Contacts (recherche, toutes les catégories de professionnels, fiche de contact, élèves suivis par chacun) ; les enseignants proposent ajouts et modifications, la direction les valide depuis les Alertes ; en vue enseignant, liste « Voir la liste des élèves avec » retirée et bouton « Gérer la classe en tant que directeur ». Nouvelle table Propositions : « Mettre à jour maintenant ».
 - 2026-12-12 · Parcours élève 0.52.0 : plusieurs enseignants par classe (« + Enseignant », un mail du compte Grist par enseignant, lignes alignées) ; AESH rangées dans « Autres adultes de l'école » ; champs à remplir en jaune et repliables bien repérables ; barre d'actions en bas des fiches (🔔 Rappel à gauche, Supprimer et ✓ Fermer à droite, enregistrement automatique rappelé) ; note importante dans chaque réunion, reprise en tête du Récapitulatif.
 - 2026-12-12 · Parcours élève 0.51.0 : protection réelle par classe dans Grist : mail du compte Grist de chaque enseignant (Réglages › Classes et enseignants, Dispositifs), colonne calculée « Lecteurs » dans chaque table, guide pour poser une seule règle d'accès Grist (Réglages › L'école › Accès des enseignants). Nouvelles colonnes : « Mettre à jour maintenant ».
 - 2026-12-12 · Parcours élève 0.50.0 : dispositif ULIS (Réglages › L'école › Dispositifs) : l'élève garde sa classe de rattachement, les enseignants du dispositif et de la classe le voient, le dispositif apparaît parmi les classes pour son enseignant et la direction, pastille ULIS dans la classe d'accueil ; ordre des onglets de la fiche élève en glissant, onglets masquables. Nouvelle colonne Eleves.Dispositif : « Mettre à jour maintenant ».

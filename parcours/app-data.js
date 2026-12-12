@@ -1,7 +1,7 @@
 /* Parcours élève : couche données (lecture / écriture Grist), dates, annulation, installation.
    Aucune donnée n'est conservée ici : tout vient du document Grist. */
 let G=null;                       // API Grist
-const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","Participants","Classes","Notes","Rappels","AESH","Creneaux","SuiviCreneaux","MDPH","DocsMDPH","Aides","PAI","Protection","Reglages"];
+const TABLES=["Eleves","Professionnels","Parcours","Suivis","Rencontres","Entretiens","Participants","Classes","Notes","Rappels","AESH","Creneaux","SuiviCreneaux","MDPH","DocsMDPH","Aides","PAI","Protection","Propositions","Reglages"];
 const T={};                       // T.Eleves = [{id, Nom, ...}]
 let ATT={};                       // pièces jointes : id -> nom de fichier
 const $=id=>document.getElementById(id);
@@ -57,7 +57,8 @@ const liste=v=>Array.isArray(v)?(v[0]==="L"?v.slice(1):v):[];
 /* ---------- Lecture ---------- */
 function lignes(raw){const ids=raw.id||[];return ids.map((id,i)=>{const o={id};for(const k of Object.keys(raw))if(k!=="id"&&k!=="manualSort")o[k]=raw[k][i];return o})}
 /* Droits : seul le propriétaire du document lit les règles d'accès (_grist_ACLRules). Un éditeur ne voit donc pas les boutons de suppression, que Grist lui refuserait de toute façon. */
-let PROPRIO=null,VUE_ENS=null; // VUE_ENS : nom de l'enseignant dont le directeur prend la vue (app-acces.js)
+let PROPRIO=null,VUE_ENS=null,CLASSE_DIR=null; // CLASSE_DIR : classe d'un enseignant gérée par le directeur avec tous ses droits (app-acces.js)
+// VUE_ENS : nom de l'enseignant dont le directeur prend la vue (app-acces.js)
 async function detecterDroits(){
   try{const r=await G.docApi.fetchTable("_grist_ACLRules");PROPRIO=(r.id||[]).length>0}catch(e){PROPRIO=false}
 }
@@ -313,6 +314,7 @@ function refusVueEns(actions){
   for(const a of actions){const [type,table,id,v]=a;
     if(VERROU_ENS.has(table))return "réservé à la direction (table "+table+" verrouillée)";
     if(table==="Eleves"&&v&&COLS_DIRECTION.some(c=>c in v))return "la radiation est réservée à la direction";
+    if((table==="Professionnels"||table==="Propositions")&&/Update|Remove/.test(type))return table==="Professionnels"?"un enseignant propose les modifications de contacts, la direction les valide (📇 Contacts)":"seule la direction traite les propositions";
     if(/^(Bulk)?RemoveRecord$/.test(type)&&!(Array.isArray(id)?id:[id]).every(x=>estMonAjout(table,x)))return "un enseignant ne supprime que ce qu'il a lui-même noté";
   }
   return "";

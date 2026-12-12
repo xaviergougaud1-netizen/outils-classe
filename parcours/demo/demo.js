@@ -122,6 +122,9 @@ function semer(){
   add("DocsMDPH",{Eleve:IDS.jade,Type:"GEVA-Sco réexamen",Date:sec(-320),Lien:"https://exemple.fr/geva-sco-fictif",Note:"Exemple fictif",Auteur:D});
   add("DocsMDPH",{Eleve:IDS.lina,Type:"GEVA-Sco 1re demande",Date:sec(-560),Lien:"https://exemple.fr/geva-sco-fictif",Auteur:D});
   add("DocsMDPH",{Eleve:IDS.lina,Type:"PPS",Date:sec(-490),Lien:"https://exemple.fr/pps-fictif",Auteur:D});
+  /* Propositions de contacts envoyées par un enseignant (à valider par la direction) */
+  add("Propositions",{Date:sec(-2),Table:"Professionnels",Ligne:IDS.orthoB,Valeurs:JSON.stringify({Mail:"m.tessier@exemple.fr"}),Message:"Adresse donnée par la famille",Etat:"En attente",Auteur:"M. Garnier"});
+  add("Propositions",{Date:sec(-1),Table:"Professionnels",Ligne:0,Valeurs:JSON.stringify({Type:"Orthoptiste",Nom:"Léa Fictive",Telephone:"02 00 00 00 10"}),Message:"",Etat:"En attente",Auteur:"M. Garnier"});
   add("PAI",{Eleve:IDS.hugo,Date:sec(-200),Renouvellement:sec(165),Motif:L("Asthme"),Auteur:D});
   add("PAI",{Eleve:IDS.adam,Date:sec(-100),Renouvellement:sec(265),Motif:L("Allergie alimentaire"),Auteur:D});
   /* Emploi du temps AESH (Nadia accompagne Jade) */
@@ -220,7 +223,7 @@ function barre(){
   });
 }
 async function basculer(role){
-  ROLE=role;PROPRIO=(role==="directeur");VUE_ENS=null;if(role==="collegue")try{localStorage.setItem("demo-parcours-je-suis",JSON.stringify("M. Garnier"))}catch(e){}
+  ROLE=role;PROPRIO=(role==="directeur");VUE_ENS=null;CLASSE_DIR=null;PROPRIO_REEL=null;if(role==="collegue")try{localStorage.setItem("demo-parcours-je-suis",JSON.stringify("M. Garnier"))}catch(e){}
   document.querySelectorAll("[data-dm-role]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.dmRole===role)));
   await charger();await rendre();
 }

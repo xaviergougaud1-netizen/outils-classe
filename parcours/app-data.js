@@ -368,7 +368,7 @@ async function chargerGrist(){
   }
   return null;
 }
-const colonne=c=>{const o={id:c.id,type:c.type,label:c.label,isFormula:false};if(c.choices)o.widgetOptions=JSON.stringify({choices:LISTES[c.choices]});if(c.auto){o.formula=AUTO_FORMULE;o.recalcWhen=0}return o};
+const colonne=c=>{const o={id:c.id,type:c.type,label:c.label,isFormula:false};if(c.choices)o.widgetOptions=JSON.stringify({choices:LISTES[c.choices]});if(c.auto){o.formula=AUTO_FORMULE;o.recalcWhen=0}if(c.formule){o.isFormula=true;o.formula=c.formule}return o};
 async function tablesPresentes(){const m=await G.docApi.fetchTable("_grist_Tables");return new Set(m.tableId)}
 async function etatColonnes(){
   const Tb=await G.docApi.fetchTable("_grist_Tables"),C=await G.docApi.fetchTable("_grist_Tables_column"),m={};
@@ -396,7 +396,7 @@ async function installer(log){
   const presentes=await tablesPresentes();
   for(const t of SCHEMA){
     if(presentes.has(t.id)){log(`• ${t.id} : déjà là, je n'y touche pas.`);continue}
-    await envoyer([["AddTable",t.id,t.cols.map(colonne)]]);log(`✓ ${t.id} : créée (${t.cols.length} colonnes).`);
+    await envoyer([["AddTable",t.id,t.cols.filter(c=>!c.formule).map(colonne)]]); // colonnes calculées ajoutées après, quand toutes les tables existentlog(`✓ ${t.id} : créée (${t.cols.length} colonnes).`);
   }
   if(!presentes.has("Reglages")){
     await envoyer([["BulkAddRecord","Reglages",REGLAGES_DEFAUT.map(()=>null),{Cle:REGLAGES_DEFAUT.map(r=>r[0]),Valeur:REGLAGES_DEFAUT.map(r=>r[1])}]]);log(`✓ Reglages : ${REGLAGES_DEFAUT.length} réglages de départ.`);
@@ -409,7 +409,7 @@ async function installer(log){
       log(`✓ Professionnels : ${L.length} contacts repris de Boussole élève.`);
     }catch(e){log("• Annuaire : non rempli ("+(e&&e.message||e)+"). Tu pourras ajouter les professionnels à la main.")}
   }
-  for(const {t,c} of await manquant()){const {id,...info}=colonne(c);await envoyer([["AddColumn",t,id,info]]);log(`✓ ${t} : colonne « ${c.label} » ajoutée.`)}
+  for(const {t,c} of (await manquant()).sort((a,b)=>!!a.c.formule-!!b.c.formule)){const {id,...info}=colonne(c);await envoyer([["AddColumn",t,id,info]]);log(`✓ ${t} : colonne « ${c.label} » ajoutée.`)}
   try{for(const {t,c,dep} of await autoAReprendre()){await envoyer([["ModifyColumn",t,c.id,{isFormula:false,formula:AUTO_FORMULE,recalcWhen:0,recalcDeps:dep.length?["L",...dep]:null}]]);log(`✓ ${t} : « ${c.label} » se remplit tout seul avec le nom du compte.`)}}
   catch(e){log("• Auteur automatique : non réglé ("+(e&&e.message||e)+"). Sans gravité, les anciennes notes restent telles quelles.")}
   const m=await etatColonnes();

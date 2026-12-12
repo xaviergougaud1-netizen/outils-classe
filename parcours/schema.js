@@ -160,7 +160,8 @@ const SCHEMA = [
   { id: "Classes", cols: [
     { id: "Classe", type: "Text", label: "Classe" },
     { id: "Enseignants", type: "Text", label: "Enseignant(s), séparés par ;" },
-    { id: "ATSEM", type: "Text", label: "ATSEM, séparées par ;" }
+    { id: "ATSEM", type: "Text", label: "ATSEM, séparées par ;" },
+    { id: "Emails", type: "Text", label: "Adresses mail des comptes Grist des enseignants, séparées par ;" }
   ]},
   { id: "Notes", cols: [
     { id: "Eleve", type: "Ref:Eleves", label: "Élève", visible: "Nom" },
@@ -324,3 +325,26 @@ const REGLAGES_A_REPRENDRE = [
   { cle: "nature_mdph", ancien: "AESH individuelle; AESH mutualisée; Matériel pédagogique adapté; ULIS; SESSAD; ITEP; Transport; Autre" },
   { cle: "types_suivi", ancien: "Orthophoniste; Orthoptiste; Ergothérapeute; Psychomotricien; Psychologue; Neuropsychologue; CMP; CMPP; SESSAD" }
 ];
+
+/* Protection réelle par classe (0.51) : chaque table du widget reçoit une colonne calculée « Lecteurs ».
+   Eleves : adresses mail (Classes.Emails) des enseignants de la classe et du dispositif de l'élève.
+   Tables d'un élève : les lecteurs de cet élève. Tables communes (et rappels sans élève) : « * » = tout le monde.
+   Une seule règle d'accès Grist (Réglages › L'école › Accès des enseignants) s'appuie dessus. Le widget n'écrit jamais cette colonne. */
+const FORMULE_LECTEURS_ELEVE = [
+  "noms = [x.strip().lower() for x in ($Classe, $Dispositif) if x]",
+  "mails = set()",
+  "for c in Classes.all:",
+  "  if (c.Classe or '').strip().lower() in noms:",
+  "    for m in (c.Emails or '').replace(',', ';').split(';'):",
+  "      if m.strip():",
+  "        mails.add(m.strip().lower())",
+  "return ' '.join(sorted(mails))"
+].join("\n");
+for (const t of SCHEMA) {
+  const ref = t.cols.find(c => c.id === "Eleve"), suivi = t.cols.find(c => c.id === "Suivi");
+  const f = t.id === "Eleves" ? FORMULE_LECTEURS_ELEVE
+    : ref ? '$Eleve.Lecteurs if $Eleve else "*"'
+    : suivi ? '$Suivi.Eleve.Lecteurs if $Suivi and $Suivi.Eleve else "*"'
+    : '"*"';
+  t.cols.push({ id: "Lecteurs", type: "Text", label: "Lecteurs (accès par classe, calculé)", formule: f });
+}

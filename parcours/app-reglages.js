@@ -13,7 +13,7 @@ function vueReglages(){
   +section("classes","🏫 Classes et enseignants",`<p class="aide">Une ou plusieurs personnes par classe, séparées par « ; ». Elles sont cochées d'office dans chaque nouvelle réunion (modifiable), l'enseignant est prérempli dans le parcours de l'année et <b>chaque enseignant voit les élèves de sa classe</b> (voir « Accès des enseignants »).</p>
     ${nomsClasses().filter(c=>!estDispositif(c)).map(c=>{const l=ligneClasse(c);return `<div class="grille" style="margin-bottom:8px"><b style="align-self:center">${esc(c)}</b>
       <label class="ch combo">Enseignant(s)<input data-combo-noms="Enseignants" autocomplete="off" data-classe-equipe="${esc(c)}|Enseignants" value="${esc(l&&l.Enseignants||"")}" placeholder="Mme Martin; M. Bernard"><div class="combo-liste" hidden></div></label>
-      <label class="ch combo">ATSEM<input data-combo-noms="ATSEM" autocomplete="off" data-classe-equipe="${esc(c)}|ATSEM" value="${esc(l&&l.ATSEM||"")}" placeholder="${estMaternelle({Classe:c})?"Nadia":"(maternelle)"}"><div class="combo-liste" hidden></div></label></div>`}).join("")||`<p class="aide">Aucune classe pour l'instant.</p>`}
+      <label class="ch combo">ATSEM<input data-combo-noms="ATSEM" autocomplete="off" data-classe-equipe="${esc(c)}|ATSEM" value="${esc(l&&l.ATSEM||"")}" placeholder="${estMaternelle({Classe:c})?"Nadia":"(maternelle)"}"><div class="combo-liste" hidden></div></label>${champMails(c)}</div>`}).join("")||`<p class="aide">Aucune classe pour l'instant.</p>`}
     <details class="sous"><summary>Coller l'équipe de toutes les classes</summary><p class="aide">Une ligne par classe : <b>Classe | enseignants | ATSEM</b>, les personnes séparées par « ; ». Les classes déjà saisies sont remplacées.</p>
      <textarea id="equipe-coller" rows="6" style="width:100%;box-sizing:border-box" placeholder="CM1-CM2 | Mme Gasnier; M. Gougaud |&#10;PS-MS | M. Besnier | Mme Piquet; Mme Cloarec"></textarea>
      <button class="btn petit plein" data-equipe-coller="1" style="margin-top:6px">Enregistrer l'équipe</button></details>`,true)
@@ -25,8 +25,8 @@ function vueReglages(){
     <div class="grille" style="margin-top:10px">${reg(["moments_aesh"])}</div>`)
   +section("calendrier","📆 Jours d'école et périodes",`${editeursListes(["jours_ecole"])}<div class="grille" style="margin-top:10px">${reg(["periode_P2","periode_P3","periode_P4","periode_P5","annee_fin"])}</div>`)
   +section("acces","🔐 Accès des enseignants",PROPRIO===true||VUE_ENS?`<div class="chips">${interr('data-acces-classe="1"',accesParClasse(),"Chaque enseignant ne voit que les élèves de sa classe")}</div>
-    <p class="aide">À sa première ouverture, un collègue touche son nom ; il ne voit ensuite que les élèves des classes où il est indiqué (« Classes et enseignants »). Ce n'est qu'un masquage dans le widget : dans les tables de Grist, un éditeur peut encore tout lire.</p>
-    <p class="aide">Pour vérifier ce que voit un collègue : bouton <b>👁 Vue enseignant</b> en haut de la page.</p>`
+    <p class="aide">À sa première ouverture, un collègue touche son nom ; il ne voit ensuite que les élèves des classes où il est indiqué (« Classes et enseignants »). Ce n'est qu'un masquage dans le widget : pour que Grist l'impose aussi, suis « Protection réelle dans Grist » ci-dessous.</p>
+    <p class="aide">Pour vérifier ce que voit un collègue : bouton <b>👁 Vue enseignant</b> en haut de la page.</p>${guideProtectionGrist()}`
     :ens?`<p>Tu es <b>${esc(ens)}</b> : tu vois les élèves de ${esc(classesDe(ens).join(", ")||"aucune classe")}. <button class="btn petit" data-je-change="1">Ce n'est pas moi</button></p>`:`<p class="aide">Tu vois tous les élèves de l'école.</p>`)
   +section("annuaire","📇 Professionnels extérieurs (annuaire)",sectionAnnuaireReglages(),false)
   +section("import","📥 Importer les élèves depuis ONDE",`<p class="aide">Ajoute les nouveaux élèves, met à jour les classes à la rentrée, propose de radier ceux qui sont partis et crée le parcours de l'année. Le fichier est lu dans ton navigateur : rien ne passe par un autre service.</p><a class="btn plein" href="#import" data-nav="import">Importer un fichier ONDE</a>`,false)
@@ -91,7 +91,7 @@ function sectionDispositifs(){
    ${D.map(d=>{const l=ligneClasse(d),M=pres.filter(e=>e.Dispositif===d),nd=norm(d);
      const sugg=pres.filter(e=>!e.Dispositif&&deEleve("MDPH",e.id).some(m=>mdphActif(m,aujourdhui())&&liste(m.Nature).some(n=>norm(n).includes(nd))));
      return `<div class="groupe-preco" style="margin-top:10px"><h4 style="margin:0 0 6px">${esc(d)} <span class="aide">${M.length} élève${M.length>1?"s":""}</span></h4>
-      <label class="ch combo">Enseignant(s) du dispositif<input data-combo-noms="Enseignants" autocomplete="off" data-classe-equipe="${esc(d)}|Enseignants" value="${esc(l&&l.Enseignants||"")}" placeholder="Mme Martin"><div class="combo-liste" hidden></div></label>
+      <label class="ch combo">Enseignant(s) du dispositif<input data-combo-noms="Enseignants" autocomplete="off" data-classe-equipe="${esc(d)}|Enseignants" value="${esc(l&&l.Enseignants||"")}" placeholder="Mme Martin"><div class="combo-liste" hidden></div></label>${champMails(d)}
       <div class="chips" style="margin-top:8px">${M.map(e=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px">${esc(nomEleve(e))} <span class="aide">${esc(e.Classe||"sans classe")}</span><button type="button" class="lien-sup" data-disp-retirer="${e.id}" title="Retirer du dispositif" aria-label="Retirer ${esc(nomEleve(e))}">✕</button></span>`).join("")||`<span class="aide">Aucun élève.</span>`}</div>
       ${sugg.length?`<p class="aide" style="margin:8px 0 4px">Notification MDPH « ${esc(d)} » en cours, pas encore rattachés :</p><div class="chips">${sugg.map(e=>`<button type="button" class="chip" data-disp-mettre="${e.id}|${esc(d)}">+ ${esc(nomEleve(e))}</button>`).join("")}</div>`:""}
       <select data-disp-ajout="${esc(d)}" style="margin-top:8px" aria-label="Ajouter un élève à ${esc(d)}"><option value="">+ Ajouter un élève…</option>${pres.filter(e=>e.Dispositif!==d).map(e=>`<option value="${e.id}">${esc(nomEleve(e))} · ${esc(e.Classe||"")}</option>`).join("")}</select></div>`}).join("")}`;
@@ -106,3 +106,33 @@ document.addEventListener("click",ev=>{
   const [id,d]=b.dataset.dispMettre.split("|");mettreDispositif(+id,d);
 });
 document.addEventListener("change",ev=>{const s=ev.target.closest&&ev.target.closest("[data-disp-ajout]");if(s&&s.value)mettreDispositif(+s.value,s.dataset.dispAjout)});
+
+/* Adresses mail des comptes Grist des enseignants d'une classe (colonne Classes.Emails) : base de la protection réelle (colonne Lecteurs). */
+const colEmails=()=>(T.Classes||[]).some(c=>"Emails" in c);
+function champMails(c){
+  if(PROPRIO!==true||!colEmails())return "";
+  const l=ligneClasse(c);
+  return `<label class="ch">Mail du compte Grist<input type="text" inputmode="email" autocomplete="off" data-classe-equipe="${esc(c)}|Emails" value="${esc(l&&l.Emails||"")}" placeholder="prenom.nom@ac-rennes.fr"></label>`;
+}
+/* Guide : poser LA règle d'accès Grist qui ne laisse lire à chaque enseignant que les élèves de ses classes. */
+const CONDITION_LECTEURS='user.Access != OWNER and rec.Lecteurs != "*" and user.Email not in rec.Lecteurs';
+function guideProtectionGrist(){
+  if(PROPRIO!==true)return "";
+  const pret=colEmails()&&(T.Eleves||[]).some(e=>"Lecteurs" in e);
+  const sans=nomsClasses().filter(c=>!(ligneClasse(c)&&String(ligneClasse(c).Emails||"").trim()));
+  return `<details class="sous" data-mem="guideGrist" ${OUT.mem.guideGrist?"open":""}><summary>🛡️ Protection réelle dans Grist (recommandé)</summary>
+   <p class="aide">Le masquage du widget ne suffit pas : un collègue peut ouvrir les tables dans Grist. Avec cette règle, <b>Grist lui-même</b> n'envoie à chaque enseignant que les élèves de sa classe et de son dispositif (et tout ce qui les concerne : suivis, réunions, notes…). Toi, propriétaire, tu vois toujours tout.</p>
+   ${pret?"":`<p class="bandeau" style="margin:6px 0">Étape 0 : touche « Mettre à jour maintenant » (bandeau en haut) : ajoute la colonne des mails et la colonne calculée « Lecteurs » dans chaque table.</p>`}
+   <ol class="aide" style="padding-left:20px">
+    <li>Dans <b>Classes et enseignants</b> (et Dispositifs), écris le <b>mail du compte Grist</b> de chaque enseignant, plusieurs séparés par « ; ». ${pret&&sans.length?`<b>Sans mail pour l'instant : ${esc(sans.join(", "))}</b> (leurs élèves ne seront visibles que par toi).`:""}</li>
+    <li>Dans Grist, ouvre <b>Règles d'accès</b> (menu de gauche), section <b>Règles par défaut</b> (« Default rules »), et ajoute une règle <b>tout en haut</b>.</li>
+    <li>Condition, à copier telle quelle : <code style="user-select:all">${esc(CONDITION_LECTEURS)}</code> <button type="button" class="btn petit" data-copier-condition="1">Copier</button></li>
+    <li>Permissions de cette règle : <b>Lecture (R)</b> et <b>Modification (U)</b> refusées ; laisse les autres sur « hérité ».</li>
+    <li>Enregistre, puis vérifie avec « Voir comme » (dans Règles d'accès) ou avec le compte d'un collègue : il ne doit voir que sa classe.</li>
+   </ol>
+   <p class="aide">Les règles déjà posées (tables en lecture seule, pas de suppression, Protection) restent valables. Si ton document contient d'autres tables que celles du widget, vérifie-les aussi avec « Voir comme ». Un élève sans classe ou d'une classe sans mail n'est visible que par toi. Le mail doit être exactement celui du compte Grist du collègue (en minuscules).</p></details>`;
+}
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest&&ev.target.closest("[data-copier-condition]");if(!b)return;
+  try{await navigator.clipboard.writeText(CONDITION_LECTEURS);toast("✓ Condition copiée")}catch(e){toast("Copie impossible : sélectionne le texte et fais Ctrl+C")}
+});

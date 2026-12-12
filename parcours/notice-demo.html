@@ -43,12 +43,13 @@ Fiche par élève : récapitulatif, parcours de l'année, suivis extérieurs (or
 <p>La <a href="./?demo=1">démo</a> est le vrai outil, branché sur des données fictives (3 classes, 15 élèves, suivis, réunions, MDPH, rappels). Il n'y a rien à installer : ouvrez-la dans votre navigateur, sur ordinateur ou téléphone.</p>
 <ol class="etapes">
 <li><b>Ouvrez la démo</b> avec le bouton vert ci-dessus.</li>
-<li><b>Touchez « 🧭 Visite guidée »</b> : 12 étapes en deux minutes, avec ce qu'il faut essayer à chaque fois.</li>
+<li><b>Touchez « 🧭 Visite guidée »</b> : 15 étapes en trois minutes, avec ce qu'il faut essayer à chaque fois.</li>
 <li><b>Essayez librement</b> : ajoutez un élève, ouvrez une fiche, notez une réunion, imprimez une fiche de passage.</li>
 <li><b>« ↺ Réinitialiser »</b> remet les données fictives à zéro, autant de fois que vous voulez.</li>
 </ol>
 <ul>
-<li><b>Voir comme directeur / collègue</b> : montre ce que chacun voit (l'onglet Protection, la radiation et certains réglages sont réservés à la direction).</li>
+<li><b>Voir comme directeur / collègue</b> : montre ce que chacun voit (l'onglet Protection, la radiation et certains réglages sont réservés à la direction). En directeur, « 👁 Vue enseignant » montre la classe d'un enseignant, et « 🏫 Gérer la classe en tant que directeur » y ajoute tous les droits du directeur.</li>
+<li><b>Contacts</b> : en collègue, proposez un contact ou une modification ; repassez en directeur : la proposition est dans les Alertes, à valider d'un toucher.</li>
 <li>Les pièces jointes sont désactivées dans la démo.</li>
 </ul>
 <figure><img src="demo/img/accueil.png" alt="Accueil : classes, élèves à suivre, alertes" loading="lazy"><figcaption>L'accueil : classes, listes rapides (à suivre, PAI, MDPH…) et alertes.</figcaption></figure>
@@ -60,19 +61,26 @@ Fiche par élève : récapitulatif, parcours de l'année, suivis extérieurs (or
 <tr><td><b>Résumé</b> (fiche élève)</td><td>Notes rapides datées, récapitulatif (ordre des blocs réglable dans Réglages), dernière réunion, derniers entretiens, suivis, rappels.</td></tr>
 <tr><td><b>Années</b></td><td>Une carte par année scolaire, remplie toute seule : classe, enseignant, réunions et ESS, aides et dispositifs avec leurs étapes, suivis extérieurs, MDPH, PAI, entretiens. À la main : travail et comportement (1 à 4), bilan de l'année, rappels pour l'année suivante (tâche datée de la rentrée).</td></tr>
 <tr><td><b>Suivi extérieur</b></td><td>Orthophoniste, psychomotricien, SESSAD, CMP… : professionnel de l'annuaire, jours et heures, état (préconisé, en cours, terminé), bilan et troubles.</td></tr>
-<tr><td><b>RDV parents</b></td><td>Entretiens avec les parents et équipes éducatives (bouton « Prévoir la prochaine EE » : un jour, un mois ou une période, avec rappels ; les ESS sont dans MDPH) : présents à cocher, texte mis en forme (gras, couleurs, listes), <b>aides, dispositifs et préconisations</b> à cocher (RASED, PPRE, PAP, APC, aménagements, maintien, saut de classe, dossier MDPH, orthophoniste…).</td></tr>
+<tr><td><b>RDV parents</b></td><td>Entretiens avec les parents et équipes éducatives (bouton « Prévoir la prochaine EE » : un jour, un mois ou une période, avec rappels ; les ESS sont dans MDPH) : présents à cocher, <b>note importante</b> (reprise en tête du Récapitulatif de l'élève), texte mis en forme (gras, couleurs, listes), <b>aides, dispositifs et préconisations</b> à cocher (RASED, PPRE, PAP, APC, aménagements, maintien, saut de classe, dossier MDPH, orthophoniste…).</td></tr>
 <tr><td><b>Aides et dispositifs</b></td><td>Chaque aide cochée en réunion se suit d'une réunion à l'autre : proposé → accepté → en place → terminé (ou refusé), chaque étape datée et corrigeable. Tant qu'une aide n'est pas en place, une alerte apparaît à l'accueil (délai réglable). Pour les soins (orthophoniste, ergothérapeute, psychomotricien, CMP), un suivi extérieur « préconisé » est aussi créé et avance avec l'aide : en place = suivi en cours, terminé = suivi terminé (et inversement). Dans Réglages › Listes, le bouton « Étapes » choisit les aides suivies ainsi ; les autres restent de simples cases.</td></tr>
 <tr><td><b>Entretiens élève</b></td><td>Conflits (rôles : agresseur, victime, témoin), confidences, régulation ; suites données ; comptage par période.</td></tr>
 <tr><td><b>MDPH</b></td><td>Tout le dossier : prochaine ESS (un rappel 15 jours avant pour remplir le GEVA-Sco et l'envoyer à l'enseignant référent), ESS, documents (GEVA-Sco 1re demande ou réexamen, PPS, notification) en fichier joint ou en lien, notifications avec une date de notification et un « valable jusqu'au » par décision (ULIS, SESSAD, AESH…), AESH et quotité si la notification en comporte.</td></tr>
 <tr><td><b>PAI</b></td><td>Date, motif, renouvellement (par défaut à la rentrée suivante) et alerte en juillet.</td></tr>
 <tr><td><b>Protection</b></td><td>Direction seulement : trace d'une information préoccupante ou d'un signalement (date, fichier, réponses de la CRIP, suivi éducatif, précisions). Les collègues voient seulement un repère « suivi en cours ».</td></tr>
-<tr><td><b>À faire</b> (📋)</td><td>Rappels au jour, à la semaine, au mois ou à la période, avec répétition ; filtre « mes rappels ».</td></tr>
-<tr><td><b>AESH</b></td><td>Liste des AESH, quotités, emploi du temps par créneau.</td></tr>
+<tr><td><b>À faire</b> (📋)</td><td>Rappels au jour, à la semaine, au mois ou à la période, avec répétition ; filtre « mes rappels ». Partout, le bouton « 🔔 Rappel » propose des rappels tout prêts, réglables pour chaque endroit (Réglages › Rappels et alertes).</td></tr>
+<tr><td><b>AESH</b> (Réglages › L'école › Autres adultes de l'école)</td><td>Liste des AESH, quotités, emploi du temps par créneau. Le nom de l'AESH s'affiche à côté de l'élève dans les listes.</td></tr>
+<tr><td><b>Dispositif ULIS</b></td><td>Réglages › L'école › Dispositifs : l'élève garde sa classe de rattachement ; l'enseignant d'ULIS et celui de la classe le voient. Pastille ULIS dans la liste de la classe d'accueil.</td></tr>
+<tr><td><b>Accès des enseignants</b></td><td>Chaque enseignant ne voit que les élèves de sa classe (Réglages › L'école › Classes et enseignants : une ligne par enseignant, « + Enseignant » pour en mettre plusieurs sur une classe). Essayez « 👁 Vue enseignant » (en directeur) pour voir ce que voit un collègue.</td></tr>
+<tr><td><b>Contacts</b> (📇)</td><td>Tous les professionnels extérieurs par catégorie, avec recherche, coordonnées cliquables et, pour chacun, les élèves qu'il suit (menu déroulant). « ⚠ Coordonnées à compléter » montre les fiches sans téléphone ou sans mail. Un enseignant ne modifie pas l'annuaire : il envoie une proposition d'ajout ou de modification ; elle arrive dans les Alertes du directeur, qui la valide ou la refuse d'un toucher.</td></tr>
+<tr><td><b>Gérer une classe en directeur</b></td><td>Dans la vue enseignant, « 🏫 Gérer la classe en tant que directeur » : tu ne vois que les élèves de cet enseignant, mais avec tous tes droits. L'enseignant, lui, ne les a pas.</td></tr>
+<tr><td><b>Saisie</b></td><td>Les champs à remplir ont un fond jaune ; ce qui se déplie a une pastille ▸. Tout s'enregistre tout seul (texte mis en forme : après 3 secondes sans taper). En bas de chaque fiche : 🔔 Rappel à gauche, Supprimer et « ✓ Fermer » à droite (Fermer referme seulement les champs).</td></tr>
 <tr><td><b>Calendrier</b></td><td>Échéances par mois ou par période, impression, envoi vers une appli de notes.</td></tr>
 </table>
 <figure><img src="demo/img/fiche.png" alt="Fiche d'un élève" loading="lazy"><figcaption>Fiche d'un élève : en-tête, onglets, notes et récapitulatif.</figcaption></figure>
 <figure><img src="demo/img/reunion.png" alt="Une ESS dans l'onglet MDPH" loading="lazy"><figcaption>Une ESS, rangée dans l'onglet MDPH avec les documents du dossier : présents, à retenir, aides et préconisations, texte mis en forme.</figcaption></figure>
+<figure><img src="demo/img/contacts.png" alt="Contacts" loading="lazy"><figcaption>📇 Contacts : recherche, catégories de professionnels, fiches, élèves suivis, propositions des enseignants à valider.</figcaption></figure>
 <figure><img src="demo/img/annees.png" alt="Onglet Années" loading="lazy"><figcaption>Onglet Années : une carte par année, remplie toute seule, avec le bilan de l'année.</figcaption></figure>
+<figure><img src="demo/img/reglages.png" alt="Réglages : classes et enseignants" loading="lazy"><figcaption>Réglages › Classes : une ligne par enseignant, « + Enseignant » pour en ajouter.</figcaption></figure>
 <h3>Gestes utiles</h3>
 <ul>
 <li><b>Ctrl+Z</b> (ou le bouton ↶ Annuler) annule la dernière modification, y compris sur téléphone via le bouton.</li>
@@ -88,7 +96,7 @@ Fiche par élève : récapitulatif, parcours de l'année, suivis extérieurs (or
 <h2>4. Directeur et collègue</h2>
 <ul>
 <li><b>Propriétaire (directeur)</b> : tout, y compris la table Protection, la radiation d'un élève, les réglages communs et la suppression.</li>
-<li><b>Éditeur (collègue)</b> : consulte et complète les fiches, les suivis, les réunions, les rappels, l'annuaire des professionnels ; pas de suppression, pas de réglages communs, pas de détail de la table Protection.</li>
+<li><b>Éditeur (collègue)</b> : consulte et complète les fiches, les suivis, les réunions, les rappels, les propositions de contacts (la direction les valide) ; pas de suppression, pas de réglages communs, pas de détail de la table Protection.</li>
 <li>Aide à la suppression RGPD : liste des élèves partis depuis plus de N mois, suppression validée en deux temps, preuve conservée sans donnée de santé.</li>
 <li>Dans la démo, rien n'est enregistré ni envoyé.</li>
 </ul>

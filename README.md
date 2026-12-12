@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.10.1 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.10.0 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.54.0 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.54.1 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -52,6 +52,7 @@ Licence : CC BY-NC-SA 4.0.
 4. Ajouter une ligne dans « Nouveautés ».
 
 ## Nouveautés
+- 2026-12-12 · Parcours élève 0.54.1 : notice de la démo (notice-demo.html) et captures d'écran mises à jour (Contacts, classes à plusieurs enseignants, barre d'actions, vue enseignant, note importante).
 - 2026-12-12 · Boussole élève 1.9.0 : onglet **Crise** (élève dont le comportement met en danger la classe ou lui-même) : que faire maintenant, juste après (liste à cocher), quand ça dure (limites, leviers, fiches du Répertoire), si un adulte est touché ; choix Enseignant / Directeur ; rapport d'incident en mémoire (IEN, Faits établissement, RSST) ; protocole de l'école modifiable et imprimable ; contacts « Appui en cas de crise » (adresses fonctionnelles DSDEN 44) ; fiche A4 « Élève en crise ». Nouveau fichier `orienter/crise.js` (ajouté au `sw.js`). Réglages v10, sans perte. Fiche enseignants : LPI et tableau « Quel document pour quel élève ? » ajoutés. Date SEGPA : « à vérifier pour 2027 ». Rien à republier dans Classe (Boussole élève n'y est pas).
 - 2026-12-12 · Boussole élève 1.8.0 : fiche PAOA (programmation adaptée des objectifs d'apprentissage) à côté du PPS, dans le courrier, les sigles et la fiche enseignants ; fiche « Livret de parcours inclusif » et tableau « Quel document pour quel élève ? » dans Se former.
 - 2026-12-12 · Parcours élève 0.54.0 : Contacts, filtre « ⚠ Coordonnées à compléter » (téléphone ou mail manquant, pastille « manque : … ») ; visite guidée de la démo : étape Contacts.

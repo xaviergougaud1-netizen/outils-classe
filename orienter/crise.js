@@ -84,7 +84,7 @@ const CRISE = {
       { t: "PPS et équipe de suivi de la scolarisation (ESS), si l'élève est reconnu handicapé.", pro: "pps" },
       { t: "SESSAD, pour un accompagnement à l'école.", pro: "sessad" },
       { t: "IEN école inclusive (l'ex-IEN ASH) et conseiller pédagogique départemental ASH, s'il y en a un : conseil sur la situation de l'élève et les aides possibles (information à confirmer auprès de ton IEN)." },
-      { t: "Équipe mobile d'appui à la scolarisation (EMAS) : équipe du médico-social qui conseille l'équipe enseignante, sans remplacer un AESH ni un SESSAD. Le directeur peut la solliciter, avec l'accord de la famille (information à confirmer : secteur de Blain-Nozay et mode de saisine). Pas de pôle d'appui à la scolarité (PAS) dans ton secteur pour l'instant." }
+      { t: "Équipe mobile d'appui à la scolarisation (EMAS) : équipe du médico-social qui conseille l'équipe enseignante, sans remplacer un AESH ni un SESSAD. Le directeur peut la solliciter, avec l'accord de la famille (information à confirmer : l'équipe d'Adapeila est installée à Blain, mais son secteur et le mode de saisine ne sont pas précisés). Pas de pôle d'appui à la scolarité (PAS) dans ton secteur pour l'instant." }
     ] }
   ],
   // Page « Je suis touché(e) »

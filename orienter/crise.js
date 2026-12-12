@@ -46,9 +46,73 @@ const CRISE = {
     { id: "pf", pour: "ed", adulte: true, t: "Adulte menacé ou agressé : protection fonctionnelle demandée par écrit au DASEN, par la voie hiérarchique. Une plainte reste possible." },
     { id: "danger", pour: "ed", t: "Si l'élève est peut-être en danger chez lui (la violence peut en être un signe) : voir l'onglet Protéger (information préoccupante)." }
   ],
+  // Page « Ça dure » : niveaux du plus proche au plus spécialisé. « pro » = fiche du Répertoire.
+  limites: [
+    "Il n'existe pas d'exclusion d'élève à l'école primaire : seules la suspension conservatoire de 5 jours au plus et le changement d'école, décidés par la procédure R411-11-1, sont prévus.",
+    "L'élève n'est jamais laissé seul sans surveillance. Pas de châtiment corporel ni de traitement humiliant. Les réprimandes sont portées sans attendre à la connaissance des parents (règlement départemental 44).",
+    "Pas de renvoi à la maison ni de réduction du temps de classe décidés seul : l'obligation scolaire s'applique. Un emploi du temps réduit ne se décide que dans le cadre d'un PPS (décision de la CDAPH) ou, à titre temporaire, avec l'IEN et l'accord écrit des parents.",
+    "Le règlement départemental ne parle pas de la privation de récréation : en cas de doute, demande à ton IEN."
+  ],
+  leviers: [
+    { id: "c-niv-classe", titre: "1. Dans la classe", couleur: "#0F8F6C", picto: "ecole", items: [
+      { t: "Observe : note quand, où, avant quoi, après quoi (une grille simple sur 2 semaines)." },
+      { t: "Aménage : place, emploi du temps visuel, consignes courtes, pauses prévues, coin calme surveillé." },
+      { t: "Renforce le positif et pose un contrat simple avec l'élève (un ou deux objectifs, à très court terme)." },
+      { t: "Prépare les transitions et les moments à risque (récréation, rangement, changement de salle)." }
+    ] },
+    { id: "c-niv-ecole", titre: "2. Dans l'école", couleur: "#B03A48", picto: "groupe", items: [
+      { t: "Conseil des maîtres : partager les observations, décider de la conduite commune (mêmes règles, mêmes mots)." },
+      { t: "Protocole individuel : ce qu'on fait pour cet élève, qui fait quoi (en mémoire, imprimable : bientôt)." },
+      { t: "Accueil temporaire dans une autre classe : prévu par le règlement départemental, exceptionnel, jamais seul." },
+      { t: "Aide spécialisée : Rased (aide pédagogique et aide rééducative).", pro: "rasedg" },
+      { t: "Psychologue de l'Éducation nationale.", pro: "psyen" },
+      { t: "PPRE, pour un coup de pouce sur les apprentissages.", pro: "ppre" },
+      { t: "Livret de parcours inclusif : y noter les adaptations, avec des faits.", pro: "lpi" }
+    ] },
+    { id: "c-niv-circo", titre: "3. Circonscription et équipe éducative", couleur: "#7C3AED", picto: "structure", items: [
+      { t: "IEN et conseiller pédagogique : appui, regard extérieur, décisions qui relèvent de l'inspection." },
+      { t: "Pôle ressource de la circonscription : il peut être sollicité pour évaluer la situation et aider l'élève, l'enseignant et les parents (règlement départemental 44)." },
+      { t: "Équipe éducative (article D321-16) : à réunir si le comportement perturbe gravement et durablement la classe malgré le dialogue avec les parents. Le psychologue scolaire et le médecin de l'Éducation nationale y sont associés.", pro: "ee" },
+      { t: "Comportement intentionnel et répété qui met un autre élève en risque (procédure R411-11-1) : équipe éducative obligatoire, mesures éducatives avec les parents, suspension conservatoire de 5 jours au plus, puis, si rien ne change, le DASEN peut demander au maire un changement d'école. Le directeur ne décide pas seul : parles-en à l'IEN dès le début." }
+    ] },
+    { id: "c-niv-medsoc", titre: "4. Santé et médico-social", couleur: "#0E7490", picto: "sante", items: [
+      { t: "Médecin de l'Éducation nationale.", pro: "medscol" },
+      { t: "Centre médico-psychologique (CMP).", pro: "cmp" },
+      { t: "Centre médico-psycho-pédagogique (CMPP).", pro: "cmpp" },
+      { t: "Plateforme de coordination et d'orientation (PCO), pour un trouble du neuro-développement.", pro: "pco" },
+      { t: "MDPH : aide humaine (AESH), orientation, PPS.", pro: "mdph" },
+      { t: "PPS et équipe de suivi de la scolarisation (ESS), si l'élève est reconnu handicapé.", pro: "pps" },
+      { t: "SESSAD, pour un accompagnement à l'école.", pro: "sessad" },
+      { t: "Pôle d'appui à la scolarité (PAS) et équipe mobile d'appui médico-social (EMAS) : là où ils existent. Demande à ton IEN si ton secteur est couvert." }
+    ] }
+  ],
+  // Page « Je suis touché(e) »
+  touche: [
+    { pour: "ed", t: "Fais-toi soigner ou examiner. Danger ou blessure grave : 15." },
+    { pour: "e", t: "Préviens le directeur le jour même." },
+    { pour: "ed", t: "Fiche RSST en ligne (ARENA). Un fait par fiche, sans nom d'élève ni de collègue." },
+    { pour: "ed", t: "Blessure ou malaise lié au travail : déclaration d'accident de service dans les 15 jours, avec un certificat médical. Un arrêt de travail est transmis sous 48 h." },
+    { pour: "ed", t: "Menace, insulte, agression : demande par écrit la protection fonctionnelle au DASEN, par la voie hiérarchique. Une plainte reste possible." },
+    { pour: "ed", t: "Le médecin de prévention peut être consulté : parles-en à ton IEN ou à la DSDEN." },
+    { pour: "d", t: "Aide l'adulte touché : remplir ou valider la fiche RSST, transmettre la déclaration d'accident de service, appuyer la demande de protection fonctionnelle." },
+    { pour: "d", t: "Informe l'IEN le jour même et déclare le fait dans Faits établissement." }
+  ],
+  autresEleves: [
+    "Offre un temps de parole aux élèves victimes ou témoins, sans leur faire raconter en détail.",
+    "Informe leurs familles des faits, sans nommer l'élève en crise.",
+    "Si c'est du harcèlement, il relève du programme pHARe : contacte la référente ou le référent harcèlement de la circonscription ou de la DSDEN."
+  ],
+  famille: [
+    "Une famille menaçante ou agressive ne se gère pas seul : mets-toi en sécurité, préviens le directeur, puis l'IEN.",
+    "Décret n° 2026-687 du 28 juillet 2026 (article R411-11-1-1, en vigueur depuis le 30 juillet 2026) : le directeur saisit le DASEN, peut interdire à ce membre de la famille l'accès à l'école jusqu'à 5 jours, et un suivi renforcé est prévu.",
+    "Vérifie la procédure exacte avec ton IEN avant d'agir : le texte est récent."
+  ],
   sources: [
     { t: "Règlement départemental des écoles de Loire-Atlantique (DSDEN 44)", u: "https://www.ac-nantes.fr/media/20122/download" },
     { t: "RSST dématérialisé de l'académie de Nantes (accès par ARENA)", u: "https://sconet.ac-nantes.fr/rsst44/webapp/" },
+    { t: "Décret n° 2023-782 : article R411-11-1 du code de l'éducation (élève dont le comportement met un autre élève en risque)" },
+    { t: "Décret n° 2026-687 du 28 juillet 2026 : article R411-11-1-1 (comportement d'un membre de la famille)" },
+    { t: "Code de l'éducation, article D321-16 (équipe éducative) et article L911-4 (protection fonctionnelle)" },
     { t: "Guide ministériel de prévention des risques professionnels (accident de service, protection fonctionnelle)" },
     { t: "Faits établissement : à déclarer par le directeur (gravité 2 et 3)" }
   ]
@@ -127,5 +191,26 @@ CRISE.pages.apres = function () {
     '<p class="muted" style="margin-bottom:0">Les cases restent seulement en mémoire : rien n\'est enregistré, et elles se vident si tu fermes la page.</p></div>';
   if (g.autre.length) h += sec("c-autre-a", role === "directeur" ? "Ce que fait l'enseignant" : "Ce que fait le directeur", "#64748B", "groupe", listeCoche(g.autre), "");
   h += '<div class="rangee"><button class="btn" data-act="p-page" data-v="accueil">' + ic("bouclier") + 'Enfant en danger : Protéger</button></div>';
+  return h + sourcesC();
+};
+
+function ligneNiv(x) {
+  return '<li>' + esc(x.t) + (x.pro ? ' <button class="btn petit doux" data-act="voir-pro" data-id="' + x.pro + '">' + ic("annuaire") + '<span>Fiche</span></button>' : '') + '</li>';
+}
+CRISE.pages.dure = function () {
+  var h = '<div class="encadre" style="border-color:var(--bad-fg)"><h4 style="color:var(--bad-fg)">Les limites à ne pas dépasser</h4><ul>' +
+    CRISE.limites.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></div>';
+  h += '<p class="muted">Du plus proche au plus spécialisé : commence par le niveau 1, monte quand ça ne suffit pas.</p>';
+  CRISE.leviers.forEach(function (n) {
+    h += sec(n.id, n.titre, n.couleur, n.picto, '<ul>' + n.items.map(ligneNiv).join("") + '</ul>', "");
+  });
+  return h + sourcesC();
+};
+CRISE.pages.touche = function () {
+  var role = roleCrise(), g = lignesC(CRISE.touche, role);
+  var h = '<div class="encadre"><h4>Ce que je fais</h4>' + listeFaire(g.mien) + '</div>';
+  if (g.autre.length) h += sec("c-autre-t", role === "directeur" ? "Ce que fait l'enseignant" : "Ce que fait le directeur", "#64748B", "groupe", listeFaire(g.autre), "");
+  h += sec("c-eleves", "Les autres élèves", "#0F8F6C", "groupe", '<ul>' + CRISE.autresEleves.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>', "");
+  h += sec("c-famille", "Famille menaçante ou agressive", "#B03A48", "alerte", '<ul>' + CRISE.famille.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>', "");
   return h + sourcesC();
 };

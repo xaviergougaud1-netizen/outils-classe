@@ -206,6 +206,16 @@ const PROS = [
     acces: ["Demande de la famille à la MDPH"],
     ordo: "Décision MDPH", cout: "gratuit", coutTxt: "Gratuit.", delai: "Plusieurs mois",
     famille: "", parler: "" },
+  { id: "paoa", cat: "dispositif", nom: "PAOA (programmation adaptée des objectifs d'apprentissage)", court: "Objectifs adaptés, dans le cadre du PPS",
+    sert: "Programmation écrite d'objectifs d'apprentissage adaptés, pour un élève en situation de handicap quand les objectifs visés sont très éloignés du programme suivi par les élèves de son âge. Elle se rattache au PPS et s'appuie sur les programmes et le socle commun.",
+    quand: ["Élève qui a un PPS, et le PPS mentionne le besoin d'une PAOA"],
+    decide: "L'équipe pluridisciplinaire de la MDPH peut inscrire le besoin d'une PAOA dans le PPS.",
+    acces: ["Les enseignants qui ont l'élève en charge l'élaborent, en conseil de cycle (conseil de classe au collège), pour au moins une année scolaire", "L'équipe de suivi de la scolarisation (ESS) en prend connaissance et vérifie qu'elle est conforme au PPS"],
+    ordo: "Inscrite au PPS", cout: "gratuit", coutTxt: "Gratuit.", delai: "",
+    savoir: "Sans PPS, pas de PAOA : voir le PPRE ou le PAP.",
+    famille: "", parler: "",
+    lien: { txt: "BO : circulaire 2016-117, point 4.3", url: "https://www.education.gouv.fr/bo/16/Hebdo30/MENE%201612034C.htm" },
+    verifie: "2026-12-12" },
   { id: "pai", cat: "dispositif", nom: "PAI (projet d'accueil individualisé)", court: "Maladie, allergie, traitement",
     sert: "Organise l'accueil d'un élève malade ou allergique : traitement, régime, conduite à tenir en cas d'urgence.",
     quand: ["Maladie chronique, allergie, traitement à l'école"],
@@ -500,7 +510,8 @@ const AIDES = [
   "Équipe éducative",
   "Équipe de suivi de la scolarisation (ESS)",
   "PAP (plan d'accompagnement personnalisé)",
-  "Bilan de santé de la PMI ou visite du médecin scolaire"
+  "Bilan de santé de la PMI ou visite du médecin scolaire",
+  "PAOA (programmation adaptée des objectifs d'apprentissage)"
 ];
 
 // Rubriques de l'onglet Contacts (modifiables dans Réglages). imp : dans l'annuaire imprimé.
@@ -706,6 +717,7 @@ const FORMATION = [
       <dt>GEVA-Sco</dt><dd>Document rempli par l'école pour la MDPH.</dd>
       <dt>MDPH</dt><dd>Maison départementale des personnes handicapées.</dd>
       <dt>PAI</dt><dd>Projet d'accueil individualisé (santé).</dd>
+      <dt>PAOA</dt><dd>Programmation adaptée des objectifs d'apprentissage (dans le cadre du PPS).</dd>
       <dt>PAP</dt><dd>Plan d'accompagnement personnalisé (troubles des apprentissages).</dd>
       <dt>PCO</dt><dd>Plateforme de coordination et d'orientation (troubles du neurodéveloppement, 0 à 12 ans).</dd>
       <dt>PMI</dt><dd>Protection maternelle et infantile (0 à 6 ans).</dd>

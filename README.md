@@ -24,7 +24,7 @@ Licence : CC BY-NC-SA 4.0.
 | Groupes (groupes de travail, rôles, minuteur) | https://xaviergougaud1-netizen.github.io/outils-classe/groupes/ | 1.10.0 |
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.10.1 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
-| Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.7.1 |
+| Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.8.0 |
 | Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.54.0 |
 
 ## Organisation
@@ -52,6 +52,7 @@ Licence : CC BY-NC-SA 4.0.
 4. Ajouter une ligne dans « Nouveautés ».
 
 ## Nouveautés
+- 2026-12-12 · Boussole élève 1.8.0 : fiche PAOA (programmation adaptée des objectifs d'apprentissage) à côté du PPS, dans le courrier, les sigles et la fiche enseignants.
 - 2026-12-12 · Parcours élève 0.54.0 : Contacts, filtre « ⚠ Coordonnées à compléter » (téléphone ou mail manquant, pastille « manque : … ») ; visite guidée de la démo : étape Contacts.
 - 2026-12-12 · Parcours élève 0.53.0 : bouton 📇 Contacts (recherche, toutes les catégories de professionnels, fiche de contact, élèves suivis par chacun) ; les enseignants proposent ajouts et modifications, la direction les valide depuis les Alertes ; en vue enseignant, liste « Voir la liste des élèves avec » retirée et bouton « Gérer la classe en tant que directeur ». Nouvelle table Propositions : « Mettre à jour maintenant ».
 - 2026-12-12 · Parcours élève 0.52.0 : plusieurs enseignants par classe (« + Enseignant », un mail du compte Grist par enseignant, lignes alignées) ; AESH rangées dans « Autres adultes de l'école » ; champs à remplir en jaune et repliables bien repérables ; barre d'actions en bas des fiches (🔔 Rappel à gauche, Supprimer et ✓ Fermer à droite, enregistrement automatique rappelé) ; note importante dans chaque réunion, reprise en tête du Récapitulatif.

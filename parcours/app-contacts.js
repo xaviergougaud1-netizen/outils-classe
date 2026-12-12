@@ -9,6 +9,8 @@ const F_PRO=[{c:"Type",kind:"text",label:"Catégorie (orthophoniste, CMP…)"},{
 const estDirection=()=>PROPRIO===true;
 const propositionsEnAttente=()=>(T.Propositions||[]).filter(p=>(p.Etat||"En attente")==="En attente");
 const valeursProp=p=>{try{return JSON.parse(p.Valeurs||"{}")||{}}catch(e){return {}}};
+/* Coordonnées à compléter : il manque le téléphone ou le mail (filtre de la page Contacts). */
+const manqueContact=pr=>[!String(pr.Telephone||"").trim()&&"téléphone",!String(pr.Mail||"").trim()&&"mail"].filter(Boolean);
 const libChamp=c=>(F_PRO.find(f=>f.c===c)||{label:c}).label;
 
 /* Boutons d'appel, de mail, d'adresse et de site d'un professionnel. */
@@ -46,7 +48,7 @@ function formContact(pr){
 }
 function ficheContact(pr,q){
   const k="ct"+pr.id,L=elevesDuPro(pr.id),ed=estDirection()&&enEdition(k),prop=S.contactProp===pr.id;
-  const tete=`<div class="entete-eleve"><span><b>${esc(pr.Nom||"(sans nom)")}</b>${pr.Structure?` <span class="aide">· ${esc(pr.Structure)}</span>`:""}</span></div>`;
+  const m=manqueContact(pr),tete=`<div class="entete-eleve"><span><b>${esc(pr.Nom||"(sans nom)")}</b>${pr.Structure?` <span class="aide">· ${esc(pr.Structure)}</span>`:""}</span>${m.length?`<span class="pastille orange" title="À compléter">manque : ${m.join(", ")}</span>`:""}</div>`;
   const eleves=`<details class="sous" data-mem="cte${pr.id}" ${OUT.mem["cte"+pr.id]?"open":""}><summary>Élèves suivis <span class="pastille">${L.filter(x=>!x.fini).length}</span>${L.some(x=>x.fini)?` <span class="aide">+ ${L.filter(x=>x.fini).length} suivi(s) terminé(s)</span>`:""}</summary>
     ${L.length?L.map(({e,s,fini})=>`<a class="eleve" href="#eleve/${e.id}/suivis" data-nav="eleve/${e.id}/suivis"><b>${esc(nomEleve(e))}</b><span class="aide">${esc(e.Classe||"")} · ${esc(s.Type||"")}${s.Etat?" · "+esc(s.Etat.toLowerCase()):""}</span></a>`).join(""):`<p class="aide">${estDirection()?"Aucun élève suivi.":"Aucun élève de ta classe suivi."}</p>`}</details>`;
   if(ed)return `<div class="carte fiche-contact">${champs("Professionnels",pr,F_PRO)}${eleves}${barreActions("",k,SUP("Professionnels",pr.id))}</div>`;
@@ -55,20 +57,21 @@ function ficheContact(pr,q){
    ${prop?formContact(pr):barreActions("",estDirection()?k:null,estDirection()?"":`<button type="button" class="btn petit" data-contact-proposer="${pr.id}">✏️ Proposer une modification</button>`)}</div>`;
 }
 function vueContacts(){
-  const q=norm(S.contactsQ||""),P=(T.Professionnels||[]).filter(p=>!q||norm([p.Type,p.Nom,p.Structure,p.Mail,p.Telephone,p.Adresse].filter(Boolean).join(" ")).includes(q));
+  const inc=!!S.contactsIncomplets,nInc=(T.Professionnels||[]).filter(p=>manqueContact(p).length).length;
+  const q=norm(S.contactsQ||""),P=(T.Professionnels||[]).filter(p=>(!q||norm([p.Type,p.Nom,p.Structure,p.Mail,p.Telephone,p.Adresse].filter(Boolean).join(" ")).includes(q))&&(!inc||manqueContact(p).length));
   const types=[...new Set(P.map(p=>p.Type||"Autres"))].sort((a,b)=>a.localeCompare(b,"fr"));
   const att=propositionsEnAttente(),mes=estDirection()?[]:att.filter(p=>p.Auteur&&norm(p.Auteur)===norm(monAuteur()));
   const sansTable=!tableConnue("Propositions")&&!window.DEMO;
   let h=`<div class="carte"><h2>📇 Contacts</h2><div class="ligne-recherche"><input id="contacts-q" type="search" placeholder="Chercher : nom, catégorie, structure, téléphone…" value="${esc(S.contactsQ||"")}" aria-label="Chercher un contact">
    <button type="button" class="btn plein noprint" data-contact-nouveau="1">${estDirection()?"+ Nouveau contact":"+ Proposer un contact"}</button></div>
-   <div class="chips noprint" style="margin-top:8px">${types.map(t=>`<button type="button" class="chip" data-contact-cat="${esc(t)}">${esc(t)} <b>${P.filter(p=>(p.Type||"Autres")===t).length}</b></button>`).join("")}</div>
+   <div class="chips noprint" style="margin-top:8px">${nInc||inc?`<button type="button" class="chip" data-contact-incomplets="1" aria-pressed="${inc}" title="Téléphone ou mail manquant">⚠ Coordonnées à compléter <b>${nInc}</b></button>`:""}${types.map(t=>`<button type="button" class="chip" data-contact-cat="${esc(t)}">${esc(t)} <b>${P.filter(p=>(p.Type||"Autres")===t).length}</b></button>`).join("")}</div>
    ${estDirection()?"":`<p class="aide" style="margin:8px 0 0">Tu ne modifies pas l'annuaire toi-même : tes propositions d'ajout ou de modification sont envoyées à la direction, qui les valide.</p>`}
    ${!estDirection()&&sansTable?`<p class="msg">Les propositions ne sont pas encore possibles : la direction doit d'abord toucher « Mettre à jour maintenant ».</p>`:""}
    ${S.contactNouveau?formContact(null):""}</div>`;
   if(estDirection()&&att.length)h+=`<div class="carte"><h3>Propositions à valider <span class="pastille orange">${att.length}</span></h3>${att.map(p=>carteProposition(p,false)).join("")}</div>`;
   if(mes.length)h+=`<div class="carte"><h3>Tes propositions en attente</h3>${mes.map(p=>`<p style="margin:4px 0">${fr(p.Date)} · ${esc(texteProposition(p))}</p>`).join("")}</div>`;
   if(!P.length)h+=`<div class="carte"><p class="aide">${q?"Personne ne correspond.":"L'annuaire est vide."}</p></div>`;
-  h+=types.map(t=>{const L=P.filter(p=>(p.Type||"Autres")===t).sort((a,b)=>(a.Nom||"").localeCompare(b.Nom||"","fr")),k="ctc"+t,ouvert=q||OUT.mem[k];
+  h+=types.map(t=>{const L=P.filter(p=>(p.Type||"Autres")===t).sort((a,b)=>(a.Nom||"").localeCompare(b.Nom||"","fr")),k="ctc"+t,ouvert=q||inc||OUT.mem[k];
     return `<details class="carte cat-contacts" data-mem="${esc(k)}" data-cat="${esc(t)}" ${ouvert?"open":""}><summary>${esc(t)} <span class="aide">${L.length}</span></summary>${L.map(p=>ficheContact(p,q)).join("")}</details>`}).join("");
   return h;
 }
@@ -105,8 +108,9 @@ document.addEventListener("submit",async ev=>{
   try{await envoyerContact(f)}catch(e){toast("⚠ Pas envoyé : "+(e&&e.message||e))}
 },true);
 document.addEventListener("click",async ev=>{
-  const b=ev.target.closest&&ev.target.closest("[data-contact-nouveau],[data-contact-annuler],[data-contact-proposer],[data-contact-cat],[data-prop-valider],[data-prop-refuser]");if(!b)return;
+  const b=ev.target.closest&&ev.target.closest("[data-contact-incomplets],[data-contact-nouveau],[data-contact-annuler],[data-contact-proposer],[data-contact-cat],[data-prop-valider],[data-prop-refuser]");if(!b)return;
   try{
+    if(b.dataset.contactIncomplets){S.contactsIncomplets=!S.contactsIncomplets;return rendre()}
     if(b.dataset.contactNouveau){S.contactNouveau=!S.contactNouveau;S.contactProp=null;return rendre()}
     if(b.dataset.contactAnnuler){S.contactNouveau=false;S.contactProp=null;return rendre()}
     if(b.dataset.contactProposer){S.contactProp=+b.dataset.contactProposer;S.contactNouveau=false;return rendre()}

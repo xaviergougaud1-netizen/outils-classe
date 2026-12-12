@@ -11,15 +11,13 @@ function vueReglages(){
   /* ---------- L'école ---------- */
   +cat("🏫","L'école","classes, adultes, AESH, calendrier")
   +section("classes","🏫 Classes et enseignants",`<p class="aide">Une ou plusieurs personnes par classe, séparées par « ; ». Elles sont cochées d'office dans chaque nouvelle réunion (modifiable), l'enseignant est prérempli dans le parcours de l'année et <b>chaque enseignant voit les élèves de sa classe</b> (voir « Accès des enseignants »).</p>
-    ${nomsClasses().filter(c=>!estDispositif(c)).map(c=>{const l=ligneClasse(c);return `<div class="grille" style="margin-bottom:8px"><b style="align-self:center">${esc(c)}</b>
-      <label class="ch combo">Enseignant(s)<input data-combo-noms="Enseignants" autocomplete="off" data-classe-equipe="${esc(c)}|Enseignants" value="${esc(l&&l.Enseignants||"")}" placeholder="Mme Martin; M. Bernard"><div class="combo-liste" hidden></div></label>
-      <label class="ch combo">ATSEM<input data-combo-noms="ATSEM" autocomplete="off" data-classe-equipe="${esc(c)}|ATSEM" value="${esc(l&&l.ATSEM||"")}" placeholder="${estMaternelle({Classe:c})?"Nadia":"(maternelle)"}"><div class="combo-liste" hidden></div></label>${champMails(c)}</div>`}).join("")||`<p class="aide">Aucune classe pour l'instant.</p>`}
+    ${nomsClasses().filter(c=>!estDispositif(c)).map(c=>equipeClasse(c,true)).join("")||`<p class="aide">Aucune classe pour l'instant.</p>`}
     <details class="sous"><summary>Coller l'équipe de toutes les classes</summary><p class="aide">Une ligne par classe : <b>Classe | enseignants | ATSEM</b>, les personnes séparées par « ; ». Les classes déjà saisies sont remplacées.</p>
      <textarea id="equipe-coller" rows="6" style="width:100%;box-sizing:border-box" placeholder="CM1-CM2 | Mme Gasnier; M. Gougaud |&#10;PS-MS | M. Besnier | Mme Piquet; Mme Cloarec"></textarea>
      <button class="btn petit plein" data-equipe-coller="1" style="margin-top:6px">Enregistrer l'équipe</button></details>`,true)
   +section("dispositifs","🧩 Dispositifs (ULIS)",sectionDispositifs())
-  +section("adultes","👥 Autres adultes de l'école",`<p class="aide">Proposés dans les présents des réunions.</p>${editeursListes(["atsem_ecole"])}<div class="grille" style="margin-top:10px">${reg(["enseignant_referent"])}</div>`)
-  +section("aesh","🤝 AESH",`<p class="aide">Les AESH de l'école, les élèves qu'elles accompagnent et leur emploi du temps. Le nom de l'AESH apparaît à côté de chaque élève dans les listes de l'accueil.</p>
+  +section("adultes","👥 Autres adultes de l'école (ATSEM, AESH, enseignant référent)",`<p class="aide">Proposés dans les présents des réunions.</p>${editeursListes(["atsem_ecole"])}<div class="grille" style="margin-top:10px">${reg(["enseignant_referent"])}</div>
+    <h4 style="margin:14px 0 4px">🤝 AESH</h4><p class="aide">Les AESH de l'école, les élèves qu'elles accompagnent et leur emploi du temps. Le nom de l'AESH apparaît à côté de chaque élève dans les listes de l'accueil.</p>
     <p>${A.length?A.map(a=>`<span class="pastille">${esc(nomAesh(a))}</span>`).join(" "):`<span class="aide">Aucune AESH pour l'instant.</span>`}</p>
     <a class="btn plein" href="#aesh" data-nav="aesh">👥 Gérer les AESH et leurs emplois du temps</a>
     <div class="grille" style="margin-top:10px">${reg(["moments_aesh"])}</div>`)
@@ -41,7 +39,7 @@ function vueReglages(){
   +cat("🗓️","Les réunions","RDV parents, équipe éducative, ESS")
   +section("reunions","🗓️ Champs d'une réunion",`<p class="aide">Une réunion garde toujours la date, les présents, le résumé et les aides. Allume les champs à ajouter dans chaque réunion (pour toute l'équipe) ; un champ déjà rempli reste toujours visible.</p>
     <div class="chips">${CHAMPS_REUNION.map(([c,l])=>interr(`data-reunion-champ="${c}"`,reunionChamps().includes(c),esc(l))).join("")}</div>`)
-  +section("presents","👥 Présents proposés",`${editeursListes(["presents_reunion"])}<div class="grille" style="margin-top:10px">${reg(["presents_ee_ess"])}</div>`)
+  +section("presents","👥 Présents proposés",`${editeursListes(["presents_reunion"])}`)
   +section("aides","🤝 Aides, dispositifs et préconisations",`<p class="aide">Chaque élément est rangé dans un groupe (Aides, Dispositifs ou Préconisations) : en réunion, les trois groupes sont séparés. Choisis le groupe dans la petite liste à droite de l'élément.</p>${editeursListes(["preconisations_reunion"])}`)
   +section("riche","🎨 Couleurs du texte des bilans",sectionRicheReglages(),false)
   /* ---------- Rappels et alertes ---------- */
@@ -91,7 +89,7 @@ function sectionDispositifs(){
    ${D.map(d=>{const l=ligneClasse(d),M=pres.filter(e=>e.Dispositif===d),nd=norm(d);
      const sugg=pres.filter(e=>!e.Dispositif&&deEleve("MDPH",e.id).some(m=>mdphActif(m,aujourdhui())&&liste(m.Nature).some(n=>norm(n).includes(nd))));
      return `<div class="groupe-preco" style="margin-top:10px"><h4 style="margin:0 0 6px">${esc(d)} <span class="aide">${M.length} élève${M.length>1?"s":""}</span></h4>
-      <label class="ch combo">Enseignant(s) du dispositif<input data-combo-noms="Enseignants" autocomplete="off" data-classe-equipe="${esc(d)}|Enseignants" value="${esc(l&&l.Enseignants||"")}" placeholder="Mme Martin"><div class="combo-liste" hidden></div></label>${champMails(d)}
+      ${equipeClasse(d,false)}
       <div class="chips" style="margin-top:8px">${M.map(e=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px">${esc(nomEleve(e))} <span class="aide">${esc(e.Classe||"sans classe")}</span><button type="button" class="lien-sup" data-disp-retirer="${e.id}" title="Retirer du dispositif" aria-label="Retirer ${esc(nomEleve(e))}">✕</button></span>`).join("")||`<span class="aide">Aucun élève.</span>`}</div>
       ${sugg.length?`<p class="aide" style="margin:8px 0 4px">Notification MDPH « ${esc(d)} » en cours, pas encore rattachés :</p><div class="chips">${sugg.map(e=>`<button type="button" class="chip" data-disp-mettre="${e.id}|${esc(d)}">+ ${esc(nomEleve(e))}</button>`).join("")}</div>`:""}
       <select data-disp-ajout="${esc(d)}" style="margin-top:8px" aria-label="Ajouter un élève à ${esc(d)}"><option value="">+ Ajouter un élève…</option>${pres.filter(e=>e.Dispositif!==d).map(e=>`<option value="${e.id}">${esc(nomEleve(e))} · ${esc(e.Classe||"")}</option>`).join("")}</select></div>`}).join("")}`;
@@ -107,13 +105,40 @@ document.addEventListener("click",ev=>{
 });
 document.addEventListener("change",ev=>{const s=ev.target.closest&&ev.target.closest("[data-disp-ajout]");if(s&&s.value)mettreDispositif(+s.value,s.dataset.dispAjout)});
 
-/* Adresses mail des comptes Grist des enseignants d'une classe (colonne Classes.Emails) : base de la protection réelle (colonne Lecteurs). */
+/* Équipe d'une classe ou d'un dispositif : une ligne par enseignant (nom + mail du compte Grist), « + Enseignant » pour en ajouter.
+   Stockage inchangé : Classes.Enseignants « A; B » et Classes.Emails « a; b » dans le même ordre (une case vide garde la place). */
 const colEmails=()=>(T.Classes||[]).some(c=>"Emails" in c);
-function champMails(c){
-  if(PROPRIO!==true||!colEmails())return "";
-  const l=ligneClasse(c);
-  return `<label class="ch">Mail du compte Grist<input type="text" inputmode="email" autocomplete="off" data-classe-equipe="${esc(c)}|Emails" value="${esc(l&&l.Emails||"")}" placeholder="prenom.nom@ac-rennes.fr"></label>`;
+const mailsDe=c=>String((ligneClasse(c)||{}).Emails||"").split(";").map(x=>x.trim());
+function equipeClasse(c,atsem){
+  const noms=enseignantsDe(c),mails=mailsDe(c),n=Math.max(1,noms.length)+(OUT.mem["ensPlus|"+c]||0),avecMail=PROPRIO===true&&colEmails();
+  const ligne=i=>`<div class="ligne-ens"><label class="ch combo"><span class="lab">Enseignant${n>1?" "+(i+1):""}</span><input class="a-remplir" data-ens-nom="${esc(c)}" data-combo-noms="Enseignants" data-combo-un="1" autocomplete="off" value="${esc(noms[i]||"")}" placeholder="Mme Martin"><div class="combo-liste" hidden></div></label>
+    ${avecMail?`<label class="ch"><span class="lab">Mail du compte Grist</span><input class="a-remplir" data-ens-mail="${esc(c)}" type="text" inputmode="email" autocomplete="off" value="${esc(noms[i]?mails[i]||"":"")}" placeholder="prenom.nom@ac-rennes.fr"></label>`:""}
+    <button type="button" class="lien-sup" data-ens-retirer="${esc(c)}|${i}" title="Retirer cet enseignant" aria-label="Retirer">✕</button></div>`;
+  return `<div class="classe-equipe"><h4>${esc(c)}</h4>${Array.from({length:n},(_,i)=>ligne(i)).join("")}
+   <button type="button" class="btn petit" data-ens-plus="${esc(c)}">+ Enseignant</button>
+   ${atsem?`<label class="ch combo" style="margin-top:8px"><span class="lab">ATSEM</span><input class="a-remplir" data-combo-noms="ATSEM" autocomplete="off" data-classe-equipe="${esc(c)}|ATSEM" value="${esc((ligneClasse(c)||{}).ATSEM||"")}" placeholder="${estMaternelle({Classe:c})?"Nadia":"(maternelle)"}"><div class="combo-liste" hidden></div></label>`:""}</div>`;
 }
+/* Enregistre l'équipe d'une classe à partir des lignes affichées (noms et mails), en gardant l'ordre. */
+async function sauverEquipe(c,retirer){
+  const bloc=[...document.querySelectorAll(".classe-equipe")].find(x=>x.querySelector(`[data-ens-plus="${CSS.escape(c)}"]`));if(!bloc)return;
+  let L=[...bloc.querySelectorAll(".ligne-ens")].map(li=>({n:(li.querySelector("[data-ens-nom]")||{}).value||"",m:(li.querySelector("[data-ens-mail]")||{value:null}).value}));
+  if(retirer!=null)L.splice(retirer,1);
+  L=L.map(x=>({n:x.n.trim(),m:x.m==null?null:x.m.trim().toLowerCase()})).filter(x=>x.n);
+  const l=ligneClasse(c),v={Enseignants:L.map(x=>x.n).join("; ")};
+  if(L.some(x=>x.m!==null)&&colEmails())v.Emails=L.map(x=>x.m||"").join("; ").replace(/(; )+$/,"");
+  OUT.mem["ensPlus|"+c]=0;
+  try{
+    if(l){for(const [k,x] of Object.entries(v))if(String(l[k]||"")!==x)await modifier("Classes",l.id,k,x,"équipe de la classe")}
+    else await ajouter("Classes",{Classe:c,...v},"équipe de la classe");
+    toast("✓ "+c+" : enregistré");rendre();
+  }catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
+}
+document.addEventListener("change",ev=>{const i=ev.target.closest&&ev.target.closest("[data-ens-nom],[data-ens-mail]");if(i)sauverEquipe(i.dataset.ensNom||i.dataset.ensMail)});
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest&&ev.target.closest("[data-ens-plus],[data-ens-retirer]");if(!b)return;
+  if(b.dataset.ensPlus){const c=b.dataset.ensPlus;OUT.mem["ensPlus|"+c]=(OUT.mem["ensPlus|"+c]||0)+1;rendre();setTimeout(()=>{const L=document.querySelectorAll(`[data-ens-nom="${CSS.escape(c)}"]`);if(L.length)L[L.length-1].focus()},50);return}
+  const [c,i]=b.dataset.ensRetirer.split("|");sauverEquipe(c,+i);
+});
 /* Guide : poser LA règle d'accès Grist qui ne laisse lire à chaque enseignant que les élèves de ses classes. */
 const CONDITION_LECTEURS='user.Access != OWNER and rec.Lecteurs != "*" and user.Email not in rec.Lecteurs';
 function guideProtectionGrist(){

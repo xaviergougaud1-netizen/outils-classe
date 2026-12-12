@@ -78,7 +78,10 @@ function champ(table,row,d){
 const champs=(table,row,defs)=>`<div class="grille">${defs.map(d=>champ(table,row,d)).join("")}</div>`;
 /* Carte en lecture : seules les informations remplies, sans cases ; « Modifier » ouvre les champs (clé dans OUT.mem["ed"+cle]). */
 const enEdition=cle=>!!OUT.mem["ed"+cle];
-const btnEdition=cle=>`<button type="button" class="btn petit noprint ${enEdition(cle)?"plein":""}" data-edition="${cle}">${enEdition(cle)?"✓ Terminé":"✏️ Modifier"}</button>`;
+const btnEdition=cle=>`<button type="button" class="btn petit noprint ${enEdition(cle)?"plein":""}" data-edition="${cle}" ${enEdition(cle)?'title="Tout est déjà enregistré : ce bouton referme seulement les champs"':""}>${enEdition(cle)?"✓ Fermer":"✏️ Modifier"}</button>`;
+/* Barre d'actions en bas d'une fiche : 🔔 Rappel (et autres) à gauche ; Supprimer et Modifier/Fermer à droite.
+   L'enregistrement est automatique : en modification, on le rappelle à côté de « Fermer ». */
+const barreActions=(gauche,cle,sup)=>`<div class="barre-actions noprint"><div class="gauche">${gauche||""}</div><div class="droite">${cle&&enEdition(cle)?`<span class="auto-ok">✓ Enregistré automatiquement</span>`:""}${sup||""}${cle?btnEdition(cle):""}</div></div>`;
 function valeurLecture(row,d){
   const v=row[d.c];if(v==null||v===""||v===false||(Array.isArray(v)&&v.length<2&&v[0]==="L"))return "";
   switch(d.kind){

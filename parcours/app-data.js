@@ -219,7 +219,8 @@ function repartir(items,autres,coches){
 }
 const boutonAutres=(memKey,n)=>`<button type="button" class="chip plus-pres noprint" data-autres="${memKey}" aria-pressed="${!!OUT.mem[memKey]}" title="Afficher les autres choix">Autres (${n}) ${OUT.mem[memKey]?"▴":"▾"}</button>`;
 /* Réunions : champs facultatifs affichés (réglage commun) ; un champ déjà rempli reste toujours visible. */
-const CHAMPS_REUNION=[["Important","À retenir : information importante"],["Dit","Ce qui a été dit"]];
+/* Champs facultatifs d'une réunion (Réglages › Réunions). La note importante (colonne Important) est toujours proposée depuis la 0.52. */
+const CHAMPS_REUNION=[["Dit","Ce qui a été dit"]];
 const preconisationsListe=()=>listeReg("preconisations_reunion",LISTES.preconisations_reunion);
 /* Trois groupes séparés dans une réunion : aides, dispositifs, préconisations (soins, bilans).
    Le groupe de chaque élément se règle dans Réglages › Listes (réglage « preconisations_categories », JSON {élément: groupe}) ;

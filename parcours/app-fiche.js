@@ -271,6 +271,7 @@ function listeCombo(i){
   const l=i.parentElement.querySelector(".combo-liste");if(!l)return;
   let L,q;
   if(i.dataset.combo){const [, , , table,type]=i.dataset.combo.split("|");q=i.value.trim();L=choixRef(table,type)}
+  else if(i.dataset.comboUn){q=i.value.trim();L=tousEnseignants().sort((a,b)=>a.localeCompare(b,"fr")).map(n=>({id:n,nom:n}))}
   else{q=i.value.split(";").pop().trim();const deja=i.value.split(";").map(x=>norm(x.trim()));L=(i.dataset.comboNoms==="ATSEM"?toutesAtsem():tousEnseignants()).filter(n=>!deja.slice(0,-1).includes(norm(n))).sort((a,b)=>a.localeCompare(b,"fr")).map(n=>({id:n,nom:n,plus:""}))}
   const nq=norm(q),F=L.filter(x=>!nq||norm(x.nom).includes(nq)),exact=L.some(x=>norm(x.nom)===nq);
   l.innerHTML=F.map(x=>`<button type="button" data-combo-val="${esc(String(x.id))}">${esc(x.nom)}${x.plus?` <span class="aide">${esc(x.plus)}</span>`:""}</button>`).join("")
@@ -284,6 +285,7 @@ document.addEventListener("focusin",ev=>{const i=estCombo(ev.target);if(i)listeC
 document.addEventListener("click",ev=>{if(!ev.target.closest(".combo"))for(const l of document.querySelectorAll(".combo-liste"))l.hidden=true});
 document.addEventListener("keydown",ev=>{const i=estCombo(ev.target);if(!i||ev.key!=="Enter")return;ev.preventDefault();const b=i.parentElement.querySelector(".combo-liste button");if(b)b.click()});
 async function choisirCombo(i,val,ajout){
+  if(i.dataset.comboUn){i.value=val;i.dispatchEvent(new Event("change",{bubbles:true}));const l=i.parentElement.querySelector(".combo-liste");if(l)l.hidden=true;return}
   if(i.dataset.comboNoms){const p=i.value.split(";").map(x=>x.trim());p[p.length-1]=val;i.value=p.filter(Boolean).join("; ")+"; ";i.dispatchEvent(new Event("change",{bubbles:true}));i.focus();listeCombo(i);return}
   const [t,id,c,table,type]=i.dataset.combo.split("|");
   const rid=ajout?await creerRef(table,type,i.value):+val;

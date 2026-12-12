@@ -155,9 +155,14 @@ function boutonRappel(l,x,{libelle="🔔 Rappel",cls="btn petit plein"}={}){
 }
 /* À faire lié à une carte (RDV parents, EE, ESS, entretien élève) : ses rappels, puis le bouton Rappel. */
 function rappelsLies(t,r){
-  const k=t+":"+r.id,L=(T.Rappels||[]).filter(x=>x.Source===k),ouv=L.filter(x=>!x.Fait),faits=L.filter(x=>x.Fait),l=t==="Rencontres"?"reunion":"entretien";
-  return `<div class="ch large" style="margin-top:10px"><span class="lab">À faire</span>${ouv.map(x=>carteRappel(x,false)).join("")}${faits.length?`<details class="sous"><summary>Faits (${faits.length})</summary>${faits.map(x=>carteRappel(x,false)).join("")}</details>`:""}
-   <div class="noprint actions" style="margin-top:4px">${boutonRappel(l,r)}${t==="Rencontres"?" "+boutonProchaineEE(r):""}</div></div>`;
+  const k=t+":"+r.id,L=(T.Rappels||[]).filter(x=>x.Source===k),ouv=L.filter(x=>!x.Fait),faits=L.filter(x=>x.Fait);
+  if(!L.length)return "";
+  return `<div class="ch large" style="margin-top:10px">${ouv.map(x=>carteRappel(x,false)).join("")}${faits.length?`<details class="sous"><summary>Faits (${faits.length})</summary>${faits.map(x=>carteRappel(x,false)).join("")}</details>`:""}</div>`;
+}
+/* Barre du bas d'une réunion ou d'un entretien : Rappel (et prochaine réunion) à gauche, Supprimer et Modifier/Fermer à droite. */
+function barreFiche(t,r){
+  const cle=(t==="Rencontres"?"r":"e")+r.id,l=t==="Rencontres"?"reunion":"entretien";
+  return rappelsLies(t,r)+barreActions(boutonRappel(l,r)+(t==="Rencontres"?" "+boutonProchaineEE(r):""),cle,enEdition(cle)?SUP(t,r.id):"");
 }
 
 /* ---------- Élèves à suivre ---------- */

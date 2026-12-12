@@ -222,6 +222,15 @@ const PROS = [
     acces: ["Demandé par la famille, avec le médecin qui suit l'enfant et le médecin scolaire"],
     ordo: "Avis médical", cout: "gratuit", coutTxt: "Gratuit.", delai: "Quelques semaines",
     famille: "", parler: "" },
+  { id: "lpi", cat: "dispositif", nom: "LPI (livret de parcours inclusif)", court: "L'application qui garde la trace des aménagements",
+    sert: "Application numérique de l'Éducation nationale. Elle propose des aménagements et des adaptations, avant un PPRE, un PAP, un PAI ou un PPS comme dans leur cadre, et garde la trace de ce qui est mis en place. Le GEVA-Sco « première demande » peut s'y faire.",
+    quand: ["Un élève a besoin d'aménagements, même sans plan", "Pour rédiger un PPRE ou un PAP", "Un élève arrive d'une autre école : chercher s'il a déjà un livret"],
+    acces: ["Se connecter par Arena ; à la première connexion, créer le mot de passe propre au LPI", "Le directeur ou l'enseignant crée le livret ; le directeur désigne l'enseignant responsable et l'équipe", "La famille le consulte sur Scolarité services, une fois un aménagement ou un plan saisi", "Changement d'école : la nouvelle école recherche le livret et le récupère"],
+    ordo: "Via Arena", cout: "gratuit", coutTxt: "Gratuit.", delai: "",
+    savoir: "La MDPH peut voir ce que l'école et la famille y ont saisi : écrire des faits, avec des mots que la famille peut lire.",
+    famille: "", parler: "",
+    lien: { txt: "Éduscol : le livret de parcours inclusif", url: "https://eduscol.education.gouv.fr/5436/le-livret-de-parcours-inclusif-lpi" },
+    verifie: "2026-12-12" },
   { id: "ee", cat: "dispositif", nom: "Équipe éducative", court: "Réunion école, famille, professionnels",
     sert: "Réunion organisée par le directeur avec la famille, les enseignants, la psychologue scolaire, le médecin scolaire et les professionnels qui suivent l'enfant, pour faire le point et décider des suites.",
     quand: ["Difficultés qui durent", "Avant une demande MDPH (GEVA-Sco)", "Besoin de coordonner école, famille et soins"],
@@ -653,6 +662,19 @@ const FORMATION = [
       </ul><p>L'école ne les <b>propose jamais</b> à une famille : elle transmet une information préoccupante (voir la section suivante).</p></div>
     </div>
     <p>Une famille fatiguée ou démunie n'est pas une famille en danger. Commencer par les aides administratives, en les présentant comme des services pour toutes les familles.</p>` },
+  { id: "documents", titre: "Quel document pour quel élève ?", couleur: "#0E7490", html: `
+    <p>Partir du besoin de l'élève. Seuls le PPS et la PAOA passent par la MDPH.</p>
+    <div class="tab-defile"><table class="tab"><thead><tr><th></th><th>Pour quel élève</th><th>Qui décide</th><th>Qui l'écrit</th><th>MDPH</th><th>Durée et suivi</th></tr></thead><tbody>
+      <tr><th scope="row">PPRE</th><td>Risque de ne pas maîtriser les attendus de fin de cycle.</td><td>Le directeur, en y associant les parents</td><td>L'équipe enseignante</td><td>Non</td><td>Courte, ajustable</td></tr>
+      <tr><th scope="row">PAP</th><td>Difficultés dues à un trouble des apprentissages («&nbsp;dys&nbsp;»…).</td><td>Proposé par le conseil des maîtres ou demandé par la famille ; avis du médecin scolaire</td><td>L'équipe pédagogique</td><td>Non</td><td>Suit l'élève, revu chaque année</td></tr>
+      <tr><th scope="row">PAI</th><td>Maladie chronique, allergie, intolérance alimentaire.</td><td>Demandé par la famille, ou proposé avec son accord</td><td>Le directeur avec le médecin scolaire ou de PMI</td><td>Non</td><td>Revu quand la santé évolue</td></tr>
+      <tr><th scope="row">PPS</th><td>Élève en situation de handicap.</td><td>La CDAPH, à la demande de la famille</td><td>L'équipe pluridisciplinaire de la MDPH</td><td>Oui</td><td>ESS au moins une fois par an</td></tr>
+      <tr><th scope="row">PAOA</th><td>PPS, avec des objectifs très éloignés de ceux des élèves du même âge.</td><td>Besoin inscrit au PPS</td><td>Les enseignants, en conseil de cycle</td><td>Oui (PPS)</td><td>Un an au moins ; l'ESS vérifie</td></tr>
+    </tbody></table></div>
+    <ul>
+      <li>Le <b>PAP</b> remplace un éventuel PPRE.</li>
+      <li>Avec ou sans plan, les aménagements se notent dans le <b>LPI</b> (voir sa fiche dans le répertoire).</li>
+    </ul>` },
   { id: "notification", titre: "Lire une notification de la MDPH", couleur: "#BE185D", html: `
     <p>Quand la famille dépose un dossier, l'équipe pluridisciplinaire de la MDPH évalue les besoins et la CDAPH décide. Chaque décision fait l'objet d'une <b>notification</b> envoyée à la famille. Celles qui concernent l'école sont inscrites dans le <b>PPS</b>.</p>
     <h4>Les trois familles de décisions</h4>
@@ -715,6 +737,7 @@ const FORMATION = [
       <dt>CRIP</dt><dd>Cellule de recueil des informations préoccupantes (Département).</dd>
       <dt>ESS</dt><dd>Équipe de suivi de la scolarisation (élèves avec un PPS).</dd>
       <dt>GEVA-Sco</dt><dd>Document rempli par l'école pour la MDPH.</dd>
+      <dt>LPI</dt><dd>Livret de parcours inclusif (application qui garde la trace des aménagements).</dd>
       <dt>MDPH</dt><dd>Maison départementale des personnes handicapées.</dd>
       <dt>PAI</dt><dd>Projet d'accueil individualisé (santé).</dd>
       <dt>PAOA</dt><dd>Programmation adaptée des objectifs d'apprentissage (dans le cadre du PPS).</dd>

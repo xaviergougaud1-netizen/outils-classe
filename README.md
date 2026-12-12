@@ -52,7 +52,7 @@ Licence : CC BY-NC-SA 4.0.
 4. Ajouter une ligne dans « Nouveautés ».
 
 ## Nouveautés
-- 2026-12-12 · Boussole élève 1.8.0 : fiche PAOA (programmation adaptée des objectifs d'apprentissage) à côté du PPS, dans le courrier, les sigles et la fiche enseignants.
+- 2026-12-12 · Boussole élève 1.8.0 : fiche PAOA (programmation adaptée des objectifs d'apprentissage) à côté du PPS, dans le courrier, les sigles et la fiche enseignants ; fiche « Livret de parcours inclusif » et tableau « Quel document pour quel élève ? » dans Se former.
 - 2026-12-12 · Parcours élève 0.54.0 : Contacts, filtre « ⚠ Coordonnées à compléter » (téléphone ou mail manquant, pastille « manque : … ») ; visite guidée de la démo : étape Contacts.
 - 2026-12-12 · Parcours élève 0.53.0 : bouton 📇 Contacts (recherche, toutes les catégories de professionnels, fiche de contact, élèves suivis par chacun) ; les enseignants proposent ajouts et modifications, la direction les valide depuis les Alertes ; en vue enseignant, liste « Voir la liste des élèves avec » retirée et bouton « Gérer la classe en tant que directeur ». Nouvelle table Propositions : « Mettre à jour maintenant ».
 - 2026-12-12 · Parcours élève 0.52.0 : plusieurs enseignants par classe (« + Enseignant », un mail du compte Grist par enseignant, lignes alignées) ; AESH rangées dans « Autres adultes de l'école » ; champs à remplir en jaune et repliables bien repérables ; barre d'actions en bas des fiches (🔔 Rappel à gauche, Supprimer et ✓ Fermer à droite, enregistrement automatique rappelé) ; note importante dans chaque réunion, reprise en tête du Récapitulatif.

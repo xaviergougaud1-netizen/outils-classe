@@ -28,7 +28,7 @@ Chaque étape = une version testée sur téléphone, puis publiée seulement qua
 - Priorité : la sécurité de tous. Éloigner le groupe plutôt que l'élève si c'est plus sûr. Ne jamais laisser l'élève seul sans surveillance (règlement départemental 44).
 - Donner le signal convenu (protocole de l'école) ; un adulte vient, la classe part dans la classe voisine.
 - Posture : calme, peu de mots, distance, ne pas argumenter, retirer les objets dangereux, ne pas tourner le dos (guides départementaux d'appui).
-- Intervention physique : seulement pour empêcher un danger immédiat pour l'élève ou autrui, brève et proportionnée, à deux si possible, puis l'écrire. Jamais de châtiment corporel ni de traitement humiliant (règlement 44).
+- Intervention physique : **uniquement en cas de danger grave et immédiat pour l'élève ou pour autrui** (formulation validée par Xavier le 2026-12-12), brève et proportionnée, à deux si possible, puis l'écrire. Jamais de châtiment corporel ni de traitement humiliant (règlement 44).
 - 15 : blessé, malaise. 17 : danger grave, intrusion, fugue hors de l'école. Directeur prévenu tout de suite (il alerte l'IEN).
 - Fugue : mini-procédure (qui reste, qui cherche, qui appelle 17 et la famille).
 
@@ -50,7 +50,7 @@ Chaque étape = une version testée sur téléphone, puis publiée seulement qua
 ### 4. Les limites strictes à l'école primaire
 - Pas d'exclusion : seules existent la suspension conservatoire de 5 jours au plus et le changement d'école décidés par les procédures R411-11-1 (élève) et R411-11-1-1 (membre de la famille, décret du 28/07/2026).
 - Jamais seul sans surveillance ; pas de châtiment corporel ni de traitement humiliant ; réprimandes portées immédiatement à la connaissance des parents (règlement 44).
-- Pas de renvoi à la maison ni de réduction du temps de classe décidée seul : l'obligation scolaire s'applique. Un emploi du temps réduit ne se décide que dans le cadre du PPS (CDAPH) ou, à titre temporaire, avec l'IEN et l'accord écrit des parents (**à confirmer auprès de l'IEN avant publication**).
+- Pas de renvoi à la maison ni de réduction du temps de classe décidée seul : l'obligation scolaire s'applique. Un emploi du temps réduit ne se décide que dans le cadre du PPS (CDAPH) ou, à titre temporaire, avec l'IEN et l'accord écrit des parents (formulation validée par Xavier le 2026-12-12 ; il peut encore la faire confirmer par son IEN).
 
 ### 5. Protéger les personnels et les autres élèves
 - Protection fonctionnelle (L911-4 du code de l'éducation, rappelée par le règlement 44), RSST, accident de service, médecine de prévention, visite prioritaire.
@@ -63,8 +63,15 @@ Chaque étape = une version testée sur téléphone, puis publiée seulement qua
 3. **Liste « après l'incident »** à cocher, filtrée Enseignant / Directeur, imprimable.
 4. **Fiche réflexe A4** (PDF et Word, dans `fiches/`, comme « Enfant en danger »).
 
+## Résultats de l'étape 0 (2026-12-12)
+- **Règlement départemental 44** (`ac-nantes.fr/media/20122/download`, sans date, texte fondé sur la circulaire 2014-088) : confirme réprimandes portées aussitôt à la connaissance des parents (2.5, 4.2), pas de châtiment corporel ni de traitement humiliant (2.1), jamais seul sans surveillance (2.5), solutions d'abord dans la classe, exceptionnellement dans une autre (2.5), équipe éducative si trouble grave et durable (D321-16, psychologue et médecin associés), pôle ressource, Rased, radiation par le maire sur demande du DASEN.
+  - **Rien sur la privation de récréation** : ne rien affirmer dessus.
+  - **Rien sur l'emploi du temps réduit comme mesure** (seule l'adaptation de la PS, décidée par l'IEN) : règle de l'onglet = PPS (CDAPH), ou temporaire avec l'IEN et l'accord écrit des parents.
+- **PAS** : généralisation prévue d'ici 2027 (circulaire du 1-9-2025, BO 33). En Pays de la Loire, des postes de coordonnateur PAS sont ouverts en 2026-27 (collège de Châteaubriant, circonscription de Saint-Herblain). **Rien ne prouve que Blain-Nozay soit couvert** : dans l'onglet, écrire « là où il existe » et laisser Xavier compléter dans le protocole de l'école.
+- **Loi « protéger l'école de la République »** : proposition de loi adoptée par le Sénat, transmise à l'Assemblée ; aucune promulgation trouvée. Elle n'est pas citée dans l'onglet. Xavier n'a pas encore répondu sur ce point : on garde cette règle par défaut.
+
 ## Étapes
-- [ ] **Étape 0 · Vérifications** (Sonnet, sans code) : relire le règlement départemental 44 en vigueur (sanctions, privation de récréation, pôle ressource) ; vérifier si un PAS couvre Blain-Nozay en 2026-27 ; vérifier le statut de la loi « protéger l'école de la République » (ne rien écrire tant qu'elle n'est pas promulguée) ; confirmer avec Xavier la règle sur l'emploi du temps réduit.
+- [x] **Étape 0 · Vérifications** (faite le 2026-12-12 ; résultats dans « Résultats de l'étape 0 » ci-dessous) : relire le règlement départemental 44 en vigueur (sanctions, privation de récréation, pôle ressource) ; vérifier si un PAS couvre Blain-Nozay en 2026-27 ; vérifier le statut de la loi « protéger l'école de la République » (ne rien écrire tant qu'elle n'est pas promulguée) ; confirmer avec Xavier la règle sur l'emploi du temps réduit.
 - [ ] **Étape 1 · Squelette** : `crise.js`, onglet « Crise » (icône, ordre, raccourci clavier, bouton Retour), choix Enseignant / Directeur, écran n° 1 à 4 tuiles, migration v9 (`role`, `protocole`). Test : premier lancement vide + rechargement avec réglages existants.
 - [ ] **Étape 2 · Contenus 1 et 2** (pendant, juste après), avec la liste à cocher.
 - [ ] **Étape 3 · Contenus 3, 4, 5** et sources, liens vers les fiches du répertoire et Protéger.

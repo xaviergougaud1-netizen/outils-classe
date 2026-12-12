@@ -544,8 +544,8 @@ const COMMUNES = ["Abbaretz", "Blain", "Bouvron", "Fay-de-Bretagne", "Héric", "
 // Coordonnées locales par défaut (modifiables dans Réglages)
 // verifie : date de vérification (AAAA-MM-JJ ou AAAA-MM). depuis : version des réglages où la fiche a été ajoutée
 // (la migration ajoute aux appareils déjà installés les fiches plus récentes que leurs réglages, sans rien effacer).
-// L'annuaire complet (personnes nommées, numéros directs) est privé : il est dans le portail de l'école, après connexion.
-// Ici, seulement des services dont les coordonnées sont publiées officiellement.
+// Personnes nommées de la circonscription Blain-Nozay : fonctions et courriels professionnels seulement (décision de Xavier, décembre 2026) ;
+// jamais de numéro de portable. L'annuaire complet reste dans le portail de l'école (privé).
 const CONTACTS_DEFAUT = [
   // Appui en cas de crise : adresses fonctionnelles de la DSDEN 44 (organigramme 2026-2027), jamais de nom de personne
   { grp: "crise", nom: "IEN de la circonscription de Blain-Nozay (secrétariat)", role: "Premier appel pour une situation grave : l'IEN est informé le jour même", tel: "02 51 81 68 44", mail: "ce.0440129b@ac-nantes.fr", liens: [{ t: "Organigramme de la DSDEN 44, année 2026-2027", u: "https://www.ac-nantes.fr/media/23660/download" }], verifie: "2026-12-12", depuis: 10 },
@@ -578,6 +578,34 @@ const CONTACTS_DEFAUT = [
   { pro: "itep", grp: "soins", nom: "DITEP Lamoricière (Fondation OVE)", role: "Dispositif ITEP à Nantes", adresse: "13-1, rue Arsène Leloup, 44100 Nantes", tel: "", mail: "", verifie: "2026-12-06", depuis: 7 },
   { grp: "ccpb", nom: "Centre aquatique Canal Forêt", role: "Pôle équipements sportifs, centre aquatique (équipe d'accueil)", adresse: "10, boulevard de Bretagne, 44130 Blain", tel: "02 28 05 39 01", mail: "mns@paysdeblain.fr", verifie: "2026-12-04", depuis: 5 },
   { pro: "tisf", grp: "social", nom: "ADT 44 (Aide à domicile pour tous), agence de Blain", role: "Association d'aide à domicile : intervient aussi auprès des familles (TISF, assistants de vie), à demander directement par la famille", adresse: "7, rue Saint-Laurent, 44130 Blain", tel: "", mail: "", note: "Téléphone non retrouvé : à compléter. Site : aideadomicilepourtous.org. Pour les familles, la Caf cite aussi ADMR 44 (admr44.org) et Anadom (anadom.fr, Nantes Métropole).", verifie: "2026-12-06", depuis: 8 },
+  { grp: "ecole", nom: "Appoline Vilain, IEN de la circonscription", role: "Inspectrice de l'Éducation nationale : situation grave, avis, signalement", verifie: "2026-12-03", depuis: 11 },
+  { grp: "ecole", nom: "Tiphaine Le Thuaut, conseillère pédagogique (CPC)", role: "Conseil pédagogique, accompagnement des équipes", mail: "tiphaine.le-thuaut@ac-nantes.fr", verifie: "2026-12-03", depuis: 11 },
+  { grp: "ecole", nom: "Sophie Guirriec, conseillère pédagogique (CPC)", role: "Conseil pédagogique, accompagnement des équipes", mail: "sophie.guirriec@ac-nantes.fr", verifie: "2026-12-03", depuis: 11 },
+  { grp: "ecole", nom: "M. Durand, enseignant référent", role: "Enseignant référent (MDPH) : PPS, GEVA-Sco, équipe de suivi de la scolarisation (ESS)", mail: "erpu-sect15@ac-nantes.fr", note: "Boîte du secteur 15.", verifie: "2026-12-03", depuis: 11 },
+  { grp: "ecole", nom: "PIAL (pôle inclusif d'accompagnement localisé)", role: "Demandes et suivi des AESH", mail: "pial.0440308w@ac-nantes.fr", verifie: "2026-12-03", depuis: 11 },
+  { grp: "rased", nom: "RASED de Nozay-Blain (boîte commune)", role: "Demande d'aide au RASED, rendez-vous avec la psychologue", mail: "rased.nozay@ac-nantes.fr", verifie: "2026-12-03", depuis: 11 },
+  { grp: "rased", nom: "Estelle Lucas", role: "Enseignante spécialisée, aide à dominante pédagogique (maître E)", communes: ["Abbaretz","Héric","La Grigonnais","Notre-Dame-des-Landes","Nozay","Saffré","Treffieux","Vay"], verifie: "2026-12-03", depuis: 11 },
+  { grp: "rased", nom: "Florence Beulé", role: "Enseignante spécialisée, aide à dominante pédagogique (maître E)", mail: "florence.beule1@ac-nantes.fr", communes: ["Blain","Bouvron","Fay-de-Bretagne","La Chevallerais","Le Gavre","Vigneux-de-Bretagne"], verifie: "2026-12-03", depuis: 11 },
+  { grp: "rased", nom: "Mélanie Ropert", role: "Enseignante spécialisée, aide à dominante relationnelle (maître G)", note: "Intervient dans toutes les communes.", verifie: "2026-12-03", depuis: 11 },
+  { grp: "rased", nom: "Jéhanne Monfort", role: "Psychologue de l'Éducation nationale", mail: "jehanne.monfort@ac-nantes.fr", communes: ["Abbaretz","Blain","Bouvron","Fay-de-Bretagne","La Chevallerais","La Grigonnais","Le Gavre","Nozay","Saffré","Treffieux","Vay"], note: "Boîte du RASED : rased.nozay@ac-nantes.fr", verifie: "2026-12-03", depuis: 11 },
+  { grp: "rased", nom: "Solène Lucchi", role: "Psychologue de l'Éducation nationale", mail: "solene.lucchi@ac-nantes.fr", communes: ["Héric","Notre-Dame-des-Landes"], note: "Boîte du RASED : 44rased.orvault@ac-nantes.fr", verifie: "2026-12-03", depuis: 11 },
+  { grp: "rased", nom: "Pascale Menou", role: "Psychologue de l'Éducation nationale", mail: "irased-coueron@ac-nantes.fr", communes: ["Vigneux-de-Bretagne"], verifie: "2026-12-03", depuis: 11 },
+  { grp: "sante", nom: "Centre médico-scolaire de Blain", role: "Médecin et infirmière de l'Éducation nationale : PAI, PAP, visites, avis médical", adresse: "17, route Waldeck Rousseau, 44130 Blain", tel: "06 27 94 40 20", mail: "cms.blain@ac-nantes.fr", verifie: "2026-12-03", depuis: 11 },
+  { grp: "sante", nom: "Dr Marie Guiselin, médecin de l'Éducation nationale", role: "Avis médical, PAI, PAP, lien avec les médecins de la famille", mail: "Marie.Guiselin@ac-nantes.fr", verifie: "2026-12-03", depuis: 11 },
+  { grp: "sante", nom: "Alexandra Couëdel, infirmière scolaire", role: "Infirmière puéricultrice de l'Éducation nationale : dépistages, conseils de santé. Intervient aussi dans les écoles du secteur", adresse: "Collège Alice Milliat, Blain", tel: "02 40 79 01 33", mail: "infirmerie.alicemilliat@ac-nantes.fr", verifie: "2026-12-03", depuis: 11 },
+  { grp: "protection", nom: "Valérie Gusse, conseillère technique de service social (DSDEN 44)", role: "Service social en faveur des élèves : situation d'un élève, d'une famille, d'un adulte en difficulté", adresse: "DSDEN de Loire-Atlantique, 8, rue du Général Margueritte, BP 72616, 44326 Nantes cedex 3", tel: "02 51 81 69 25", note: "Secrétariat : Alexa Chaigneau.", verifie: "2026-12-03", depuis: 11 },
+  { grp: "commune", nom: "Lieutenant Ogereau, gendarmerie", role: "Gendarmerie : contact de proximité, sécurité autour de l'école", mail: "mickael.ogerau@gendarmerie.interieur.gouv.fr", communes: ["Blain"], verifie: "2026-12-03", depuis: 11 },
+  { grp: "commune", nom: "Police municipale de Blain", role: "Sécurité autour de l'école, circulation", mail: "policemunicipale@ville-blain.fr", communes: ["Blain"], note: "Agents : Nathalie Chapeau, Emmanuel Pedrono, Nathalie Cojo.", verifie: "2026-12-03", depuis: 11 },
+  { grp: "ecole", nom: "Audrey Ragot, enseignante référente aux usages du numérique (ERUN)", role: "Usages du numérique, pour les circonscriptions de Blain-Nozay et de Châteaubriant-Derval", mail: "audrey-bea.ragot@ac-nantes.fr", verifie: "2026-12-04", depuis: 11 },
+  { grp: "ecole", nom: "Benjamin Boureau, professeur relais enfants du voyage (PREV)", role: "Scolarisation des enfants du voyage (équipe départementale 44), pour les circonscriptions de Pontchâteau, Blain-Nozay, Donges-Savenay et Couëron", mail: "benjamin.boureau@ac-nantes.fr", verifie: "2026-12-04", depuis: 11 },
+  { grp: "ecole", nom: "Pauline Papin, animatrice pédagogique départementale (OCCE 44)", role: "Animation pédagogique départementale", adresse: "21, rue Émile Péhant, 44000 Nantes", tel: "02 40 46 93 93", liens: [{t: "Site", u: "https://ad44.occe.coop/"}], verifie: "2026-12-04", depuis: 11 },
+  { grp: "ccpb", nom: "Karen Olivero, service transports (Pays de Blain Communauté)", role: "Service transports", adresse: "29, route du Château d'eau, 44130 Blain", tel: "02 40 79 16 51", mail: "karen.olivero@paysdeblain.fr", note: "Boîte du service : transports@paysdeblain.fr", verifie: "2026-12-04", depuis: 11 },
+  // Héric, Nozay : repères trouvés en décembre 2026 (sources publiques). Compléter ou corriger dans Réglages › Contacts.
+  { grp: "commune", nom: "Mairie de Héric", role: "Accueil de la mairie (service scolaire, périscolaire)", adresse: "12, rue de l'Océan, 44810 Héric", tel: "02 40 89 47 07", mail: "", communes: ["Héric"], note: "À vérifier : coordonnées reprises d'annuaires publics.", verifie: "2026-12-12", depuis: 11 },
+  { grp: "ecole", nom: "Collège Marcelle Baron (Héric)", role: "Collège public du secteur d'Héric : liaison CM2-6e, affectation, SEGPA et ULIS à demander à la direction", adresse: "3, rue Anne de Bretagne, 44810 Héric", tel: "", mail: "", communes: ["Héric"], note: "Téléphone à compléter.", verifie: "2026-12-12", depuis: 11 },
+  { grp: "ecole", nom: "Collège Jean Mermoz (Nozay)", role: "Collège public du secteur de Nozay, avec ULIS : liaison CM2-6e", adresse: "19, route d'Abbaretz, 44170 Nozay", tel: "", mail: "", communes: ["Nozay"], note: "Téléphone à compléter.", verifie: "2026-12-12", depuis: 11 },
+  { grp: "ecole", nom: "Collège Alice Milliat (Blain)", role: "Collège public du secteur de Blain : liaison CM2-6e", adresse: "", tel: "", mail: "", communes: ["Blain"], note: "À compléter.", verifie: "2026-12-12", depuis: 11 },
+  { grp: "commune", nom: "Communauté de communes de Nozay", role: "Intercommunalité : Abbaretz, La Grigonnais, Nozay, Puceul, Saffré, Treffieux, Vay", adresse: "9, rue de l'Église, 44170 Nozay", tel: "02 40 79 51 51", mail: "", communes: ["Abbaretz", "La Grigonnais", "Nozay", "Saffré", "Treffieux", "Vay"], note: "À vérifier.", verifie: "2026-12-12", depuis: 11 },
 ];
 
 CONTACTS_DEFAUT.forEach(function (c) { if (!c.grp) c.grp = GRP_DE_PRO[c.pro] || "ecole"; });
@@ -935,3 +963,16 @@ const PROTEGER = {
     { t: "Allô 119 : affichage obligatoire dans les établissements scolaires", u: "https://allo119.gouv.fr/sites/default/files/upload/content/actualites/cp-affichage_du_119-_etablissements_scolaires-010922.pdf" }
   ]
 };
+
+// Secteurs proposés au premier lancement. commune : réglage « Ma commune » ; zone : les coordonnées locales (zone "bn") ne s'affichent pas pour « sans secteur »
+const SECTEURS = [
+  { id: "blain", nom: "Secteur de Blain", commune: "Blain", college: "Collège Alice Milliat" },
+  { id: "heric", nom: "Secteur d'Héric", commune: "Héric", college: "Collège Marcelle Baron" },
+  { id: "nozay", nom: "Secteur de Nozay", commune: "Nozay", college: "Collège Jean Mermoz" },
+  { id: "aucun", nom: "Sans secteur", commune: "", college: "" }
+];
+// Zone Blain-Nozay : tout sauf l'appui DSDEN 44 (crise, protection) et les structures départementales
+(function () {
+  const dept = ["pco", "camsp", "cmpp", "uema", "itep"];
+  CONTACTS_DEFAUT.forEach(function (c) { if (c.grp !== "crise" && c.grp !== "protection" && dept.indexOf(c.pro) < 0) c.zone = "bn"; });
+})();

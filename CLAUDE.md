@@ -10,6 +10,7 @@ Outils de classe partagés avec des collègues : pages web installables (PWA), u
 
 ## Règles à ne jamais enfreindre
 - **Dépôt public** : aucun prénom ni aucune donnée d'élève, même dans un exemple, une capture ou un message de commit.
+- Boussole élève : les professionnels de l'Éducation nationale peuvent être nommés (fonction, courriel professionnel), jamais de numéro de portable ni de donnée d'élève.
 - Ne jamais ajouter ici les contenus réservés à « Classe » : bibliothèque Ta Mallette (`tm-lib.js`), `perso.js`, images de base de Flash maths, dictées Retz et leurs listes (`dictees-adaptees.json`, `dictees-hf.json`).
 - Dans le kit, les données restent sur l'appareil. Les clés de stockage commencent par `kit-` (exceptions : `classe-groupes-v1`, `classe-plan-v1`, `fc.*`).
 - Ne pas perdre les données déjà saisies : tout changement de format prévoit une migration.

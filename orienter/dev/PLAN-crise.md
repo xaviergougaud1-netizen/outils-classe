@@ -72,7 +72,7 @@ Chaque étape = une version testée sur téléphone, puis publiée seulement qua
 
 ## Étapes
 - [x] **Étape 0 · Vérifications** (faite le 2026-12-12 ; résultats dans « Résultats de l'étape 0 » ci-dessous) : relire le règlement départemental 44 en vigueur (sanctions, privation de récréation, pôle ressource) ; vérifier si un PAS couvre Blain-Nozay en 2026-27 ; vérifier le statut de la loi « protéger l'école de la République » (ne rien écrire tant qu'elle n'est pas promulguée) ; confirmer avec Xavier la règle sur l'emploi du temps réduit.
-- [ ] **Étape 1 · Squelette** : `crise.js`, onglet « Crise » (icône, ordre, raccourci clavier, bouton Retour), choix Enseignant / Directeur, écran n° 1 à 4 tuiles, migration v9 (`role`, `protocole`). Test : premier lancement vide + rechargement avec réglages existants.
+- [x] **Étape 1 · Squelette** (faite le 2026-12-12) : `crise.js`, onglet « Crise » (icône, ordre, raccourci clavier, bouton Retour), choix Enseignant / Directeur, écran n° 1 à 4 tuiles, migration v9 (`role`, `protocole`). Test : premier lancement vide + rechargement avec réglages existants.
 - [ ] **Étape 2 · Contenus 1 et 2** (pendant, juste après), avec la liste à cocher.
 - [ ] **Étape 3 · Contenus 3, 4, 5** et sources, liens vers les fiches du répertoire et Protéger.
 - [ ] **Étape 4 · Rapport d'incident** (en mémoire, trois sorties, bouton Effacer, avertissement RGPD).

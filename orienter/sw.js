@@ -1,7 +1,7 @@
 // Fonctionnement hors ligne de l'appli installée.
 // Changer CACHE à chaque nouvelle version (en même temps que VERSION dans index.html).
 const CACHE = "orienter-1.8.0";
-const FILES = ["./", "./index.html", "./donnees.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const FILES = ["./", "./index.html", "./donnees.js", "./crise.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));

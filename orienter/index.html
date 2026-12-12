@@ -265,6 +265,7 @@ details.plus-contacts>summary::-webkit-details-marker{display:none}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="impression"></div>
 <script src="donnees.js"></script>
+<script src="crise.js"></script>
 <script>
 "use strict";
 const VERSION = "1.8.0";
@@ -322,13 +323,15 @@ function copie(x){return JSON.parse(JSON.stringify(x))}
 function rangerTel(c){var t=String(c.tel||"").replace(/[\s.]/g,"");if(/^0[67]\d{8}$/.test(t)&&!c.mobile){c.mobile=c.tel;c.tel=""}}
 function numsDe(c){var l=[];if(c.tel)l.push([c.tel,"Fixe","tel"]);if(c.mobile)l.push([c.mobile,"Portable","mobile"]);return l}
 function lienTel(n){return "tel:"+String(n).replace(/[\s.]/g,"")}
-function defautR(){return{v:8,theme:"auto",expire:30,commune:"Blain",ecole:{nom:"École primaire Andrée Chedid",ville:"Blain",circo:"Circonscription de Blain-Nozay",adresse:"",tel:"",mail:"",directeur:"Xavier Gougaud"},contacts:copie(CONTACTS_DEFAUT).map(function(c){rangerTel(c);return c}),groupes:copie(GROUPES_DEFAUT),fiches:{},fichesPerso:[],prot:{ien:{nom:"",tel:"",mail:""},ctss:{nom:"",tel:"",mail:""}}}}
+function defautR(){return{v:9,theme:"auto",role:"enseignant",protocole:{},expire:30,commune:"Blain",ecole:{nom:"École primaire Andrée Chedid",ville:"Blain",circo:"Circonscription de Blain-Nozay",adresse:"",tel:"",mail:"",directeur:"Xavier Gougaud"},contacts:copie(CONTACTS_DEFAUT).map(function(c){rangerTel(c);return c}),groupes:copie(GROUPES_DEFAUT),fiches:{},fichesPerso:[],prot:{ien:{nom:"",tel:"",mail:""},ctss:{nom:"",tel:"",mail:""}}}}
 function defautB(){return{v:1,savedAt:0,eleve:{prenom:"",nom:"",naissance:"",classe:"",enseignant:""},rencontre:"",niveau:"",domaines:[],rep:{},aides:{},autresAides:"",obs:"",persiste:true}}
 function lienMail(m){var mode=R.messagerie||"auto";if(mode==="auto")mode=(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?"appli":"gmail");
   if(mode==="gmail")return "https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(m);
   if(mode==="outlook")return "https://outlook.office.com/mail/deeplink/compose?to="+encodeURIComponent(m);
   return "mailto:"+m}
 function migrerR(d){var r=defautR();if(!d||typeof d!=="object")return r;r.theme=d.theme||r.theme;if(typeof d.messagerie==="string")r.messagerie=d.messagerie;if(typeof d.expire==="number")r.expire=d.expire;r.ecole=Object.assign(r.ecole,d.ecole||{});
+  // Version 9 : onglet Crise (rôle choisi et protocole de l'école), sans rien effacer
+  if(d.role==="directeur"||d.role==="enseignant")r.role=d.role;if(d.protocole&&typeof d.protocole==="object"&&!Array.isArray(d.protocole))r.protocole=d.protocole;
   var vAvant=typeof d.v==="number"?d.v:1;
   if(d.prot&&typeof d.prot==="object"){r.prot.ien=Object.assign(r.prot.ien,d.prot.ien||{});r.prot.ctss=Object.assign(r.prot.ctss,d.prot.ctss||{})}
   if(typeof d.commune==="string")r.commune=d.commune;
@@ -387,7 +390,7 @@ function ordoCls(o){if(/Sans ordonnance|Accès direct/.test(o))return"ok";if(/Vi
 function badges(p){var c=COUTS[p.cout];return '<span class="badge '+c.cls+'">'+esc(c.txt)+'</span><span class="badge '+ordoCls(p.ordo)+'">'+esc(p.ordo)+'</span>'}
 
 /* ---------- Navigation ---------- */
-const ONGLETS=[["repertoire","Répertoire","annuaire"],["contacts","Contacts","tel"],["questions","Questions","boussole"],["courrier","Courrier","fichier"],["proteger","Protéger","bouclier"],["former","Se former","former"],["reglages","Réglages","reglages"]];
+const ONGLETS=[["repertoire","Répertoire","annuaire"],["contacts","Contacts","tel"],["questions","Questions","boussole"],["courrier","Courrier","fichier"],["proteger","Protéger","bouclier"],["crise","Crise","alerte"],["former","Se former","former"],["reglages","Réglages","reglages"]];
 function aller(vue,q,p){S.vue=vue;if(q)S.q=q;if(p)S.p=p;history.pushState({vue:S.vue,q:S.q,p:S.p},"","#"+vue);rendre();window.scrollTo(0,0)}
 addEventListener("popstate",function(e){var st=e.state||{},h=location.hash.slice(1);S.vue=st.vue||(VUES[h]?h:"repertoire");if(st.q)S.q=st.q;S.p=st.p||{page:"accueil",rep:{}};rendre()});
 
@@ -838,7 +841,7 @@ function ficheFamille(id){
 }
 
 /* ---------- Rendu ---------- */
-const VUES={repertoire:vueRepertoire,contacts:vueContacts,questions:vueQuestions,courrier:vueCourrier,proteger:vueProteger,former:vueFormer,reglages:vueReglages};
+const VUES={repertoire:vueRepertoire,contacts:vueContacts,questions:vueQuestions,courrier:vueCourrier,proteger:vueProteger,crise:vueCrise,former:vueFormer,reglages:vueReglages};
 function rendre(){
   rendreCadre();
   document.getElementById("vue").innerHTML=VUES[S.vue]();
@@ -888,6 +891,8 @@ document.addEventListener("click",function(ev){
   else if(a==="fiche-ajout"){var nid="perso-"+Date.now().toString(36);R.fichesPerso.push({id:nid,cat:"ecole",nom:"Nouvelle fiche",court:"",sert:"",cout:"gratuit",ordo:"Accès direct",coutTxt:"",acces:""});appliquerFiches();sauverR();SEC["r-fiches"]=true;S.ouvreFiche=nid;rendre()}
   else if(a==="fiche-suppr"){var fp=R.fichesPerso.find(function(f){return f.id===t.dataset.id});if(fp&&confirm("Supprimer la fiche « "+fp.nom+" » ?")){R.fichesPerso=R.fichesPerso.filter(function(f){return f.id!==t.dataset.id});appliquerFiches();sauverR();rendre()}}
   else if(a==="fiche-reinit"){delete R.fiches[t.dataset.id];appliquerFiches();sauverR();SEC["r-fiches"]=true;rendre();toast("Fiche rétablie")}
+  else if(a==="c-page")aller("crise",null,{page:v,rep:{}});
+  else if(a==="c-role"){R.role=v;sauverR();rendre()}
   else if(a==="p-page")aller("proteger",null,{page:v,rep:S.p.rep||{}});
   else if(a==="p-rep"){var nr=Object.assign({},S.p.rep);nr[t.dataset.id]=v;aller("proteger",null,{page:"arbre",rep:nr})}
   else if(a==="p-prec"){var A=PROTEGER.arbre,pr=Object.assign({},S.p.rep),k2=A.length-1;while(k2>=0&&!pr[A[k2].id])k2--;if(k2>=0)delete pr[A[k2].id];aller("proteger",null,{page:"arbre",rep:pr})}
@@ -938,6 +943,7 @@ document.addEventListener("toggle",function(ev){var d=ev.target;if(d.dataset&&d.
 document.addEventListener("keydown",function(ev){
   var champ=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="z"&&!champ&&(S.vue==="courrier"||S.vue==="questions")){ev.preventDefault();if(ev.shiftKey)refaire();else annuler();return}
+  if(S.vue==="crise"&&!champ&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){if(ev.key==="Escape"&&S.p.page!=="accueil"){history.back();return}if(S.p.page==="accueil"&&/^[1-4]$/.test(ev.key)){aller("crise",null,{page:PAGES_C[+ev.key-1][0],rep:{}});return}}
   if(S.vue==="questions"&&S.q.etape==="q"&&!champ&&!ev.ctrlKey&&!ev.metaKey){var k=ev.key.toLowerCase();if(k==="o")repondre("oui");else if(k==="n")repondre("non");else if(k==="s")repondre("nsp")}
 });
 function majCompte(d){if(!d)return;var n=d.querySelectorAll("input[type=checkbox]:checked").length,s=d.querySelector("summary"),b=s.querySelector(".compte");if(b)b.remove();if(n)s.insertAdjacentHTML("beforeend",'<span class="badge info compte">'+n+'</span>')}

@@ -6,6 +6,8 @@ Fiche d'identité
 - Où : ordi de classe / TBI (projection), téléphone (retouches).
 - Écran n° 1 : taille des groupes + bouton « Créer les groupes », puis les cartes des groupes.
 - Ce qu'il ne fait pas : les scores de fluence se saisissent dans l'onglet Lecture (lecture.html).
+Version : 1.11.0 (12/12/2026) : anti-répétition. Tout l'historique compte (30 entrées, les plus récentes pèsent le plus, retouches d'une même séance fusionnées),
+  les tirages non projetés des dernières heures (essais) sont évités, réglage Historique « Éviter fortement » par défaut, paires déjà ensemble affichées (hors projection).
 Version : 1.10.0 (21/11/2026) : un seul fichier pour Classe (groupes.html) et le kit « Outils de classe partagés » (dépôt outils-classe, groupes/index.html) ;
   dans le kit : élèves de « Ma classe », données sur l'appareil (commun/kit-db.js imite la base), barre Outils / Ma classe / Groupes / Plan de classe, sans mention de la fluence.
 Version : 1.9.1 (15/11/2026) : colonne commune de Classe (side-nav.js) à gauche sur ordinateur, liens de la barre du haut masqués.
@@ -38,7 +40,7 @@ Décisions de structure :
 - eleves[sid] = {o:"g"|"n"|"p" (oral), c:1 (étiquette comportement), k:{compId:1..3}}
 - amis = [[sidA,sidB]] (symétrique) ; amisG = [{id, m}] (groupes d'amis) ; sep = [{id, m:[sid…]}] (paires ou groupes à séparer)
 - comps[{src:"fluence",max:4}] : Lecture, préremplie par le groupe 1-4 de l'onglet Lecture ; une valeur saisie à la main dans eleves[sid].k la remplace
-- cur = {d, g:[{m:[sid], r:{sid:roleId}}], cons} ; saved = [{id, nom, d, g}] ; hist = [{d, g}] (30 max)
+- cur = {d, g:[{m:[sid], r:{sid:roleId}}], cons} ; saved = [{id, nom, d, g}] ; hist = [{d, g}] (30 max) ; essais = [{d, g}] (3 derniers tirages, oubliés après 12 h)
 -->
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -169,7 +171,7 @@ textarea{width:100%;min-height:120px}
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-var VERSION="1.10.0",LS="classe-groupes-v1",LSB=LS+"-base",DOC="lecture/groupes";
+var VERSION="1.11.0",LS="classe-groupes-v1",LSB=LS+"-base",DOC="lecture/groupes";
 var COUL=["#d1495b","#2e6fdb","#2a9d5c","#d4a017","#8e44ad","#e8590c","#8d5524","#0e9aa7","#555","#d63384","#6c8a1f","#3d405b"];
 
 function defaut(){return {v:1,ts:0,
@@ -177,12 +179,13 @@ function defaut(){return {v:1,ts:0,
  comps:[{id:"lect",t:"Lecture",i:"📖",max:4,src:"fluence"},{id:"ecr",t:"Écriture",i:"✍️"},{id:"calc",t:"Calcul",i:"🔢"},{id:"pb",t:"Résolution de problèmes",i:"🧩"},{id:"coop",t:"Coopération",i:"🤝"},{id:"auto",t:"Autonomie",i:"🚀"},{id:"crea",t:"Créativité",i:"🎨"},{id:"num",t:"Numérique",i:"💻"},{id:"orga",t:"Organisation",i:"🗂️"},{id:"dess",t:"Dessin, schéma",i:"📐"},{id:"angl",t:"Anglais",i:"🇬🇧"}],
  roles:[{id:"pp",t:"Porte-parole",i:"🎤",pref:"oral"},{id:"sec",t:"Secrétaire",i:"✏️",pref:""},{id:"tps",t:"Gardien du temps",i:"⏱️",pref:""},{id:"calme",t:"Gardien du calme",i:"🤫",pref:""},{id:"mat",t:"Responsable du matériel",i:"🎒",pref:""},{id:"lec",t:"Lecteur",i:"📖",pref:"lect"}],
  noms:["🔴 Rouges","🔵 Bleus","🟢 Verts","🟡 Jaunes","🟣 Violets","🟠 Orange","🟤 Marron","🩵 Turquoise","⚫ Gris","🩷 Roses","🍏 Pommes","🌙 Lunes"],
- p:{mode:"nb",nb:6,taille:4,arr:"plus",niv:"mix",sexe:"mix",fseule:"ok",oral:"mix",compt:"oblig",sep:"oblig",ami:"ign",hist:"souple",comp:{lect:"mix"},roles:false,rolesOn:["pp","sec","tps"],abs:[],absD:""},
- theme:"auto",cur:null,saved:[],hist:[]}}
+ p:{mode:"nb",nb:6,taille:4,arr:"plus",niv:"mix",sexe:"mix",fseule:"ok",oral:"mix",compt:"oblig",sep:"oblig",ami:"ign",hist:"fort",comp:{lect:"mix"},roles:false,rolesOn:["pp","sec","tps"],abs:[],absD:""},
+ theme:"auto",cur:null,saved:[],hist:[],essais:[]}}
 function migrer(d){var b=defaut();if(!d||typeof d!=="object")return b;var o=Object.assign(b,d);o.p=Object.assign(defaut().p,d.p||{});
- if(!o.p.comp||typeof o.p.comp!=="object")o.p.comp={};["amis","amisG","sep","comps","roles","noms","saved","hist"].forEach(function(k){if(!Array.isArray(o[k]))o[k]=defaut()[k]});
+ if(!o.p.comp||typeof o.p.comp!=="object")o.p.comp={};["amis","amisG","sep","comps","roles","noms","saved","hist","essais"].forEach(function(k){if(!Array.isArray(o[k]))o[k]=defaut()[k]});
  if(!o.comps.some(function(k){return k.src==="fluence"}))o.comps.unshift(defaut().comps[0]);
  if(!("lect" in o.p.comp))o.p.comp.lect=(d.p&&d.p.lect)||"mix";delete o.p.lect;delete o.p.lectSrc;
+ if(!(d.p&&d.p.histV)){if(o.p.hist!=="ign")o.p.hist="fort";o.p.histV=2}/* 1.11 : une fois, pour les données d'avant */
  if(o.p.sexe==="f2"){o.p.sexe="mix";o.p.fseule="non"}
  if(!Array.isArray(o.p.abs))o.p.abs=[];if(!Array.isArray(o.p.rolesOn))o.p.rolesOn=[];if(!o.eleves||typeof o.eleves!=="object")o.eleves={};return o}
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -225,6 +228,22 @@ function planTxt(){var n=presents().length,s=plan(n);if(!s.length)return "Aucun 
 
 /* ---------- Répartition ---------- */
 var W={souple:6,oblig:1000};
+/* ---------- Mémoire des groupes (anti-répétition) ---------- */
+function paires(g){var o={};g.forEach(function(x){var m=x.m||x;for(var a=0;a<m.length;a++)for(var b=a+1;b<m.length;b++)o[clePaire(m[a],m[b])]=1});return o}
+function clePaire(a,b){return a<b?a+"|"+b:b+"|"+a}
+function proches(a,b){var na=Object.keys(a),nb=Object.keys(b),n=Math.min(na.length,nb.length),c=0;if(!n)return false;na.forEach(function(k){if(b[k])c++});return c/n>0.6}
+/* séances réellement utilisées, la plus récente d'abord ; une séance reprojetée après des retouches ne compte qu'une fois */
+function seances(){var r=[];S.data.hist.forEach(function(h){var P=paires(h.g);if(!r.some(function(x){return Math.abs(x.d-h.d)<108e5&&proches(x.P,P)}))r.push({d:h.d,P:P})});return r}
+function memoire(){var H={},L=seances();function plus(P,w){Object.keys(P).forEach(function(k){H[k]=(H[k]||0)+w})}
+ L.forEach(function(x,k){plus(x.P,k===0?2:k===1?1.5:Math.max(.3,Math.pow(.85,k-2)))});
+ /* tirages vus mais pas utilisés : on les évite aussi, pendant quelques heures */
+ S.data.essais.filter(function(e){return Date.now()-e.d<432e5}).forEach(function(e,k){var P=paires(e.g);if(!L.some(function(x){return proches(x.P,P)&&Math.abs(x.d-e.d)<432e5}))plus(P,[1.5,1,.6][k]||0)});
+ return H}
+/* combien de fois chaque paire a déjà travaillé ensemble, sans compter les groupes affichés */
+function dejaEnsemble(){var c=S.data.cur,P=paires(c.g),n={},der={},L=seances().filter(function(x){return !(Math.abs(x.d-c.d)<432e5&&proches(x.P,P))});
+ L.forEach(function(x,k){Object.keys(x.P).forEach(function(q){n[q]=(n[q]||0)+1;if(k===0)der[q]=1})});return {n:n,der:der}}
+function repetitions(g,D){var l=[];for(var a=0;a<g.m.length;a++)for(var b=a+1;b<g.m.length;b++){var q=clePaire(g.m[a],g.m[b]);if(D.der[q]||D.n[q]>1)l.push({t:alpha([g.m[a],g.m[b]]).map(nom).join(" + "),n:D.n[q],der:D.der[q]?1:0})}
+ l.sort(function(x,y){return y.der-x.der||y.n-x.n});return l}
 function contexte(ids){var p=S.data.p,n=ids.length,ix={};ids.forEach(function(s,i){ix[s]=i});
  var c={n:n,ids:ids,lect:[],cm1:[],fil:[],fsok:[],oral:[],compt:[],nums:[],pair:[]},i,j;
  var sc=ids.map(function(s){return E(s).score}),mn=Math.min.apply(null,sc),mx=Math.max.apply(null,sc);
@@ -232,9 +251,11 @@ function contexte(ids){var p=S.data.p,n=ids.length,ix={};ids.forEach(function(s,
  /* critères numériques : lecture + compétences */
  S.data.comps.forEach(function(k){var m=p.comp[k.id];if(!m||m==="ign")return;var M=compMax(k),x=ids.map(function(s){var v=niveau(s,k);return v?(v-1)/(M-1):.5});c.nums.push({m:m,x:x,w:k.src?(m==="homo"?16:10):(m==="homo"?12:8)})});
  function add(a,b,v){if(ix[a]==null||ix[b]==null||a===b)return;c.pair[ix[a]][ix[b]]+=v;c.pair[ix[b]][ix[a]]+=v}
- if(p.sep!=="ign")S.data.sep.forEach(function(g){for(var a=0;a<g.m.length;a++)for(var b=a+1;b<g.m.length;b++)add(g.m[a],g.m[b],W[p.sep])});
+ /* en « Éviter fortement », les règles « Si possible » (séparer, ⚠️) restent au-dessus de l'historique */
+ c.W={souple:p.hist==="fort"?100:W.souple,oblig:W.oblig};
+ if(p.sep!=="ign")S.data.sep.forEach(function(g){for(var a=0;a<g.m.length;a++)for(var b=a+1;b<g.m.length;b++)add(g.m[a],g.m[b],c.W[p.sep])});
  if(p.ami!=="ign"){var wa=p.ami==="sep"?3:p.ami==="obl"?-60:-3;S.data.amis.forEach(function(a){add(a[0],a[1],wa)});S.data.amisG.forEach(function(g){for(var a=0;a<g.m.length;a++)for(var b=a+1;b<g.m.length;b++)add(g.m[a],g.m[b],wa)})}
- if(p.hist!=="ign")S.data.hist.slice(0,4).forEach(function(h,k){var w=[3,2,1.5,1][k];h.g.forEach(function(g){var m=g.m||g;for(var a=0;a<m.length;a++)for(var b=a+1;b<m.length;b++)add(m[a],m[b],w)})});
+ if(p.hist!=="ign"){var H=memoire(),kh=p.hist==="fort"?3:1;Object.keys(H).forEach(function(q){var m=q.split("|"),v=H[q];add(m[0],m[1],kh*(v+v*v/2))})}/* plus une paire revient, plus elle coûte cher */
  c.pCM1=c.cm1.reduce(function(a,b){return a+b},0)/n;
  var kn=c.fil.filter(function(v){return v>=0});c.pF=kn.length?kn.reduce(function(a,b){return a+b},0)/kn.length:0;
  c.pO={g:c.oral.filter(function(o){return o==="g"}).length/n,p:c.oral.filter(function(o){return o==="p"}).length/n};
@@ -244,22 +265,24 @@ function cout(gs,c){var p=S.data.p,t=0;
  for(var g=0;g<gs.length;g++){var m=gs[g],L=m.length,i,j,cm=0,og=0,op=0,cp=0,nf=0,nk=0,fi=-1;
   for(i=0;i<L;i++){cm+=c.cm1[m[i]];if(c.fil[m[i]]>=0){nk++;nf+=c.fil[m[i]];if(c.fil[m[i]]===1)fi=m[i]}var o=c.oral[m[i]];if(o==="g")og++;else if(o==="p")op++;cp+=c.compt[m[i]];for(j=i+1;j<L;j++)t+=c.pair[m[i]][m[j]]}
   if(p.sexe==="mix"&&nk){var df=nf-nk*c.pF;t+=3*df*df}
-  if(p.fseule==="non"&&nf===1&&!c.fsok[fi])t+=60;
+  if(p.fseule==="non"&&nf===1&&!c.fsok[fi])t+=p.hist==="fort"?150:60;
   if(p.niv==="mix"){var d=cm-L*c.pCM1;t+=3*d*d}else if(p.niv==="sep")t+=40*Math.min(cm,L-cm);
   if(p.oral==="mix"){var a=og-L*c.pO.g,b=op-L*c.pO.p;t+=2*(a*a+b*b)}else if(p.oral==="homo"){var on=L-og-op;t+=4*(L-Math.max(og,op,on))}
-  if(p.compt!=="ign"&&cp>1)t+=W[p.compt]*(cp-1);
+  if(p.compt!=="ign"&&cp>1)t+=c.W[p.compt]*(cp-1);
  }
  for(var u=0;u<c.nums.length;u++){var U=c.nums[u],between=0;
   for(g=0;g<gs.length;g++){var s=0;for(i=0;i<gs[g].length;i++)s+=U.x[gs[g][i]];var mg=s/gs[g].length;between+=gs[g].length*(mg-U.mean)*(mg-U.mean)}
   var f=between/(c.n*U.var);t+=U.w*(U.m==="mix"?f:1-f)*3}
  return t}
-function repartir(ids){var n=ids.length,sizes=plan(n);if(!n)return [];var c=contexte(ids),best=null,bc=Infinity,R=24,IT=2500;
+function repartir(ids){var n=ids.length,sizes=plan(n);if(!n)return [];var c=contexte(ids),tous=[],bc=Infinity,R=32,IT=3000;
  for(var r=0;r<R;r++){var o=ids.map(function(_,i){return i});for(var i=n-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=o[i];o[i]=o[j];o[j]=x}
   var gs=[],k=0;sizes.forEach(function(s){gs.push(o.slice(k,k+s));k+=s});var cc=cout(gs,c);
   for(var it=0;it<IT&&gs.length>1;it++){var a=Math.floor(Math.random()*gs.length),b=Math.floor(Math.random()*gs.length);if(a===b)continue;
    var ia=Math.floor(Math.random()*gs[a].length),ib=Math.floor(Math.random()*gs[b].length),t1=gs[a][ia];gs[a][ia]=gs[b][ib];gs[b][ib]=t1;
    var nc=cout(gs,c);if(nc<=cc)cc=nc;else{gs[b][ib]=gs[a][ia];gs[a][ia]=t1}}
-  if(cc<bc){bc=cc;best=gs.map(function(g){return g.slice()})}}
+  tous.push({c:cc,g:gs});if(cc<bc)bc=cc}
+ /* parmi les répartitions presque aussi bonnes que la meilleure, on tire au sort */
+ var bons=tous.filter(function(x){return x.c<=bc+1.5}),best=bons[Math.floor(Math.random()*bons.length)].g;
  return best.map(function(g){return {m:g.map(function(i){return ids[i]}),r:{}}})}
 function attribuerRoles(groupes){var p=S.data.p,roles=S.data.roles.filter(function(r){return p.rolesOn.indexOf(r.id)>=0});
  var recent={};S.data.hist.slice(0,3).forEach(function(h){h.g.forEach(function(g){Object.keys(g.r||{}).forEach(function(s){recent[s+"|"+g.r[s]]=1})})});
@@ -294,7 +317,8 @@ function resume(g){var cm1=0,og=0,op=0,cp=0,nf=0,ng=0;g.m.forEach(function(s){va
 /* ---------- Actions groupes ---------- */
 function creer(){var ids=presents().map(function(e){return e.id});if(ids.length<2){toast("Il faut au moins 2 élèves présents");return}
  var t0=performance.now(),gs=repartir(ids);if(S.data.p.roles)attribuerRoles(gs);
- S.data.cur={d:Date.now(),g:gs,cons:(S.data.cur&&S.data.cur.cons)||""};S.sel=null;sauver();rendre();
+ S.data.cur={d:Date.now(),g:gs,cons:(S.data.cur&&S.data.cur.cons)||""};
+ S.data.essais=[{d:Date.now(),g:gs.map(function(x){return {m:x.m.slice()}})}].concat(S.data.essais).slice(0,3);S.sel=null;sauver();rendre();
  var w=alertes(gs);toast(w.length?"Groupes créés · "+w.length+" point(s) à vérifier":"Groupes créés ✓ toutes les règles respectées");
  var r=document.getElementById("resultat");if(r)r.scrollIntoView({behavior:"smooth",block:"start"});void t0}
 function groupeDe(sid){var g=S.data.cur.g;for(var i=0;i<g.length;i++)if(g[i].m.indexOf(sid)>=0)return i;return -1}
@@ -372,7 +396,7 @@ function vueCreer(eleve){var p=S.data.p,h="";
   crit("⚠️","Comportement","Au plus un élève ⚠️ par groupe",'compt',p.compt,OPTF)+
   crit("✂️","À séparer","Paires et groupes notés dans Élèves",'sep',p.sep,OPTF)+
   crit("💞","Amis","Copains et groupes d'amis notés dans Élèves",'ami',p.ami,[["ign","Ignorer"],["ens","Ensemble si possible"],["obl","Groupes d'amis"],["sep","Séparer"]])+
-  crit("🕘","Historique","Éviter de refaire les mêmes groupes (4 dernières fois)",'hist',p.hist,[["ign","Ignorer"],["souple","Éviter"]])+
+  crit("🕘","Historique","Ne pas remettre ensemble les mêmes élèves : tout l'historique compte, surtout les dernières fois",'hist',p.hist,[["ign","Ignorer"],["souple","Éviter"],["fort","Éviter fortement"]])+
   '<details data-ouv="comp" '+(ouvert("comp",!!nAct)?"open":"")+' style="margin-top:8px"><summary>🧠 Compétences ('+nAct+' utilisée'+(nAct>1?'s':'')+')</summary>'+
   S.data.comps.map(function(k){var n=S.el.filter(function(e){return niveau(e.id,k)}).length;
    return crit(k.i,esc(k.t),n+"/"+S.el.length+" élèves notés"+(k.src&&!MODE_APP?" · prérempli par Lecture":""),'comp.'+k.id,p.comp[k.id]||"ign",[["ign","Ignorer"],["mix","Mélanger"],["homo","Par niveau"]])}).join("")+
@@ -386,14 +410,17 @@ function vueResultat(V){var c=S.data.cur;if(!c||!c.g.length)return "";var h='<se
   (S.data.roles.length?'<button class="btn" data-act="rolesauto">🎭 Rôles auto</button><button class="btn" data-act="rolesreset">🧹 Effacer les rôles</button>':'')+(V?'':'<button class="btn" data-act="plusgrp">＋ Groupe</button>')+'</div>';
  if(!V){var w=alertes(c.g);h+=w.length?'<div class="warns">⚠️ À vérifier<ul>'+w.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':'<div class="ok">✓ Toutes les règles obligatoires sont respectées.</div>'}
  h+='<p class="small muted">'+(S.sel?'<b>'+esc(nom(S.sel))+'</b> sélectionné·e : touche un autre élève pour les échanger, ou « Mettre ici ».':'Glisse un élève par sa poignée ⠿ vers un autre groupe (sur un élève = échange). Touche le rond pour donner un rôle.')+'</p>';
- var kl=compLect();
- h+='<div class="grid'+(V?' vel':'')+'">'+c.g.map(function(g,gi){return '<div class="grp" data-g="'+gi+'" style="--gc:'+couleur(gi)+'"><h3>'+esc(nomGroupe(gi))+' <span class="muted small">('+g.m.length+')</span></h3>'+(V?'':'<div class="sum">'+esc(resume(g))+'</div>')+
+ var kl=compLect(),D=V?null:dejaEnsemble();
+ if(!V&&Object.keys(D.n).length){var nr=c.g.reduce(function(t,g){return t+repetitions(g,D).filter(function(x){return x.der}).length},0);h+='<p class="small muted">🔁 '+(nr?nr+' paire'+(nr>1?'s':'')+' déjà ensemble la dernière fois.':'Personne ne retrouve un camarade de la dernière fois.')+'</p>'}
+ h+='<div class="grid'+(V?' vel':'')+'">'+c.g.map(function(g,gi){return '<div class="grp" data-g="'+gi+'" style="--gc:'+couleur(gi)+'"><h3>'+esc(nomGroupe(gi))+' <span class="muted small">('+g.m.length+')</span></h3>'+(V?'':'<div class="sum">'+esc(resume(g))+'</div>'+ligneRep(g,D))+
   alpha(g.m).map(function(s){var e=E(s),f=info(s),r=rolePar(g.r[s]),nl=kl?niveau(s,kl):0;
    var marks=V?'':((e&&e.niv==="CM1"?'<span class="tag">CM1</span>':'')+(nl?'<span class="tag pg'+nl+'">G'+nl+'</span>':'')+(f.c?' ⚠️':'')+(f.o==="g"?' 🗣️':f.o==="p"?' 🤐':''));
    return '<div class="mem'+(S.sel===s?" sel":"")+'" data-sid="'+s+'"><span class="dh" data-drag="'+s+'" aria-label="Glisser">⠿</span><button class="nm" data-act="pick" data-sid="'+s+'">'+esc(nom(s))+marks+'</button>'+
     '<button class="rp'+(r?" on":"")+'"'+(r?' style="--rc:'+roleCoul(r)+'"':'')+' data-act="role" data-sid="'+s+'" data-g="'+gi+'" title="'+(r?esc(r.t):"Donner un rôle")+'">'+(r?'<span class="ic">'+r.i+'</span> '+esc(r.t):'＋ rôle')+'</button></div>'}).join("")+
   (S.sel&&groupeDe(S.sel)!==gi?'<button class="here" data-act="moveto" data-g="'+gi+'">➜ Mettre ici</button>':'')+'</div>'}).join("")+'</div>'+legendeRoles(c.g)+'</section>';
  return h}
+function ligneRep(g,D){var l=repetitions(g,D);if(!l.length)return "";
+ return '<details class="sum" data-ouv="rep" '+(ouvert("rep",false)?"open":"")+'><summary>🔁 '+l.length+' paire'+(l.length>1?'s':'')+' déjà vue'+(l.length>1?'s':'')+'</summary>'+l.map(function(x){return esc(x.t)+' <span class="muted">('+x.n+'×'+(x.der?', la dernière fois':'')+')</span>'}).join("<br>")+'</details>'}
 function rolePar(id){for(var i=0;i<S.data.roles.length;i++)if(S.data.roles[i].id===id)return S.data.roles[i];return null}
 function zoneReservee(){return '<div class="card"><h2>🔒 Zone réservée</h2><p>'+(S.acces==="attente"?"Chargement des élèves…":S.acces==="erreur"?"La base ne répond pas.":"Les élèves ne sont lisibles qu'en ouvrant Classe dans Claude, connecté à ton compte.")+'</p>'+(S.acces==="erreur"?'<button class="btn pri" data-act="reessayer">Réessayer</button>':'')+'</div>'}
 function listeGroupes(titre,cle,vide,ajout){var L=S.data[cle];return '<div class="card"><h2 style="margin-top:0">'+titre+'</h2>'+(L.length?L.map(function(g){return '<div class="erow"><span style="flex:1">'+alpha(g.m).map(function(s){return esc(nom(s))}).join(" · ")+'</span><button class="btn sm" data-act="editsep" data-k="'+cle+'" data-id="'+g.id+'">Modifier</button></div>'}).join(""):'<p class="muted small">'+vide+'</p>')+
@@ -426,7 +453,7 @@ function vueComp(){var d=S.data,p=d.p;if(!d.comps.length)return '<div class="car
  return h+'</div>'}
 function vueEnreg(){var h='<div class="card"><h2 style="margin-top:0">💾 Groupes enregistrés</h2>';
  h+=S.data.saved.length?S.data.saved.map(function(s){return '<div class="erow"><span style="flex:1"><b>'+esc(s.nom)+'</b><br><small class="muted">'+s.g.length+' groupes · '+fmtD(s.d)+'</small></span><button class="btn sm" data-act="ouvrir" data-id="'+s.id+'">Afficher</button><button class="btn sm" data-act="ouvrirproj" data-id="'+s.id+'">📺</button><button class="btn sm danger" data-act="suppr" data-id="'+s.id+'" aria-label="Supprimer">🗑️</button></div>'}).join(""):'<p class="muted">Aucun. Après avoir créé des groupes, touche « 💾 Enregistrer » pour les garder (ex. « Sciences P2 »).</p>';
- h+='</div><div class="card"><h2 style="margin-top:0">🕘 Historique</h2><p class="small muted">Rempli par « ✓ Valider » et « 📺 Projeter ». Sert au critère « Historique » et à faire tourner les rôles.</p>';
+ h+='</div><div class="card"><h2 style="margin-top:0">🕘 Historique</h2><p class="small muted">Rempli quand tu projettes en plein écran ou que tu enregistres. Sert au critère « Historique » et à faire tourner les rôles.</p>';
  h+=S.data.hist.length?S.data.hist.map(function(x,i){return '<div class="erow"><span style="flex:1">'+fmtD(x.d)+' · '+x.g.length+' groupes<br><small class="muted">'+esc(x.g.map(function(g){return alpha(g.m).map(nom).join(", ")}).join(" | ")).slice(0,140)+'…</small></span><button class="btn sm" data-act="ouvrirh" data-i="'+i+'">Afficher</button></div>'}).join("")+'<p><button class="btn danger" data-act="effhist">Effacer l\'historique</button></p>':'<p class="muted">Vide pour l\'instant.</p>';
  return h+'</div>'}
 function vueReglages(){var d=S.data,h='';
@@ -544,7 +571,7 @@ document.addEventListener("click",function(ev){var t=ev.target.closest("[data-ac
  case "ouvrir":case "ouvrirproj":var sv=S.data.saved.filter(function(x){return x.id===d.id})[0];if(!sv)break;S.data.cur={d:Date.now(),g:JSON.parse(JSON.stringify(sv.g)),cons:""};sauver();S.vue="creer";rendre();if(a==="ouvrirproj")projeter();break;
  case "ouvrirh":var hh=S.data.hist[Number(d.i)];S.data.cur={d:Date.now(),g:JSON.parse(JSON.stringify(hh.g)),cons:""};sauver();S.vue="creer";rendre();break;
  case "suppr":var s2=S.data.saved.filter(function(x){return x.id===d.id})[0];confirmer("Supprimer « "+esc(s2.nom)+" » ? Seul cet enregistrement est supprimé.",function(){S.data.saved=S.data.saved.filter(function(x){return x.id!==d.id});sauver()});break;
- case "effhist":confirmer("Effacer tout l'historique ("+S.data.hist.length+" entrées) ? Le critère « Historique » repartira de zéro.",function(){S.data.hist=[];sauver()});break;
+ case "effhist":confirmer("Effacer tout l'historique ("+S.data.hist.length+" entrées) ? Le critère « Historique » repartira de zéro.",function(){S.data.hist=[];S.data.essais=[];sauver()});break;
  case "okconf":var f=S._ok;S._ok=null;fermerSheet();if(f)f();rendre();break;
  case "fermer":fermerSheet();break;
  case "fsok":setInfo(d.sid,"fs",info(d.sid).fs?null:1);sauver();if(S.ficheSid)fiche(d.sid);else rendre();break;

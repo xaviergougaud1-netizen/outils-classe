@@ -24,7 +24,7 @@ Licence : CC BY-NC-SA 4.0.
 | Groupes (groupes de travail, rôles, minuteur) | https://xaviergougaud1-netizen.github.io/outils-classe/groupes/ | 1.10.0 |
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.10.1 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
-| Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.8.0 |
+| Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.9.0 |
 | Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.54.0 |
 
 ## Organisation
@@ -52,6 +52,7 @@ Licence : CC BY-NC-SA 4.0.
 4. Ajouter une ligne dans « Nouveautés ».
 
 ## Nouveautés
+- 2026-12-12 · Boussole élève 1.9.0 : onglet **Crise** (élève dont le comportement met en danger la classe ou lui-même) : que faire maintenant, juste après (liste à cocher), quand ça dure (limites, leviers, fiches du Répertoire), si un adulte est touché ; choix Enseignant / Directeur ; rapport d'incident en mémoire (IEN, Faits établissement, RSST) ; protocole de l'école modifiable et imprimable ; contacts « Appui en cas de crise » (adresses fonctionnelles DSDEN 44) ; fiche A4 « Élève en crise ». Nouveau fichier `orienter/crise.js` (ajouté au `sw.js`). Réglages v10, sans perte. Rien à republier dans Classe (Boussole élève n'y est pas).
 - 2026-12-12 · Boussole élève 1.8.0 : fiche PAOA (programmation adaptée des objectifs d'apprentissage) à côté du PPS, dans le courrier, les sigles et la fiche enseignants ; fiche « Livret de parcours inclusif » et tableau « Quel document pour quel élève ? » dans Se former.
 - 2026-12-12 · Parcours élève 0.54.0 : Contacts, filtre « ⚠ Coordonnées à compléter » (téléphone ou mail manquant, pastille « manque : … ») ; visite guidée de la démo : étape Contacts.
 - 2026-12-12 · Parcours élève 0.53.0 : bouton 📇 Contacts (recherche, toutes les catégories de professionnels, fiche de contact, élèves suivis par chacun) ; les enseignants proposent ajouts et modifications, la direction les valide depuis les Alertes ; en vue enseignant, liste « Voir la liste des élèves avec » retirée et bouton « Gérer la classe en tant que directeur ». Nouvelle table Propositions : « Mettre à jour maintenant ».

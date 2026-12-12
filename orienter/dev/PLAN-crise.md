@@ -79,7 +79,7 @@ Chaque étape = une version testée sur téléphone, puis publiée seulement qua
 - [x] **Étape 5 · Protocole de l'école** (faite le 2026-12-12) (prérempli, enregistré dans les réglages, impression A4).
 - [x] **Étape 6 · Contacts** (faite le 2026-12-12, réglages passés en version 10) : rubrique « Appui en cas de crise » avec adresses fonctionnelles (migration sans perte).
 - [x] **Étape 7 · Fiche réflexe A4** (faite le 2026-12-12) (PDF + Word) et tuile dans « Fiches à imprimer ».
-- [ ] **Étape 8 · Finitions** : VERSION 1.9.0, CACHE sw.js, README (Nouveautés + tableau), test téléphone et ordinateur, clair et sombre, console vide.
+- [x] **Étape 8 · Finitions** (faite le 2026-12-12) : VERSION 1.9.0, CACHE sw.js, README (Nouveautés + tableau), test téléphone et ordinateur, clair et sombre, console vide.
 
 ## Coût
 Contenu long (environ 30 à 40 Ko de texte). Faire les étapes 2 et 3 en une conversation Sonnet chacune ; ne relire que `crise.js` et les fonctions touchées dans index.html.

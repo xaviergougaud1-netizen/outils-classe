@@ -9,6 +9,7 @@ Fiche d'identité
   Ce qu'il ne fait pas : pas de dossier d'élève, pas de diagnostic, ne transmet rien (l'IP se fait sur le formulaire en ligne du Département), pas de compte rendu d'équipe éducative (skill compte-rendu-equipe-educative).
 Version : voir VERSION (une seule constante)
 Historique :
+  - 1.9.0 (2026-12-12) Nouvel onglet Crise (élève dont le comportement met en danger la classe ou lui-même) : Maintenant, Juste après (liste à cocher), Ça dure (limites, leviers en 4 niveaux avec fiches du Répertoire), Je suis touché(e) ; choix Enseignant / Directeur ; rapport d'incident en mémoire (texte pour l'IEN, Faits établissement, fiche RSST) ; protocole de l'école modifiable et imprimable (réglages) ; rubrique Contacts « Appui en cas de crise » (adresses fonctionnelles DSDEN 44) ; fiche A4 « Élève en crise » (PDF, Word). Migrations v9 et v10, sans perte. Contenu dans crise.js.
   - 1.8.0 (2026-12-12) Fiche PAOA (programmation adaptée des objectifs d'apprentissage) après le PPS, ajoutée au courrier (« déjà mis en place »), aux sigles et à la fiche enseignants (PDF, Word). Fiche LPI (livret de parcours inclusif). Se former : tableau « Quel document pour quel élève ? » (PPRE, PAP, PAI, PPS, PAOA).
   - 1.7.1 (2026-12-06) Fiche TISF précisée (demande directe auprès d'un service d'aide à domicile, conditions et participation de la Caf 44) ; contact ADT 44 Blain ajouté (migration v8).
   - 1.7.0 (2026-12-06) Migration v7 : IME et SESSAD liés à leur fiche, structures du secteur ajoutées dans Contacts (UEMA, ITEP/DITEP). Questions : encadré « Si les difficultés sont lourdes et durables » (AESH, ULIS, SESSAD, lire une notification). Orientations et notifications MDPH : deux nouvelles catégories du répertoire (« Orientations scolaires » : ULIS, unités autisme UEMA/UEEA, DAR, SEGPA ; « Établissements et services médico-sociaux » : SESSAD, IME, ITEP/DITEP, autres établissements) et deux fiches de la catégorie Dispositifs (AESH, matériel pédagogique adapté). Les fiches affichent trois blocs nouveaux : âge, qui décide et comment, à savoir. Se former : « Lire une notification de la MDPH » et « Quelle orientation pour quel élève ? » (tableau). Glossaire complété. Les fiches sont dans le code (pas de migration pour elles).
@@ -22,7 +23,7 @@ Historique :
   - 1.0.0 (2026-11-18) Répertoire, Questions, Courrier, Se former, Réglages. et CACHE dans sw.js, à changer ensemble.
 Publié dans le dépôt outils-classe, dossier orienter/ (appli installable, hors ligne).
 Choix techniques :
-  - Deux fichiers : index.html (code) et donnees.js (contenu modifiable sans toucher au code).
+  - Trois fichiers : index.html (code), donnees.js (contenu modifiable sans toucher au code) et crise.js (onglet Crise, contenu et écrans).
   - Aucune donnée envoyée sur internet. Réglages et brouillon du courrier en localStorage, sur l'appareil seulement.
   - Le brouillon s'efface automatiquement après N jours (réglable), pour limiter la conservation de données d'élève (RGPD).
   - Une seule source pour les constats : B.rep[id] ("oui" | "non" | "nsp"). « Questions » et « Courrier » lisent et écrivent la même chose.
@@ -270,7 +271,7 @@ details.plus-contacts>summary::-webkit-details-marker{display:none}
 <script src="crise.js"></script>
 <script>
 "use strict";
-const VERSION = "1.8.0";
+const VERSION = "1.9.0";
 const CLE_R = "orienter-reglages", CLE_B = "orienter-brouillon", CLE_SEC = "orienter-sections";
 
 /* ---------- Pictogrammes (style Lucide) ---------- */

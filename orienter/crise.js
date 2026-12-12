@@ -50,7 +50,7 @@ const CRISE = {
   limites: [
     "Pas d'exclusion définitive à l'école primaire. Deux mesures existent : la suspension conservatoire de l'accès à l'école, 5 jours au plus, et le changement d'école décidé par le DASEN (R411-11-1). Elles ne valent que si le comportement intentionnel et répété d'un élève fait peser un risque caractérisé sur la sécurité ou la santé d'un autre élève.",
     "L'élève n'est jamais laissé seul sans surveillance. Pas de châtiment corporel ni de traitement humiliant. Les réprimandes sont portées sans attendre à la connaissance des parents (règlement départemental 44).",
-    "Pas de renvoi à la maison ni de réduction du temps de classe décidés seul : l'obligation scolaire s'applique. Un emploi du temps réduit ne se décide que dans le cadre d'un PPS (décision de la CDAPH) ou, à titre temporaire, avec l'IEN et l'accord écrit des parents.",
+    "Pas de renvoi à la maison ni de réduction du temps de classe décidés seul : l'obligation scolaire s'applique. Un emploi du temps réduit ne se décide que dans le cadre d'un PPS (décision de la CDAPH) ou, à titre temporaire, avec l'IEN et l'accord écrit des parents (information à confirmer auprès de ton IEN).",
     "Le règlement départemental ne parle pas de la privation de récréation : en cas de doute, demande à ton IEN."
   ],
   leviers: [
@@ -83,7 +83,8 @@ const CRISE = {
       { t: "MDPH : aide humaine (AESH), orientation, PPS.", pro: "mdph" },
       { t: "PPS et équipe de suivi de la scolarisation (ESS), si l'élève est reconnu handicapé.", pro: "pps" },
       { t: "SESSAD, pour un accompagnement à l'école.", pro: "sessad" },
-      { t: "Pôle d'appui à la scolarité (PAS) et équipe mobile d'appui médico-social (EMAS) : là où ils existent. Demande à ton IEN si ton secteur est couvert." }
+      { t: "IEN école inclusive (l'ex-IEN ASH) et conseiller pédagogique départemental ASH, s'il y en a un : conseil sur la situation de l'élève et les aides possibles (information à confirmer auprès de ton IEN)." },
+      { t: "Équipe mobile d'appui médico-social (EMAS) : appui du médico-social à l'école, selon les secteurs (information à confirmer). Pas de pôle d'appui à la scolarité (PAS) dans ton secteur pour l'instant." }
     ] }
   ],
   // Page « Je suis touché(e) »

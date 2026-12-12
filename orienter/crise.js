@@ -142,6 +142,7 @@ function choixRoleC() {
 
 function vueCrise() {
   var pg = S.p.page, ids = PAGES_C.map(function (x) { return x[0]; });
+  if (pg === "protocole") return retourC("accueil") + '<h2>Protocole de crise de l\'école</h2>' + vueProtocole();
   if (pg === "rapport") return retourC("apres") + '<h2>Rapport d\'incident</h2>' + vueRapport();
   if (ids.indexOf(pg) < 0) pg = "accueil";
   if (pg === "accueil") {
@@ -150,6 +151,7 @@ function vueCrise() {
     h += '<div class="grille-tuiles">' + PAGES_C.map(function (x, i) {
       return '<button class="tuile-choix" style="--c:var(--outil-orienter)" data-act="c-page" data-v="' + x[0] + '"><span class="tuile" style="background:var(--outil-orienter)">' + ic(x[2]) + '</span><b>' + (i + 1) + '. ' + x[1] + '</b><span class="nb">' + x[3] + '</span></button>';
     }).join("") + '</div>';
+    h += '<div class="rangee" style="margin-top:12px"><button class="btn" data-act="c-page" data-v="protocole">' + ic("ecole") + 'Protocole de l\'école</button><button class="btn" data-act="c-page" data-v="rapport">' + ic("crayon") + 'Rapport d\'incident</button></div>';
     return h;
   }
   var p = PAGES_C.find(function (x) { return x[0] === pg; });
@@ -185,7 +187,7 @@ CRISE.pages.maintenant = function () {
   h += '<div class="encadre"><h4>Ce que je fais</h4>' + listeFaire(g.mien) + '</div>';
   if (g.autre.length) h += sec("c-autre-m", role === "directeur" ? "Ce que fait l'enseignant" : "Ce que fait le directeur", "#64748B", "groupe", listeFaire(g.autre), "");
   h += sec("c-fugue", "Si l'élève s'enfuit", "#B03A48", "alerte", '<ul>' + CRISE.fugue.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>', "");
-  h += '<div class="note">' + ic("info") + ' Le signal convenu et les noms des adultes à appeler dépendent de ton école : ils seront dans le protocole de l\'école (bientôt).</div>';
+  h += carteEcoleC();
   return h + sourcesC();
 };
 CRISE.pages.apres = function () {
@@ -288,6 +290,7 @@ function champRap(k, titre, aide, rows) {
 }
 function vueRapport() {
   var h = '<div class="bandeau-brouillon">' + ic("info") + '<div style="flex:1"><b>Rien n\'est enregistré</b>, ni sur l\'appareil ni sur internet. Si tu recharges ou fermes la page, le texte est perdu : copie-le ou imprime-le. Pour les élèves, écris seulement les initiales.</div><button class="btn petit danger" data-act="c-rap-effacer">' + ic("poubelle") + 'Effacer</button></div>';
+  h += '<div class="rangee voir-texte" style="margin-bottom:10px"><button class="btn petit doux" data-act="c-rap-aller">' + ic("bas") + '<span>Aller au texte</span></button></div>';
   h += '<div class="deux"><div>';
   h += sec("rap-quand", "Quand et où", "#2453C7", "horloge",
     '<div class="grille2"><div class="champ"><label for="rap-date">Date</label><input id="rap-date" type="date" data-rap="date" value="' + esc(RAP.date) + '"></div><div class="champ"><label for="rap-heure">Heure</label><input id="rap-heure" type="time" data-rap="heure" value="' + esc(RAP.heure) + '"></div></div>' +
@@ -300,7 +303,7 @@ function vueRapport() {
   h += sec("rap-suite", "Conséquences et suites", "#B03A48", "bouclier", RAP_TXT.slice(4).map(function (x) { return champRap(x[0], x[1], x[2], x[3]); }).join("") +
     '<div class="champ"><label>Personnes prévenues</label>' + RAP_PREVENUS.map(function (x) { return '<label class="coche"><input type="checkbox" data-rapprev="' + x[0] + '" ' + (RAP.prev[x[0]] ? "checked" : "") + '><span>' + x[1] + '</span></label>'; }).join("") +
     '<input data-rap="prevPrec" value="' + esc(RAP.prevPrec) + '" placeholder="heure, par qui, ce qui a été dit" aria-label="Précisions"></div>', "");
-  h += '</div><div class="apercu-col"><div class="rangee" style="margin-bottom:10px" role="group" aria-label="Texte à produire">' +
+  h += '</div><div class="apercu-col" id="rap-apercu"><div class="rangee" style="margin-bottom:10px" role="group" aria-label="Texte à produire">' +
     [["ien", "Rapport à l'IEN"], ["faits", "Faits établissement"], ["rsst", "Fiche RSST"]].map(function (x) { return '<button class="btn petit' + (RAP.sortie === x[0] ? ' plein' : '') + '" data-act="c-rap-sortie" data-v="' + x[0] + '" aria-pressed="' + (RAP.sortie === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>' +
     '<div class="rangee" style="margin-bottom:10px"><button class="btn plein" data-act="c-rap-copier">' + ic("copier") + 'Copier le texte</button><button class="btn" data-act="c-rap-imprimer">' + ic("fichier") + 'Imprimer</button></div>' +
     '<div id="rap-controle">' + rapControle() + '</div><div class="ip-sortie" id="rap-sortie">' + esc(rapTexte(RAP.sortie) || "Le texte apparaît ici au fur et à mesure.") + '</div></div></div>';
@@ -317,4 +320,54 @@ function imprimerRap() {
 function effacerRap() {
   if (!rapRempli()) { toast("Le rapport est déjà vide"); return; }
   if (confirm("Effacer tout le rapport ? Il n'est enregistré nulle part : il sera perdu.")) { RAP = rapVide(); rendre(); toast("Rapport effacé"); }
+}
+
+/* ---------- Protocole de l'école : propositions modifiables, enregistrées sur l'appareil (R.protocole) ---------- */
+CRISE.protoGroupes = [["alerter", "Alerter", "#B03A48", "alerte"], ["abri", "Mettre à l'abri", "#0F8F6C", "ecole"], ["appeler", "Appeler et écrire", "#2453C7", "tel"], ["nums", "Numéros", "#475166", "fichier"]];
+CRISE.protocole = [
+  { g: "alerter", id: "signal", titre: "Signal pour appeler de l'aide", def: "Un adulte appelle à voix haute « j'ai besoin d'aide » dans le couloir, ou prévient le directeur par téléphone ou par message. Tous les adultes de l'école, remplaçants compris, connaissent ce signal." },
+  { g: "alerter", id: "vient", titre: "Qui vient", def: "Le directeur ou, à défaut, l'adulte le plus proche et disponible vient aussitôt. Un second adulte reste disponible pour la classe." },
+  { g: "abri", id: "accueil", titre: "Classe d'accueil", def: "La classe rejoint la classe voisine, accompagnée par un adulte, pendant que l'enseignant reste avec l'élève." },
+  { g: "abri", id: "refuge", titre: "Lieu calme et surveillé", def: "Un lieu calme de l'école (par exemple le bureau du directeur ou une salle libre). L'élève n'y est jamais laissé seul." },
+  { g: "abri", id: "fugue", titre: "Si l'élève s'enfuit", def: "Un adulte reste avec la classe, un autre cherche l'élève, le directeur appelle le 17 puis la famille." },
+  { g: "appeler", id: "famille", titre: "Qui prévient la famille", def: "Le directeur, le jour même, de vive voix puis par écrit." },
+  { g: "appeler", id: "secours", titre: "Qui appelle le 15 ou le 17", def: "L'adulte présent, sans attendre : le 15 pour une blessure ou un malaise, le 17 pour un danger grave, une intrusion ou un élève sorti de l'école." },
+  { g: "appeler", id: "ecrit", titre: "Qui écrit", def: "L'adulte témoin rédige un rapport factuel le jour même. Le directeur le complète, informe l'IEN et déclare le fait si nécessaire." },
+  { g: "nums", id: "numeros", titre: "Numéros utiles", def: "Secours médicaux : 15 · Police et gendarmerie : 17 · Pompiers : 18 · Enfance en danger : 119\nDirecteur : …\nIEN de la circonscription : …\nMairie : …" }
+];
+function valProto(c) { var v = R.protocole && R.protocole[c.id]; return typeof v === "string" ? v : c.def; }
+function carteEcoleC() {
+  var ids = ["signal", "vient", "accueil", "refuge"], L = CRISE.protocole.filter(function (c) { return ids.indexOf(c.id) >= 0; });
+  return sec("c-ecole", "Dans notre école", "#B03A48", "ecole", '<dl class="gloss">' + L.map(function (c) { return '<dt>' + esc(c.titre) + '</dt><dd>' + esc(valProto(c)) + '</dd>'; }).join("") + '</dl>' +
+    '<button class="btn petit" data-act="c-page" data-v="protocole">' + ic("crayon") + '<span>Modifier le protocole</span></button>', "");
+}
+function vueProtocole() {
+  var h = '<div class="bandeau-brouillon">' + ic("info") + '<div style="flex:1">Ce sont des <b>propositions générales</b> : modifie-les pour ton école. Elles sont enregistrées sur cet appareil, jamais envoyées, et sans nom d\'élève.</div></div>';
+  h += '<div class="rangee" style="margin-bottom:12px"><button class="btn plein" data-act="c-proto-imprimer">' + ic("fichier") + 'Imprimer (A4)</button><button class="btn petit danger" data-act="c-proto-reinit">' + ic("annuler") + '<span>Remettre les propositions</span></button></div>';
+  CRISE.protoGroupes.forEach(function (g) {
+    h += sec("c-pr-" + g[0], g[1], g[2], g[3], CRISE.protocole.filter(function (c) { return c.g === g[0]; }).map(function (c) {
+      return '<div class="champ"><label for="pr-' + c.id + '">' + esc(c.titre) + '</label><textarea id="pr-' + c.id + '" data-proto="' + c.id + '" rows="' + (c.id === "numeros" ? 5 : 3) + '">' + esc(valProto(c)) + '</textarea></div>';
+    }).join(""), "");
+  });
+  return h;
+}
+function majProto(id, v) {
+  var c = CRISE.protocole.find(function (x) { return x.id === id; }); if (!c) return;
+  if (!R.protocole || typeof R.protocole !== "object") R.protocole = {};
+  if (v === c.def) delete R.protocole[id]; else R.protocole[id] = v;
+  R.protocole._maj = new Date().toISOString().slice(0, 10);
+  sauverR();
+}
+function reinitProto() {
+  if (confirm("Remettre toutes les propositions d'origine ? Tes modifications du protocole seront perdues.")) { R.protocole = {}; sauverR(); rendre(); toast("Propositions remises"); }
+}
+function imprimerProto() {
+  var e = R.ecole, maj = R.protocole && R.protocole._maj ? fmtDate(R.protocole._maj) : fmtDate(new Date().toISOString().slice(0, 10));
+  var h = '<div class="fiche"><div class="ent">' + esc((e.nom || "École") + (e.ville ? ", " + e.ville : "")) + (e.circo ? " · " + esc(e.circo) : "") + '</div><h1>Protocole de crise</h1><div class="ent">Un élève dont le comportement met en danger la classe ou lui-même. Mis à jour le ' + esc(maj) + '.</div>';
+  CRISE.protoGroupes.forEach(function (g) {
+    h += '<h2>' + esc(g[1]) + '</h2>';
+    CRISE.protocole.filter(function (c) { return c.g === g[0]; }).forEach(function (c) { h += '<p style="margin:6px 0"><b>' + esc(c.titre) + '</b><br><span style="white-space:pre-wrap">' + esc(valProto(c)) + '</span></p>'; });
+  });
+  h += '<div class="cadre"><b>Toujours</b> : l\'élève n\'est jamais laissé seul sans surveillance ; l\'intervention physique n\'est possible qu\'en cas de danger grave et immédiat pour l\'élève ou pour autrui ; on écrit les faits le jour même.</div></div>';
+  imprimer(h);
 }

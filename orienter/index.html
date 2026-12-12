@@ -174,6 +174,7 @@ details.sec>summary .compte{margin-left:auto}
 details.sec .int{padding:0 14px 14px}
 .coche{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:var(--arrondi-s);cursor:pointer}
 .coche:hover{background:var(--surface-2)}
+.voir-texte{display:flex}@media (min-width:1000px){.voir-texte{display:none}}
 .etapes-c{margin:0;padding-left:22px}.sec li .btn.petit{white-space:nowrap;vertical-align:middle;margin-left:4px}.etapes-c li{margin:6px 0}
 .coche input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--outil-orienter)}
 .papier{background:#fff;color:#111;border:1px solid var(--trait);border-radius:var(--arrondi-m);padding:28px 30px;font:14px/1.5 Arial,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.06)}
@@ -636,7 +637,7 @@ function vueCourrier(){
   return h;
 }
 function champ(k,l,v,type){return '<div class="champ"><label for="f-'+k+'">'+l+'</label><input id="f-'+k+'" type="'+(type||"text")+'" data-eleve="'+k+'" value="'+esc(v)+'" autocomplete="off"></div>'}
-function sec(id,titre,couleur,picto,corps,extra){var ouvert=SEC[id]!==undefined?SEC[id]:(id==="c-eleve"||id==="r-ecole"||id==="f-parcours"||id==="ip-motifs"||id==="ip-faits");return '<details class="sec" data-sec="'+id+'" style="--c:'+couleur+'" '+(ouvert?"open":"")+'><summary><span class="tuile p" style="background:'+couleur+'">'+ic(picto)+'</span>'+titre+(extra||"")+'</summary><div class="int">'+corps+'</div></details>'}
+function sec(id,titre,couleur,picto,corps,extra){var ouvert=SEC[id]!==undefined?SEC[id]:(id.indexOf("c-pr-")===0||id==="c-eleve"||id==="r-ecole"||id==="f-parcours"||id==="ip-motifs"||id==="ip-faits");return '<details class="sec" data-sec="'+id+'" style="--c:'+couleur+'" '+(ouvert?"open":"")+'><summary><span class="tuile p" style="background:'+couleur+'">'+ic(picto)+'</span>'+titre+(extra||"")+'</summary><div class="int">'+corps+'</div></details>'}
 function majApercu(){var a=document.getElementById("apercu");if(a)a.innerHTML=lettreHTML()}
 
 /* ---------- Vérification des informations ---------- */
@@ -895,6 +896,9 @@ document.addEventListener("click",function(ev){
   else if(a==="c-page")aller("crise",null,{page:v,rep:{}});
   else if(a==="c-effacer")effacerC();
   else if(a==="c-rap-effacer")effacerRap();
+  else if(a==="c-rap-aller"){var za=document.getElementById("rap-apercu");if(za)za.scrollIntoView({block:"start",behavior:"smooth"})}
+  else if(a==="c-proto-imprimer")imprimerProto();
+  else if(a==="c-proto-reinit")reinitProto();
   else if(a==="c-rap-copier")copierRap();
   else if(a==="c-rap-imprimer")imprimerRap();
   else if(a==="c-rap-sortie"){RAP.sortie=v;rendre()}
@@ -941,6 +945,7 @@ document.addEventListener("input",function(ev){
   else if(t.dataset.ecole){R.ecole[t.dataset.ecole]=t.value;sauverR()}
   else if(t.dataset.ip){S.ip[t.dataset.ip]=t.value;majIp()}
   else if(t.dataset.rap){RAP[t.dataset.rap]=t.value;majRap()}
+  else if(t.dataset.proto){majProto(t.dataset.proto,t.value)}
   else if(t.dataset.prot){R.prot[t.dataset.prot][t.dataset.k]=t.value;sauverR()}
   else if(t.type==="checkbox"&&(t.dataset.contact!==undefined||t.dataset.fiche!==undefined||t.dataset.grp!==undefined)){}
   else if(t.dataset.contact!==undefined&&t.dataset.k==="communes"){R.contacts[+t.dataset.contact].communes=t.value.split(",").map(function(x){x=x.trim();return /^toutes?$/i.test(x)?"*":x}).filter(Boolean);sauverR()}

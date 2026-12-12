@@ -18,7 +18,7 @@ function enseignantCourant(){
 const classesDe=nom=>(T.Classes||[]).filter(x=>decoupe(x.Enseignants).some(n=>norm(n)===norm(nom))).map(x=>x.Classe);
 function restreindre(){
   const ens=enseignantCourant();if(ens===null)return;
-  const C=new Set(classesDe(ens).map(norm)),ok=new Set(T.Eleves.filter(e=>C.has(norm(e.Classe||""))).map(e=>e.id));
+  const C=new Set(classesDe(ens).map(norm)),ok=new Set(T.Eleves.filter(e=>C.has(norm(e.Classe||""))||C.has(norm(e.Dispositif||""))).map(e=>e.id));
   T.Eleves=T.Eleves.filter(e=>ok.has(e.id));
   for(const n of TABLES){const L=T[n];if(n==="Eleves"||!L||!L.length||!("Eleve" in L[0]))continue;T[n]=L.filter(r=>!r.Eleve||ok.has(r.Eleve))}
   const su=new Set((T.Suivis||[]).map(s=>s.id));T.SuiviCreneaux=(T.SuiviCreneaux||[]).filter(c=>su.has(c.Suivi));

@@ -31,6 +31,7 @@ function semer(){
   add("Classes",{Classe:"PS-MS",Enseignants:"Mme Aubert",ATSEM:"Mme Perrin"});
   add("Classes",{Classe:"CE1-CE2",Enseignants:"M. Garnier",ATSEM:""});
   add("Classes",{Classe:"CM1-CM2",Enseignants:"Mme Rivière",ATSEM:""});
+  add("Classes",{Classe:"ULIS",Enseignants:"Mme Caradec",ATSEM:""});
   /* Annuaire des professionnels (fictifs) */
   const pro=(nom,type,n,structure,tel,mail)=>add("Professionnels",{Type:type,Nom:nom,Structure:structure||"",Telephone:tel||"",Mail:mail||"",Adresse:"",Lien:"",Verifie:""},n);
   pro("Claire Vasseur","Orthophoniste","orthoA","Cabinet des Tilleuls","02 00 00 00 01","c.vasseur@exemple.fr");
@@ -55,7 +56,7 @@ function semer(){
   el("Nolan","Petit","CE1-CE2","CE1",7,0,{},"nolan");
   el("Zoé","Roux","CE1-CE2","CE2",8,5,{},"zoe");
   el("Éliott","Fournier","CE1-CE2","CE2",8,11,{},"eliott");
-  el("Lina","Girard","CM1-CM2","CM1",9,1,{},"lina");
+  el("Lina","Girard","CM1-CM2","CM1",9,1,{Dispositif:"ULIS"},"lina");
   el("Tom","Bonnet","CM1-CM2","CM2",10,6,{},"tom");
   el("Mathis","Lambert","CM1-CM2","CM2",10,3,{},"mathis");
   el("Camille","Faure","CM1-CM2","CM2",10,10,{},"camille");

@@ -14,6 +14,7 @@ const LISTES_EDIT=[
  ["suites_entretien","➡️ Suites proposées après un entretien"],
  ["motifs_pai","💊 Motifs de PAI"],
  ["atsem_ecole","🧸 ATSEM de l'école"],
+ ["dispositifs","🧩 Dispositifs de l'école (ULIS…)"],
  ["jours_ecole","📅 Jours d'école (emploi du temps des AESH)"],
  ["rappel_modeles_eleve","🔔 Fiche élève (À faire pour cet élève)"],
  ["rappel_modeles","🔔 Suivi extérieur ({type} = suivi, {pro} = professionnel)"],
@@ -205,7 +206,7 @@ document.addEventListener("click",async ev=>{
 /* ---------- Ordre par glissement (blocs de l'accueil, cadres du Résumé…) ----------
    Même geste que les listes : glisser la poignée ⠿ à la souris ou au stylet ; au doigt, toucher la poignée puis celle de la
    nouvelle place ; au clavier, flèches haut / bas. À la fin, fin(id, clés dans le nouvel ordre) enregistre. */
-const ORDRES={accueil:L=>prefAction("ordre","accueil,"+L.join(",")),resume:L=>prefAction("ordre","resume,"+L.join(","))};
+const ORDRES={accueil:L=>prefAction("ordre","accueil,"+L.join(",")),resume:L=>prefAction("ordre","resume,"+L.join(",")),onglets:L=>prefAction("ordre","onglets,"+L.join(","))};
 function listeOrdre(id,cles,libelle,extra){
   const ch=OUT.mem.ordreChoix;
   return `<ul class="liste-edit liste-ordre" data-ordre="${id}">${cles.map((k,i)=>`<li data-k="${esc(k)}" class="${ch===id+"|"+i?"choisi":""}"><span class="poignee" role="button" tabindex="0" data-poignee-o="${id}|${i}" title="Glisser pour déplacer (au doigt : touche ici, puis la nouvelle place)" aria-label="Déplacer">⠿</span>${libelle(k)}${extra?extra(k):""}</li>`).join("")}</ul>`;

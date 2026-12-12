@@ -147,7 +147,12 @@ const tousEnseignants=()=>[...new Set((T.Classes||[]).flatMap(x=>decoupe(x.Ensei
 const toutesAtsem=()=>[...new Set([...(T.Classes||[]).flatMap(x=>decoupe(x.ATSEM)),...listeReg("atsem_ecole",[])])];
 const nomsClasses=()=>[...new Set([...T.Eleves.filter(present).map(e=>e.Classe).filter(Boolean),...(T.Classes||[]).map(x=>x.Classe).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,"fr",{numeric:true}));
 /* Présents cochés d'office dans une nouvelle réunion : enseignants et ATSEM de la classe de l'élève. */
-const presentsParDefaut=e=>[...enseignantsDe(e&&e.Classe).map(n=>"Enseignant"+SEP_PRES+n),...atsemDe(e&&e.Classe).map(n=>"ATSEM"+SEP_PRES+n)];
+/* Dispositifs (ULIS…) : un élève garde sa classe de rattachement et peut appartenir en plus à un dispositif (colonne Eleves.Dispositif).
+   L'équipe du dispositif se saisit comme celle d'une classe (une ligne de la table Classes au nom du dispositif). */
+const dispositifs=()=>itemsListe("dispositifs");
+const estDispositif=c=>!!c&&dispositifs().some(d=>norm(d)===norm(c));
+const colDispositif=()=>T.Eleves.some(e=>"Dispositif" in e);
+const presentsParDefaut=e=>[...new Set([...enseignantsDe(e&&e.Classe),...(e&&e.Dispositif?enseignantsDe(e.Dispositif):[])])].map(n=>"Enseignant"+SEP_PRES+n).concat(atsemDe(e&&e.Classe).map(n=>"ATSEM"+SEP_PRES+n));
 /* Champs « combo » : nom affiché d'une fiche, choix possibles (ordre alphabétique) et création d'une fiche à partir d'un nom écrit. */
 const nomRef=(table,x)=>table==="AESH"?nomAesh(x):(x&&x.Nom)||"";
 function choixRef(table,type){const L=(T[table]||[]).filter(x=>table!=="Professionnels"||!type||norm(x.Type||"")===norm(type)).map(x=>({id:x.id,nom:nomRef(table,x),plus:x.Structure||""})).filter(x=>x.nom);return L.sort((a,b)=>a.nom.localeCompare(b.nom,"fr"))}

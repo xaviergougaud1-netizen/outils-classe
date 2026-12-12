@@ -1,5 +1,5 @@
 /* Parcours élève : événements, enregistrement, démarrage. */
-const VERSION="0.49.0";
+const VERSION="0.50.0";
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 OUT.ouverts=lsGet("parcours-ui",{});
@@ -7,7 +7,8 @@ function prefAction(a,k){
   const bascule=(l,x)=>{const i=l.indexOf(x);if(i<0)l.push(x);else l.splice(i,1)};
   if(a==="haut"||a==="bas"){const o=ordreBlocs(),i=o.indexOf(k),j=a==="haut"?i-1:i+1;if(j>=0&&j<o.length){[o[i],o[j]]=[o[j],o[i]];PREF.ordre=o}}
   else if(a==="rhaut"||a==="rbas"){const o=ordreResume(),i=o.indexOf(k),j=a==="rhaut"?i-1:i+1;if(j>=0&&j<o.length){[o[i],o[j]]=[o[j],o[i]];PREF.ordreResume=o}}
-  else if(a==="ordre"||a==="ordreResume"){const [cle,...L]=k.split(",");PREF[cle==="resume"?"ordreResume":"ordre"]=L}
+  else if(a==="ordre"){const [cle,...L]=k.split(",");PREF[{resume:"ordreResume",onglets:"ordreOnglets"}[cle]||"ordre"]=L}
+  else if(a==="onglet"){PREF.masquesOnglets=PREF.masquesOnglets||[];bascule(PREF.masquesOnglets,k)}
   else if(a==="repli"){PREF.repliesResume=PREF.repliesResume||[];bascule(PREF.repliesResume,k);delete OUT.mem["rs"+k]}
   else if(a==="rbloc"){PREF.masquesResume=PREF.masquesResume||[];bascule(PREF.masquesResume,k)}
   else if(a==="bloc")bascule(PREF.masques,k);

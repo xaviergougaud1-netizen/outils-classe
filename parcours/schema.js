@@ -51,7 +51,8 @@ const SCHEMA = [
     { id: "Ecole_origine", type: "Text", label: "École d'origine" },
     { id: "Dossier_origine", type: "Choice", label: "Dossier de l'école d'origine", choices: "dossier_origine" },
     { id: "A_suivre", type: "Bool", label: "À suivre" },
-    { id: "Motif_suivi", type: "Text", label: "Pourquoi suivre cet élève" }
+    { id: "Motif_suivi", type: "Text", label: "Pourquoi suivre cet élève" },
+    { id: "Dispositif", type: "Text", label: "Dispositif (ULIS…) en plus de la classe" }
   ]},
   { id: "Professionnels", cols: [
     { id: "Type", type: "Text", label: "Type" },
@@ -300,6 +301,7 @@ const REGLAGES_DEFAUT = [
   ["rappel_modeles_eleve", "Appeler la famille; Faire le point avec l'enseignant; Vérifier les aménagements en classe"],
   ["rappel_modeles_general", "Préparer le conseil des maîtres; Préparer le conseil de cycle; Relancer les dossiers en attente"],
   ["acces_par_classe", "1"],
+  ["dispositifs", "ULIS"],
   ["enseignant_referent", "Patrick Durand"],
   ["jours_ecole", "Lundi; Mardi; Jeudi; Vendredi"],
   ["troubles", "Trouble développemental du langage (TDL); Trouble spécifique des apprentissages avec déficit en lecture; Trouble spécifique des apprentissages avec déficit de l'expression écrite; Trouble spécifique des apprentissages avec déficit du calcul; Trouble de l'écriture (lisibilité, lenteur); Trouble développemental de la coordination (TDC); Trouble du déficit de l'attention avec ou sans hyperactivité (TDAH); Trouble du spectre de l'autisme (TSA); Trouble de la communication sociale (pragmatique); Trouble des sons de la parole; Bégaiement (trouble de la fluence); Trouble des fonctions visuo-spatiales; Trouble de l'oralité alimentaire; Trouble du développement intellectuel (TDI)"],

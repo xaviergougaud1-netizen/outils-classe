@@ -11,12 +11,13 @@ function vueReglages(){
   /* ---------- L'école ---------- */
   +cat("🏫","L'école","classes, adultes, AESH, calendrier")
   +section("classes","🏫 Classes et enseignants",`<p class="aide">Une ou plusieurs personnes par classe, séparées par « ; ». Elles sont cochées d'office dans chaque nouvelle réunion (modifiable), l'enseignant est prérempli dans le parcours de l'année et <b>chaque enseignant voit les élèves de sa classe</b> (voir « Accès des enseignants »).</p>
-    ${nomsClasses().map(c=>{const l=ligneClasse(c);return `<div class="grille" style="margin-bottom:8px"><b style="align-self:center">${esc(c)}</b>
+    ${nomsClasses().filter(c=>!estDispositif(c)).map(c=>{const l=ligneClasse(c);return `<div class="grille" style="margin-bottom:8px"><b style="align-self:center">${esc(c)}</b>
       <label class="ch combo">Enseignant(s)<input data-combo-noms="Enseignants" autocomplete="off" data-classe-equipe="${esc(c)}|Enseignants" value="${esc(l&&l.Enseignants||"")}" placeholder="Mme Martin; M. Bernard"><div class="combo-liste" hidden></div></label>
       <label class="ch combo">ATSEM<input data-combo-noms="ATSEM" autocomplete="off" data-classe-equipe="${esc(c)}|ATSEM" value="${esc(l&&l.ATSEM||"")}" placeholder="${estMaternelle({Classe:c})?"Nadia":"(maternelle)"}"><div class="combo-liste" hidden></div></label></div>`}).join("")||`<p class="aide">Aucune classe pour l'instant.</p>`}
     <details class="sous"><summary>Coller l'équipe de toutes les classes</summary><p class="aide">Une ligne par classe : <b>Classe | enseignants | ATSEM</b>, les personnes séparées par « ; ». Les classes déjà saisies sont remplacées.</p>
      <textarea id="equipe-coller" rows="6" style="width:100%;box-sizing:border-box" placeholder="CM1-CM2 | Mme Gasnier; M. Gougaud |&#10;PS-MS | M. Besnier | Mme Piquet; Mme Cloarec"></textarea>
      <button class="btn petit plein" data-equipe-coller="1" style="margin-top:6px">Enregistrer l'équipe</button></details>`,true)
+  +section("dispositifs","🧩 Dispositifs (ULIS)",sectionDispositifs())
   +section("adultes","👥 Autres adultes de l'école",`<p class="aide">Proposés dans les présents des réunions.</p>${editeursListes(["atsem_ecole"])}<div class="grille" style="margin-top:10px">${reg(["enseignant_referent"])}</div>`)
   +section("aesh","🤝 AESH",`<p class="aide">Les AESH de l'école, les élèves qu'elles accompagnent et leur emploi du temps. Le nom de l'AESH apparaît à côté de chaque élève dans les listes de l'accueil.</p>
     <p>${A.length?A.map(a=>`<span class="pastille">${esc(nomAesh(a))}</span>`).join(" "):`<span class="aide">Aucune AESH pour l'instant.</span>`}</p>
@@ -33,6 +34,8 @@ function vueReglages(){
   +cat("🧒","La fiche élève","Résumé, suivis, MDPH, entretiens")
   +section("resume","📋 Cadres du Résumé",`<p class="aide"><b>Glisse ⠿</b> pour changer l'ordre (au doigt : touche le ⠿ du cadre, puis celui de sa nouvelle place). Touche le nom pour afficher ou masquer le cadre, et « Replié » pour qu'il s'ouvre fermé (seul son titre se voit ; un toucher l'ouvre). Commun à toute l'équipe.</p>
     ${listeOrdre("resume",ordreResume(),k=>`<button type="button" class="chip" data-pref="rbloc:${k}" aria-pressed="${!(PREF.masquesResume||[]).includes(k)}" title="Afficher ou masquer">${BLOCS_RESUME[k]}</button>`,k=>(PREF.masquesResume||[]).includes(k)?`<span class="aide">masqué</span>`:`<button type="button" class="chip petit-chip" data-pref="repli:${k}" aria-pressed="${(PREF.repliesResume||[]).includes(k)}" title="S'ouvre replié">Replié</button>`)}`)
+  +section("onglets","🗂️ Onglets de la fiche",`<p class="aide"><b>Glisse ⠿</b> pour changer l'ordre des onglets (au doigt : touche le ⠿, puis celui de sa nouvelle place). Touche un nom pour masquer un onglet que l'équipe n'utilise pas (Résumé reste toujours). Rien n'est supprimé ; commun à toute l'équipe.</p>
+    ${listeOrdre("onglets",ordreOnglets(),k=>{const l=(ONGLETS.find(x=>x[0]===k)||[])[1];return k==="resume"?`<span class="chip" aria-pressed="true" style="display:inline-flex;align-items:center">${l}</span>`:`<button type="button" class="chip" data-pref="onglet:${k}" aria-pressed="${!(PREF.masquesOnglets||[]).includes(k)}">${l}${k==="protection"?" (direction)":""}</button>`})}`)
   +section("listes-fiche","🧩 Listes proposées dans la fiche",`<p class="aide">Touche une liste pour la déplier. <b>Glisse ⠿</b> pour changer l'ordre, touche un texte pour le renommer (les anciennes saisies gardent l'ancien texte), ✕ pour retirer, « + Ajouter » en bas. Ctrl+Z annule.</p>${editeursListes(["types_suivi","troubles","nature_mdph","motifs_pai","roles_conflit","suites_entretien"])}`)
   /* ---------- Réunions ---------- */
   +cat("🗓️","Les réunions","RDV parents, équipe éducative, ESS")
@@ -77,3 +80,29 @@ function vueReglages(){
   +section("install","🛠️ Installation du document",`<p class="aide">Crée les tables, colonnes et listes qui manquent (même effet que le bandeau « Mettre à jour maintenant »). Ne supprime rien et ne remplace rien.</p>${S.maj?`<p class="aide" style="color:#b45309"><b>Une mise à jour est à faire :</b> touche le bouton ci-dessous.</p>`:""}<div id="etat-tables" class="aide"></div><button class="btn plein" data-act="installer">Installer / compléter le document</button><pre id="journal" hidden></pre>`,false)
   +section("apropos","ℹ️ À propos",`<p class="aide">Version ${VERSION}. Les données sont dans ton document Grist, hébergé par l'État. Cette page publique ne contient aucune donnée d'élève.</p><p class="aide">Ctrl+Z annule la dernière modification. Tant que le DPD de l'académie n'a pas répondu : élèves fictifs seulement.</p><p class="aide"><a href="notice.html" target="_blank" rel="noopener">📖 Notice d'utilisation et d'installation</a> · <a href="./?demo=1" target="_blank" rel="noopener">🎓 Démo avec des données fictives</a> (à partager avec d'autres directeurs).</p>`,false);
 }
+
+/* Réglages › L'école › Dispositifs : liste des dispositifs, leur équipe (comme une classe) et leurs élèves.
+   Un élève du dispositif garde sa classe de rattachement : les enseignants des deux le voient. */
+function sectionDispositifs(){
+  const D=dispositifs(),pres=T.Eleves.filter(present).sort((a,b)=>nomEleve(a).localeCompare(nomEleve(b),"fr"));
+  if(!colDispositif()&&T.Eleves.length)return `<p class="aide">Pour rattacher des élèves à un dispositif : bandeau « Mettre à jour maintenant » en haut de la page (ajoute la colonne « Dispositif »).</p>${editeursListes(["dispositifs"])}`;
+  return `<p class="aide">Un élève du dispositif garde sa <b>classe de rattachement</b> : l'enseignant du dispositif et celui de la classe le voient tous les deux. Le dispositif apparaît dans les classes de l'accueil pour son enseignant et pour la direction ; dans la classe d'accueil, l'élève porte la pastille du dispositif.</p>
+   ${editeursListes(["dispositifs"])}
+   ${D.map(d=>{const l=ligneClasse(d),M=pres.filter(e=>e.Dispositif===d),nd=norm(d);
+     const sugg=pres.filter(e=>!e.Dispositif&&deEleve("MDPH",e.id).some(m=>mdphActif(m,aujourdhui())&&liste(m.Nature).some(n=>norm(n).includes(nd))));
+     return `<div class="groupe-preco" style="margin-top:10px"><h4 style="margin:0 0 6px">${esc(d)} <span class="aide">${M.length} élève${M.length>1?"s":""}</span></h4>
+      <label class="ch combo">Enseignant(s) du dispositif<input data-combo-noms="Enseignants" autocomplete="off" data-classe-equipe="${esc(d)}|Enseignants" value="${esc(l&&l.Enseignants||"")}" placeholder="Mme Martin"><div class="combo-liste" hidden></div></label>
+      <div class="chips" style="margin-top:8px">${M.map(e=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px">${esc(nomEleve(e))} <span class="aide">${esc(e.Classe||"sans classe")}</span><button type="button" class="lien-sup" data-disp-retirer="${e.id}" title="Retirer du dispositif" aria-label="Retirer ${esc(nomEleve(e))}">✕</button></span>`).join("")||`<span class="aide">Aucun élève.</span>`}</div>
+      ${sugg.length?`<p class="aide" style="margin:8px 0 4px">Notification MDPH « ${esc(d)} » en cours, pas encore rattachés :</p><div class="chips">${sugg.map(e=>`<button type="button" class="chip" data-disp-mettre="${e.id}|${esc(d)}">+ ${esc(nomEleve(e))}</button>`).join("")}</div>`:""}
+      <select data-disp-ajout="${esc(d)}" style="margin-top:8px" aria-label="Ajouter un élève à ${esc(d)}"><option value="">+ Ajouter un élève…</option>${pres.filter(e=>e.Dispositif!==d).map(e=>`<option value="${e.id}">${esc(nomEleve(e))} · ${esc(e.Classe||"")}</option>`).join("")}</select></div>`}).join("")}`;
+}
+async function mettreDispositif(id,d){
+  try{await modifier("Eleves",id,"Dispositif",d,d?"élève ajouté au dispositif":"élève retiré du dispositif");toast(d?"✓ Ajouté à "+d:"Retiré du dispositif");rendre()}
+  catch(e){toast("⚠ Pas enregistré : "+(e&&e.message||e));await recharger()}
+}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest&&ev.target.closest("[data-disp-retirer],[data-disp-mettre]");if(!b)return;
+  if(b.dataset.dispRetirer)return mettreDispositif(+b.dataset.dispRetirer,"");
+  const [id,d]=b.dataset.dispMettre.split("|");mettreDispositif(+id,d);
+});
+document.addEventListener("change",ev=>{const s=ev.target.closest&&ev.target.closest("[data-disp-ajout]");if(s&&s.value)mettreDispositif(+s.value,s.dataset.dispAjout)});

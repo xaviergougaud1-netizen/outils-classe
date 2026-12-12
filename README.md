@@ -25,7 +25,7 @@ Licence : CC BY-NC-SA 4.0.
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.10.1 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.7.1 |
-| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.49.0 |
+| Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.50.0 |
 
 ## Organisation
 - `commun/charte.css` : charte Repères v1 commune (couleur de chaque outil : `--outil-calcul`, `--outil-problemes`).
@@ -52,6 +52,7 @@ Licence : CC BY-NC-SA 4.0.
 4. Ajouter une ligne dans « Nouveautés ».
 
 ## Nouveautés
+- 2026-12-12 · Parcours élève 0.50.0 : dispositif ULIS (Réglages › L'école › Dispositifs) : l'élève garde sa classe de rattachement, les enseignants du dispositif et de la classe le voient, le dispositif apparaît parmi les classes pour son enseignant et la direction, pastille ULIS dans la classe d'accueil ; ordre des onglets de la fiche élève en glissant, onglets masquables. Nouvelle colonne Eleves.Dispositif : « Mettre à jour maintenant ».
 - 2026-12-12 · Parcours élève 0.49.0 : bouton unique « 🔔 Rappel » avec propositions réglables par endroit (fiche, suivi, réunion, entretien, MDPH, accueil) ; cadres du Résumé repliables (repliés par défaut : dernière réunion, entretiens) ; réunions : résumé avant les aides, présents et aides repliés, aides / dispositifs / préconisations en trois groupes ; suivi créé « en cours » ; ordres réglés en glissant ; Réglages rangés par catégorie (L'école, Fiche élève, Réunions, Rappels et alertes, Accueil) ; AESH dans Réglages et nom de l'AESH dans les listes ; chaque enseignant ne voit que sa classe (masquage dans le widget) ; « 👁 Vue enseignant » pour le directeur. Aucune colonne nouvelle.
 - 2026-12-09 · Dictées adaptées 2.10.1 + portail 1.5.2 : le nombre de mots à apprendre se règle jusqu'à 20 par élève (12 avant) ; dans le bandeau des mots, la taille des mots diminue au-delà de 12 puis de 16 mots pour qu'ils tiennent dans le cadre.
 - 2026-12-09 · Dictées adaptées 2.10.0 + portail 1.5.1 : dans Classe, trois niveaux de dictée par élève (jaune, vert, violet) ; rien de visible dans le kit (les textes Retz n'y sont pas). Les adjectifs en -eux (mystérieux, luxueux…) ne sont plus mal singularisés dans les mots ajoutés seuls.

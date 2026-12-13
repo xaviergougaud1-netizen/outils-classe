@@ -883,7 +883,10 @@ const PROTEGER = {
     vsif: { c: "Vademecum Éduscol", t: "Vademecum Éduscol « Violences sexuelles intrafamiliales : comprendre, prévenir, repérer et agir »", u: "https://eduscol.education.fr/document/12583/download" },
     ciivise: { c: "CIIVISE", t: "CIIVISE, livret de formation « Mélissa et les autres » (juin 2023)", u: "https://ciivise.fr/sites/ciivise/files/2024-10/Livret-de-formation-CIIVISE-juin%202023.pdf" },
     has: { c: "HAS", t: "HAS, conseils pour les entretiens avec l'enfant (cadre national de référence, 2021)", u: "https://has-sante.fr/upload/docs/application/pdf/2021-01/cadre_nationale_de_reference_-_boite_outils_5-conseils_entretien_enfant.pdf" },
-    allo119: { c: "119", t: "Allô 119, enfance en danger", u: "https://www.allo119.gouv.fr/" }
+    allo119: { c: "119", t: "Allô 119, enfance en danger", u: "https://www.allo119.gouv.fr/" },
+    protoVSS: { c: "Protocole VSS 2026", t: "Ministère, « Protocole d'action en cas de violences sexistes ou sexuelles au sein des écoles et établissements scolaires » (mars 2026)", u: "https://eduscol.education.gouv.fr/sites/default/files/document/protocole-d-action-en-cas-de-violences-sexistes-et-sexuelles-125861.pdf" },
+    guideVSS: { c: "Guide VSS 2026", t: "Ministère, « Dispositif de lutte contre les violences sexistes et sexuelles : guide de mise en œuvre » (octobre 2026)", u: "https://eduscol.education.gouv.fr/sites/default/files/document/guide-vss-2026-130299.pdf" },
+    evar: { c: "Livret EVAR", t: "Éduscol, livret d'accompagnement du programme « Éducation à la vie affective et relationnelle » (2025)", u: "https://eduscol.education.fr/document/66844/download" }
   },
 
   // « Recueillir la parole de l'enfant » : étapes détaillées. s = [clé de refs, page].
@@ -893,7 +896,7 @@ const PROTEGER = {
     intro: "Un enfant te confie qu'il subit des violences. Ton rôle : l'écouter, le croire, le protéger et transmettre. Pas d'enquête : chercher les preuves, c'est le rôle des enquêteurs.",
     etapes: [
       { titre: "Il commence à parler", couleur: "#2453C7", points: [
-        { t: "<b>S'il parle devant la classe ou pendant une activité</b> : dis-lui que tu as bien entendu et compris, et propose-lui de te retrouver dans un endroit plus calme. Fixe ce moment tout de suite. Ce court délai t'aide aussi à dépasser la surprise.", s: [["ciivise", "p. 34"]] },
+        { t: "<b>S'il parle devant la classe ou pendant une activité</b> : dis-lui que tu as bien entendu et compris, et propose-lui de te retrouver dans un endroit plus calme. Fixe ce moment tout de suite. Ce court délai t'aide aussi à dépasser la surprise. Montre aux autres élèves que sa parole a été entendue et sera traitée à part. Ne cherche pas à en savoir plus devant eux.", s: [["ciivise", "p. 34"], ["evar", "p. 3"]] },
         { t: "<b>Un endroit calme</b>, où personne ne vous dérange. Parle d'un ton calme et rassurant.", s: [["ciivise", "p. 35"]] },
         { t: "<b>Seul avec lui</b> de préférence : un enfant se confie plus facilement à un seul adulte.", s: [["has", "p. 3"]] },
         { t: "<b>Ne le force pas à parler.</b>", s: [["ciivise", "p. 35"]] }
@@ -916,6 +919,7 @@ const PROTEGER = {
       { titre: "Lui dire ce qui va se passer", couleur: "#475166", points: [
         { t: "<b>Dis-lui que tu vas prévenir le directeur</b> et, pour des faits graves, que vous allez prévenir le procureur, la personne chargée de protéger les enfants. Avec des mots adaptés à son âge.", s: [["vsif", "p. 22"], ["ciivise", "p. 35"]] },
         { t: "<b>Ne promets rien sur la suite</b> (« Tout va s'arranger »).", s: [["eduscol", ""], ["ciivise", "p. 36"]] },
+        { t: "<b>Passe le relais à un professionnel formé</b> (psychologue de l'Éducation nationale, infirmier, médecin, assistant de service social) : il précisera sa parole. Toi, tu l'accueilles ; évaluer sa souffrance revient à ces professionnels. Celui qui a reçu la révélation garde l'obligation de signaler.", s: [["guideVSS", "p. 7 et 9"]] },
         { t: "<b>Cherche avec lui des adultes relais</b> à qui il peut parler, et parle-lui du 119 : gratuit, pour les enfants, au téléphone ou par tchat.", s: [["ciivise", "p. 35"], ["allo119", ""]] },
         { t: "<b>Ne préviens pas la famille</b> si un parent est mis en cause dans des violences graves ou sexuelles. Sinon, l'annonce aux parents se prépare avec l'assistant de service social de la DSDEN ou la CRIP.", s: [["vsif", "p. 11"]] }
       ] },
@@ -955,6 +959,131 @@ const PROTEGER = {
       "Qu'est-ce que tu as fait pour que… ? / Tu es sûr ?"
     ],
     nePasDireS: [["ciivise", "p. 36"], ["eduscol", ""]]
+  },
+
+  // Accompagnements détaillés (même forme que « parole ») : tuiles de l'onglet Protéger.
+  // Vérifiés le 13 décembre 2026 sur les documents de PROTEGER.refs.
+  guides: {
+    parents: { titre: "Informer les parents", verifie: "2026-12-13",
+      intro: "Pour une information préoccupante, la loi demande d'informer les parents avant, sauf si c'est contraire à l'intérêt de l'enfant. Pour un signalement au procureur, la règle est différente.",
+      etapes: [
+        { titre: "Faut-il les informer ?", couleur: "#2453C7", points: [
+          { t: "<b>Information préoccupante</b> : les parents sont informés avant la transmission, « selon des modalités adaptées », sauf si c'est contraire à l'intérêt de l'enfant (art. L226-2-1 du code de l'action sociale et des familles).", s: [["vsif", "p. 11"]] },
+          { t: "<b>Ne les informe pas s'il y a un risque de représailles</b> pour l'enfant.", s: [["vsif", "p. 11"]] },
+          { t: "<b>Signalement au procureur</b> : les parents ne sont pas informés s'ils sont désignés comme auteurs de violences graves ou sexuelles (représailles, nouvelles violences, preuves qui disparaissent).", s: [["vsif", "p. 11"]] },
+          { t: "<b>Violences sexuelles</b> : si l'auteur présumé ne vit pas au foyer et sans suspicion d'inceste, les parents sont informés tout de suite. S'il vit au foyer, surtout en cas d'inceste, ils ne sont pas informés : c'est la justice qui décidera de les prévenir.", s: [["guideVSS", "p. 10"]] }
+        ] },
+        { titre: "Préparer l'annonce", couleur: "#0F8F6C", points: [
+          { t: "<b>Évalue le risque avec un professionnel</b> : le conseiller technique de service social de la DSDEN ou l'assistant de service social peut t'aider à décider s'il faut informer les parents.", s: [["vsif", "p. 11"]] },
+          { t: "<b>Révélation de violences sexuelles dans la famille</b> : l'annonce demande des savoir-faire spécifiques. Les réactions peuvent être fortes (choc, sidération, pressions sur l'enfant). Appuie-toi sur les personnels sociaux de l'Éducation nationale ou la CRIP. Le 119, la police ou la gendarmerie peuvent aussi conseiller.", s: [["vsif", "p. 11"]] },
+          { t: "<b>Ne le fais pas seul</b> : avec le directeur.", s: [["vsif", "p. 19"]] }
+        ] },
+        { titre: "Ce que tu peux leur dire", couleur: "#7C3AED", points: [
+          { t: "<b>Ce qui va se passer</b> : une information est transmise à la CRIP du Département. Ses services ont trois mois pour évaluer la situation et peuvent proposer une aide à la famille. Ils informent la famille avant de contacter l'école, sauf intérêt contraire de l'enfant.", s: [["vsif", "p. 25"]] },
+          { t: "<b>Les aides possibles</b> : CMP, CMPP, maison des adolescents, services sociaux, associations habilitées.", s: [["vsif", "p. 23"]] }
+        ] },
+        { titre: "Après l'annonce", couleur: "#D97706", noter: true, points: [
+          { t: "<b>Note leur attitude et leur réaction</b> : elles font partie de l'information préoccupante.", s: [["livret", "p. 5"]] },
+          { t: "<b>S'ils n'ont pas été informés, écris pourquoi</b> dans l'écrit transmis.", s: [["protoVSS", "p. 11"]] }
+        ] }
+      ] },
+
+    ecole: { titre: "Si c'est à l'école", verifie: "2026-12-13",
+      intro: "Un adulte de l'école ou un autre élève est mis en cause. Les gestes pour l'enfant sont les mêmes (voir Recueillir la parole), mais le circuit change.",
+      etapes: [
+        { titre: "Un adulte de l'école est mis en cause", couleur: "#B42318", points: [
+          { t: "<b>Préviens immédiatement le directeur.</b> Toute situation doit être signalée, même en cas de doute. Tu n'as pas à enquêter.", s: [["protoVSS", "p. 6"]] },
+          { t: "<b>Si c'est le directeur</b> : adresse-toi directement à la DSDEN, comme le protocole le prévoit quand l'auteur présumé est le supérieur direct.", s: [["protoVSS", "p. 6"]] },
+          { t: "<b>Signalement au procureur sans délai</b> (article 40 du code de procédure pénale), de préférence par écrit. Ne pas signaler peut entraîner des sanctions disciplinaires et pénales.", s: [["protoVSS", "p. 10"]] },
+          { t: "<b>Le directeur</b> informe immédiatement l'IEN et la DSDEN par Faits établissement, doublé d'un appel ou d'un courriel en cas d'urgence.", s: [["protoVSS", "p. 12"]] },
+          { t: "<b>Le directeur recueille les témoignages</b>, jamais seul, dans un lieu adapté. Pour un élève mineur, de préférence avec l'accord des parents. Comptes rendus datés et signés, transmis à la DSDEN.", s: [["protoVSS", "p. 13-14"]] },
+          { t: "<b>Ne fais pas tout redire à l'enfant</b> : appuie-toi sur ce qui a été noté de ses paroles.", s: [["vsif", "p. 22"]] },
+          { t: "<b>La suspension de l'agent</b> relève de la DSDEN ou du rectorat. Une IP à la CRIP s'ajoute au signalement.", s: [["protoVSS", "p. 15 et 22"]] }
+        ] },
+        { titre: "Un élève est mis en cause", couleur: "#B45309", points: [
+          { t: "<b>Chez les jeunes enfants</b>, la curiosité pour le corps et des jeux liés à cette exploration peuvent apparaître. Il ne faut pas tout confondre : l'intention des enfants, les jeux et les violences sexuelles.", s: [["evar", "p. 9 et 18"]] },
+          { t: "<b>Ne reste pas seul</b> : parles-en au directeur et aux personnels sociaux et de santé de l'Éducation nationale.", s: [["evar", "p. 3"]] },
+          { t: "<b>Toute situation de danger</b> fait l'objet d'un signalement au procureur ou d'une IP à la CRIP.", s: [["evar", "p. 3"]] },
+          { t: "<b>Entre frères et sœurs</b> : ces violences sont souvent prises pour des jeux. Leurs conséquences sont aussi graves que si l'auteur était un adulte.", s: [["vsif", "p. 78"]] },
+          { t: "<b>Harcèlement sexiste ou sexuel</b> : prise en charge avec l'équipe ressource pHARe de la circonscription.", s: [["guideVSS", "p. 9"]] },
+          { t: "<b>Le signalement</b> précise l'âge du mineur mis en cause, les mesures prises par l'école et une éventuelle procédure disciplinaire.", s: [["protoVSS", "p. 11"]] },
+          { t: "<b>Un élève témoin qui vient te le dire a bien fait</b> : c'est ce que le protocole lui demande. Écoute-le de la même façon.", s: [["protoVSS", "p. 5"]] }
+        ] }
+      ] },
+
+    suite: { titre: "Après : avec l'élève", verifie: "2026-12-13",
+      intro: "La transmission faite, l'élève reste dans ta classe. Ton rôle continue.",
+      etapes: [
+        { titre: "Au quotidien", couleur: "#0F8F6C", points: [
+          { t: "<b>Accueille-le normalement</b> et reste disponible. Il ne doit pas avoir le sentiment que tout repose sur ses propos.", s: [["has", "p. 2"]] },
+          { t: "<b>Rappelle-lui qu'il peut venir te voir</b>, ou un autre adulte de confiance, à tout moment, et qu'il peut appeler le 119.", s: [["guideVSS", "p. 5"], ["ciivise", "p. 35"]] },
+          { t: "<b>S'il dit d'autres choses</b> : note-les, datées, et transmets-les en complément d'information.", s: [["livret", "p. 5"]] },
+          { t: "<b>S'il revient sur ce qu'il a dit</b> : c'est fréquent, la démarche n'est pas annulée (voir Recueillir la parole).", s: [["vsif", "p. 14"]] }
+        ] },
+        { titre: "L'aider à l'école", couleur: "#2453C7", points: [
+          { t: "<b>Consultations individuelles</b> possibles avec les personnels sociaux et de santé de l'Éducation nationale.", s: [["evar", "p. 3"]] },
+          { t: "<b>Selon ses besoins</b> : PPRE, PAP, PAI (troubles psychiques durables), suivis dans le livret de parcours inclusif.", s: [["vsif", "p. 26-27"]] }
+        ] },
+        { titre: "Les nouvelles de la situation", couleur: "#475166", points: [
+          { t: "<b>CRIP</b> : un accusé de réception est obligatoire, mais le Département n'a pas à te dire quelles mesures il prend.", s: [["vsif", "p. 25"]] },
+          { t: "<b>Parquet</b> : il n'a pas à informer l'auteur du signalement des décisions prises, même en cas de placement provisoire.", s: [["vsif", "p. 25"]] },
+          { t: "<b>Ne pas savoir</b> peut créer de l'incompréhension ou de la colère : parles-en à ton IEN ou au service social de la DSDEN.", s: [["vsif", "p. 28"]] }
+        ] },
+        { titre: "Pour toi", couleur: "#B42318", points: [
+          { t: "<b>Signalement de bonne foi</b> : il ne peut pas engager ta responsabilité (art. 226-14 du code pénal).", s: [["ciivise", "p. 48"]] },
+          { t: "<b>Si tu es menacé ou mis en cause</b> à cause de ta démarche : demande la protection fonctionnelle.", s: [["protoVSS", "p. 16"]] },
+          { t: "<b>Si c'est trop lourd</b> : réseau PAS (Prévention, aide, suivi), 0 805 500 005, jour et nuit, ou le numéro d'écoute de l'académie.", s: [["guideVSS", "p. 5"]] }
+        ] }
+      ] },
+
+    autrement: { titre: "Élèves qui s'expriment autrement", verifie: "2026-12-13",
+      intro: "Très jeunes enfants, élèves en situation de handicap ou qui parlent peu le français : ils ont plus de mal à se confier, et leurs signes sont plus faciles à manquer.",
+      etapes: [
+        { titre: "Savoir", couleur: "#B42318", points: [
+          { t: "<b>Un risque plus élevé</b> : un enfant en situation de handicap a 2,9 fois plus de risque d'être victime de violences sexuelles ; 4,6 fois avec une déficience intellectuelle.", s: [["ciivise", "p. 18"]] },
+          { t: "<b>Ne mets pas sur le compte du handicap</b> un changement brusque de comportement, une crise ou une automutilation : ce peuvent être les signes d'un traumatisme.", s: [["ciivise", "p. 36 et 40"]] },
+          { t: "<b>Chez un élève autiste</b>, les violences sexuelles peuvent accentuer les difficultés sensorielles, par exemple le refus d'être touché.", s: [["ciivise", "p. 30"]] },
+          { t: "<b>Ne mets pas sa parole en doute</b> parce qu'il a du mal à s'exprimer ou à comprendre.", s: [["ciivise", "p. 40"]] },
+          { t: "<b>Les jeunes enfants</b> ne connaissent pas tous le mot violence, et certains gestes ne leur paraissent pas violents sur le moment.", s: [["evar", "p. 3"]] }
+        ] },
+        { titre: "L'aider à dire", couleur: "#0F8F6C", points: [
+          { t: "<b>Observe son langage corporel</b> et ses changements de comportement.", s: [["ciivise", "p. 39"]] },
+          { t: "<b>Utilise ses outils habituels</b> : images, pictogrammes, supports numériques, textes faciles à lire et à comprendre (FALC), histoires, « météo de l'humeur ».", s: [["ciivise", "p. 39"]] },
+          { t: "<b>Parle de situations vécues par d'autres</b> : l'enfant a souvent peu conscience d'être lui-même victime.", s: [["ciivise", "p. 39"]] },
+          { t: "<b>Respecte son rapport au toucher</b> : annonce tes gestes, cherche son accord, convenez d'un geste pour attirer son attention.", s: [["evar", "p. 19"]] }
+        ] },
+        { titre: "Se faire aider", couleur: "#2453C7", points: [
+          { t: "<b>Demande l'appui d'un professionnel</b> (psychologue de l'Éducation nationale, médecin, infirmier) : c'est particulièrement utile avec un très jeune enfant, un élève en situation de handicap ou avec un trouble du neurodéveloppement.", s: [["has", "p. 1"]] },
+          { t: "<b>La présence de l'AESH peut ne pas suffire</b> si l'élève ne peut pas répondre seul : un entretien avec un professionnel santé-psycho-social peut lui être proposé.", s: [["guideVSS", "p. 5"]] },
+          { t: "<b>Un élève qui parle peu le français</b> rencontre les mêmes difficultés pour se confier : passe par un professionnel.", s: [["has", "p. 2"]] }
+        ] }
+      ] },
+
+    prevenir: { titre: "Prévenir en classe", verifie: "2026-12-13",
+      intro: "Depuis le décret du 14 octobre 2026, chaque élève de la grande section au CM2 bénéficie chaque année d'une séance d'éducation à la vie affective et relationnelle (EVAR), d'un questionnaire et, si besoin, d'un entretien individuel.",
+      etapes: [
+        { titre: "Ce qui est obligatoire", couleur: "#2453C7", points: [
+          { t: "<b>Chaque année</b> : une séance d'EVAR, la proposition d'un questionnaire, un entretien individuel avec un professionnel santé-psycho-social pour les élèves qui pourraient être victimes. Au moins trois séances d'EVAR par an.", s: [["guideVSS", "p. 2"]] },
+          { t: "<b>Au moins une séance annuelle</b> d'information sur l'enfance maltraitée, notamment les violences sexuelles intrafamiliales (art. L542-3 du code de l'éducation).", s: [["vsif", "p. 34"]] }
+        ] },
+        { titre: "Organiser la passation", couleur: "#0F8F6C", points: [
+          { t: "<b>Un courrier aux parents</b> en début d'année : ils peuvent s'opposer par écrit. La date précise ne leur est pas donnée. Questionnaire sur papier, jamais sur écran.", s: [["guideVSS", "p. 6"]] },
+          { t: "<b>Deux questionnaires</b> : illustré de la GS au CE1, un autre du CE2 au CM2. À partir de la rentrée de la Toussaint.", s: [["guideVSS", "p. 6"]] },
+          { t: "<b>Un binôme</b> : toi et un professionnel santé-psycho-social. S'il manque, la séance est reportée. En début de journée, réponses lues dans la foulée pour mettre un élève en sécurité le jour même.", s: [["guideVSS", "p. 6"]] },
+          { t: "<b>Élèves à besoins particuliers</b> : si un élève lit mal, toutes les questions sont lues à voix haute pour la classe. Versions FALC. Entretien possible si l'élève ne peut pas répondre seul.", s: [["guideVSS", "p. 5 et 7"]] }
+        ] },
+        { titre: "Pendant la séance", couleur: "#7C3AED", points: [
+          { t: "<b>Dis aux élèves</b> que répondre n'est pas obligatoire, qu'ils peuvent écrire leur nom, demander un entretien même sans répondre, et prendre leur temps.", s: [["guideVSS", "p. 8"]] },
+          { t: "<b>Fais chercher à chacun un adulte de confiance</b> dans l'école et distribue le document des ressources (professionnels, numéros d'écoute).", s: [["guideVSS", "p. 8"]] },
+          { t: "<b>Travaille</b> la règle des parties intimes, la différence entre un bon secret et un secret qui fait mal, l'adulte de confiance.", s: [["guideVSS", "p. 6 et 16"]] },
+          { t: "<b>Observe</b> les réactions, le non-verbal, les émotions des élèves.", s: [["guideVSS", "p. 8"]] }
+        ] },
+        { titre: "Si un élève parle", couleur: "#D97706", points: [
+          { t: "<b>Devant la classe</b> : accueille sans jugement, sans chercher à en savoir plus. Dis-lui que tu l'écouteras seul, et montre aux autres que sa parole a été entendue.", s: [["evar", "p. 3"]] },
+          { t: "<b>Ensuite</b> : suis Recueillir la parole, et passe le relais à un professionnel formé. Celui qui a reçu la révélation doit signaler au procureur.", s: [["guideVSS", "p. 7"]] },
+          { t: "<b>Pour toi</b> : le sujet peut réveiller des souvenirs difficiles. Réseau PAS, 0 805 500 005, jour et nuit.", s: [["guideVSS", "p. 5"]] }
+        ] }
+      ] }
   },
 
   // Aide à rédiger : motifs (nomenclature du livret national) et mots à repérer
@@ -1023,6 +1152,9 @@ const PROTEGER = {
     { t: "Vademecum : violences sexuelles intrafamiliales, comprendre, prévenir, repérer et agir", u: "https://eduscol.education.fr/document/12583/download" },
     { t: "Éduscol : l'action des personnels de l'Éducation nationale pour protéger les élèves (fiche)", u: "https://eduscol.education.gouv.fr/sites/default/files/document/fiche-action-des-personnels-protection-des-eleves-101862.pdf" },
     { t: "CIIVISE : livret de formation « Mélissa et les autres », violences sexuelles faites aux enfants, repérer et signaler (juin 2023)", u: "https://ciivise.fr/sites/ciivise/files/2024-10/Livret-de-formation-CIIVISE-juin%202023.pdf" },
+    { t: "Ministère : protocole d'action en cas de violences sexistes ou sexuelles à l'école (mars 2026)", u: "https://eduscol.education.gouv.fr/sites/default/files/document/protocole-d-action-en-cas-de-violences-sexistes-et-sexuelles-125861.pdf" },
+    { t: "Ministère : dispositif de lutte contre les violences sexistes et sexuelles, guide de mise en œuvre (octobre 2026)", u: "https://eduscol.education.gouv.fr/sites/default/files/document/guide-vss-2026-130299.pdf" },
+    { t: "Éduscol : livret d'accompagnement du programme d'éducation à la vie affective et relationnelle (2025)", u: "https://eduscol.education.fr/document/66844/download" },
     { t: "HAS : conseils pour les entretiens avec l'enfant (cadre national de référence, 2021)", u: "https://has-sante.fr/upload/docs/application/pdf/2021-01/cadre_nationale_de_reference_-_boite_outils_5-conseils_entretien_enfant.pdf" },
     { t: "Académie de Nantes : convention pour une école protectrice en Loire-Atlantique (modèles d'IP et d'article 40)", u: "https://www.ac-nantes.fr/une-convention-pour-une-ecole-protectrice-en-loire-atlantique-128246" },
     { t: "DSDEN 44 : circulaire absentéisme 1er degré 2025-2026", u: "https://textes-officiels-academiques.ac-nantes.fr/medias/fichier/circulaire-absenteisme-1er-degre-2025-2026_1762958212159" },

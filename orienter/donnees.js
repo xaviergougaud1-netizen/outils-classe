@@ -876,21 +876,85 @@ const PROTEGER = {
     ]
   },
 
-  // « Recueillir la parole de l'enfant » (livret national de l'Éducation nationale)
+  // Références citées point par point (lien cliquable sous chaque point). Clé courte -> titre et lien.
+  refs: {
+    eduscol: { c: "Fiche Éduscol", t: "Éduscol, fiche « L'action des personnels de l'Éducation nationale pour protéger les élèves »", u: "https://eduscol.education.gouv.fr/sites/default/files/document/fiche-action-des-personnels-protection-des-eleves-101862.pdf" },
+    livret: { c: "Livret national", t: "Livret national « Accompagnement et prise en charge des situations de protection de l'enfance » (2021)", u: "https://eduscol.education.gouv.fr/sites/default/files/document/2021-11-25-livret-daccompagnement-accompagnement-prise-charge-situation-protection-enfancepdf-73728.pdf" },
+    vsif: { c: "Vademecum Éduscol", t: "Vademecum Éduscol « Violences sexuelles intrafamiliales : comprendre, prévenir, repérer et agir »", u: "https://eduscol.education.fr/document/12583/download" },
+    ciivise: { c: "CIIVISE", t: "CIIVISE, livret de formation « Mélissa et les autres » (juin 2023)", u: "https://ciivise.fr/sites/ciivise/files/2024-10/Livret-de-formation-CIIVISE-juin%202023.pdf" },
+    has: { c: "HAS", t: "HAS, conseils pour les entretiens avec l'enfant (cadre national de référence, 2021)", u: "https://has-sante.fr/upload/docs/application/pdf/2021-01/cadre_nationale_de_reference_-_boite_outils_5-conseils_entretien_enfant.pdf" },
+    allo119: { c: "119", t: "Allô 119, enfance en danger", u: "https://www.allo119.gouv.fr/" }
+  },
+
+  // « Recueillir la parole de l'enfant » : étapes détaillées. s = [clé de refs, page].
+  // Vérifié le 13 décembre 2026 sur les documents eux-mêmes.
   parole: {
-    faire: [
-      "Le prendre à part et le laisser s'exprimer avec ses mots.",
-      "Reformuler ce qu'il dit, plutôt que poser des questions.",
-      "Le rassurer : on le croit, ce n'est pas de sa faute, il a bien fait de parler.",
-      "Lui expliquer que la loi interdit toute forme de violence et qu'il faudra en parler à d'autres adultes pour l'aider.",
-      "Noter tout de suite ses paroles exactes, entre guillemets, avec la date, l'heure et le contexte."
+    verifie: "2026-12-13",
+    intro: "Un enfant te confie qu'il subit des violences. Ton rôle : l'écouter, le croire, le protéger et transmettre. Pas d'enquête : chercher les preuves, c'est le rôle des enquêteurs.",
+    etapes: [
+      { titre: "Il commence à parler", couleur: "#2453C7", points: [
+        { t: "<b>S'il parle devant la classe ou pendant une activité</b> : dis-lui que tu as bien entendu et compris, et propose-lui de te retrouver dans un endroit plus calme. Fixe ce moment tout de suite. Ce court délai t'aide aussi à dépasser la surprise.", s: [["ciivise", "p. 34"]] },
+        { t: "<b>Un endroit calme</b>, où personne ne vous dérange. Parle d'un ton calme et rassurant.", s: [["ciivise", "p. 35"]] },
+        { t: "<b>Seul avec lui</b> de préférence : un enfant se confie plus facilement à un seul adulte.", s: [["has", "p. 3"]] },
+        { t: "<b>Ne le force pas à parler.</b>", s: [["ciivise", "p. 35"]] }
+      ] },
+      { titre: "L'écouter", couleur: "#0F8F6C", points: [
+        { t: "<b>Écoute-le et crois-le.</b> Prends sa parole en considération, ne la remets pas en doute.", s: [["eduscol", ""], ["vsif", "p. 22"]] },
+        { t: "<b>Laisse-le parler librement, avec ses mots.</b> Pour ouvrir : « Raconte-moi. »", s: [["eduscol", ""]] },
+        { t: "<b>Reformule plutôt que poser des questions.</b> Pas de questions fermées (oui / non), qui soufflent la réponse : pas « Est-ce que ton papa t'a tapé ? », mais « Raconte-moi ce qui s'est passé. »", s: [["livret", "p. 4"], ["eduscol", ""], ["vsif", "p. 22"]] },
+        { t: "<b>Ne le fais pas répéter.</b> S'il y a une enquête, son audition sera filmée pour qu'il n'ait pas à tout redire et à le revivre.", s: [["vsif", "p. 22"]] },
+        { t: "<b>Ce qui est utile, sans jamais souffler la réponse</b> : quand, où, qui, ce qui s'est passé, et si ça s'est répété. Ce n'est pas une recherche de preuve.", s: [["eduscol", ""], ["vsif", "p. 22"]] },
+        { t: "<b>Évalue le danger immédiat</b> : est-il encore en contact avec la personne ? Rentre-t-il chez elle ce soir ? Si oui et que c'est grave : 17 et directeur tout de suite.", s: [["eduscol", ""], ["vsif", "p. 22-23"], ["ciivise", "p. 35"]] },
+        { t: "<b>Reste neutre</b> : ne juge pas, ne laisse pas paraître tes émotions. Observe ses réactions (attitude, émotions).", s: [["livret", "p. 4"], ["vsif", "p. 22"]] }
+      ] },
+      { titre: "Ce que tu lui dis", couleur: "#7C3AED", dire: true },
+      { titre: "S'il te demande le secret", couleur: "#B45309", points: [
+        { t: "<b>Ne promets pas le secret</b>, ni rien sur la suite.", s: [["livret", "p. 4"], ["eduscol", ""], ["ciivise", "p. 36"]] },
+        { t: "<b>Explique-lui</b> que ce qu'il t'a confié est grave et que, pour le protéger, tu dois en parler à des personnes dont c'est le métier.", s: [["eduscol", ""]] },
+        { t: "<b>Dis-lui que la personne n'a pas le droit de lui imposer ce secret.</b> Il y a des bons et des mauvais secrets.", s: [["ciivise", "p. 36 et 42"]] }
+      ] },
+      { titre: "Lui dire ce qui va se passer", couleur: "#475166", points: [
+        { t: "<b>Dis-lui que tu vas prévenir le directeur</b> et, pour des faits graves, que vous allez prévenir le procureur, la personne chargée de protéger les enfants. Avec des mots adaptés à son âge.", s: [["vsif", "p. 22"], ["ciivise", "p. 35"]] },
+        { t: "<b>Ne promets rien sur la suite</b> (« Tout va s'arranger »).", s: [["eduscol", ""], ["ciivise", "p. 36"]] },
+        { t: "<b>Cherche avec lui des adultes relais</b> à qui il peut parler, et parle-lui du 119 : gratuit, pour les enfants, au téléphone ou par tchat.", s: [["ciivise", "p. 35"], ["allo119", ""]] },
+        { t: "<b>Ne préviens pas la famille</b> si un parent est mis en cause dans des violences graves ou sexuelles. Sinon, l'annonce aux parents se prépare avec l'assistant de service social de la DSDEN ou la CRIP.", s: [["vsif", "p. 11"]] }
+      ] },
+      { titre: "Noter tout de suite", couleur: "#D97706", noter: true, points: [
+        { t: "<b>Ses mots exacts entre « guillemets »</b>, même crus, sans les traduire.", s: [["livret", "p. 5"], ["vsif", "p. 23"]] },
+        { t: "<b>Tes questions et ses réponses</b>, écrites comme le dialogue d'une pièce de théâtre.", s: [["ciivise", "p. 54"]] },
+        { t: "<b>La date, l'heure, le lieu</b>, ce qui l'a amené à parler (spontanément ou en réponse à quoi), son attitude, sans interprétation.", s: [["eduscol", ""], ["vsif", "p. 22-23"]] },
+        { t: "<b>Préviens le directeur le jour même</b>, puis suis « Que faire ? » : signalement au procureur ou information préoccupante.", s: [["vsif", "p. 21-22"]] }
+      ] },
+      { titre: "S'il revient sur ce qu'il a dit", couleur: "#0E7490", points: [
+        { t: "<b>C'est fréquent.</b> Face aux conséquences, l'enfant a peur de perdre l'affection de ses proches. Il peut ensuite redire les faits.", s: [["vsif", "p. 14"]] },
+        { t: "<b>Ne lui reproche rien.</b> La démarche n'est pas annulée : note ses nouveaux propos, datés, et transmets-les en complément d'information.", s: [["vsif", "p. 14"], ["livret", "p. 5"]] },
+        { t: "<b>Pourquoi c'est si difficile pour lui</b> : il n'a pas les mots, il a honte, il se sent coupable, il a peur de ne pas être cru, il a été menacé, il craint pour sa famille ou est attaché à l'auteur.", s: [["vsif", "p. 14"], ["has", "p. 2"]] }
+      ] },
+      { titre: "Et toi ?", couleur: "#B42318", points: [
+        { t: "<b>Ne reste pas seul</b> : directeur, IEN, psychologue de l'Éducation nationale, conseiller technique de service social de la DSDEN (il aide aussi à rédiger).", s: [["vsif", "p. 19 et 23"]] },
+        { t: "<b>Tes réactions sont normales</b> : doute, banalisation, déni, sidération, ou au contraire vouloir tout porter. Parles-en à un autre professionnel une fois l'échange fini.", s: [["vsif", "p. 28"], ["has", "p. 2"]] },
+        { t: "<b>Ne pas savoir ce que devient l'enfant</b> peut peser (incompréhension, colère, regret). C'est courant : tu peux le dire à la CRIP ou à ton IEN.", s: [["vsif", "p. 28"]] }
+      ] }
     ],
-    eviter: [
-      "Juger, ou laisser paraître ses propres émotions.",
-      "Promettre ce qu'on ne pourra pas tenir, par exemple garder le secret.",
-      "Enquêter ou vérifier soi-même ce qu'il dit.",
-      "Prévenir la famille quand il s'agit d'un signalement au procureur."
-    ]
+    // Phrases reprises du livret CIIVISE (p. 35-36) et de la fiche Éduscol
+    dire: [
+      "Tu as bien fait de m'en parler.",
+      "Tu es courageux de me dire tout cela.",
+      "Ce n'est pas de ta faute. Tu n'as pas à avoir honte.",
+      "Il n'a pas le droit de te faire ça.",
+      "Ça s'appelle de la violence. La loi l'interdit et la punit.",
+      "Il existe des personnes qui peuvent t'aider.",
+      "Tu peux appeler le 119, c'est gratuit, pour les enfants."
+    ],
+    direS: [["ciivise", "p. 35"], ["eduscol", ""]],
+    nePasDire: [
+      "Ce n'est pas grave.",
+      "Je vais garder ton secret. / Ça restera entre nous.",
+      "Tout va s'arranger.",
+      "C'est un malade.",
+      "Qu'est-ce que tu as fait pour que… ? / Tu es sûr ?"
+    ],
+    nePasDireS: [["ciivise", "p. 36"], ["eduscol", ""]]
   },
 
   // Aide à rédiger : motifs (nomenclature du livret national) et mots à repérer
@@ -957,6 +1021,9 @@ const PROTEGER = {
     { t: "Éduscol : enfants en danger, comment les repérer et que faire ?", u: "https://eduscol.education.gouv.fr/4974/enfants-en-danger-comment-les-reperer-et-que-faire" },
     { t: "Livret national : accompagnement et prise en charge des situations de protection de l'enfance", u: "https://eduscol.education.gouv.fr/sites/default/files/document/2021-11-25-livret-daccompagnement-accompagnement-prise-charge-situation-protection-enfancepdf-73728.pdf" },
     { t: "Vademecum : violences sexuelles intrafamiliales, comprendre, prévenir, repérer et agir", u: "https://eduscol.education.fr/document/12583/download" },
+    { t: "Éduscol : l'action des personnels de l'Éducation nationale pour protéger les élèves (fiche)", u: "https://eduscol.education.gouv.fr/sites/default/files/document/fiche-action-des-personnels-protection-des-eleves-101862.pdf" },
+    { t: "CIIVISE : livret de formation « Mélissa et les autres », violences sexuelles faites aux enfants, repérer et signaler (juin 2023)", u: "https://ciivise.fr/sites/ciivise/files/2024-10/Livret-de-formation-CIIVISE-juin%202023.pdf" },
+    { t: "HAS : conseils pour les entretiens avec l'enfant (cadre national de référence, 2021)", u: "https://has-sante.fr/upload/docs/application/pdf/2021-01/cadre_nationale_de_reference_-_boite_outils_5-conseils_entretien_enfant.pdf" },
     { t: "Académie de Nantes : convention pour une école protectrice en Loire-Atlantique (modèles d'IP et d'article 40)", u: "https://www.ac-nantes.fr/une-convention-pour-une-ecole-protectrice-en-loire-atlantique-128246" },
     { t: "DSDEN 44 : circulaire absentéisme 1er degré 2025-2026", u: "https://textes-officiels-academiques.ac-nantes.fr/medias/fichier/circulaire-absenteisme-1er-degre-2025-2026_1762958212159" },
     { t: "Service-public : tribunal judiciaire de Nantes", u: "https://lannuaire.service-public.gouv.fr/pays-de-la-loire/loire-atlantique/59edbec7-feb1-49aa-bb94-5f6c316b9093" },

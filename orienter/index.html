@@ -9,6 +9,7 @@ Fiche d'identité
   Ce qu'il ne fait pas : pas de dossier d'élève, pas de diagnostic, ne transmet rien (l'IP se fait sur le formulaire en ligne du Département), pas de compte rendu d'équipe éducative (skill compte-rendu-equipe-educative).
 Version : voir VERSION (une seule constante)
 Historique :
+  - 1.11.0 (2026-12-13) Protéger › Recueillir la parole détaillé en 8 étapes (il commence à parler, l'écouter, quoi dire et ne pas dire, le secret, la suite, noter, s'il se rétracte, et toi), chaque point avec un lien vers sa source (Éduscol, livret national, vademecum VSIF, CIIVISE, HAS, 119). Fiche A4 « Un enfant se confie » (PDF, Word). Champ « Ce que l'enfant a dit » : questions et réponses en dialogue.
   - 1.10.0 (2026-12-12) Page d'accueil (secteur, recherche, tuiles Crise / Protéger / Répertoire…). Secteurs Blain, Héric, Nozay ou sans secteur : « Ma commune » suit le secteur, les contacts locaux (zone bn) sont masqués sans secteur. Contacts nominatifs de la circonscription Blain-Nozay ajoutés (IEN, CPC, RASED par commune, santé scolaire…, sans numéros de portable). Import de contacts par fichier CSV, Excel (.xlsx) ou PDF avec aperçu et annulation (Ctrl+Z). Partage : lien d'équipe copié depuis l'Accueil (réglages compressés dans le #eq=), version d'équipe sans Réglages ni Notice. Onglet Notice directeur. Migration v11 : secteur déduit de la commune, rien n'est effacé.
   - 1.9.0 (2026-12-12) Nouvel onglet Crise (élève dont le comportement met en danger la classe ou lui-même) : Maintenant, Juste après (liste à cocher), Ça dure (limites, leviers en 4 niveaux avec fiches du Répertoire), Je suis touché(e) ; choix Enseignant / Directeur ; rapport d'incident en mémoire (texte pour l'IEN, Faits établissement, fiche RSST) ; protocole de l'école modifiable et imprimable (réglages) ; rubrique Contacts « Appui en cas de crise » (adresses fonctionnelles DSDEN 44) ; fiche A4 « Élève en crise » (PDF, Word). Migrations v9 et v10, sans perte. Contenu dans crise.js. Fiche enseignants (PDF, Word) : ajout du LPI et du tableau « Quel document pour quel élève ? ». Date SEGPA : fixée chaque année par la circulaire départementale (30 janvier en 2026, à vérifier pour 2027).
   - 1.8.0 (2026-12-12) Fiche PAOA (programmation adaptée des objectifs d'apprentissage) après le PPS, ajoutée au courrier (« déjà mis en place »), aux sigles et à la fiche enseignants (PDF, Word). Fiche LPI (livret de parcours inclusif). Se former : tableau « Quel document pour quel élève ? » (PPRE, PAP, PAI, PPS, PAOA).
@@ -225,6 +226,8 @@ dl.gloss{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:
 table.tab th[scope=row]{color:var(--encre-douce);white-space:nowrap}
 .ip-sortie{white-space:pre-wrap;font-family:inherit;font-size:15px;background:var(--surface);border:1px solid var(--trait);border-radius:var(--arrondi-m);padding:14px;max-height:60vh;overflow:auto}
 .verif{font-size:13px;color:var(--encre-douce);margin-top:6px}
+.etape-p{border-left:5px solid var(--c)}.etape-p h3{display:flex;align-items:center;gap:10px;margin:0 0 8px}.etape-p .num{color:#fff;border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.points-p{padding-left:20px;margin:0}.points-p li{margin:0 0 10px}.src{font-size:13px;color:var(--encre-douce);margin:2px 0 0}.src a{color:inherit}.src svg{width:13px;height:13px;vertical-align:-2px}
 .contact .verif{margin-top:4px}
 .mot-repere{background:var(--warn-bg);color:var(--warn-fg);border-radius:var(--arrondi-m);padding:8px 10px;margin:6px 0;font-size:15px}
 .ok-msg{background:var(--ok-bg);color:var(--ok-fg);border-radius:var(--arrondi-m);padding:8px 10px;font-size:15px}
@@ -284,7 +287,7 @@ details.plus-contacts>summary::-webkit-details-marker{display:none}
 <script src="crise.js"></script>
 <script>
 "use strict";
-const VERSION = "1.10.0";
+const VERSION = "1.11.0";
 const CLE_R = "orienter-reglages", CLE_B = "orienter-brouillon", CLE_SEC = "orienter-sections";
 
 /* ---------- Pictogrammes (style Lucide) ---------- */
@@ -534,6 +537,7 @@ function vueRepertoire(){
     '<div class="cartes">'+[["fiche-familles","Pour les familles","Les professionnels qui peuvent aider votre enfant. Mots simples, ordonnance et coût en couleur, aides pour les parents. 3 pages A4."],
       ["fiche-enseignants","Pour les enseignants","Tous les professionnels : rôle, quand y penser, comment y aller, prise en charge, délai. Tableau A4 paysage."],
       ["fiche-enfant-en-danger","Enfant en danger : que faire","Urgence, signalement, IP : les étapes, la parole de l'enfant et les contacts. Une page A4, pour le classeur du remplaçant et la salle des maîtres."],
+      ["fiche-enfant-se-confie","Un enfant se confie","Écouter, les mots à dire et à éviter, le secret, noter, s'il se rétracte, et pour toi. Une page A4 avec les sources."],
       ["fiche-eleve-en-crise","Élève en crise : que faire","Pendant, juste après, adulte touché, quand ça dure : les gestes et les limites à connaître. Une page A4 à afficher en classe et dans le classeur du remplaçant."]].map(function(f){
       return '<div class="encadre" style="margin:0"><b>'+f[1]+'</b><p class="muted" style="margin:4px 0 10px;font-size:15px">'+f[2]+'</p><div class="rangee"><a class="btn petit plein" href="fiches/'+f[0]+'.pdf" target="_blank" rel="noopener">'+ic("imprimer")+'PDF</a><a class="btn petit" href="fiches/'+f[0]+'.docx" download>'+ic("telecharger")+'Word</a></div></div>'}).join("")+'</div>',"");
   h+='<div class="recherche">'+ic("chercher")+'<input id="cherche" type="search" placeholder="Chercher : orthophoniste, gratuit, écriture…" value="'+esc(S.cherche)+'" aria-label="Chercher"></div>';
@@ -680,11 +684,24 @@ function ipVide(){return{motifs:{},constats:"",paroles:"",rapporte:"",contexte:"
 function ipRempli(){var x=S.ip;return Object.keys(x.motifs).length>0||["constats","paroles","rapporte","contexte","deja","parents"].some(function(k){return (x[k]||"").trim()})}
 const PAGES_P=[["arbre","Que faire ?","boussole","Trois questions pour savoir s'il faut appeler, signaler, faire une IP ou rester attentif."],
   ["comparer","Comparer","fichier","Rencontre, IP, signalement : différences, destinataires, parents."],
-  ["parole","Recueillir la parole","bulle","Ce qu'on fait et ce qu'on évite quand un enfant se confie."],
+  ["parole","Recueillir la parole","bulle","Un enfant se confie : écouter, quoi dire, le secret, noter, la suite."],
   ["rediger","Rédiger une IP","crayon","Un texte clair et factuel à copier dans le formulaire en ligne."],
   ["contacts","Contacts","tel","CRIP 44, parquet de Nantes, 119, ta circonscription."],
   ["apres","Après, et pour toi","coeur","Les suites, ton rôle, ta protection, les textes."]];
 function urgencesHTML(compact){return '<div class="urgences'+(compact?" compact":"")+'">'+PROTEGER.urgences.map(function(u){return '<a href="tel:'+u.num+'"><b>'+u.num+'</b><span><b style="font-size:14px">'+esc(u.txt)+'</b><br>'+esc(u.detail)+'</span></a>'}).join("")+'</div>'}
+function srcHTML(l){if(!l||!l.length)return"";return '<p class="src">'+ic("lien")+' '+l.map(function(x){var r=PROTEGER.refs[x[0]];return '<a href="'+esc(r.u)+'" target="_blank" rel="noopener" title="'+esc(r.t)+'">'+esc(r.c)+(x[1]?", "+esc(x[1]):"")+'</a>'}).join(" · ")+'</p>'}
+function vueParole(){var Pa=PROTEGER.parole,n=0;
+  var h='<h2>Quand un enfant se confie</h2><p>'+esc(Pa.intro)+'</p>'+urgencesHTML(true);
+  Pa.etapes.forEach(function(e){n++;
+    h+='<div class="encadre etape-p" style="--c:'+e.couleur+'"><h3><span class="num" style="background:'+e.couleur+'">'+n+'</span>'+esc(e.titre)+'</h3>';
+    if(e.dire)h+='<div class="deuxcol"><div><h4 style="color:var(--ok-fg)">À dire</h4><ul>'+Pa.dire.map(function(x){return"<li>« "+esc(x)+" »</li>"}).join("")+'</ul>'+srcHTML(Pa.direS)+'</div><div><h4 style="color:var(--bad-fg)">À ne pas dire</h4><ul>'+Pa.nePasDire.map(function(x){return"<li>« "+esc(x)+" »</li>"}).join("")+'</ul>'+srcHTML(Pa.nePasDireS)+'</div></div>';
+    else h+='<ul class="points-p">'+e.points.map(function(x){return"<li>"+x.t+srcHTML(x.s)+"</li>"}).join("")+'</ul>';
+    if(e.noter)h+='<div class="rangee"><button class="btn plein" data-act="p-page" data-v="rediger">'+ic("crayon")+'Noter ses paroles</button><button class="btn" data-act="p-page" data-v="arbre">Que faire ?</button></div>';
+    h+='</div>';});
+  h+='<div class="rangee"><a class="btn" href="fiches/fiche-enfant-se-confie.pdf" target="_blank" rel="noopener">'+ic("imprimer")+'Fiche A4 « Un enfant se confie »</a></div>';
+  h+='<div class="encadre"><h4 style="margin-top:0">Les documents cités</h4><ul>'+Object.keys(PROTEGER.refs).map(function(k){var r=PROTEGER.refs[k];return '<li><b>'+esc(r.c)+'</b> : <a href="'+esc(r.u)+'" target="_blank" rel="noopener">'+esc(r.t)+'</a></li>'}).join("")+'</ul></div>';
+  return h+'<p class="verif">Vérifié le '+esc(fmtVerif(Pa.verifie))+' sur les documents cités.</p>';
+}
 function retourP(){return '<button class="btn petit" data-act="p-page" data-v="accueil">'+ic("retour")+'Protéger</button>'}
 function vueProteger(){
   var pg=S.p.page,h=urgencesHTML(pg!=="accueil");
@@ -698,8 +715,7 @@ function vueProteger(){
   if(pg==="arbre")return h+vueArbre();
   if(pg==="comparer"){var C=PROTEGER.comparer;
     return h+'<h2>Rencontre, IP, signalement</h2><div class="tab-defile"><table class="tab"><thead><tr><th></th>'+C.cols.map(function(c){return"<th>"+esc(c)+"</th>"}).join("")+'</tr></thead><tbody>'+C.lignes.map(function(l){return '<tr><th scope="row">'+esc(l[0])+'</th>'+l.slice(1).map(function(x){return"<td>"+esc(x)+"</td>"}).join("")+'</tr>'}).join("")+'</tbody></table></div><p class="muted" style="font-size:14px">Sur téléphone, fais glisser le tableau sur le côté.</p>';}
-  if(pg==="parole"){var Pa=PROTEGER.parole;
-    return h+'<h2>Quand un enfant se confie</h2><div class="deuxcol"><div class="encadre"><h4 style="color:var(--ok-fg)">On fait</h4><ul>'+Pa.faire.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul></div><div class="encadre"><h4 style="color:var(--bad-fg)">On évite</h4><ul>'+Pa.eviter.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul></div></div><div class="rangee"><button class="btn plein" data-act="p-page" data-v="rediger">'+ic("crayon")+'Noter ses paroles</button></div>';}
+  if(pg==="parole")return h+vueParole();
   if(pg==="rediger")return h+vueRediger();
   if(pg==="contacts")return h+vueContactsP();
   if(pg==="apres")return h+'<h2>Après la transmission</h2><div class="encadre"><ul>'+PROTEGER.apres.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ul></div>'+
@@ -748,7 +764,7 @@ function vueRediger(){
   h+=sec("ip-motifs","Ce qui inquiète","#B42318","alerte",P.motifs.map(function(m,i){return '<label class="coche"><input type="checkbox" data-ipmotif="'+i+'" '+(x.motifs[i]?"checked":"")+'><span>'+esc(m)+'</span></label>'}).join(""),"");
   h+=sec("ip-faits","Les faits","#D97706","crayon",
     champIp("constats","Ce que j'ai constaté moi-même","Date, heure, lieu, ce que tu as vu ou entendu. « Le 18/11, à 8h40, à l'accueil, j'ai vu… »",5)+
-    champIp("paroles","Ce que l'enfant a dit","Ses mots exacts entre « guillemets », la date, l'heure, à qui, et s'il a parlé spontanément ou en réponse à quoi.",5)+
+    champIp("paroles","Ce que l'enfant a dit","Ses mots exacts entre « guillemets », la date, l'heure, à qui, et s'il a parlé spontanément ou en réponse à quoi. Écris tes questions et ses réponses comme un dialogue de théâtre.",5)+
     champIp("rapporte","Ce qu'on m'a rapporté","Qui (fonction), quand, ce qui a été dit. Au conditionnel s'il n'est pas vérifié.",3),"");
   h+=sec("ip-cont","Le contexte et ce que l'école a fait","#2453C7","ecole",
     champIp("contexte","Le contexte à l'école","Scolarité, comportement, ce qui a changé et depuis quand, absences.",3)+

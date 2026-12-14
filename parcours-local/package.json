@@ -1,0 +1,14 @@
+{
+  "name": "parcours-local",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Parcours élève : application locale (Tauri). Voir dev/PLAN-parcours-local.md",
+  "scripts": {
+    "web": "sh copier-web.sh",
+    "dev": "sh copier-web.sh && tauri dev",
+    "build": "sh copier-web.sh && tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

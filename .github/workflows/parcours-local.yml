@@ -1,0 +1,70 @@
+# Construit « Parcours local » (Tauri) : exe portable Windows + AppImage Linux.
+# Publie une Release « parcours-local-v<VERSION> » quand la branche est poussée.
+name: Parcours local
+on:
+  push:
+    branches: [claude/parcours-local, main]
+    paths: ['parcours-local/**', 'parcours/**', '.github/workflows/parcours-local.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: parcours-local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: parcours-local/src-tauri }
+      - name: Bibliothèques Linux
+        if: matrix.os == 'ubuntu-22.04'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libgtk-3-dev
+      - run: npm install --no-audit --no-fund
+      - run: sh copier-web.sh
+        shell: bash
+      - name: Construire (Windows : exe seul, sans installateur)
+        if: matrix.os == 'windows-latest'
+        run: npx tauri build --no-bundle
+      - name: Construire (Linux : AppImage)
+        if: matrix.os == 'ubuntu-22.04'
+        run: npx tauri build --bundles appimage
+        env:
+          NO_STRIP: "true"
+      - name: Rassembler
+        shell: bash
+        run: |
+          mkdir -p sortie
+          if [ "${{ matrix.os }}" = "windows-latest" ]; then
+            cp src-tauri/target/release/parcours-local.exe sortie/Parcours-local.exe
+          else
+            cp src-tauri/target/release/bundle/appimage/*.AppImage sortie/Parcours-local.AppImage
+          fi
+          ls -la sortie
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parcours-local-${{ matrix.os }}
+          path: parcours-local/sortie/*
+  publier:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: sortie, merge-multiple: true }
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./parcours-local/package.json').version")
+          TAG="parcours-local-v$V"
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" sortie/* --target "${{ github.sha }}" --prerelease --title "Parcours local $V" --notes "Étape 1 : l'application ouvre la démo (données fictives). Windows : Parcours-local.exe. Linux : Parcours-local.AppImage (chmod +x)."

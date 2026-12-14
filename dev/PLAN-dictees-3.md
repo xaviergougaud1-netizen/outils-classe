@@ -138,3 +138,10 @@ Un **classeur** = un fichier JSON = une méthode + des groupes + des élèves + 
 - Retz : case à cocher dans « Nouveau classeur » → `methode:"retz"`, groupes Jaune/Vert/Violet, rien d'autre.
 - Dictée en ligne : déjà selon le groupe via `profil` (choisir l'élève ou la fiche du groupe avant « Faire la dictée »).
 - Non testé ici : le PDF téléchargé (html2canvas/jsPDF viennent d'un CDN bloqué dans le bac à sable) ; les pages sont vérifiées en HTML.
+
+## 9. Étape 4 : faite (3.0.0-a4)
+
+- `dictees/kit-fichier.js` : `fusionner(L,D,base,choix)` (pure, testée Node : t9) et `KitFichier` (poignée dans IndexedDB, `synchroniser` = relire → fusionner → vérifier que le fichier n'a pas bougé → écrire ; reprise automatique si le fichier a bougé ; relecture 30 s, retour de visibilité, retour en ligne ; `base` = {clé: maj} de la dernière synchro).
+- `dictees/kit-fichier-ui.js` : section « Enregistrer dans un fichier partagé » dans Mon classeur, ouverture d'un fichier partagé, fenêtre de conflit (même dictée modifiée des deux côtés), bandeau « Reprendre ce classeur » (permission = clic), premiers pas (4 écrans, une seule fois ; « Revoir les premiers pas » dans Mon classeur).
+- Témoin = l'emplacement existant (`afficherSync`) : « ✓ Enregistré dans le fichier… », « ⏳ Pas encore enregistré… », « 🔒 … à reconnecter ».
+- Tests (faux fichier partagé entre deux « ordinateurs ») : premiers pas jusqu'au fichier, mise à jour automatique, ouverture sur le 2e ordinateur, nouvelle dictée reçue, dictées différentes modifiées des deux côtés, hors ligne puis conflit (garder l'une ou l'autre), rechargement, navigateur sans l'API. Non testé : un vrai dossier Nextcloud / Drive / OneDrive.

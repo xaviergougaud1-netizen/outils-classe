@@ -19,8 +19,9 @@ K.enTete=function(){
   if(K.actif())return '<button class="chip sm" data-kl="accueil" title="Mes classeurs" aria-label="Classeur « '+esc(nom())+' ». Changer de classeur">📁 '+esc(nom())+' ▾</button>';
   return '<button class="chip sm" data-kl="accueil" aria-label="Classeurs">📁 Pas encore de classeur</button>';
 };
-K.etat=function(){return "✓ Classeur « "+nom()+" » · enregistré sur cet ordinateur · "+fdate(S.data.maj)};
+K.etat=function(){ if(window.KitFichier&&KitFichier.lie())return "Classeur « "+nom()+" » · "+KitFichier.texte(); return "✓ Classeur « "+nom()+" » · enregistré sur cet ordinateur · "+fdate(S.data.maj)};
 K.bandeau=function(){
+  if(window.KitFichierUI&&KitFichierUI.bandeau()&&!K.ancien())return KitFichierUI.bandeau();
   if(!K.ancien())return ""; try{if(sessionStorage.getItem("kit-dictees-plustard"))return ""}catch(e){}
   return '<div class="card" style="border-color:var(--yel-b);background:var(--yel);color:var(--ink)"><p style="margin:0 0 8px"><b>Tes dictées sont toujours là.</b> Enregistre-les dans un classeur pour les retrouver sur un autre ordinateur, ou les partager avec un collègue.</p>'
     +'<div class="row"><button class="btn p" data-kl="migrer">📁 Créer mon classeur</button><button class="btn" data-kl="plustard">Plus tard</button></div></div>';
@@ -38,7 +39,7 @@ K.carte=function(){
    +'<div class="row"><button class="btn p" data-kl="export">💾 Exporter le classeur</button><button class="btn" data-kl="accueil">📁 Mes classeurs…</button></div>';
   if(sec.length)h+='<details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:700">Copies de sécurité ('+sec.length+')</summary><p class="small muted">Faites automatiquement avant de remplacer un classeur par un fichier. « Rouvrir » en fait un nouveau classeur ; le tien n’est pas touché.</p>'
     +sec.map(function(c){return '<div class="drow"><span class="t">'+esc(c.nom)+'<small>'+esc(quand(c.date))+' · '+pluriel(c.dictees,"dictée","dictées")+'</small></span><button class="btn sm" data-kl="secours" data-cle="'+esc(c.cle)+'">Rouvrir</button></div>'}).join("")+'</details>';
-  return h+'</div>';
+  return h+(window.KitFichierUI?KitFichierUI.carte()+KitFichierUI.carteAide():'')+'</div>';
 };
 
 /* ---------- Mes classeurs ---------- */
@@ -152,8 +153,10 @@ document.addEventListener("change",function(e){
   else if(s.id==="klnom2"&&K.actif()){var n=(s.value||"").trim(); if(!n){s.value=nom();return} if(n!==nom()){S.data.cl.nom=n;modifier();rendre();toast("Classeur renommé")}}
 });
 
+K.ui={ranger:ranger,quitter:quitter,relancer:relancer,message:message,puis:puis,PLEIN:PLEIN};
 K.apresDemarrage=function(){
   if(K.actif())K.noter(K.id());
+  if(window.KitFichierUI)KitFichierUI.demarrer();
   try{var m=sessionStorage.getItem(MSG); if(m){sessionStorage.removeItem(MSG);toast(m)}}catch(e){}
 };
 })();

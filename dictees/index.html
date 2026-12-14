@@ -8,6 +8,7 @@ Fiche d'identité
 - Écran n° 1 : la prochaine dictée de l'année (d'après les cycles de Classe), telle que l'élève la verra.
 - Ce qu'il ne fait pas : les dates des cycles (journal de Classe, vue Dictées), les dictées originales (page « Dictées et dictées adaptées »).
 Version : voir VERSION
+- 3.0.0-a4 (14/12/2026) : kit, étape 4 : kit-fichier.js (fusion pure testée sous Node + enregistrement dans un fichier : File System Access API, poignée dans IndexedDB « kit-dictees-fichiers », relecture 30 s, écriture après relecture et fusion) et kit-fichier-ui.js (carte Réglages, conflit de dictée, bandeau « Reprendre », premiers pas en 4 écrans).
 - 3.0.0-a3 (14/12/2026) : kit, étape 3 : impression par groupe (couleur du groupe en en-tête des fiches, bandeaux, étiquettes ; un corrigé par groupe ; filtre « les élèves d'un groupe »), « Aujourd'hui » (devoirs {mots} par groupe, projection en colonnes colorées, étiquettes par élève avec ses mots), option méthode Retz à la création d'un classeur (3 groupes jaune/vert/violet, aucun texte du livre).
 - 3.0.0-a2 (14/12/2026) : kit, étape 2 « groupes » (kit-groupes.js : calcul, testé sous Node ; kit-groupes-ui.js : écrans). Groupes dans le classeur (cl.groupes, 1 à 5) ; le moteur réutilise le canal « niv » : profil(pour).niv = identifiant du groupe quand les groupes sont visibles (parse = texte coupé, motsEl = liste cumulative). Coupures d'un groupe : d.coupes[n]; nombres : d.nbg/d.nbe + hist « à partir de » ; états par groupe : d.ovg. Mode Classe inchangé.
 - 3.0.0-a1 (14/12/2026) : kit, étape 1 du chantier « classeur » (dev/PLAN-dictees-3.md). Un classeur = un fichier JSON (format 1 : méthode, groupes, élèves, dictées rangées par identifiant, date de modification par élément).
@@ -60,7 +61,7 @@ Choix techniques :
 <title>Dictées adaptées</title>
 <script>/* Kit « Outils de classe partagés » (github.io ou ?mode=app) : élèves de « Ma classe », dictées du collègue, données sur l'appareil (commun/kit-db.js). */
 var MODE_APP=/github\.io$/.test(location.hostname)||/[?&]mode=app/.test(location.search);
-if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script><script src="kit-classeur.js"><\/script><script src="kit-classeur-ui.js"><\/script><script src="kit-groupes.js"><\/script><script src="kit-groupes-ui.js"><\/script>');</script>
+if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script><script src="kit-classeur.js"><\/script><script src="kit-classeur-ui.js"><\/script><script src="kit-groupes.js"><\/script><script src="kit-groupes-ui.js"><\/script><script src="kit-fichier.js"><\/script><script src="kit-fichier-ui.js"><\/script>');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
@@ -260,7 +261,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="3.0.0-a3", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="3.0.0-a4", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */
@@ -350,7 +351,7 @@ async function initSync(){
     else conflit(r);
   }catch(e){clearTimeout(t);syncEtat="hors";afficherSync();}
 }
-function planifierEnvoi(){ if(!db||syncEtat!=="ok"||conflitOuvert)return; clearTimeout(envoiT); envoiT=setTimeout(pousser,1200); }
+function planifierEnvoi(){ if(MODE_APP&&window.KitFichier)KitFichier.planifier(); if(!db||syncEtat!=="ok"||conflitOuvert)return; clearTimeout(envoiT); envoiT=setTimeout(pousser,1200); }
 async function pousser(){
   if(!db||conflitOuvert)return; if(envoiEnCours){planifierEnvoi();return}
   envoiEnCours=true; var maj=S.data.maj||new Date().toISOString(); if(!S.data.maj)S.data.maj=maj;

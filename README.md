@@ -19,7 +19,7 @@ Licence : CC BY-NC-SA 4.0.
 | Correcteur de calcul posé (ceintures Charivari) | https://xaviergougaud1-netizen.github.io/outils-classe/correcteur/ | 2.6.0 |
 | Ateliers de problèmes (corrigés Accès Maths CM1 et CM2) | https://xaviergougaud1-netizen.github.io/outils-classe/problemes/ | 2.2.0 |
 | Mes problèmes (édition libre des Ateliers) | https://xaviergougaud1-netizen.github.io/outils-classe/problemes/?libre | 2.2.0 |
-| Flash maths (exercices en photo du collègue) | https://xaviergougaud1-netizen.github.io/outils-classe/flash/ | 4.8 |
+| Flash maths (exercices en photo du collègue) | https://xaviergougaud1-netizen.github.io/outils-classe/flash/ | 5.15 |
 | Fiches Claires | https://xaviergougaud1-netizen.github.io/outils-classe/fiches-claires/ | 1.11 |
 | Groupes (groupes de travail, rôles, minuteur) | https://xaviergougaud1-netizen.github.io/outils-classe/groupes/ | 1.11.0 |
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 2.10.1 |
@@ -53,6 +53,7 @@ Licence : CC BY-NC-SA 4.0.
 
 ## Nouveautés
 - 2026-12-13 · Boussole élève 1.11.0 : Protéger › Recueillir la parole détaillé en 8 étapes (il commence à parler, l'écouter, quoi dire et ne pas dire, le secret, la suite, noter, s'il se rétracte, et toi), chaque point avec un lien cliquable vers sa source (fiche Éduscol, livret national, vademecum VSIF, CIIVISE, HAS, 119). Fiche A4 « Un enfant se confie » (PDF, Word) dans Répertoire › Fiches à imprimer. Nouvelles pages détaillées et sourcées dans Protéger : Informer les parents, Si c'est à l'école (adulte ou élève mis en cause), Après : avec l'élève, Élèves qui s'expriment autrement, Prévenir en classe (EVAR et questionnaire annuel, décret du 14 octobre 2026). Rien à republier dans Classe.
+- 2026-12-14 · Flash maths 5.15 (portail 1.5.4) : à l'heure de début (8:50) seul le minuteur général part, les consignes sont affichées sans décompte ; leur décompte commence à une heure réglable (8:55 par défaut, ⚙ Minuteur) ; consignes passées lisibles (✓, fond gris). Reprend aussi les versions 4.9 à 5.14 de l'artéfact (déroulé chronométré, départ automatique, jours de classe réglables…).
 - 2026-12-12 · Groupes 1.11.0 : anti-répétition (tout l'historique compte, tirages non projetés évités, « Éviter fortement » par défaut, paires déjà ensemble affichées hors projection).
 - 2026-12-12 · Parcours élève 0.54.1 : notice de la démo (notice-demo.html) et captures d'écran mises à jour (Contacts, classes à plusieurs enseignants, barre d'actions, vue enseignant, note importante).
 - 2026-12-12 · Boussole élève 1.9.0 : onglet **Crise** (élève dont le comportement met en danger la classe ou lui-même) : que faire maintenant, juste après (liste à cocher), quand ça dure (limites, leviers, fiches du Répertoire), si un adulte est touché ; choix Enseignant / Directeur ; rapport d'incident en mémoire (IEN, Faits établissement, RSST) ; protocole de l'école modifiable et imprimable ; contacts « Appui en cas de crise » (adresses fonctionnelles DSDEN 44) ; fiche A4 « Élève en crise ». Nouveau fichier `orienter/crise.js` (ajouté au `sw.js`). Réglages v10, sans perte. Fiche enseignants : LPI et tableau « Quel document pour quel élève ? » ajoutés. Date SEGPA : « à vérifier pour 2027 ». Rien à republier dans Classe (Boussole élève n'y est pas).

@@ -47,21 +47,23 @@ function versClasseur(d,maintenant){
   function avecMaj(cle,el){ /* el sans maj → el avec maj : date gardée si l'élément n'a pas changé */
     var h=empreinte(JSON.stringify(el)), p=vieux[cle], maj=(p&&p[0]===h&&p[1])?p[1]:maintenant;
     suivi[cle]=[h,maj]; return maj; }
-  var g1=groupes[0].id;
-  var gr=groupes.map(function(g){var o={id:g.id,nom:g.nom,couleur:g.couleur||"",nb:g.nb}; o.maj=avecMaj("g:"+g.id,o); return o});
+  var gr=groupes.map(function(g){var o={id:g.id,nom:g.nom,couleur:g.couleur||"",nb:g.nb,hist:clone(g.hist||[])}; o.maj=avecMaj("g:"+g.id,o); return o});
   var el=(d.eleves||[]).map(function(e){
-    var o={id:e.id,prenom:e.prenom||"",det:e.det!==false,pro:e.pro!==false,hist:[{aPartirDe:null,groupe:g1,nb:e.nb==null?null:e.nb}]};
+    var o={id:e.id,prenom:e.prenom||"",det:e.det!==false,pro:e.pro!==false,hist:[{aPartirDe:null,groupe:e.groupe||null,nb:e.nb==null?null:e.nb}].concat(clone(e.hist||[]))};
     o.maj=avecMaj("e:"+e.id,o); return o});
   var di=d.textes.map(function(x,i){
     var n=i+1, etats={}, ov=(d.ov&&d.ov[n])||{};
+    var ovg=(d.ovg&&d.ovg[n])||{};
     Object.keys(ov).forEach(function(k){etats[k]={tous:ov[k]}});
+    Object.keys(ovg).forEach(function(k){etats[k]=etats[k]||{}; etats[k].groupes=clone(ovg[k])});
     var o={id:x.id,ordre:i,t:x.t||"",notion:x.notion||"",src:x.src||"",date:x.date||"",
       motsSaisis:(x.mots||[]).slice(),trous:(x.trous||[]).slice(),
       mots:Array.isArray(d.mots&&d.mots[n])?d.mots[n].slice():null,
-      non:((d.non&&d.non[n])||[]).slice(),etats:etats,coupes:{},nbGroupe:{},nbEleve:{}};
+      non:((d.non&&d.non[n])||[]).slice(),etats:etats,
+      coupes:clone((d.coupes&&d.coupes[n])||{}),nbGroupe:clone((d.nbg&&d.nbg[n])||{}),nbEleve:clone((d.nbe&&d.nbe[n])||{})};
     o.maj=avecMaj("d:"+x.id,o); return o});
   var cycle=clone(d.cycle)||null, reg={};
-  Object.keys(d).forEach(function(k){ if(["textes","mots","non","ov","eleves","cycle","maj","cl"].indexOf(k)<0)reg[k]=clone(d[k]) });
+  Object.keys(d).forEach(function(k){ if(["textes","mots","non","ov","ovg","coupes","nbg","nbe","eleves","cycle","maj","cl"].indexOf(k)<0)reg[k]=clone(d[k]) });
   var majCycle=avecMaj("cycle",cycle), majReglages=avecMaj("reglages",reg);
   return {suivi:suivi,classeur:{outil:OUTIL,format:FORMAT,version:(root.VERSION||""),id:cl.id,nom:cl.nom,methode:cl.methode||"libre",
     maj:d.maj||maintenant,cree:cl.cree||"",groupesVisibles:!!cl.groupesVisibles,groupes:gr,eleves:el,dictees:di,
@@ -73,17 +75,21 @@ function versClasseur(d,maintenant){
 function depuisClasseur(c){
   var d=clone(c.reglages)||{};
   var dic=(c.dictees||[]).slice().sort(function(a,b){return (a.ordre||0)-(b.ordre||0)});
-  d.textes=[];d.mots={};d.non={};d.ov={};
+  d.textes=[];d.mots={};d.non={};d.ov={};d.ovg={};d.coupes={};d.nbg={};d.nbe={};
   dic.forEach(function(x,i){var n=i+1;
     d.textes.push({id:x.id,t:x.t||"",notion:x.notion||"",src:x.src||"",mots:(x.motsSaisis||[]).slice(),trous:(x.trous||[]).slice(),date:x.date||""});
     if(Array.isArray(x.mots))d.mots[n]=x.mots.slice();
     if(x.non&&x.non.length)d.non[n]=x.non.slice();
-    var ov={}; Object.keys(x.etats||{}).forEach(function(k){var e=x.etats[k]; if(e&&e.tous!==undefined)ov[k]=clone(e.tous)});
-    if(Object.keys(ov).length)d.ov[n]=ov; });
-  var groupes=(c.groupes||[]).map(function(g){return {id:g.id,nom:g.nom,couleur:g.couleur||"",nb:g.nb}});
-  d.eleves=(c.eleves||[]).map(function(e){var h=(e.hist&&e.hist.length)?e.hist[e.hist.length-1]:{};
-    var g=groupes.filter(function(x){return x.id===h.groupe})[0]||groupes[0]||{};
-    return {id:e.id,prenom:e.prenom||"",nb:(h.nb!=null?h.nb:(g.nb!=null?g.nb:(d.nbDefaut||8))),det:e.det!==false,pro:e.pro!==false,niv:"v"}});
+    var ov={},ovg={}; Object.keys(x.etats||{}).forEach(function(k){var e=x.etats[k]; if(!e)return; if(e.tous!==undefined)ov[k]=clone(e.tous); if(e.groupes&&Object.keys(e.groupes).length)ovg[k]=clone(e.groupes)});
+    if(Object.keys(ov).length)d.ov[n]=ov; if(Object.keys(ovg).length)d.ovg[n]=ovg;
+    if(x.coupes&&Object.keys(x.coupes).length)d.coupes[n]=clone(x.coupes);
+    if(x.nbGroupe&&Object.keys(x.nbGroupe).length)d.nbg[n]=clone(x.nbGroupe);
+    if(x.nbEleve&&Object.keys(x.nbEleve).length)d.nbe[n]=clone(x.nbEleve); });
+  ["ovg","coupes","nbg","nbe"].forEach(function(k){ if(!Object.keys(d[k]).length)delete d[k] });
+  var groupes=(c.groupes||[]).map(function(g){return {id:g.id,nom:g.nom,couleur:g.couleur||"",nb:g.nb,hist:clone(g.hist||[])}});
+  d.eleves=(c.eleves||[]).map(function(e){var h0=(e.hist&&e.hist.length&&e.hist[0].aPartirDe==null)?e.hist[0]:{}, suite=(e.hist||[]).filter(function(h){return h.aPartirDe!=null});
+    var o={id:e.id,prenom:e.prenom||"",nb:(h0.nb!=null?h0.nb:null),det:e.det!==false,pro:e.pro!==false,niv:"v"};
+    if(h0.groupe)o.groupe=h0.groupe; if(suite.length)o.hist=clone(suite); return o});
   if(c.cycle)d.cycle=clone(c.cycle);
   d.maj=c.maj||"";
   d.cl={id:c.id,nom:c.nom||"Mon classeur",methode:c.methode||"libre",groupesVisibles:!!c.groupesVisibles,groupes:groupes,suivi:{},cree:c.cree||""};

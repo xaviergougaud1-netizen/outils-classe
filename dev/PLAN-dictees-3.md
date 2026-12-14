@@ -121,3 +121,12 @@ Un **classeur** = un fichier JSON = une méthode + des groupes + des élèves + 
 - **Stockage** : `kit-dictees-actif` (id du classeur ouvert), `kit-dictees-recents`, `kit-dictees-classeur:<id>` (enveloppe `{data, dirty, base, ui}` comme l'ancien), `kit-dictees-secours-<date>` (3 gardées, au format fichier). L'ancien `kit-dictees` n'est jamais modifié. Un classeur n'utilise plus la base du kit (`initSync` court-circuité, témoin `KitClasseur.etat()`).
 - **Tests faits** (scripts hors dépôt) : aller-retour et dates (Node) ; premier lancement, migration d'un ancien `kit-dictees` (ancien stockage identique octet pour octet), export avec avertissement, import sur un navigateur vierge, ré-export identique, Remplacer + copie de sécurité, Garder les deux, fichier de textes seuls refusé avec explication, navigateur plein, pointeur orphelin, annuler, déplacement d'une dictée, 390 px clair et sombre ; **mode Classe identique à avant (HTML des 4 onglets comparé à la version précédente)**.
 - **Pas testé** : plusieurs onglets ouverts sur le même classeur (dernier enregistrement gagnant, comme avant ; l'étape 4 s'en occupe).
+
+## 7. Étape 2 : faite (3.0.0-a2)
+
+- `dictees/kit-groupes.js` (calcul, testé Node) et `dictees/kit-groupes-ui.js` (écrans), chargés seulement en mode kit.
+- Groupes visibles = `cl.groupesVisibles`; le canal « niv » du moteur porte l'identifiant du groupe. Masquer les groupes ne supprime rien.
+- Mots cumulatifs : liste du groupe = les `nb` premiers mots du groupe précédent, puis les mots du texte du groupe dans l'ordre de priorité, puis compléments automatiques.
+- À l'activation des groupes, les élèves dont le nombre valait le nombre par défaut reprennent celui de leur groupe.
+- Tests (hors dépôt) : calcul Node, parcours Playwright (rangement, coupures, exceptions, nombre « cette dictée », masquer/réafficher, export/import identique, 390 px clair/sombre, mode Classe identique).
+- Reste pour l'étape 3 : fiches/bandeaux colorés par groupe, « Aujourd'hui » en colonnes par groupe, option Retz.

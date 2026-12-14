@@ -8,6 +8,7 @@ Fiche d'identité
 - Écran n° 1 : la prochaine dictée de l'année (d'après les cycles de Classe), telle que l'élève la verra.
 - Ce qu'il ne fait pas : les dates des cycles (journal de Classe, vue Dictées), les dictées originales (page « Dictées et dictées adaptées »).
 Version : voir VERSION
+- 3.0.0-a2 (14/12/2026) : kit, étape 2 « groupes » (kit-groupes.js : calcul, testé sous Node ; kit-groupes-ui.js : écrans). Groupes dans le classeur (cl.groupes, 1 à 5) ; le moteur réutilise le canal « niv » : profil(pour).niv = identifiant du groupe quand les groupes sont visibles (parse = texte coupé, motsEl = liste cumulative). Coupures d'un groupe : d.coupes[n]; nombres : d.nbg/d.nbe + hist « à partir de » ; états par groupe : d.ovg. Mode Classe inchangé.
 - 3.0.0-a1 (14/12/2026) : kit, étape 1 du chantier « classeur » (dev/PLAN-dictees-3.md). Un classeur = un fichier JSON (format 1 : méthode, groupes, élèves, dictées rangées par identifiant, date de modification par élément).
   Copie de travail dans le navigateur « kit-dictees-classeur:<id> » (même enveloppe et même moteur qu'avant, S.data.cl = méta du classeur) ; fichier = versClasseur(S.data) ; lecture = depuisClasseur(c) (dictees/kit-classeur.js, deux fonctions pures).
   Dictées d'avant (« kit-dictees », jamais modifié) : bandeau « Créer mon classeur » en un clic ; premier lancement sans rien : classeur « Mon classeur » créé seul. Plusieurs classeurs (📁 en-tête), 💾 Exporter (avertissement prénoms), 📥 Ouvrir un classeur (fichier) :
@@ -58,7 +59,7 @@ Choix techniques :
 <title>Dictées adaptées</title>
 <script>/* Kit « Outils de classe partagés » (github.io ou ?mode=app) : élèves de « Ma classe », dictées du collègue, données sur l'appareil (commun/kit-db.js). */
 var MODE_APP=/github\.io$/.test(location.hostname)||/[?&]mode=app/.test(location.search);
-if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script><script src="kit-classeur.js"><\/script><script src="kit-classeur-ui.js"><\/script>');</script>
+if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script><script src="kit-classeur.js"><\/script><script src="kit-classeur-ui.js"><\/script><script src="kit-groupes.js"><\/script><script src="kit-groupes-ui.js"><\/script>');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
@@ -136,6 +137,7 @@ span.gap{display:inline-block;line-height:40px}
 .brushes{position:sticky;top:0;z-index:4;background:var(--bg);font-family:"Atkinson Hyperlegible",Arial,sans-serif;padding:8px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .brush{font:inherit;font-size:14px;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15;padding:4px}
 .brush b{font-size:20px}
+.brushes.six{grid-template-columns:repeat(3,1fr)}
 .brush[aria-pressed=true]{border-width:3px;font-weight:600}
 .brush.L[aria-pressed=true]{border-color:var(--yel-b);background:var(--yel)}
 .brush.E[aria-pressed=true]{border-color:var(--or-b);background:var(--or)}
@@ -257,7 +259,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="3.0.0-a1", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="3.0.0-a2", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */
@@ -295,7 +297,7 @@ function migrer(d){
   var r=Object.assign(b,d);
   r.faites=(d.faites&&typeof d.faites==="object")?d.faites:b.faites;
   r.notions=Object.assign(defaut().notions,(d.notions&&typeof d.notions==="object")?d.notions:{});
-  r.eleves=Array.isArray(d.eleves)?d.eleves.filter(function(e){return e&&e.id}).map(function(e){return {id:String(e.id),prenom:String(e.prenom||""),nb:borne(+e.nb||8),det:e.det!==false,pro:e.pro!==false,niv:(e.niv==="j"||e.niv==="p")?e.niv:"v"}}):[];
+  r.eleves=Array.isArray(d.eleves)?d.eleves.filter(function(e){return e&&e.id}).map(function(e){return {id:String(e.id),prenom:String(e.prenom||""),nb:(MODE_APP&&window.KitG&&e.nb==null)?null:borne(+e.nb||8),groupe:(MODE_APP&&window.KitG&&e.groupe)?String(e.groupe):undefined,hist:(MODE_APP&&window.KitG&&Array.isArray(e.hist)&&e.hist.length)?e.hist:undefined,det:e.det!==false,pro:e.pro!==false,niv:(e.niv==="j"||e.niv==="p")?e.niv:"v"}}):[];
   r.mots=(d.mots&&typeof d.mots==="object")?d.mots:{};
   r.ov=(d.ov&&typeof d.ov==="object")?d.ov:{};
   r.non=(d.non&&typeof d.non==="object")?d.non:{}; /* 2.7.0 : mots retirés, plus proposés en complément */
@@ -315,10 +317,11 @@ function sauverLocal(){try{localStorage.setItem(KEY,JSON.stringify({data:S.data,
 var HIST={u:[],r:[],last:null};
 function histReset(){HIST.u=[];HIST.r=[];HIST.last=JSON.stringify(S.data);majBoutonsHist();}
 function modifier(){
+  if(window.KitG)KitG.reset();
   var avant=HIST.last; if(avant&&avant!==JSON.stringify(S.data)){HIST.u.push(avant); if(HIST.u.length>60)HIST.u.shift(); HIST.r=[];}
   S.data.maj=new Date().toISOString(); L.dirty=true; HIST.last=JSON.stringify(S.data); sauverLocal(); planifierEnvoi(); afficherSync(); majBoutonsHist();}
 function appliquerHist(de,vers,msg){ if(!de.length){toast(msg[1]);return}
-  vers.push(JSON.stringify(S.data)); S.data=migrer(JSON.parse(de.pop())); S.data.maj=new Date().toISOString(); L.dirty=true; HIST.last=JSON.stringify(S.data);
+  vers.push(JSON.stringify(S.data)); S.data=migrer(JSON.parse(de.pop())); if(window.KitG)KitG.reset(); S.data.maj=new Date().toISOString(); L.dirty=true; HIST.last=JSON.stringify(S.data);
   sauverLocal(); planifierEnvoi(); appliquerTheme(); rendre.garder=true; rendre(); toast(msg[0]); }
 function annuler(){appliquerHist(HIST.u,HIST.r,["↶ Modification annulée","Rien à annuler"])}
 function refaire(){appliquerHist(HIST.r,HIST.u,["↷ Modification rétablie","Rien à rétablir"])}
@@ -397,6 +400,7 @@ function homoKey(opts){var o=opts.map(function(x){return x.toLowerCase().replace
 function motDe(tok){var t=tok;while(t.indexOf("’")>=0){if(WL.has(t.toLowerCase()))return t;var r=t.slice(t.indexOf("’")+1);if(!r)return null;t=r}return t}
 var PCACHE={};
 function parse(n,niv){ /* [[{t:'x',v}|{t:'c',key,opts,ok,cat}|{t:'w',key,pre,w,raw}]] */
+  if(gv()&&KitG.estGroupe(S.data,niv)){ var pv=parse(n,"v"), cp=KitG.coupeDe(S.data,n,niv,pv), ck2=n+"|"+niv+"|"+cp; return PCACHE[ck2]||(PCACHE[ck2]=KitG.couper(pv,cp)); }
   var d0=D[n-1], nv=(niv==="p"&&d0.srcV)?"p":(niv==="j"&&d0.nJ>0)?"j":"", ck=n+nv; if(PCACHE[ck])return PCACHE[ck]; var ci=0;
   var src=nv==="p"?d0.srcV:nv==="j"?d0.src.split(" ¶ ").slice(0,d0.nJ).join(" ¶ "):d0.src;
   var paras=src.split(" ¶ ").map(function(p,pi){var out=[],re=/\{([^}]*)\}#(\w+)/g,last=0,m,wi=0;
@@ -413,7 +417,9 @@ function parse(n,niv){ /* [[{t:'x',v}|{t:'c',key,opts,ok,cat}|{t:'w',key,pre,w,r
 }
 function motsChoisis(n){var m=S.data.mots[n]; return Array.isArray(m)?m.slice():D[n-1].mots.slice()}
 /* 2.7.0 : la liste est complétée jusqu'au plus grand nombre de mots réglé, avec des mots du texte (repérés « auto ») */
-function nbMax(){var m=baseOn()?S.data.nbDefaut:0; S.data.eleves.forEach(function(e){if(e.nb>m)m=e.nb}); return m||S.data.nbDefaut}
+function gk(){return !!(MODE_APP&&window.KitG&&KitG.actif(S.data))}
+function gv(){return !!(MODE_APP&&window.KitG&&KitG.visible(S.data))}
+function nbMax(){if(gk())return KitG.nbMaxGlobal(S.data); var m=baseOn()?S.data.nbDefaut:0; S.data.eleves.forEach(function(e){if(e.nb>m)m=e.nb}); return m||S.data.nbDefaut}
 function limMots(){return Math.max(8,nbMax())}
 var OUTILS_MOTS=new Set(["et","ou","où","mais","donc","car","de","à","en","dans","par","pour","sur","sous","avec","sans","chez","vers","entre","est","sont","était","étaient","a","ont","avait","avaient","qui","que","quoi","dont","ne","pas","plus","se","me","te","lui","eux","y","ça","cela","ceci","comme","très","bien","tout","tous","toute","toutes","si","aussi","puis","alors","même","non","oui","quand","celle","celui","être","avoir","fait"]);
 var AUTO={}, HFD={}, NOMBRE=/^(un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quinze|seize|vingt|trente|quarante|cinquante|soixante|cent|mille)(-|$)/;
@@ -463,30 +469,35 @@ function appris(n){ var ex=new Set(), mx=nbMax(); faites().filter(function(x){re
   var m=motsChoisis(x); m.concat(complementsDe(x,m,mx-m.length,ex)).forEach(function(w){ex.add(sg(cle(sing(x,w))))}); }); return ex; }
 function motsDe(n){var m=motsChoisis(n), plus=complementsDe(n,m,nbMax()-m.length,appris(n)); AUTO[n]=new Set(plus.map(cle)); return m.map(function(w){return sing(n,w)}).concat(plus)}
 /* 2.10.0 : liste des mots à apprendre propre au niveau (j, v, p). Vert et violet : la liste de la dictée. Jaune : les mots de la liste présents dans la bande jaune, complétés par des mots de cette bande. */
-function motsEl(n,niv){ var all=motsDe(n); if(niv!=="j"||!(D[n-1].nJ>0))return all;
+function motsEl(n,niv){ if(gv()&&KitG.estGroupe(S.data,niv))return KitG.motsGroupe(n,niv); var all=motsDe(n); if(niv!=="j"||!(D[n-1].nJ>0))return all;
   var ws=new Set(); parse(n,"j").forEach(function(ps){ps.forEach(function(p){ if(p.t==='w')ws.add(cle(p.w)); else if(p.t==='c')ws.add(cle(p.opts[p.ok])) })});
   var base=all.filter(function(w){var k=cle(w); return ws.has(k)||ws.has(cle(pluriel(k)))});
   return base.concat(complementsDe(n,base,nbMax()-base.length,appris(n),"j")); }
 function sansAuto(n,m){var au=AUTO[n]; return au?m.filter(function(w){return !au.has(cle(w))}):m}
 function retirerMot(n,w){if(w==null)return; var k=cle(w), a=(S.data.non[n]||[]).filter(function(x){return cle(x)!==k}); a.push(k); S.data.non[n]=a;}
 function rendreMot(n,w){var k=cle(w); if(!S.data.non[n])return; var a=S.data.non[n].filter(function(x){return cle(x)!==k}); if(a.length)S.data.non[n]=a; else delete S.data.non[n];}
-function ovDe(n){return S.data.ov[n]||{}}
+function ovDe(n,niv){var o=S.data.ov[n]||{}; return (gv()&&niv&&KitG.estGroupe(S.data,niv))?KitG.ovGroupe(S.data,n,niv,o):o}
 var DET=new Set(["le","la","les","un","une","des","du","au","aux","ce","cet","cette","ces","mon","ton","son","ma","ta","sa","mes","tes","ses","notre","votre","nos","vos","leur","leurs"]);
 var PRO=new Set(["je","tu","il","elle","on","nous","vous","ils","elles"]);
-function profil(pour){ var e=pour&&pour!=="base"?S.data.eleves.find(function(x){return x.id===pour}):null;
+function profil(pour,n){
+  if(gk()){ n=n||S.ui.cur+1; var el=pour&&pour!=="base"?S.data.eleves.find(function(x){return x.id===pour}):null, vis=gv(), r=KitG.resoudre(S.data,pour,n), g0=S.data.cl.groupes[0].id;
+    var nb=vis?r.nb:(el&&KitG.nbPerso(S.data,el,n)?KitG.nbEleve(S.data,el,n):KitG.nbGroupe(S.data,g0,n));
+    return {nb:nb,det:el?el.det!==false:S.data.detBase!==false,pro:el?el.pro!==false:S.data.proBase!==false,niv:vis?r.groupe:"v",gid:vis?r.groupe:""}; }
+  var e=pour&&pour!=="base"?S.data.eleves.find(function(x){return x.id===pour}):null;
   return e?{nb:e.nb,det:e.det!==false,pro:e.pro!==false,niv:(e.niv==="j"||e.niv==="p")?e.niv:"v"}:{nb:S.data.nbDefaut,det:S.data.detBase!==false,pro:S.data.proBase!==false,niv:S.data.nivBase==="j"||S.data.nivBase==="p"?S.data.nivBase:"v"}; }
-function nivDe(pour){return profil(pour).niv}
+function nivDe(pour,n){return profil(pour,n).niv}
 var NIVS=[["j","🟡","Jaune","bande jaune seule (texte le plus court)"],["v","🟢","Vert","bandes jaune + verte (par défaut)"],["p","🟣","Violet","bandes jaune + verte + violette (texte le plus long)"]];
 function selNiv(id,niv){ if(MODE_APP)return ""; niv=niv==="j"||niv==="p"?niv:"v";
   return '<div class="chips" role="group" aria-label="Niveau de la dictée" style="margin:0 0 8px 4px"><span class="small muted" style="align-self:center">Dictée :</span>'+NIVS.map(function(x){return '<button class="chip sm" data-niv="'+x[0]+'" data-el="'+id+'" aria-pressed="'+(niv===x[0])+'" title="'+x[3]+'">'+x[1]+" "+x[2]+'</button>'}).join("")+'</div>'}
-function pastille(e){return e.niv==="j"?" · 🟡":e.niv==="p"?" · 🟣":""}
-function nbPour(pour){ if(pour==="base")return S.data.nbDefaut; var e=S.data.eleves.find(function(x){return x.id===pour}); return e?e.nb:S.data.nbDefaut }
+function pastille(e){if(gv())return KitG.pastille(e); return e.niv==="j"?" · 🟡":e.niv==="p"?" · 🟣":""}
+function nbPour(pour,n){ if(gk())return profil(pour,n).nb; if(pour==="base")return S.data.nbDefaut; var e=S.data.eleves.find(function(x){return x.id===pour}); return e?e.nb:S.data.nbDefaut }
+function libPour(pour){ if(pour==="base")return {nom:"la fiche sans prénom",fiche:"la fiche sans prénom"}; if(typeof pour==="string"&&pour.indexOf("g:")===0){var g=window.KitG&&KitG.groupe(S.data,pour.slice(2)), nm=g?g.nom:"ce groupe"; return {nom:"le groupe « "+nm+" »",fiche:"la fiche sans prénom du groupe « "+nm+" »"}} var nm2=nomPour(pour)||"cet élève"; return {nom:nm2,fiche:"la fiche de "+nm2}}
 function nomPour(pour){ var e=S.data.eleves.find(function(x){return x.id===pour}); return e?e.prenom:"" }
 function cle(w){return String(w).toLowerCase().replace(/'/g,"’")}
 /* état final d'un mot : {etat:'g'|'L'|'E'|'C', ...} */
 function construire(n,nb,opt){
   if(typeof nb==="object"){opt=nb;nb=opt.nb;} opt=opt||{det:S.data.detBase!==false,pro:S.data.proBase!==false};
-  var mots=motsEl(n,opt.niv), app=mots.slice(0,nb).map(cle), ov=ovDe(n), items=[];
+  var mots=motsEl(n,opt.niv), app=mots.slice(0,nb).map(cle), ov=ovDe(n,opt.niv), items=[];
   var paras=parse(n,opt.niv).map(function(parts){var out=[];function X(v){var l=out[out.length-1]; if(l&&l.t==='x')l.v+=v; else out.push({t:'x',v:v})}
     parts.forEach(function(p){
       if(p.t==='x'){X(p.v);return}
@@ -559,28 +570,29 @@ function selDictee(){var n=S.ui.cur+1, L2=listeDictees(); if(!L2.some(function(d
    +'</select><button class="btn sq" data-act="next" aria-label="Dictée suivante">▶</button></div>'}
 function sousTitre(n){var d=D[n-1], r=rang(n), c=CYC[r]; if(MODE_APP)return '<p class="sub">'+(d.notion?esc(d.notion)+' · ':'')+(c&&c.dictee?'dictée bilan '+esc(fcourt(c.dictee)):'sans date')+' · <a href="#textes" data-tab="textes">✎ modifier</a></p>'; return '<p class="sub">'+esc(d.notion)+' · Retz n° '+n+(r%1?' · <b>dictée non faite cette année</b>':'')+(c&&c.dictee&&!(r%1)?' · dictée bilan '+esc(fcourt(c.dictee)):'')+'</p>'}
 /* 2.4.0 : la fiche sans prénom n'existe que si elle est activée dans Réglages (ou s'il n'y a aucun élève) */
-function baseOn(){return S.data.ficheBase===true||!S.data.eleves.length}
-function pourOk(){ var el=S.data.eleves, ok=function(id){return el.some(function(e){return e.id===id})};
+function baseOn(){if(gv())return false; return S.data.ficheBase===true||!S.data.eleves.length}
+function pourOk(){ if(gv()){KitG.pourOk();return} var el=S.data.eleves, ok=function(id){return el.some(function(e){return e.id===id})};
   if(S.ui.pour!=="base"&&!ok(S.ui.pour))S.ui.pour="base"; if(S.ui.pour==="base"&&!baseOn())S.ui.pour=el[0].id;
   var q=S.ui.qui||"base"; if(q!=="base"&&q!=="tous"&&!ok(q))q="base"; if(q==="tous"&&!el.length)q="base"; if(q==="base"&&!baseOn())q="tous"; S.ui.qui=q; }
-function choixPour(){ var el=S.data.eleves; if(!el.length)return "";
-  return '<div class="chips" role="group" aria-label="Pour quel élève">'+(baseOn()?'<button class="chip" data-pour="base" aria-pressed="'+(S.ui.pour==="base")+'">Fiche de base ('+S.data.nbDefaut+' mots'+pastille({niv:S.data.nivBase})+')</button>':'')+el.map(function(e){return '<button class="chip" data-pour="'+e.id+'" aria-pressed="'+(S.ui.pour===e.id)+'">'+esc(e.prenom||"Sans prénom")+' · '+e.nb+pastille(e)+'</button>'}).join("")+'</div>'}
+function choixPour(){ if(gv())return KitG.choixPour(); var el=S.data.eleves; if(!el.length)return "";
+  return '<div class="chips" role="group" aria-label="Pour quel élève">'+(baseOn()?'<button class="chip" data-pour="base" aria-pressed="'+(S.ui.pour==="base")+'">Fiche de base ('+S.data.nbDefaut+' mots'+pastille({niv:S.data.nivBase})+')</button>':'')+el.map(function(e){return '<button class="chip" data-pour="'+e.id+'" aria-pressed="'+(S.ui.pour===e.id)+'">'+esc(e.prenom||"Sans prénom")+' · '+nbPour(e.id)+pastille(e)+'</button>'}).join("")+'</div>'}
 function notionsActives(n){return NOTIONS.filter(function(x){return notionActive(x[0],n)}).map(function(x){return x[1].split(" (")[0]})}
 function vueDictee(){
-  var n=S.ui.cur+1; if(S.ui.pour!=="base"&&!S.data.eleves.some(function(e){return e.id===S.ui.pour}))S.ui.pour="base";
+  var n=S.ui.cur+1; if(gv())pourOk(); else if(S.ui.pour!=="base"&&!S.data.eleves.some(function(e){return e.id===S.ui.pour}))S.ui.pour="base";
   var pf=profil(S.ui.pour), nb=pf.nb, c=construire(n,pf), na=notionsActives(n);
   return selDictee()+sousTitre(n)+'<div class="card">'+choixPour()
    +'<div class="stat"><div><b>'+c.total+'</b>mots à écrire ou à choisir</div><div><b>'+c.nL+'</b>à écrire, appris</div><div><b>'+c.nE+'</b>à écrire, non appris</div><div><b>'+c.nC+'</b>à choisir</div></div>'
-   +'<p class="small muted">Notions proposées : '+(na.length?esc(na.join(", ")):"aucune")+'.</p>'+(pf.niv!=="v"?'<p class="small muted">'+(pf.niv==="p"?(D[n-1].srcV?'🟣 Dictée violette : bandes jaune + verte + violette.':'Pas de bande violette pour cette dictée : texte jaune + vert.'):(D[n-1].nJ>0?'🟡 Dictée jaune : bande jaune seule.':'Pas de bande jaune repérée pour cette dictée : texte jaune + vert.'))+'</p>':'')
+   +'<p class="small muted">Notions proposées : '+(na.length?esc(na.join(", ")):"aucune")+'.</p>'+((pf.niv==="j"||pf.niv==="p")?'<p class="small muted">'+(pf.niv==="p"?(D[n-1].srcV?'🟣 Dictée violette : bandes jaune + verte + violette.':'Pas de bande violette pour cette dictée : texte jaune + vert.'):(D[n-1].nJ>0?'🟡 Dictée jaune : bande jaune seule.':'Pas de bande jaune repérée pour cette dictée : texte jaune + vert.'))+'</p>':'')
    +'<div class="row"><button class="btn p" data-act="enligne">▶ Faire la dictée en ligne</button><button class="btn" data-tab="imprimer">🖨️ Imprimer</button><button class="btn" data-tab="mots">🖌️ Préparer les mots</button></div></div>'
    +'<div class="card dtext">'+htmlParas(clone(c),function(it){return it.type==='c'?'<span class="grp">'+it.opts.map(function(o,j){return '<span class="opt" '+(j===it.ok?'style="font-weight:600"':"")+'>'+esc(o)+'</span>'}).join("")+'</span>':'<span class="gap'+(it.src!=='L'?' e':'')+'" style="min-width:'+Math.max(3.5,it.ok.length*.62+1.2)+'em">'+(S.ui.voir?esc(it.ok):"")+'</span>'})
    +'<label class="small"><input type="checkbox" id="voir" '+(S.ui.voir?"checked":"")+'> Afficher les mots dans les cadres</label> <span class="small muted">· jaune : mot appris · orange : mot à écrire non appris</span></div>';
 }
+function brosses(){return BR.concat(gv()?KitG.pinceaux():[])}
 var BR=[["L","📘","À apprendre"],["E","✍️","À écrire"],["C","🔵","À choisir"],["G","▫️","Donné"]];
-function choixDe(n,p){ /* propositions affichées : réglage personnel ou choix d'origine */
-  var o=ovDe(n)[p.key]; if(o&&typeof o==="object")return {o:o.o.slice(),k:o.k}; if(p.t==='c')return {o:p.opts.slice(),k:p.ok}; var ha=homoAuto(n,p); return ha?{o:ha.o,k:ha.k}:null; }
+function choixDe(n,p,niv){ /* propositions affichées : réglage personnel ou choix d'origine */
+  var o=ovDe(n,niv)[p.key]; if(o&&typeof o==="object")return {o:o.o.slice(),k:o.k}; if(p.t==='c')return {o:p.opts.slice(),k:p.ok}; var ha=homoAuto(n,p); return ha?{o:ha.o,k:ha.k}:null; }
 function etatMot(n,p,app,pf){ /* état dans Préparer : L (appris, rang), E, D/P (déterminant/pronom à écrire), C (choix), Cx (choix pas encore vu), G */
-  var o=ovDe(n)[p.key], w=p.t==='w'?p.w:p.opts[p.ok]; pf=pf||profil(S.ui.pour);
+  pf=pf||profil(S.ui.pour); var o=ovDe(n,pf.niv)[p.key], w=p.t==='w'?p.w:p.opts[p.ok];
   if(o&&typeof o==="object")return {e:"C"};
   if(o==='e')return {e:"E"};
   if(p.t==='c'&&o!=='g'){var nk=notionDe(p); if(!nk||notionActive(nk,n))return {e:"C"}; return {e:"Cx",nk:nk}}
@@ -591,51 +603,54 @@ function etatMot(n,p,app,pf){ /* état dans Préparer : L (appris, rang), E, D/P
   return {e:"G"};
 }
 function vueMots(){
+  if(window.KitG)KitG.garderPinceau();
   var n=S.ui.cur+1,d=D[n-1],mots=motsDe(n),app=mots.map(cle),gras=new Set(d.gras.concat(profil(S.ui.pour).niv==="p"&&d.grasV?d.grasV:[]).map(function(w){return w.toLowerCase()}));
-  var par={};if(baseOn())(par[S.data.nbDefaut]=[]).push("fiche sans prénom");S.data.eleves.forEach(function(e){(par[e.nb]=par[e.nb]||[]).push(e.prenom||"?")});
-  var nbC=profil(S.ui.pour).nb, nomC=S.ui.pour==="base"?"la fiche sans prénom":(nomPour(S.ui.pour)||"cet élève"), ficheC=S.ui.pour==="base"?"la fiche sans prénom":"la fiche de "+nomC;
+  var par={};if(gv())par=KitG.reperesListe(n,mots); else {if(baseOn())(par[S.data.nbDefaut]=[]).push("fiche sans prénom");S.data.eleves.forEach(function(e){var k=nbPour(e.id);(par[k]=par[k]||[]).push(e.prenom||"?")});}
+  var nbC=profil(S.ui.pour).nb, nomC=libPour(S.ui.pour).nom, ficheC=libPour(S.ui.pour).fiche;
   var lim=limMots(), au=AUTO[n]||new Set(), nAuto=mots.filter(function(w){return au.has(cle(w))}).length;
   var li="";mots.forEach(function(w,i){var ea=au.has(cle(w));li+='<li class="'+(i>=lim?"over":"")+(i>=nbC?" hors":"")+(ea?" auto":"")+'"'+(i>=nbC?' title="Pas sur '+esc(ficheC)+' : écrit dans le texte"':ea?' title="Ajouté seul : la dictée propose moins de mots. ✕ pour le retirer (un autre le remplace)."':'')+'><span class="n">'+(i>=lim?"⚠":i+1)+'</span><span class="w">'+esc(w)+(ea?' <small class="ta">auto</small>':'')+'</span>'
     +'<button class="btn sq" data-up="'+i+'" aria-label="Monter '+esc(w)+'" '+(i?"":"disabled")+'>▲</button><button class="btn sq" data-down="'+i+'" aria-label="Descendre '+esc(w)+'" '+(i<mots.length-1?"":"disabled")+'>▼</button><button class="btn sq danger" data-del="'+i+'" aria-label="Retirer '+esc(w)+'">✕</button></li>';
     if(i===lim-1&&mots.length>lim)li+='<li class="cut w8"><div>⚠ au-delà de '+lim+' mots : '+(mots.length-lim)+' de plus'+(par[lim]?' · ✂ jusqu’ici pour : '+par[lim].map(esc).join(", "):'')+'</div></li>';
     else if(par[i+1]&&i<mots.length-1)li+='<li class="cut"><div>✂ jusqu’ici pour : '+par[i+1].map(esc).join(", ")+' ('+(i+1)+' mot'+(i?"s":"")+')</div></li>';});
-  var pf=profil(S.ui.pour), modeC=S.ui.brush==="C";
+  var pf=profil(S.ui.pour), modeC=S.ui.brush==="C", zk=(window.KitG&&S.ui.brush==="Z")?KitG.zMode(n,pf):null;
   var appE=motsEl(n,pf.niv).map(cle);
-  var tt=parse(n,pf.niv).map(function(parts){var s="";parts.forEach(function(p){
-    if(p.t==='x'){s+=txt(p.v);return}
+  var tt=(zk?zk.full:parse(n,gv()?pf.niv:pf.niv)).map(function(parts){var s="",pend="";parts.forEach(function(p){
+    if(p.t==='x'){s+=txt(p.v)+pend;pend="";return}
+    if(zk)pend=zk.marque(p.key);
+    var dimC=zk?KitG.dim(zk,p.key):"", pxd=gv()?KitG.pointsX(n,p.key):"";
     var st=etatMot(n,p,appE,pf), w=p.t==='w'?p.w:p.opts[p.ok];
-    if(st.e==="C"){ var ch=choixDe(n,p)||{o:[w],k:0}; if(p.pre&&ch.o.some(function(x){return cle(x).indexOf(cle(p.pre))===0}))p={t:p.t,key:p.key,pre:"",w:w};
+    if(st.e==="C"){ var ch=choixDe(n,p,pf.niv)||{o:[w],k:0}; if(p.pre&&ch.o.some(function(x){return cle(x).indexOf(cle(p.pre))===0}))p={t:p.t,key:p.key,pre:"",w:w};
       var sel=modeC&&S.ui.selC===p.key;
-      s+=(p.pre?esc(p.pre):"")+'<span class="cg'+(sel?' ed':'')+'" data-k="'+p.key+'" title="à choisir">'+ch.o.map(function(x,j){
+      s+=(p.pre?esc(p.pre):"")+'<span class="cg'+(sel?' ed':'')+dimC+'" data-k="'+p.key+'" title="à choisir">'+ch.o.map(function(x,j){
         return '<button class="co'+(j===ch.k?' ok':'')+'" data-k="'+p.key+'" data-oi="'+j+'" aria-label="'+esc(x)+(j===ch.k?' (juste)':'')+'">'+esc(x)+'</button>'+(sel&&j!==ch.k&&ch.o.length>2?'<button class="ox" data-k="'+p.key+'" data-ox="'+j+'" aria-label="Retirer '+esc(x)+'">×</button>':'')}).join('<i class="sl">/</i>')
-        +(sel?'<button class="oa" data-k="'+p.key+'" data-oadd="1" aria-label="Ajouter une proposition">＋</button><button class="oa" data-k="'+p.key+'" data-oed="1" aria-label="Modifier les propositions">✎</button>':'')+'</span>';
+        +(sel?'<button class="oa" data-k="'+p.key+'" data-oadd="1" aria-label="Ajouter une proposition">＋</button><button class="oa" data-k="'+p.key+'" data-oed="1" aria-label="Modifier les propositions">✎</button>':'')+'</span>'+pxd;
       return; }
-    var horsF=st.e==="L"&&st.r>pf.nb, cls="tk "+(horsF?"L off":st.e);
+    var horsF=st.e==="L"&&st.r>pf.nb, cls="tk "+(horsF?"L off":st.e)+dimC;
     if(p.t==='w'&&gras.has(w.toLowerCase()))cls+=" gras";
     var lab=st.e==="Cx"?"choix non proposé : notion pas encore vue":st.e==="E"?"à écrire":st.e==="D"?"déterminant à écrire":st.e==="P"?"pronom à écrire":st.e==="L"?"à apprendre n° "+st.r+(horsF?" · pas sur la fiche (au-delà de "+pf.nb+" mots) : écrit dans le texte":""):"donné";
-    s+=(p.pre?esc(p.pre):"")+'<button class="'+cls+'" data-k="'+p.key+'" title="'+esc(lab)+'">'+esc(w)+(st.e==="L"?'<span class="rk'+(st.r>limMots()?' w':'')+'">'+(st.r>limMots()?"⚠":st.r)+'</span>':'')+'</button>';});
-    return "<p>"+s+"</p>"}).join("");
+    s+=(p.pre?esc(p.pre):"")+'<button class="'+cls+'" data-k="'+p.key+'" title="'+esc(lab)+'">'+esc(w)+(st.e==="L"?'<span class="rk'+(st.r>limMots()?' w':'')+'">'+(st.r>limMots()?"⚠":st.r)+'</span>':'')+'</button>'+pxd;});
+    return "<p>"+s+pend+"</p>"}).join("");
   var c=construire(n,profil(S.ui.pour));
   return selDictee()+sousTitre(n)
-   +'<div class="brushes" role="toolbar" aria-label="Pinceaux">'+BR.map(function(b){return '<button class="brush '+b[0]+'" data-brush="'+b[0]+'" aria-pressed="'+(S.ui.brush===b[0])+'"><b aria-hidden="true">'+b[1]+'</b>'+b[2]+'</button>'}).join("")+'</div>'
-   +'<div class="card"><p class="small muted" style="margin-top:0">Choisis un pinceau, puis touche les mots du texte. '+(S.ui.brush==="C"?"Touche un mot pour en faire un choix. Touche un choix pour le sélectionner, puis une proposition pour la rendre juste, × pour la retirer, ＋ pour en ajouter, ✎ pour tout modifier.":S.ui.brush==="L"?"Un mot ajouté au-delà de "+limMots()+" est gardé, avec ⚠.":S.ui.brush==="E"?"Le mot est à écrire par l'élève, sans être dans sa liste à apprendre.":"Le mot redevient écrit dans le texte (ou son choix d'origine revient).")+'</p>'
+   +'<div class="brushes'+(brosses().length>4?' six':'')+'" role="toolbar" aria-label="Pinceaux">'+brosses().map(function(b){return '<button class="brush '+b[0]+'" data-brush="'+b[0]+'" aria-pressed="'+(S.ui.brush===b[0])+'"><b aria-hidden="true">'+b[1]+'</b>'+b[2]+'</button>'}).join("")+'</div>'
+   +(zk?KitG.aideZ(n,pf):'')+'<div class="card"><p class="small muted" style="margin-top:0">Choisis un pinceau, puis touche les mots du texte. '+(S.ui.brush==="Z"?"":S.ui.brush==="X"?"Touche un mot : une fenêtre te laisse choisir ce qui change pour chaque groupe (donné, à écrire, à choisir). Un point de couleur marque les mots qui ont une exception.":S.ui.brush==="C"?"Touche un mot pour en faire un choix. Touche un choix pour le sélectionner, puis une proposition pour la rendre juste, × pour la retirer, ＋ pour en ajouter, ✎ pour tout modifier.":S.ui.brush==="L"?"Un mot ajouté au-delà de "+limMots()+" est gardé, avec ⚠.":S.ui.brush==="E"?"Le mot est à écrire par l'élève, sans être dans sa liste à apprendre.":"Le mot redevient écrit dans le texte (ou son choix d'origine revient).")+'</p>'
    +choixPour()
    +'<div class="legend"><span><i style="background:var(--yel);border:1px solid var(--yel-b)"></i>à apprendre</span><span><i style="background:var(--or);border:1px solid var(--or-b)"></i>à écrire, non appris</span><span><i style="background:var(--or);border:1px dashed var(--or-b);opacity:.7"></i>déterminant ou pronom à écrire</span><span><i style="background:var(--blue);border-bottom:3px solid var(--blue-b)"></i>à choisir</span><span><i style="border-bottom:3px dotted var(--blue-b)"></i>choix pas encore vu</span><span><b>gras</b> : mots du livre</span></div>'
    +'<div class="ttext">'+tt+'</div>'
-   +'<p class="small muted">Pour '+(S.ui.pour==="base"?"la fiche de base":esc(nomPour(S.ui.pour)))+' : '+c.total+' mots ('+c.nL+' appris, '+c.nE+' à écrire, '+c.nC+' à choisir).</p>'
+   +'<p class="small muted">Pour '+(S.ui.pour==="base"?"la fiche de base":esc(libPour(S.ui.pour).nom))+' : '+c.total+' mots ('+c.nL+' appris, '+c.nE+' à écrire, '+c.nC+' à choisir).</p>'
    +'<div class="row"><button class="btn sm" data-act="rétablir" '+(S.data.mots[n]||S.data.non[n]||Object.keys(ovDe(n)).length?"":"disabled")+'>↺ Revenir à la dictée proposée</button></div></div>'
-   +'<div class="card"><h2 style="margin-top:0">Mots à apprendre · '+mots.length+(mots.length>lim?' <span style="color:var(--ko)">⚠ plus de '+lim+'</span>':'/'+lim)+'</h2>'
+   +(gv()?KitG.resumeMots(n):'')+'<div class="card"><h2 style="margin-top:0">Mots à apprendre · '+mots.length+(mots.length>lim?' <span style="color:var(--ko)">⚠ plus de '+lim+'</span>':'/'+lim)+'</h2>'
    +(nAuto?'<p class="small" style="margin:0 0 6px">La dictée propose '+(mots.length-nAuto)+' mots : '+nAuto+' mot'+(nAuto>1?'s':'')+' du texte ajouté'+(nAuto>1?'s':'')+' seul'+(nAuto>1?'s':'')+' (<small class="ta">auto</small>) pour arriver à '+nbMax()+'. Retire (✕) ou remplace (pinceau 📘) ceux qui ne conviennent pas.</p>':'')
    +'<p class="small muted">L’ordre compte : un élève qui apprend 5 mots reçoit les 5 premiers. Monte les mots les plus utiles. Les mots grisés ne sont pas sur '+esc(ficheC)+' : ils restent écrits dans le texte.</p>'
-   +'<div class="hrow" style="border:0"><span>Nombre de mots pour <b>'+esc(nomC)+'</b>'+(mots.length>nbC?' <span style="color:var(--ko)">· '+(mots.length-nbC)+' mot'+(mots.length-nbC>1?'s':'')+' en dehors</span>':'')+'</span><span class="step"><button class="btn sq" data-nb="'+esc(S.ui.pour)+'" data-d="-1" aria-label="Un mot de moins">−</button><b>'+nbC+'</b><button class="btn sq" data-nb="'+esc(S.ui.pour)+'" data-d="1" aria-label="Un mot de plus">+</button></span></div>'
+   +'<div class="hrow" style="border:0"><span>Nombre de mots pour <b>'+esc(nomC)+'</b>'+(mots.length>nbC?' <span style="color:var(--ko)">· '+(mots.length-nbC)+' mot'+(mots.length-nbC>1?'s':'')+' en dehors</span>':'')+'</span>'+(gv()?KitG.stepNb(S.ui.pour,nbC):'<span class="step"><button class="btn sq" data-nb="'+esc(S.ui.pour)+'" data-d="-1" aria-label="Un mot de moins">−</button><b>'+nbC+'</b><button class="btn sq" data-nb="'+esc(S.ui.pour)+'" data-d="1" aria-label="Un mot de plus">+</button></span></div>')
    +'<ul class="mlist">'+(li||'<li class="muted">Aucun mot : avec le pinceau 📘, touche des mots du texte.</li>')+'</ul></div>';
 }
 function vueImprimer(){
   var n=S.ui.cur+1, docs=S.ui.docs||{fiche:true,ban:true,eti:false,cor:true}, el=S.data.eleves, qui=S.ui.qui||"base";
   return selDictee()+sousTitre(n)+'<div class="card"><h2 style="margin-top:0">Pour qui ?</h2><div class="chips" role="group" aria-label="Pour qui">'
-   +(baseOn()?'<button class="chip" data-qui="base" aria-pressed="'+(qui==="base")+'">Fiche sans prénom ('+S.data.nbDefaut+' mots)</button>':'')
+   +(gv()?KitG.chipsQui():((baseOn()?'<button class="chip" data-qui="base" aria-pressed="'+(qui==="base")+'">Fiche sans prénom ('+S.data.nbDefaut+' mots)</button>':'')
    +(el.length?'<button class="chip" data-qui="tous" aria-pressed="'+(qui==="tous")+'">Tous les élèves ('+el.length+')</button>':"")
-   +el.map(function(e){return '<button class="chip" data-qui="'+e.id+'" aria-pressed="'+(qui===e.id)+'">'+esc(e.prenom||"Sans prénom")+' · '+e.nb+pastille(e)+'</button>'}).join("")+'</div>'
+   +el.map(function(e){return '<button class="chip" data-qui="'+e.id+'" aria-pressed="'+(qui===e.id)+'">'+esc(e.prenom||"Sans prénom")+' · '+nbPour(e.id)+pastille(e)+'</button>'}).join("")))+'</div>'
    +(el.length?"":'<p class="small muted">Ajoute tes élèves dans Réglages pour régler leur nombre de mots et imprimer à leur prénom.</p>')
    +'<h2>Documents</h2><div class="chips" role="group" aria-label="Documents">'
    +[["fiche","📝 Fiche de dictée"],["ban","📏 Bandeau des mots"],["eti","🏷️ Étiquettes-mots"],["cor","✅ Corrigé et barème"]].map(function(x){return '<button class="chip" data-doc="'+x[0]+'" aria-pressed="'+!!docs[x[0]]+'">'+x[1]+'</button>'}).join("")
@@ -659,14 +674,15 @@ function vueReglages(){
    +rows+'<div class="row" style="margin-top:10px"><button class="btn sm" data-act="progdef">↺ Revenir au programme de l’année</button><label class="small"><input type="checkbox" id="tout" '+(d.tout?"checked":"")+'> Montrer aussi les dictées pas faites</label></div></div>')
    +'<div class="card"><h2 style="margin-top:0">Notions proposées en choix</h2><p class="small muted">« Auto » : la notion arrive dans les dictées à partir de celle où tu fais sa leçon. Avant, le mot est écrit dans le texte.</p>'+no
    +'<div class="row" style="margin-top:8px"><button class="btn sm" data-act="notdef">↺ Tout en automatique</button></div></div>'
-   +'<div class="card"><h2 style="margin-top:0">Élèves et nombre de mots à apprendre</h2><p class="small muted">Prénom ou initiales. '+(MODE_APP?'Ces réglages restent sur cet appareil.':'Ces réglages restent dans Classe, privés.')+'</p>'
-   +d.eleves.map(function(e){return '<div class="el"><input type="text" value="'+esc(e.prenom)+'" data-pre="'+e.id+'" aria-label="Prénom" placeholder="Prénom"><span class="step"><button class="btn sq" data-nb="'+e.id+'" data-d="-1" aria-label="Un mot de moins">−</button><b>'+e.nb+'</b><button class="btn sq" data-nb="'+e.id+'" data-d="1" aria-label="Un mot de plus">+</button></span><button class="btn sq danger" data-delel="'+e.id+'" aria-label="Supprimer">🗑</button></div>'
+   +(gk()?KitG.carteGroupes():'')+'<div class="card"><h2 style="margin-top:0">Élèves et nombre de mots à apprendre</h2><p class="small muted">Prénom ou initiales. '+(MODE_APP?'Ces réglages restent sur cet appareil.':'Ces réglages restent dans Classe, privés.')+'</p>'
+   +(gk()?KitG.enteteEleves():'')
+   +d.eleves.map(function(e){return (gk()?KitG.ligneEleve(e):'<div class="el"><input type="text" value="'+esc(e.prenom)+'" data-pre="'+e.id+'" aria-label="Prénom" placeholder="Prénom"><span class="step"><button class="btn sq" data-nb="'+e.id+'" data-d="-1" aria-label="Un mot de moins">−</button><b>'+e.nb+'</b><button class="btn sq" data-nb="'+e.id+'" data-d="1" aria-label="Un mot de plus">+</button></span><button class="btn sq danger" data-delel="'+e.id+'" aria-label="Supprimer">🗑</button></div>')
      +'<div class="chips" style="margin:0 0 8px 4px"><button class="chip sm" data-opt="det" data-el="'+e.id+'" aria-pressed="'+(e.det!==false)+'">Déterminants à écrire</button><button class="chip sm" data-opt="pro" data-el="'+e.id+'" aria-pressed="'+(e.pro!==false)+'">Pronoms sujets à écrire</button></div>'+selNiv(e.id,e.niv)}).join("")
    +'<div class="row" style="margin-top:8px"><button class="btn" data-act="addel">＋ Ajouter un élève</button></div>'
    +(ext&&ext.length?'<p class="small muted" style="margin:12px 0 4px">Ajouter depuis la classe :</p><div class="chips">'+ext.map(function(x){return '<button class="chip" data-addp="'+esc(x.p)+'">＋ '+esc(x.p)+' <small class="muted">'+esc(x.g)+'</small></button>'}).join("")+'</div>':"")
-   +'<div class="hrow" style="margin-top:10px"><span>Fiche sans prénom<br><small class="muted">pour un élève qui n’est pas dans la liste</small></span><button class="tog'+(d.ficheBase?'':' off')+'" data-act="fbase" aria-pressed="'+!!d.ficheBase+'">'+(d.ficheBase?'✓ Affichée':'Masquée')+'</button></div>'
+   +(gv()?'':'<div class="hrow" style="margin-top:10px"><span>Fiche sans prénom<br><small class="muted">pour un élève qui n’est pas dans la liste</small></span><button class="tog'+(d.ficheBase?'':' off')+'" data-act="fbase" aria-pressed="'+!!d.ficheBase+'">'+(d.ficheBase?'✓ Affichée':'Masquée')+'</button></div>'
    +(d.ficheBase?'<div class="hrow"><span>Nombre de mots de la fiche sans prénom</span><span class="step"><button class="btn sq" data-nb="base" data-d="-1" aria-label="Un mot de moins">−</button><b>'+d.nbDefaut+'</b><button class="btn sq" data-nb="base" data-d="1" aria-label="Un mot de plus">+</button></span></div>'
-   +'<div class="chips" style="margin:6px 0 0 4px"><button class="chip sm" data-opt="det" data-el="base" aria-pressed="'+(d.detBase!==false)+'">Déterminants à écrire</button><button class="chip sm" data-opt="pro" data-el="base" aria-pressed="'+(d.proBase!==false)+'">Pronoms sujets à écrire</button></div>'+selNiv("base",d.nivBase):'')
+   +'<div class="chips" style="margin:6px 0 0 4px"><button class="chip sm" data-opt="det" data-el="base" aria-pressed="'+(d.detBase!==false)+'">Déterminants à écrire</button><button class="chip sm" data-opt="pro" data-el="base" aria-pressed="'+(d.proBase!==false)+'">Pronoms sujets à écrire</button></div>'+selNiv("base",d.nivBase):''))
    +'<p class="small muted" style="margin:8px 0 0">Déterminants : le, la, les, un, une, des, du, au, aux, ce, cet, cette, ces, mon, ton, son… nos, vos, leur, leurs. Les déterminants difficiles (plusieurs, certains, chaque, quelques…) ne sont à écrire que s’ils sont dans la liste à apprendre. Pronoms sujets : je, tu, il, elle, on, nous, vous, ils, elles.</p></div>'
    +'<div class="card"><h2 style="margin-top:0">Périodes</h2>'+[0,1,2,3,4].map(function(i){return '<div class="hrow"><span>Période '+(i+1)+' : à partir de la dictée</span><input type="number" min="1" max="30" value="'+d.periodes[i]+'" data-per="'+i+'" style="width:90px" aria-label="Début de la période '+(i+1)+'"></div>'}).join("")+'</div>'
    +'<div class="card"><h2 style="margin-top:0">Impression</h2><div class="hrow"><span>Bandeaux par page pour un seul élève</span><span class="step"><button class="btn sq" data-cop="-1" aria-label="Moins">−</button><b>'+d.copies+'</b><button class="btn sq" data-cop="1" aria-label="Plus">+</button></span></div></div>'
@@ -687,6 +703,7 @@ function cycleDefaut(){return {rythme:1,etapes:[
   {id:"bilan",on:true,nom:"Dictée bilan n° {n}",sem:0,jour:5,devoir:"",bilan:true},
   {id:"corr",on:true,nom:"Correction de la dictée {n}",sem:1,jour:1,devoir:""}]}}
 function kitPrep(){
+  if(window.KitG)KitG.reset();
   if(!Array.isArray(S.data.textes))S.data.textes=[];
   var c=S.data.cycle; if(!c||!Array.isArray(c.etapes))S.data.cycle=cycleDefaut();
   D=S.data.textes.map(function(x,i){return {n:i+1,t:x.t||("Dictée "+(i+1)),notion:x.notion||"",src:x.src||"",mots:Array.isArray(x.mots)?x.mots:[],gras:[]}});
@@ -708,7 +725,7 @@ function prochaineDate(){var T=S.data.textes, last=null; T.forEach(function(x){i
 function nettoyer(s){return String(s||"").replace(/[{}#¶]/g,"").replace(/\r/g,"")}
 function listeMots(s){return String(s||"").split(/[\n,;]+/).map(function(w){return w.trim()}).filter(Boolean)}
 /* Décale mots et ov quand l'ordre des dictées change : ordre = anciens numéros dans le nouvel ordre */
-function renumeroter(ordre){var m={},o={},x={};ordre.forEach(function(ancien,k){if(ancien&&S.data.mots[ancien])m[k+1]=S.data.mots[ancien];if(ancien&&S.data.ov[ancien])o[k+1]=S.data.ov[ancien];if(ancien&&S.data.non[ancien])x[k+1]=S.data.non[ancien]});S.data.mots=m;S.data.ov=o;S.data.non=x;}
+function renumeroter(ordre){var m={},o={},x={};ordre.forEach(function(ancien,k){if(ancien&&S.data.mots[ancien])m[k+1]=S.data.mots[ancien];if(ancien&&S.data.ov[ancien])o[k+1]=S.data.ov[ancien];if(ancien&&S.data.non[ancien])x[k+1]=S.data.non[ancien]});S.data.mots=m;S.data.ov=o;S.data.non=x; if(gk())KitG.renumeroter(S.data,ordre);}
 /* Mots à trous saisis dans l'éditeur → mots « à écrire sans l'apprendre » (état 'e') dans Préparer */
 function appliquerTrous(n,trous,anciens){PCACHE={}; var set=new Set(trous.map(cle)), vieux=new Set((anciens||[]).map(cle)), o=Object.assign({},S.data.ov[n]||{});
   parse(n).forEach(function(ps){ps.forEach(function(p){if(p.t!=='w')return;var k=cle(p.w);if(set.has(k)){if(!o[p.key])o[p.key]='e'}else if(vieux.has(k)&&o[p.key]==='e')delete o[p.key]})});
@@ -757,7 +774,7 @@ function editer(i){
     if(!src){toast("Écris ou colle le texte de la dictée");$("#kS").focus();return}
     var neuf={id:x.id||("d"+Date.now().toString(36)),t:nettoyer($("#kT").value).trim(),notion:nettoyer($("#kN").value).trim(),src:src,mots:listeMots($("#kM").value),trous:listeMots($("#kR").value),date:$("#kD").value||""};
     var n=nouveau?S.data.textes.length+1:i+1;
-    if(nouveau)S.data.textes.push(neuf); else { if(neuf.src!==x.src){delete S.data.ov[n];delete S.data.non[n];} if(JSON.stringify(neuf.mots)!==JSON.stringify(x.mots))delete S.data.mots[n]; S.data.textes[i]=neuf; }
+    if(nouveau)S.data.textes.push(neuf); else { if(neuf.src!==x.src){delete S.data.ov[n];delete S.data.non[n];if(gk())KitG.texteChange(S.data,n);} if(JSON.stringify(neuf.mots)!==JSON.stringify(x.mots))delete S.data.mots[n]; S.data.textes[i]=neuf; }
     kitPrep(); appliquerTrous(n,neuf.trous,nouveau||neuf.src!==x.src?[]:x.trous);
     if(nouveau)S.ui.cur=n-1; fermer(); modifier(); rendre(); toast(nouveau?"Dictée ajoutée":"Dictée enregistrée");
   };
@@ -946,11 +963,11 @@ document.addEventListener("click",function(e){
   if(ds.fait){var k=+ds.fait; S.data.faites[k]=!S.data.faites[k]; modifier(); rafraichir(); return}
   if(ds.niv){ if(ds.el==="base")S.data.nivBase=ds.niv; else {var en=S.data.eleves.find(function(x){return x.id===ds.el}); if(en)en.niv=ds.niv;} modifier(); rafraichir(); return; }
   if(ds.opt){ if(ds.el==="base"){var kb=ds.opt==="det"?"detBase":"proBase"; S.data[kb]=S.data[kb]===false;} else {var eo=S.data.eleves.find(function(x){return x.id===ds.el}); if(eo)eo[ds.opt]=eo[ds.opt]===false;} modifier(); rafraichir(); return; }
-  if(ds.addp){S.data.eleves.push({id:"e"+Date.now().toString(36),prenom:ds.addp,nb:S.data.nbDefaut});modifier();rafraichir();return}
+  if(ds.addp){S.data.eleves.push({id:"e"+Date.now().toString(36),prenom:ds.addp,nb:gk()?null:S.data.nbDefaut});modifier();rafraichir();return}
   if(ds.up!==undefined||ds.down!==undefined||ds.del!==undefined){ var m=motsDe(n).slice();
     if(ds.del!==undefined){retirerMot(n,m[+ds.del]);m.splice(+ds.del,1);m=sansAuto(n,m);} else {var i=+(ds.up!==undefined?ds.up:ds.down),j=ds.up!==undefined?i-1:i+1,tmp=m[i];m[i]=m[j];m[j]=tmp;}
     S.data.mots[n]=m; modifier(); rafraichir(); return; }
-  if(ds.nb){ var dl=+ds.d; if(ds.nb==="base")S.data.nbDefaut=borne(S.data.nbDefaut+dl); else {var el=S.data.eleves.find(function(x){return x.id===ds.nb}); if(el)el.nb=borne(el.nb+dl);} modifier(); rafraichir(); return; }
+  if(ds.nb){ var dl=+ds.d; if(ds.nb==="base")S.data.nbDefaut=borne(S.data.nbDefaut+dl); else {var el=S.data.eleves.find(function(x){return x.id===ds.nb}); if(el)el.nb=borne(nbPour(el.id)+dl);} modifier(); rafraichir(); return; }
   if(ds.cop){S.data.copies=Math.max(1,Math.min(8,S.data.copies+(+ds.cop)));modifier();rafraichir();return}
   if(ds.delel){var el2=S.data.eleves.find(function(x){return x.id===ds.delel}); confirmer("Retirer "+(el2&&el2.prenom?el2.prenom:"cet élève")+" de la liste des dictées adaptées ? Ses réponses en ligne sur cet appareil seront aussi effacées.","Retirer",function(){S.data.eleves=S.data.eleves.filter(function(x){return x.id!==ds.delel});Object.keys(S.ui.rep).forEach(function(k2){if(k2.split(":")[1]===ds.delel)delete S.ui.rep[k2]});if(S.ui.pour===ds.delel)S.ui.pour="base";if(S.ui.qui===ds.delel)S.ui.qui="base";modifier();rendre()});return}
   var L2=listeDictees(), pos=L2.findIndex(function(d){return d.n===n});
@@ -958,7 +975,7 @@ document.addEventListener("click",function(e){
     case "prev": if(pos>0){S.ui.cur=L2[pos-1].n-1;S.ui.choisi=1;sauverLocal();rendre()} break;
     case "next": if(pos<L2.length-1){S.ui.cur=L2[pos+1].n-1;S.ui.choisi=1;sauverLocal();rendre()} break;
     case "rétablir": confirmer("Revenir à la dictée proposée ? Ta liste de mots et les mots que tu as peints pour cette dictée seront remplacés.","Revenir",function(){delete S.data.mots[n];delete S.data.ov[n];delete S.data.non[n];modifier();rendre()}); break;
-    case "addel": S.data.eleves.push({id:"e"+Date.now().toString(36),prenom:"",nb:S.data.nbDefaut}); modifier(); rafraichir(); (function(){var ins=document.querySelectorAll("[data-pre]"); if(ins.length)ins[ins.length-1].focus();})(); break;
+    case "addel": S.data.eleves.push({id:"e"+Date.now().toString(36),prenom:"",nb:gk()?null:S.data.nbDefaut}); modifier(); rafraichir(); (function(){var ins=document.querySelectorAll("[data-pre]"); if(ins.length)ins[ins.length-1].focus();})(); break;
     case "progdef": confirmer("Revenir au programme de l’année (règles H1 à H17) pour la liste des dictées faites ?","Revenir",function(){S.data.faites=defaut().faites;modifier();rendre()}); break;
     case "fbase": S.data.ficheBase=!S.data.ficheBase; modifier(); rafraichir(); toast(S.data.ficheBase?"Fiche sans prénom affichée":"Fiche sans prénom masquée"); break;
     case "notdef": S.data.notions=defaut().notions; modifier(); rafraichir(); toast("Notions remises en automatique"); break;
@@ -970,15 +987,16 @@ document.addEventListener("click",function(e){
     case "export": exporter(); break;
   }
 });
-function trouverPart(n,key){var ps=parse(n,profil(S.ui.pour).niv);for(var i=0;i<ps.length;i++)for(var j=0;j<ps[i].length;j++)if(ps[i][j].key===key)return ps[i][j];return null}
+function trouverPart(n,key){var ps=parse(n,gv()?"v":profil(S.ui.pour).niv);for(var i=0;i<ps.length;i++)for(var j=0;j<ps[i].length;j++)if(ps[i][j].key===key)return ps[i][j];return null}
 function setOv(n,key,v){var o=Object.assign({},ovDe(n)); if(v===undefined)delete o[key]; else o[key]=v; if(Object.keys(o).length)S.data.ov[n]=o; else delete S.data.ov[n];}
 function peindre(n,key){
-  var p=trouverPart(n,key); if(!p)return; var w=p.t==='w'?p.w:p.opts[p.ok], br=S.ui.brush, mots=motsDe(n).slice(), i=idxMot(mots.map(cle),cle(w)), st=etatMot(n,p,mots.map(cle));
+  if(window.KitG&&(S.ui.brush==="Z"||S.ui.brush==="X")&&KitG.peindre(n,key,S.ui.brush))return;
+  var p=trouverPart(n,key); if(!p)return; var w=p.t==='w'?p.w:p.opts[p.ok], br=S.ui.brush, mots=motsDe(n).slice(), i=idxMot(mots.map(cle),cle(w)), st=etatMot(n,p,mots.map(cle),gv()?Object.assign({},profil(S.ui.pour),{niv:"v"}):undefined);
   /* mot proprement dit, en minuscule sauf nom propre */
   var mot=(p.t==='w'&&!p.first&&/^\p{Lu}/u.test(w))?w:sing(n,w.toLowerCase());
   if(br==="L"){
     if(st.e==="L"){retirerMot(n,mots[i]);mots.splice(i,1);S.data.mots[n]=sansAuto(n,mots);}
-    else { setOv(n,key, p.t==='c'?'g':undefined); if(i<0){rendreMot(n,mot);mots=sansAuto(n,mots);mots.push(mot);S.data.mots[n]=mots; var pnb=profil(S.ui.pour).nb; if(mots.length>pnb)toast("« "+mot+" » est le mot n° "+mots.length+" : "+(S.ui.pour==="base"?"la fiche sans prénom":nomPour(S.ui.pour)||"cet élève")+" n’en apprend que "+pnb+". Monte-le avec ▲ ou touche + au-dessus de la liste."); else if(mots.length>limMots())toast("⚠ "+mots.length+" mots : plus de "+limMots());} }
+    else { setOv(n,key, p.t==='c'?'g':undefined); if(i<0){rendreMot(n,mot);mots=sansAuto(n,mots);mots.push(mot);S.data.mots[n]=mots; var pnb=profil(S.ui.pour).nb; if(mots.length>pnb)toast("« "+mot+" » est le mot n° "+mots.length+" : "+libPour(S.ui.pour).nom+" n’en apprend que "+pnb+". Monte-le avec ▲ ou touche + au-dessus de la liste."); else if(mots.length>limMots())toast("⚠ "+mots.length+" mots : plus de "+limMots());} }
   } else if(br==="E"){
     setOv(n,key, st.e==="E"?(p.t==='c'?'g':undefined):'e');
   } else if(br==="C"){
@@ -1117,7 +1135,7 @@ function pageCorrige(n){
   function liC(it){return it.type==='c'?'<li><b>'+esc(it.opts[it.ok])+'</b> <span style="color:#5B6878">('+(it.cat==='homo'&&it.notion?it.notion:CATS[it.cat]||it.cat)+')</span></li>':'<li><b>'+esc(it.ok)+'</b> <span style="color:'+(it.src==='L'?'#9A7B00':'#B45309')+'">('+({e:"à écrire",d:"déterminant",p:"pronom"}[it.src]||"mot appris n° "+it.rang)+')</span></li>'}
   var lisV=cv?cv.items.slice(c.items.length).map(liC).join(""):"";
   var lis=c.items.map(function(it){return it.type==='c'?'<li><b>'+esc(it.opts[it.ok])+'</b> <span style="color:#5B6878">('+(it.cat==='homo'&&it.notion?it.notion:CATS[it.cat]||it.cat)+')</span></li>':'<li><b>'+esc(it.ok)+'</b> <span style="color:'+(it.src==='L'?'#9A7B00':'#B45309')+'">('+({e:"à écrire",d:"déterminant",p:"pronom"}[it.src]||"mot appris n° "+it.rang)+')</span></li>'}).join("");
-  var groupes=(baseOn()?[["Fiche sans prénom",profil("base")]]:[]).concat(S.data.eleves.map(function(e){return [e.prenom||"?",profil(e.id)]}));
+  var groupes=(baseOn()?[["Fiche sans prénom",profil("base")]]:[]).concat(gv()?KitG.groupes(S.data).map(function(g){return ["Fiche sans prénom · "+g.nom,profil("g:"+g.id)]}):[]).concat(S.data.eleves.map(function(e){return [e.prenom||"?",profil(e.id)]}));
   var totaux=[]; groupes.forEach(function(g){var T=construire(n,g[1]).total; if(totaux.indexOf(T)<0)totaux.push(T)}); totaux.sort(function(a,b){return a-b});
   var tab=totaux.map(function(T){var rows=[],cells=[];for(var k=0;k<=T;k++)cells.push(k);for(var i=0;i<cells.length;i+=14)rows.push(cells.slice(i,i+14));
     return '<p style="margin:10px 0 4px;font-size:14px"><b>Sur '+T+'</b> :</p><table class="bar2">'+rows.map(function(r){return '<tr>'+r.map(function(k){return '<td><b>'+k+'</b><br>'+Math.round(k*100/T)+' %</td>'}).join("")+'</tr>'}).join("")+'</table>'}).join("");
@@ -1129,9 +1147,9 @@ function pageCorrige(n){
 }
 function pagesPeriode(k,qui){
   var ds=dicteesPeriode(k), pers=qui==="tous"?S.data.eleves.map(function(e){return e.id}):[qui];
-  return pers.map(function(p){var nom=nomPour(p),nb=nbPour(p);
+  return pers.map(function(p){var nom=nomPour(p);
     return '<div class="page"><div class="ph"><b>Mes mots à apprendre · Période '+k+'</b><span>'+(nom?esc(nom):"")+'</span></div><table style="font-size:20px">'
-     +ds.map(function(d){return '<tr><td style="width:36%;font-size:15px;color:#5B6878">Dictée '+rang(d.n)+'<br>'+esc(d.t)+'</td><td style="line-height:1.9">'+motsEl(d.n,nivDe(p)).slice(0,nb).map(function(w){return '<span style="background:#FFF6CC;border-radius:8px;padding:1px 8px;margin-right:6px;white-space:nowrap">'+esc(w)+'</span>'}).join(" ")+'</td></tr>'}).join("")+'</table></div>'});
+     +ds.map(function(d){return '<tr><td style="width:36%;font-size:15px;color:#5B6878">Dictée '+rang(d.n)+'<br>'+esc(d.t)+'</td><td style="line-height:1.9">'+motsEl(d.n,nivDe(p,d.n)).slice(0,nbPour(p,d.n)).map(function(w){return '<span style="background:#FFF6CC;border-radius:8px;padding:1px 8px;margin-right:6px;white-space:nowrap">'+esc(w)+'</span>'}).join(" ")+'</td></tr>'}).join("")+'</table></div>'});
 }
 async function versPdf(pages,filename){
   if(!pages.length){toast("Rien à imprimer");return}
@@ -1182,10 +1200,10 @@ function pdfDictee(){
   if(docs.ban)pages=pages.concat(pagesBandeaux(n,qui));
   if(docs.eti)pers.forEach(function(p){pages=pages.concat(pagesEtiquettes(n,p))});
   if(docs.cor)pages.push(pageCorrige(n));
-  var qn=qui==="tous"?"classe":qui==="base"?"base":slug(nomPour(qui)||"eleve"), r=rang(n);
+  var qn=qui==="tous"?"classe":qui==="base"?"base":qui.indexOf("g:")===0?"groupe-"+slug((KitG.groupe(S.data,qui.slice(2))||{}).nom||"groupe"):slug(nomPour(qui)||"eleve"), r=rang(n);
   versPdf(pages,"Dictee"+(r%1?"_n"+n:String(r).padStart(2,"0"))+"_"+slug(D[n-1].t)+"_"+qn+".pdf");
 }
-function pdfPeriode(k){var qui=quiValide(); versPdf(pagesPeriode(k,qui),"Mots_periode"+k+"_"+(qui==="tous"?"classe":qui==="base"?"base":slug(nomPour(qui)||"eleve"))+".pdf")}
+function pdfPeriode(k){var qui=quiValide(); versPdf(pagesPeriode(k,qui),"Mots_periode"+k+"_"+(qui==="tous"?"classe":qui==="base"?"base":qui.indexOf("g:")===0?"groupe":slug(nomPour(qui)||"eleve"))+".pdf")}
 
 /* ---------- démarrage ---------- */
 async function demarrer(){

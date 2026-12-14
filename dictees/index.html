@@ -8,6 +8,10 @@ Fiche d'identité
 - Écran n° 1 : la prochaine dictée de l'année (d'après les cycles de Classe), telle que l'élève la verra.
 - Ce qu'il ne fait pas : les dates des cycles (journal de Classe, vue Dictées), les dictées originales (page « Dictées et dictées adaptées »).
 Version : voir VERSION
+- 3.0.0-a1 (14/12/2026) : kit, étape 1 du chantier « classeur » (dev/PLAN-dictees-3.md). Un classeur = un fichier JSON (format 1 : méthode, groupes, élèves, dictées rangées par identifiant, date de modification par élément).
+  Copie de travail dans le navigateur « kit-dictees-classeur:<id> » (même enveloppe et même moteur qu'avant, S.data.cl = méta du classeur) ; fichier = versClasseur(S.data) ; lecture = depuisClasseur(c) (dictees/kit-classeur.js, deux fonctions pures).
+  Dictées d'avant (« kit-dictees », jamais modifié) : bandeau « Créer mon classeur » en un clic ; premier lancement sans rien : classeur « Mon classeur » créé seul. Plusieurs classeurs (📁 en-tête), 💾 Exporter (avertissement prénoms), 📥 Ouvrir un classeur (fichier) :
+  même classeur déjà là → Remplacer (copie de sécurité automatique, 3 gardées) ou Garder les deux. Pas de base du kit pour un classeur (initSync court-circuité). Écrans : dictees/kit-classeur-ui.js. Boutons data-kl. Classe n'est pas concernée (tout derrière MODE_APP).
 - 2.10.1 (09/12/2026) : nombre de mots à apprendre réglable jusqu'à 20 par élève (borne() : 12 avant) ; bandeau des mots : taille des mots réduite au-delà de 12 (23 px) et de 16 mots (19 px) pour qu'ils tiennent dans le cadre.
 - 2.10.0 (09/12/2026) : trois niveaux de dictée par élève, au choix dans Réglages › Élèves (et pour la fiche sans prénom) : jaune (bande jaune seule), vert (jaune + vert, comme avant, par défaut), violet (jaune + vert + violet).
   Les bandes jaune et verte viennent de dictees-adaptees.json (src ; nJ = nombre de paragraphes de la bande jaune) ; la bande violette est saisie pour les 26 dictées (srcV = src + bande violette, grasV = ses mots en gras).
@@ -54,7 +58,7 @@ Choix techniques :
 <title>Dictées adaptées</title>
 <script>/* Kit « Outils de classe partagés » (github.io ou ?mode=app) : élèves de « Ma classe », dictées du collègue, données sur l'appareil (commun/kit-db.js). */
 var MODE_APP=/github\.io$/.test(location.hostname)||/[?&]mode=app/.test(location.search);
-if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script>');</script>
+if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script><script src="kit-classeur.js"><\/script><script src="kit-classeur-ui.js"><\/script>');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
@@ -253,7 +257,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="2.10.1", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="3.0.0-a1", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */
@@ -276,7 +280,7 @@ var CATS={gn:"accord GN",verbe:"accord sujet-verbe",ppa:"participe passé",pp:"-
 var WL=new Set(["jusqu’à","aujourd’hui","d’abord","c’est-à-dire","quelqu’un","presqu’île"]);
 var D=[], CYC={}, ELEVES_CLASSE=null;
 /* Kit : pas de programme ni de notions liés aux leçons de Xavier ; réglages rangés à part sur l'appareil */
-if(MODE_APP){ KEY="kit-dictees"; PROGRAMME=[]; NOTIONS.forEach(function(x){x[2]=[];x[3]=0}); }
+if(MODE_APP){ KEY=(window.KitClasseur?KitClasseur.cle():"kit-dictees"); PROGRAMME=[]; NOTIONS.forEach(function(x){x[2]=[];x[3]=0}); }
 function $(s){return document.querySelector(s)}
 function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
 function txt(t){return esc(t).replace(/\^(\w+)/g,"<sup>$1</sup>")}
@@ -324,8 +328,9 @@ function majBoutonsHist(){var a=$("#bU"),b=$("#bR"); if(a)a.disabled=!HIST.u.len
 var db=null, syncEtat="attente", envoiT=null, envoiEnCours=false, conflitOuvert=false;
 function fdate(iso){if(!iso)return "jamais";var d=new Date(iso);return d.toLocaleDateString("fr-FR")+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}
 function afficherSync(){var el=$("#sync"); if(!el)return;
-  el.textContent= syncEtat==="ok"?(L.dirty?"⟳ Enregistrement…":(MODE_APP?"✓ Sur cet appareil · ":"✓ Synchronisé · ")+fdate(S.data.maj)) : syncEtat==="lent"?"⏳ Base lente : tes changements restent sur cet appareil" : syncEtat==="hors"?"Enregistré sur cet appareil seulement" : syncEtat==="conflit"?"⚠ Deux versions à départager" : "⟳ Connexion à la base…";}
+  el.textContent= (MODE_APP&&window.KitClasseur&&KitClasseur.actif())?KitClasseur.etat() : syncEtat==="ok"?(L.dirty?"⟳ Enregistrement…":(MODE_APP?"✓ Sur cet appareil · ":"✓ Synchronisé · ")+fdate(S.data.maj)) : syncEtat==="lent"?"⏳ Base lente : tes changements restent sur cet appareil" : syncEtat==="hors"?"Enregistré sur cet appareil seulement" : syncEtat==="conflit"?"⚠ Deux versions à départager" : "⟳ Connexion à la base…";}
 async function initSync(){
+  if(MODE_APP&&window.KitClasseur&&KitClasseur.actif()){syncEtat="ok";afficherSync();return} /* 3.0 : le classeur est gardé dans sa propre copie, pas dans la base du kit */
   try{ db=window.claude&&window.claude.use?await window.claude.use("db"):null; }catch(e){db=null}
   if(!db){syncEtat="hors";afficherSync();return}
   lireClasse();
@@ -643,13 +648,14 @@ function periodeDe(n){var p=S.data.periodes,r=Math.floor(rang(n)),k=0;for(var i=
 function dicteesPeriode(k){var p=S.data.periodes,a=p[k-1],b=k<5?p[k]-1:99;return D.filter(function(d){var r=rang(d.n);return !(r%1)&&r>=a&&r<=b})}
 function vueReglages(){
   var d=S.data;
+  var carteClasseur=(MODE_APP&&window.KitClasseur)?KitClasseur.carte():"";
   var ext=ELEVES_CLASSE&&ELEVES_CLASSE.filter(function(x){return !d.eleves.some(function(e){return e.prenom===x.p})});
   var rows=D.map(function(x){var on=!!d.faites[x.n], r=rang(x.n), c=CYC[r]; return '<div class="drow'+(on?"":" off")+'"><span class="h">'+(on?"H"+r:"—")+'</span><span class="t">'+esc(x.t)+'<small>Retz n° '+x.n+' · '+esc(x.notion)+(on&&c&&c.dictee?' · '+esc(fcourt(c.dictee)):'')+'</small></span><button class="tog'+(on?"":" off")+'" data-fait="'+x.n+'" aria-pressed="'+on+'">'+(on?"✓ Faite":"Pas faite")+'</button></div>'}).join("");
   var no=NOTIONS.map(function(x){var v=d.notions[x[0]], s=debutNotion(x[0]);
     var opts='<option value="auto" '+(v==="auto"?"selected":"")+'>Auto · '+(x[2].length?x[2].map(function(n){return d.faites[n]?"dictée "+rang(n):"leçon non faite"}).join(", "):"pas de dictée dédiée (jamais)")+'</option><option value="0" '+(v===0||v==="0"?"selected":"")+'>Jamais</option>'
       +faites().map(function(f,i){return '<option value="'+(i+1)+'" '+(+v===i+1&&v!=="auto"?"selected":"")+'>Dès la dictée '+(i+1)+'</option>'}).join("");
     return '<div class="hrow"><span>'+esc(x[1])+'<br><small class="muted">'+(s?"proposé à partir de la dictée "+s:"jamais proposé")+'</small></span><select data-notion="'+x[0]+'" aria-label="'+esc(x[1])+'">'+opts+'</select></div>'}).join("");
-  return (MODE_APP?'':'<div class="card"><h2 style="margin-top:0">Dictées faites cette année</h2><p class="small muted">Prérempli d’après ton livret de leçons (règles H1 à H17). Une dictée « pas faite » disparaît de la liste, et sa notion n’est pas proposée dans les suivantes.</p>'
+  return carteClasseur+(MODE_APP?'':'<div class="card"><h2 style="margin-top:0">Dictées faites cette année</h2><p class="small muted">Prérempli d’après ton livret de leçons (règles H1 à H17). Une dictée « pas faite » disparaît de la liste, et sa notion n’est pas proposée dans les suivantes.</p>'
    +rows+'<div class="row" style="margin-top:10px"><button class="btn sm" data-act="progdef">↺ Revenir au programme de l’année</button><label class="small"><input type="checkbox" id="tout" '+(d.tout?"checked":"")+'> Montrer aussi les dictées pas faites</label></div></div>')
    +'<div class="card"><h2 style="margin-top:0">Notions proposées en choix</h2><p class="small muted">« Auto » : la notion arrive dans les dictées à partir de celle où tu fais sa leçon. Avant, le mot est écrit dans le texte.</p>'+no
    +'<div class="row" style="margin-top:8px"><button class="btn sm" data-act="notdef">↺ Tout en automatique</button></div></div>'
@@ -665,7 +671,7 @@ function vueReglages(){
    +'<div class="card"><h2 style="margin-top:0">Périodes</h2>'+[0,1,2,3,4].map(function(i){return '<div class="hrow"><span>Période '+(i+1)+' : à partir de la dictée</span><input type="number" min="1" max="30" value="'+d.periodes[i]+'" data-per="'+i+'" style="width:90px" aria-label="Début de la période '+(i+1)+'"></div>'}).join("")+'</div>'
    +'<div class="card"><h2 style="margin-top:0">Impression</h2><div class="hrow"><span>Bandeaux par page pour un seul élève</span><span class="step"><button class="btn sq" data-cop="-1" aria-label="Moins">−</button><b>'+d.copies+'</b><button class="btn sq" data-cop="1" aria-label="Plus">+</button></span></div></div>'
    +'<div class="card"><h2 style="margin-top:0">Affichage et sauvegarde</h2><div class="hrow"><span>Thème</span><select id="th" aria-label="Thème"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div>'
-   +'<div class="row" style="margin-top:10px"><button class="btn" data-act="export">⬇ Exporter les réglages</button><label class="btn">⬆ Importer<input type="file" accept=".json,application/json" id="imp" hidden></label></div>'
+   +((MODE_APP&&window.KitClasseur)?'':'<div class="row" style="margin-top:10px"><button class="btn" data-act="export">⬇ Exporter les réglages</button><label class="btn">⬆ Importer<input type="file" accept=".json,application/json" id="imp" hidden></label></div>')
    +'<p class="small muted">Raccourcis clavier : <b>Ctrl+Z</b> annuler · <b>Ctrl+Maj+Z</b> ou <b>Ctrl+Y</b> rétablir · <b>← →</b> dictée précédente / suivante · <b>1 à 4</b> pinceaux (Préparer) · <b>D P I R</b> onglets · <b>Échap</b> fermer une fenêtre. Sur téléphone, la touche Retour revient à l’écran précédent.</p>'
    +'<p class="small muted">Dictées adaptées · version '+VERSION+' · <span id="sync2"></span></p></div>';
 }
@@ -906,7 +912,7 @@ function rendre(){
   if(MODE_APP){ kitPrep(); if(!D.length&&S.ui.tab!=="reglages")S.ui.tab="textes"; } /* sans dictée : seuls « Mes dictées » et « Réglages » s'ouvrent */
   else if(!D.length)return;
   pourOk(); var t=VUES[S.ui.tab]?S.ui.tab:"dictee", y=window.scrollY;
-  $("#app").innerHTML='<header>'+(MODE_APP?'<a class="back" href="../">← Outils</a>':'<a class="back" href="index.html" data-cnav-hide>← Classe</a>')+'<h1>Dictées adaptées</h1><span class="hist"><button class="btn sq" id="bU" data-act="undo" title="Annuler (Ctrl+Z)" aria-label="Annuler la dernière modification">↶</button><button class="btn sq" id="bR" data-act="redo" title="Rétablir (Ctrl+Maj+Z)" aria-label="Rétablir">↷</button></span><div id="sync" style="width:100%;text-align:right"></div></header>'+VUES[t]();
+  $("#app").innerHTML='<header>'+(MODE_APP?'<a class="back" href="../">← Outils</a>':'<a class="back" href="index.html" data-cnav-hide>← Classe</a>')+'<h1>Dictées adaptées</h1>'+((MODE_APP&&window.KitClasseur)?KitClasseur.enTete():'')+'<span class="hist"><button class="btn sq" id="bU" data-act="undo" title="Annuler (Ctrl+Z)" aria-label="Annuler la dernière modification">↶</button><button class="btn sq" id="bR" data-act="redo" title="Rétablir (Ctrl+Maj+Z)" aria-label="Rétablir">↷</button></span><div id="sync" style="width:100%;text-align:right"></div></header>'+((MODE_APP&&window.KitClasseur)?KitClasseur.bandeau():'')+VUES[t]();
   $("#tabs").innerHTML=ONGLETS.filter(function(o){return D.length||o[0]==="textes"||o[0]==="reglages"}).map(function(o){return '<button data-tab="'+o[0]+'" '+(t===o[0]?'aria-current="page"':"")+'><span aria-hidden="true">'+o[1]+'</span>'+o[2]+'</button>'}).join("");
   afficherSync(); majBoutonsHist(); var s2=$("#sync2"); if(s2)s2.textContent=$("#sync").textContent;
   var pk=$("#pick"); if(pk)pk.onchange=function(){S.ui.cur=+pk.value;S.ui.choisi=1;sauverLocal();rendre()};
@@ -1195,7 +1201,7 @@ async function demarrer(){
   if(MODE_APP&&!D.length&&S.ui.tab!=="reglages")S.ui.tab="textes";
   history.replaceState({tab:S.ui.tab},"","#"+S.ui.tab);
   HIST.last=JSON.stringify(S.data); appliquerTheme(); rendre(); if(L.abime)toast("Réglages illisibles sur cet appareil : copie de secours gardée");
-  initSync();
+  initSync(); if(MODE_APP&&window.KitClasseur)KitClasseur.apresDemarrage();
 }
 document.addEventListener("keydown",function(e){
   if($("#eleve").classList.contains("on"))return;

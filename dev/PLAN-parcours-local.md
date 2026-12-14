@@ -17,7 +17,7 @@ Les étapes marquées **(Opus)** sont délicates : repasser sur Opus pour celles
 | Pourquoi | Données qui restent hors ligne (RGPD), diffusable à d'autres écoles sans Grist |
 | Utilisateurs | Xavier seul, 2 ou 3 ordinateurs |
 | Forme | Application **portable** (un `.exe` sans installation ; AppImage sous Linux) |
-| Partage entre ordinateurs | Un **dossier cloud** synchronisé (Drive, OneDrive…) contenant **un seul fichier chiffré** ; clé USB possible en secours |
+| Partage entre ordinateurs | Un **dossier cloud** synchronisé contenant **un seul fichier chiffré** ; clé USB possible en secours. Disponibles à l'école : **Google Drive** et **Nextcloud** (l'application écrit dans un dossier ordinaire, quel que soit le cloud) |
 | Sécurité | Mot de passe à chaque ouverture, verrouillage après X minutes d'inactivité (réglable), clé de secours à imprimer |
 | Conflits | Un seul fichier, le plus récent gagne, **mais jamais d'écrasement silencieux** : voir garde-fous étape 4 |
 | Enregistrement | Automatique à la fermeture et toutes les X minutes (réglable, 2 min par défaut), seulement s'il y a des changements |

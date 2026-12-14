@@ -14,7 +14,7 @@ Licence : CC BY-NC-SA 4.0.
 
 | Outil | Adresse | Version |
 |---|---|---|
-| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.5.3 |
+| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.5.8 |
 | Ma classe (liste d'élèves commune, sauvegarde complète) | https://xaviergougaud1-netizen.github.io/outils-classe/ma-classe/ | 1.1.0 |
 | Correcteur de calcul posé (ceintures Charivari) | https://xaviergougaud1-netizen.github.io/outils-classe/correcteur/ | 2.6.0 |
 | Ateliers de problèmes (corrigés Accès Maths CM1 et CM2) | https://xaviergougaud1-netizen.github.io/outils-classe/problemes/ | 2.2.0 |

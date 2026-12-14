@@ -26,7 +26,7 @@ KG.garderPinceau=function(){ if(!KG.visible(d())&&(S.ui.brush==="Z"||S.ui.brush=
 
 /* ---------- qui est choisi : un élève ou la fiche sans prénom d'un groupe ---------- */
 KG.pourOk=function(){
-  var D=d(), el=D.eleves, gs=KG.groupes(D), ok=function(id){return el.some(function(e){return e.id===id})||gs.some(function(g){return "g:"+g.id===id})};
+  var D=d(), el=D.eleves, gs=KG.groupes(D), ok=function(id){return el.some(function(e){return e.id===id})||gs.some(function(g){return "g:"+g.id===id||"gt:"+g.id===id})};
   if(!ok(S.ui.pour))S.ui.pour=el.length?el[0].id:"g:"+gs[gs.length-1].id;
   var q=S.ui.qui||"tous"; if(q!=="tous"&&!ok(q))q="tous"; if(q==="tous"&&!el.length)q="g:"+gs[gs.length-1].id; S.ui.qui=q;
 };
@@ -41,6 +41,7 @@ KG.chipsQui=function(){ /* chips de l'onglet Imprimer */
   var D=d(), n=nCur(), qui=S.ui.qui||"tous", h="";
   if(D.eleves.length)h+='<button class="chip" data-qui="tous" aria-pressed="'+(qui==="tous")+'">Tous les élèves ('+D.eleves.length+')</button>';
   KG.groupes(D).forEach(function(g){h+='<button class="chip" data-qui="g:'+g.id+'" aria-pressed="'+(qui==="g:"+g.id)+'">Fiche sans prénom · '+dot(g)+esc(g.nom)+'</button>'});
+  if(D.eleves.length)KG.groupes(D).forEach(function(g){var k=D.eleves.filter(function(e){return KG.groupeDe(D,e,n)===g.id}).length; if(k)h+='<button class="chip" data-qui="gt:'+g.id+'" aria-pressed="'+(qui==="gt:"+g.id)+'">Les '+pl(k,"élève","élèves")+' · '+dot(g)+esc(g.nom)+'</button>'});
   D.eleves.forEach(function(e){var r=KG.resoudre(D,e.id,n), g=KG.groupe(D,r.groupe);
     h+='<button class="chip" data-qui="'+e.id+'" aria-pressed="'+(qui===e.id)+'">'+(g?dot(g):'')+esc(e.prenom||"Sans prénom")+' · '+r.nb+'</button>'});
   return h;

@@ -8,6 +8,7 @@ Fiche d'identité
 - Écran n° 1 : la prochaine dictée de l'année (d'après les cycles de Classe), telle que l'élève la verra.
 - Ce qu'il ne fait pas : les dates des cycles (journal de Classe, vue Dictées), les dictées originales (page « Dictées et dictées adaptées »).
 Version : voir VERSION
+- 3.0.0-a3 (14/12/2026) : kit, étape 3 : impression par groupe (couleur du groupe en en-tête des fiches, bandeaux, étiquettes ; un corrigé par groupe ; filtre « les élèves d'un groupe »), « Aujourd'hui » (devoirs {mots} par groupe, projection en colonnes colorées, étiquettes par élève avec ses mots), option méthode Retz à la création d'un classeur (3 groupes jaune/vert/violet, aucun texte du livre).
 - 3.0.0-a2 (14/12/2026) : kit, étape 2 « groupes » (kit-groupes.js : calcul, testé sous Node ; kit-groupes-ui.js : écrans). Groupes dans le classeur (cl.groupes, 1 à 5) ; le moteur réutilise le canal « niv » : profil(pour).niv = identifiant du groupe quand les groupes sont visibles (parse = texte coupé, motsEl = liste cumulative). Coupures d'un groupe : d.coupes[n]; nombres : d.nbg/d.nbe + hist « à partir de » ; états par groupe : d.ovg. Mode Classe inchangé.
 - 3.0.0-a1 (14/12/2026) : kit, étape 1 du chantier « classeur » (dev/PLAN-dictees-3.md). Un classeur = un fichier JSON (format 1 : méthode, groupes, élèves, dictées rangées par identifiant, date de modification par élément).
   Copie de travail dans le navigateur « kit-dictees-classeur:<id> » (même enveloppe et même moteur qu'avant, S.data.cl = méta du classeur) ; fichier = versClasseur(S.data) ; lecture = depuisClasseur(c) (dictees/kit-classeur.js, deux fonctions pures).
@@ -259,7 +260,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="3.0.0-a2", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="3.0.0-a3", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */
@@ -715,9 +716,12 @@ function deIso(s){var p=String(s).split("-");return new Date(+p[0],+p[1]-1,+p[2]
 function lundiDe(s){var d=deIso(s),j=(d.getDay()+6)%7;d.setDate(d.getDate()-j);return d}
 function dateEtape(dBilan,e){var d=lundiDe(dBilan);d.setDate(d.getDate()+e.sem*7+(e.jour-1));return iso(d)}
 function etapeDate(dBilan,id){var e=S.data.cycle.etapes.find(function(x){return x.id===id&&x.on});return e?dateEtape(dBilan,e):""}
-function remplir(t,i){var x=S.data.textes[i], n=i+1, mots=(Array.isArray(S.data.mots[n])?S.data.mots[n]:x.mots||[]).slice(0,S.data.nbDefaut);
-  return String(t||"").replace(/\{n\}/g,n).replace(/\{titre\}/g,x.t||"").replace(/\{regle\}/g,x.notion||"…").replace(/\{mots\}/g,mots.join(", ")||"…").replace(/\s+:\s*…$/,"");}
-function etapesDu(jour){var out=[];S.data.textes.forEach(function(x,i){if(!x.date)return;S.data.cycle.etapes.forEach(function(e){if(e.on&&dateEtape(x.date,e)===jour)out.push({i:i,e:e,nom:remplir(e.nom,i),devoir:remplir(e.devoir,i)})})});return out}
+function remplir(t,i,pour){var x=S.data.textes[i], n=i+1, mots=(Array.isArray(S.data.mots[n])?S.data.mots[n]:x.mots||[]).slice(0,S.data.nbDefaut), mt=null;
+  if(gv()&&D[i]){ if(pour){var pf=profil(pour,n); mt=motsEl(n,pf.niv).slice(0,pf.nb).join(", ")} else mt=KitG.groupes(S.data).map(function(g){return g.nom+" : "+motsEl(n,g.id).slice(0,KitG.nbGroupe(S.data,g.id,n)).join(", ")}).join(" — ")}
+  return String(t||"").replace(/\{n\}/g,n).replace(/\{titre\}/g,x.t||"").replace(/\{regle\}/g,x.notion||"…").replace(/\{mots\}/g,function(){return (mt!==null?mt:mots.join(", "))||"…"}).replace(/\s+:\s*…$/,"");}
+function colsDe(e,i){ if(!gv()||!D[i]||String(e.devoir||"").indexOf("{mots}")<0)return null; var n=i+1, pp=e.devoir.split("{mots}");
+  return {avant:remplir(pp[0],i),apres:remplir(pp.slice(1).join("{mots}"),i).replace(/^[\s:…]+$/,""),g:KitG.groupes(S.data).map(function(g){return {nom:g.nom,col:KitG.couleur(g.couleur),mots:motsEl(n,g.id).slice(0,KitG.nbGroupe(S.data,g.id,n))}})}}
+function etapesDu(jour,pour){var out=[];S.data.textes.forEach(function(x,i){if(!x.date)return;S.data.cycle.etapes.forEach(function(e){if(e.on&&dateEtape(x.date,e)===jour)out.push({i:i,e:e,nom:remplir(e.nom,i,pour),devoir:remplir(e.devoir,i,pour),cols:pour?null:colsDe(e,i)})})});return out}
 function prochaineDate(){var T=S.data.textes, last=null; T.forEach(function(x){if(x.date&&(!last||x.date>last))last=x.date});
   var b=S.data.cycle.etapes.find(function(e){return e.bilan})||{jour:5,sem:0};
   if(last){var d=deIso(last);d.setDate(d.getDate()+7*(S.data.cycle.rythme||1));return iso(d)}
@@ -877,12 +881,23 @@ async function importerPdf(fichier){
 function devoirsTexte(){var j=aujourdhui();return etapesDu(j).filter(function(x){return x.devoir}).map(function(x){return x.devoir}).join("\n")}
 function projeter(){var t=devoirsTexte(); var el=document.createElement("div"); el.id="kproj";
   el.style.cssText="position:fixed;inset:0;z-index:40;background:#fff;color:#111A2C;display:flex;flex-direction:column;justify-content:center;padding:5vw;font:600 clamp(28px,5vw,72px)/1.35 Lexend,Arial,sans-serif;cursor:pointer";
-  el.innerHTML='<div style="font-size:.5em;color:#475166;margin-bottom:.6em">Devoirs · '+esc(fcourt(j0()))+'</div>'+t.split("\n").map(function(l){return '<p style="margin:0 0 .5em">'+esc(l)+'</p>'}).join("")+'<div style="font-size:.3em;color:#8A96A5;margin-top:1em">Touche ou Échap pour fermer</div>';
+  var corps=gv()?etapesDu(j0()).filter(function(x){return x.devoir}).map(function(x){ if(!x.cols)return '<p style="margin:0 0 .5em">'+esc(x.devoir)+'</p>';
+    return '<p style="margin:0 0 .3em">'+esc(x.cols.avant)+'</p><div style="display:flex;gap:.6em;font-size:.5em;line-height:1.25;margin-bottom:.7em">'+x.cols.g.map(function(c){return '<div style="flex:1;border-top:.2em solid '+c.col+';padding-top:.2em"><b style="color:'+c.col+'">'+esc(c.nom)+'</b><br>'+c.mots.map(esc).join("<br>")+'</div>'}).join("")+'</div>'+(x.cols.apres?'<p style="margin:0 0 .5em">'+esc(x.cols.apres)+'</p>':'')}).join(""):t.split("\n").map(function(l){return '<p style="margin:0 0 .5em">'+esc(l)+'</p>'}).join("");
+  el.innerHTML='<div style="font-size:.5em;color:#475166;margin-bottom:.6em">Devoirs · '+esc(fcourt(j0()))+'</div>'+corps+'<div style="font-size:.3em;color:#8A96A5;margin-top:1em">Touche ou Échap pour fermer</div>';
   function fin(){el.remove();document.removeEventListener("keydown",esc1);if(document.fullscreenElement)document.exitFullscreen().catch(function(){})}
   function esc1(e){if(e.key==="Escape")fin()}
   el.onclick=fin; document.addEventListener("keydown",esc1); document.body.append(el); if(el.requestFullscreen)el.requestFullscreen().catch(function(){});}
 function j0(){return aujourdhui()}
+function etiquettesGroupes(){
+  ouvrir('<h2 style="margin-top:0">🏷️ Étiquettes de devoirs</h2><p class="small muted">Une étiquette par élève de ton classeur, avec ses propres mots et la couleur de son groupe (planche A4, 2 colonnes).</p><div class="row end" style="margin-top:10px"><button class="btn" id="kA2">Annuler</button><button class="btn p" id="kGo">🖨️ Imprimer</button></div>');
+  $("#kA2").onclick=fermer;
+  $("#kGo").onclick=function(){ var j=aujourdhui(), z=document.getElementById("kprint")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"kprint"}));
+    z.innerHTML='<div class="kgrid">'+S.data.eleves.map(function(e){var pf=profil(e.id), g=KitG.groupe(S.data,pf.gid), t=etapesDu(j,e.id).filter(function(x){return x.devoir}).map(function(x){return x.devoir}).join("\n");
+      return '<div class="klab" style="border-left:8px solid '+(g?KitG.couleur(g.couleur):"#999")+'"><b>'+esc(e.prenom||"")+'</b>'+(g?' <small>· '+esc(g.nom)+'</small>':'')+'<br><small>'+esc(fcourt(j))+'</small><br>'+esc(t).replace(/\n/g,"<br>")+'</div>'}).join("")+'</div>';
+    fermer(); document.body.classList.add("kprint"); addEventListener("afterprint",function(){document.body.classList.remove("kprint")},{once:true}); setTimeout(function(){window.print()},150);};
+}
 function etiquettes(){
+  if(gv()&&S.data.eleves.length)return etiquettesGroupes();
   var prenoms=(window.MaClasse?MaClasse.charger().eleves.map(function(e){return e.prenom}):[]);
   ouvrir('<h2 style="margin-top:0">🏷️ Étiquettes de devoirs</h2><p class="small muted">Une étiquette par élève, à coller dans le cahier de textes (planche A4, 2 colonnes).</p>'
    +'<div class="hrow"><span>Nombre d’étiquettes</span><input type="number" id="kNb" min="1" max="60" value="'+(prenoms.length||24)+'" style="width:90px"></div>'
@@ -1109,11 +1124,13 @@ function fermerEleve(viaRetour){ $("#eleve").classList.remove("on");$("#eleve").
 
 /* ---------- pages A4 ---------- */
 function titreDictee(n){var r=rang(n);return (r%1?"":"Dictée "+r+" – ")+D[n-1].t}
-function tete(n,droite){return '<div class="ph"><b>'+esc(titreDictee(n))+'</b><span>'+(droite||"")+'</span></div>'}
+function persDe(qui,n){ if(qui==="tous")return S.data.eleves.map(function(e){return e.id}); if(String(qui).indexOf("gt:")===0){var g=qui.slice(3); return S.data.eleves.filter(function(e){return gk()&&KitG.groupeDe(S.data,e,n||S.ui.cur+1)===g}).map(function(e){return e.id})} return [qui]}
+function gtag(pour,n){ if(!gv())return ""; var g=KitG.groupe(S.data,profil(pour,n).gid); return g?'<i style="font-style:normal;font-weight:600;color:'+KitG.couleur(g.couleur)+'">● '+esc(g.nom)+'</i>':""}
+function tete(n,droite,pour){var cc=""; if(pour&&gv()){var g0=KitG.groupe(S.data,profil(pour,n).gid); if(g0){cc=KitG.couleur(g0.couleur); droite=(droite?droite+" · ":"")+gtag(pour,n)}} return '<div class="ph"'+(cc?' style="border-bottom-color:'+cc+'"':'')+'><b>'+esc(titreDictee(n))+'</b><span>'+(droite||"")+'</span></div>'}
 function pageFiche(n,pour){
   var pf=profil(pour), c=construire(n,pf), nom=nomPour(pour);
   var corps=htmlParas(clone(c),function(it){return it.type==='c'?'<span class="pg">'+it.opts.map(function(o){return '<i>'+esc(o)+'</i>'}).join("")+'</span>':'<span class="pz" style="width:'+Math.max(3.2,it.ok.length*.6+1)+'em"></span>'});
-  return '<div class="page fiche">'+tete(n,"Dictée adaptée")
+  return '<div class="page fiche">'+tete(n,"Dictée adaptée",pour)
    +'<div class="who"><span>Prénom : '+(nom?'<b>'+esc(nom)+'</b>':"……………………………")+'</span><span>Date : ………………………</span></div>'
    +'<div class="cons"><span class="d"><i>an</i><i>ans</i></span><span>J’entoure le mot bien écrit.</span><span class="g"></span><span>J’écris le mot dans le cadre.</span><span>À la fin, je relis chaque phrase.</span></div>'
    +'<div class="pt">'+corps+'</div>'
@@ -1121,14 +1138,14 @@ function pageFiche(n,pour){
    +'<div class="foot">'+(pf.niv==="j"&&D[n-1].nJ>0?"jaune · ":pf.niv==="p"&&D[n-1].srcV?"violet · ":"")+(MODE_APP?'Dictée adaptée · Outils de classe partagés':'D’après « Dictées et histoire des arts », © Retz 2018 · usage de la classe')+'</div></div>';
 }
 function pagesBandeaux(n,qui){
-  var liste=qui==="tous"?S.data.eleves.map(function(e){return e.id}):Array(S.data.copies).fill(qui);
-  function ban(p){var m=motsEl(n,nivDe(p)).slice(0,nbPour(p)),nom=nomPour(p),fs=m.length>16?19:m.length>12?23:28; /* 2.10.1 : le bandeau (hauteur fixe) garde tous les mots */return '<div class="ban"><div class="bh"><span><b>Mes mots à apprendre</b> · '+esc(titreDictee(n))+'</span><span>'+(nom?esc(nom):"")+'</span></div><div class="bw">'+m.map(function(w){return '<span'+(fs<28?' style="font-size:'+fs+'px"':'')+'>'+esc(w)+'</span>'}).join("")+'</div></div>'}
+  var liste=(qui==="tous"||String(qui).indexOf("gt:")===0)?persDe(qui,n):Array(S.data.copies).fill(qui);
+  function ban(p){var m=motsEl(n,nivDe(p)).slice(0,nbPour(p)),nom=nomPour(p),fs=m.length>16?19:m.length>12?23:28; /* 2.10.1 : le bandeau (hauteur fixe) garde tous les mots */return '<div class="ban"><div class="bh"><span><b>Mes mots à apprendre</b> · '+esc(titreDictee(n))+'</span><span>'+(nom?esc(nom):"")+(gv()?(nom?' · ':'')+gtag(p,n):'')+'</span></div><div class="bw">'+m.map(function(w){return '<span'+(fs<28?' style="font-size:'+fs+'px"':'')+'>'+esc(w)+'</span>'}).join("")+'</div></div>'}
   var pages=[];for(var i=0;i<liste.length;i+=4)pages.push('<div class="page">'+liste.slice(i,i+4).map(ban).join("")+'</div>');return pages;
 }
 function pagesEtiquettes(n,pour){var m=motsEl(n,nivDe(pour)).slice(0,nbPour(pour)),nom=nomPour(pour),pages=[];
-  for(var i=0;i<m.length;i+=8)pages.push('<div class="page">'+tete(n,nom?esc(nom):"Étiquettes-mots")+'<div class="eti">'+m.slice(i,i+8).map(function(w){return '<div>'+esc(w)+'</div>'}).join("")+'</div></div>');return pages}
-function pageCorrige(n){
-  var tous=motsDe(n), c=construire(n,{nb:tous.length,det:true,pro:true});
+  for(var i=0;i<m.length;i+=8)pages.push('<div class="page">'+tete(n,nom?esc(nom):"Étiquettes-mots",pour)+'<div class="eti">'+m.slice(i,i+8).map(function(w){return '<div>'+esc(w)+'</div>'}).join("")+'</div></div>');return pages}
+function pageCorrige(n,gid){
+  var tous=motsDe(n), c=construire(n,{nb:tous.length,det:true,pro:true,niv:gid});
   var grp0=(baseOn()?[profil("base")]:[]).concat(S.data.eleves.map(function(e){return profil(e.id)}));
   var lv=D[n-1].srcV&&grp0.some(function(g){return g.niv==="p"}), lj=D[n-1].nJ>0&&grp0.some(function(g){return g.niv==="j"});
   var cv=lv?construire(n,{nb:tous.length,det:true,pro:true,niv:"p"}):null;
@@ -1136,17 +1153,18 @@ function pageCorrige(n){
   var lisV=cv?cv.items.slice(c.items.length).map(liC).join(""):"";
   var lis=c.items.map(function(it){return it.type==='c'?'<li><b>'+esc(it.opts[it.ok])+'</b> <span style="color:#5B6878">('+(it.cat==='homo'&&it.notion?it.notion:CATS[it.cat]||it.cat)+')</span></li>':'<li><b>'+esc(it.ok)+'</b> <span style="color:'+(it.src==='L'?'#9A7B00':'#B45309')+'">('+({e:"à écrire",d:"déterminant",p:"pronom"}[it.src]||"mot appris n° "+it.rang)+')</span></li>'}).join("");
   var groupes=(baseOn()?[["Fiche sans prénom",profil("base")]]:[]).concat(gv()?KitG.groupes(S.data).map(function(g){return ["Fiche sans prénom · "+g.nom,profil("g:"+g.id)]}):[]).concat(S.data.eleves.map(function(e){return [e.prenom||"?",profil(e.id)]}));
+  if(gid)groupes=groupes.filter(function(g){return g[1].gid===gid});
   var totaux=[]; groupes.forEach(function(g){var T=construire(n,g[1]).total; if(totaux.indexOf(T)<0)totaux.push(T)}); totaux.sort(function(a,b){return a-b});
   var tab=totaux.map(function(T){var rows=[],cells=[];for(var k=0;k<=T;k++)cells.push(k);for(var i=0;i<cells.length;i+=14)rows.push(cells.slice(i,i+14));
     return '<p style="margin:10px 0 4px;font-size:14px"><b>Sur '+T+'</b> :</p><table class="bar2">'+rows.map(function(r){return '<tr>'+r.map(function(k){return '<td><b>'+k+'</b><br>'+Math.round(k*100/T)+' %</td>'}).join("")+'</tr>'}).join("")+'</table>'}).join("");
-  return '<div class="page">'+tete(n,"Corrigé et barème · enseignant")
+  return '<div class="page">'+tete(n,"Corrigé et barème · enseignant",gid?"g:"+gid:undefined)
    +'<p style="font-size:14px;margin:0 0 6px">Dicter les bandes jaune et verte en entier'+(lv?', puis la bande violette pour les élèves de la dictée violette':'')+(lj?' (les élèves de la dictée jaune s’arrêtent à la fin de la bande jaune)':'')+'. 1 point par mot juste. Un élève qui apprend moins de mots a les suivants écrits sur sa fiche ; de même pour les déterminants et les pronoms si l’option est retirée. Réponses dans l’ordre du texte, avec toutes les options :</p>'
    +'<ol class="cor">'+lis+'</ol>'
    +(lisV?'<p style="font-size:14px;margin:8px 0 4px"><b>Bande violette, en plus :</b></p><ol class="cor" start="'+(c.items.length+1)+'">'+lisV+'</ol>':'')
    +'<table style="font-size:14px;margin-top:10px"><tr><th>Pour</th><th>Mots appris</th><th>Total</th></tr>'+groupes.map(function(g){return '<tr><td>'+esc(g[0])+(g[1].niv==="j"&&lj?' <small>(jaune)</small>':g[1].niv==="p"&&lv?' <small>(violet)</small>':'')+'</td><td>'+g[1].nb+' : '+esc(motsEl(n,g[1].niv).slice(0,g[1].nb).join(", "))+(g[1].det||g[1].pro?'<br><small>+ '+[g[1].det?"déterminants":"",g[1].pro?"pronoms sujets":""].filter(Boolean).join(" et ")+' à écrire</small>':'')+'</td><td>'+construire(n,g[1]).total+'</td></tr>'}).join("")+'</table>'+tab+'</div>';
 }
 function pagesPeriode(k,qui){
-  var ds=dicteesPeriode(k), pers=qui==="tous"?S.data.eleves.map(function(e){return e.id}):[qui];
+  var ds=dicteesPeriode(k), pers=persDe(qui);
   return pers.map(function(p){var nom=nomPour(p);
     return '<div class="page"><div class="ph"><b>Mes mots à apprendre · Période '+k+'</b><span>'+(nom?esc(nom):"")+'</span></div><table style="font-size:20px">'
      +ds.map(function(d){return '<tr><td style="width:36%;font-size:15px;color:#5B6878">Dictée '+rang(d.n)+'<br>'+esc(d.t)+'</td><td style="line-height:1.9">'+motsEl(d.n,nivDe(p,d.n)).slice(0,nbPour(p,d.n)).map(function(w){return '<span style="background:#FFF6CC;border-radius:8px;padding:1px 8px;margin-right:6px;white-space:nowrap">'+esc(w)+'</span>'}).join(" ")+'</td></tr>'}).join("")+'</table></div>'});
@@ -1195,15 +1213,16 @@ function quiValide(){pourOk();return S.ui.qui}
 function pdfDictee(){
   var n=S.ui.cur+1, qui=quiValide(), docs=S.ui.docs||{fiche:true,ban:true,eti:false,cor:true};
   if(!docs.fiche&&!docs.ban&&!docs.eti&&!docs.cor){toast("Choisis au moins un document");return}
-  var pers=qui==="tous"?S.data.eleves.map(function(e){return e.id}):[qui], pages=[];
+  var pers=persDe(qui,n), pages=[];
+  if(!pers.length){toast("Aucun élève n’est rangé dans ce groupe pour cette dictée");return}
   if(docs.fiche)pers.forEach(function(p){pages.push(pageFiche(n,p))});
   if(docs.ban)pages=pages.concat(pagesBandeaux(n,qui));
   if(docs.eti)pers.forEach(function(p){pages=pages.concat(pagesEtiquettes(n,p))});
-  if(docs.cor)pages.push(pageCorrige(n));
-  var qn=qui==="tous"?"classe":qui==="base"?"base":qui.indexOf("g:")===0?"groupe-"+slug((KitG.groupe(S.data,qui.slice(2))||{}).nom||"groupe"):slug(nomPour(qui)||"eleve"), r=rang(n);
+  if(docs.cor){ if(gv()){var vus={}; pers.forEach(function(p){var gi=profil(p,n).gid; if(!vus[gi]){vus[gi]=1}}); KitG.groupes(S.data).forEach(function(g){if(vus[g.id])pages.push(pageCorrige(n,g.id))})} else pages.push(pageCorrige(n)); }
+  var qn=qui==="tous"?"classe":qui==="base"?"base":/^gt?:/.test(qui)?"groupe-"+slug((KitG.groupe(S.data,qui.replace(/^gt?:/,""))||{}).nom||"groupe"):slug(nomPour(qui)||"eleve"), r=rang(n);
   versPdf(pages,"Dictee"+(r%1?"_n"+n:String(r).padStart(2,"0"))+"_"+slug(D[n-1].t)+"_"+qn+".pdf");
 }
-function pdfPeriode(k){var qui=quiValide(); versPdf(pagesPeriode(k,qui),"Mots_periode"+k+"_"+(qui==="tous"?"classe":qui==="base"?"base":qui.indexOf("g:")===0?"groupe":slug(nomPour(qui)||"eleve"))+".pdf")}
+function pdfPeriode(k){var qui=quiValide(); versPdf(pagesPeriode(k,qui),"Mots_periode"+k+"_"+(qui==="tous"?"classe":qui==="base"?"base":/^gt?:/.test(qui)?"groupe":slug(nomPour(qui)||"eleve"))+".pdf")}
 
 /* ---------- démarrage ---------- */
 async function demarrer(){

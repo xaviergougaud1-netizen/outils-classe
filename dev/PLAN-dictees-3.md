@@ -130,3 +130,11 @@ Un **classeur** = un fichier JSON = une méthode + des groupes + des élèves + 
 - À l'activation des groupes, les élèves dont le nombre valait le nombre par défaut reprennent celui de leur groupe.
 - Tests (hors dépôt) : calcul Node, parcours Playwright (rangement, coupures, exceptions, nombre « cette dictée », masquer/réafficher, export/import identique, 390 px clair/sombre, mode Classe identique).
 - Reste pour l'étape 3 : fiches/bandeaux colorés par groupe, « Aujourd'hui » en colonnes par groupe, option Retz.
+
+## 8. Étape 3 : faite (3.0.0-a3)
+
+- Impression : `tete(n,droite,pour)` colore l'en-tête et nomme le groupe ; `persDe(qui,n)` gère « Tous », « les élèves d'un groupe » (`gt:<id>`), un élève, la fiche d'un groupe (`g:<id>`) ; `pageCorrige(n,gid)` : un corrigé par groupe concerné.
+- Aujourd'hui : `{mots}` = « Groupe : mots — … » (copie), colonnes colorées (projection), étiquettes par élève avec ses propres mots (`etiquettesGroupes`).
+- Retz : case à cocher dans « Nouveau classeur » → `methode:"retz"`, groupes Jaune/Vert/Violet, rien d'autre.
+- Dictée en ligne : déjà selon le groupe via `profil` (choisir l'élève ou la fiche du groupe avant « Faire la dictée »).
+- Non testé ici : le PDF téléchargé (html2canvas/jsPDF viennent d'un CDN bloqué dans le bac à sable) ; les pages sont vérifiées en HTML.

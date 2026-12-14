@@ -28,8 +28,9 @@ function jour(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+
 
 /* ---------- le classeur vide, les identifiants ---------- */
 function nouveauCl(nom,methode,nb){
-  return {id:nouvelId("c"),nom:String(nom||"Mon classeur"),methode:methode==="retz"?"retz":"libre",groupesVisibles:false,
-    groupes:[{id:"g1",nom:"Groupe 1",couleur:"",nb:nb||8}],suivi:{},cree:new Date().toISOString()};
+  var retz=methode==="retz"; nb=nb||8; /* méthode « Retz » : trois groupes Jaune, Vert, Violet (aucun texte du livre dans ce dépôt) */
+  return {id:nouvelId("c"),nom:String(nom||"Mon classeur"),methode:retz?"retz":"libre",groupesVisibles:retz,
+    groupes:retz?[{id:"g1",nom:"Jaune",couleur:"jaune",nb:nb,hist:[]},{id:"g2",nom:"Vert",couleur:"vert",nb:nb+3,hist:[]},{id:"g3",nom:"Violet",couleur:"violet",nb:nb+6,hist:[]}]:[{id:"g1",nom:"Groupe 1",couleur:"",nb:nb}],suivi:{},cree:new Date().toISOString()};
 }
 /* chaque dictée doit avoir un identifiant (les importations plus anciennes n'en donnaient pas toujours) ; modifie data en place */
 function assurerIds(d){

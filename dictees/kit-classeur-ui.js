@@ -53,11 +53,12 @@ function accueil(){
   h+='<div class="row" style="margin-top:12px"><button class="btn p" data-kl="nouveau">＋ Nouveau classeur</button><label class="btn">📥 Ouvrir un classeur (fichier)<input type="file" id="klopen" accept=".json,application/json" hidden></label><button class="btn" data-kl="fermer">Fermer</button></div>';
   ouvrir(h);
 }
-function demanderNom(titre,defaut,ok,suite){
+function demanderNom(titre,defaut,ok,suite,avecRetz){
   ouvrir('<h2 style="margin-top:0">'+titre+'</h2><label class="small" style="display:block">Nom du classeur<input type="text" id="klnom" value="'+esc(defaut)+'" style="width:100%" aria-label="Nom du classeur"></label>'
+    +(avecRetz?'<label class="small" style="display:block;margin-top:10px"><input type="checkbox" id="klretz"> J’utilise les dictées « Histoire des arts » de Retz (3 groupes : jaune, vert, violet)</label><p class="small muted" style="margin:4px 0 0">Les textes du livre ne sont pas fournis : tape-les, importe ton PDF, ou demande à un collègue un classeur déjà prêt (📥 Ouvrir un classeur).</p>':'')
     +'<div class="row end" style="margin-top:12px"><button class="btn" data-kl="fermer">Annuler</button><button class="btn p" id="klok">'+ok+'</button></div>');
   var f=$("#klnom"); setTimeout(function(){f.focus();f.select()},50);
-  var go=function(){suite((f.value||"").trim()||defaut)}; $("#klok").onclick=go; f.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();go()}};
+  var go=function(){suite((f.value||"").trim()||defaut,!!($("#klretz")&&$("#klretz").checked))}; $("#klok").onclick=go; f.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();go()}};
 }
 /* dictées d'avant, jamais encore rangées dans un classeur : on les range avant de changer de classeur, pour qu'elles ne disparaissent pas de la vue */
 function ranger(){
@@ -74,11 +75,11 @@ function migrer(){
   });
 }
 function nouveau(){
-  demanderNom("Nouveau classeur","Mon classeur","Créer le classeur",function(n){
+  demanderNom("Nouveau classeur","Mon classeur","Créer le classeur",function(n,retz){
     if(!ranger()){puis(function(){message(PLEIN)});return}
-    var id=K.creerDepuis({theme:S.data.theme},n,"libre"); if(!id){puis(function(){message(PLEIN)});return}
+    var id=K.creerDepuis({theme:S.data.theme},n,retz?"retz":"libre"); if(!id){puis(function(){message(PLEIN)});return}
     quitter(id); K.activer(id); relancer("Classeur « "+n+" » créé.");
-  });
+  },true);
 }
 function ouvrirLocal(id){
   if(!ranger()){message(PLEIN);return}

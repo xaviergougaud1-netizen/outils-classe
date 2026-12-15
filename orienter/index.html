@@ -9,6 +9,7 @@ Fiche d'identité
   Ce qu'il ne fait pas : pas de dossier d'élève, pas de diagnostic, ne transmet rien (l'IP se fait sur le formulaire en ligne du Département), pas de compte rendu d'équipe éducative (skill compte-rendu-equipe-educative).
 Version : voir VERSION (une seule constante)
 Historique :
+  - 1.13.0 (2026-12-15) Recherche partout depuis l'Accueil (fiches, contacts, Former, Crise, Protéger). Fiches PPRE, PAP, PAI, PPS détaillées d'après les pages de l'académie de Nantes (étapes, documents à remplir, sources), formulaires PAP de Loire-Atlantique (demande famille, grille enseignant) dans fiches/ ; nouvelle fiche GEVA-Sco ; sources ajoutées à PAOA, LPI, ESS. Section Former renommée « Les plans d'aide », sigles cliquables vers les fiches.
   - 1.12.0 (2026-12-15) Onglet Crise : page « Harcèlement (pHARe) » pour la circonscription Blain-Nozay (démarche en 4 étapes, niveaux 1 et 2, suivi sur 15 jours, fiche alerte-suivi vierge en PDF dans fiches/). Contact de l'équipe pHARe (zone bn, masqué sans secteur). Réglages v12. Raccourcis 1 à 5.
   - 1.11.0 (2026-12-13) Protéger › Recueillir la parole détaillé en 8 étapes (il commence à parler, l'écouter, quoi dire et ne pas dire, le secret, la suite, noter, s'il se rétracte, et toi), chaque point avec un lien vers sa source (Éduscol, livret national, vademecum VSIF, CIIVISE, HAS, 119). Fiche A4 « Un enfant se confie » (PDF, Word). Champ « Ce que l'enfant a dit » : questions et réponses en dialogue. Nouvelles pages détaillées et sourcées : Informer les parents, Si c'est à l'école (adulte ou élève mis en cause), Après : avec l'élève, Élèves qui s'expriment autrement, Prévenir en classe (dispositif EVAR et questionnaire annuel, décret du 14 octobre 2026). Recueillir la parole : relais vers un professionnel formé (guide VSS 2026).
   - 1.10.0 (2026-12-12) Page d'accueil (secteur, recherche, tuiles Crise / Protéger / Répertoire…). Secteurs Blain, Héric, Nozay ou sans secteur : « Ma commune » suit le secteur, les contacts locaux (zone bn) sont masqués sans secteur. Contacts nominatifs de la circonscription Blain-Nozay ajoutés (IEN, CPC, RASED par commune, santé scolaire…, sans numéros de portable). Import de contacts par fichier CSV, Excel (.xlsx) ou PDF avec aperçu et annulation (Ctrl+Z). Partage : lien d'équipe copié depuis l'Accueil (réglages compressés dans le #eq=), version d'équipe sans Réglages ni Notice. Onglet Notice directeur. Migration v11 : secteur déduit de la commune, rien n'est effacé.
@@ -273,6 +274,11 @@ details.plus-contacts>summary::-webkit-details-marker{display:none}
 .fiche table.ann th{background:#F2F5FA}
 .fiche table.ann tr{page-break-inside:avoid}
 .fiche .cadre{border-left:5px solid #2E5597;background:#F2F5FA;padding:10px 14px;margin-top:10px}
+.sigle-btn{font:inherit;font-weight:700;color:var(--outil-orienter);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+ul.src{margin:4px 0 0;padding-left:20px}ul.src li{margin:3px 0}
+#res-g{margin:-4px 0 14px}.res-gr h4{margin:10px 0 6px;font-size:14px;color:var(--muted,#64748B)}
+.res-g{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;font:inherit;background:var(--carte,#fff);border:1px solid var(--bord,#d8dee8);border-radius:10px;padding:8px 12px;margin:0 0 6px;cursor:pointer;color:inherit}
+.res-g small{color:var(--muted,#64748B);font-size:13px}.res-g:hover,.res-g:focus{border-color:var(--outil-orienter)}
 </style></head><body>
 <div class="app">
   <aside class="cote" id="cote"></aside>
@@ -288,7 +294,7 @@ details.plus-contacts>summary::-webkit-details-marker{display:none}
 <script src="crise.js"></script>
 <script>
 "use strict";
-const VERSION = "1.12.0";
+const VERSION = "1.13.0";
 const CLE_R = "orienter-reglages", CLE_B = "orienter-brouillon", CLE_SEC = "orienter-sections";
 
 /* ---------- Pictogrammes (style Lucide) ---------- */
@@ -513,6 +519,8 @@ function htmlContact(c){
   if(c.verifie)t+='<div class="verif">Vérifié : '+esc(fmtVerif(c.verifie))+(vieux(c.verifie)?' · à revérifier':'')+'</div>';
   return t+'</div>';
 }
+function liensSrc(L){return '<ul class="src">'+L.map(function(x){return '<li><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+'</a>'+(x.aca?' <span class="badge info">Académie de Nantes</span>':'')+'</li>'}).join("")+'</ul>'}
+function texteFiche(p){return [p.id,p.nom,p.court,p.sert,p.age,p.decide,p.ordo,(p.quand||[]).join(" "),(p.acces||[]).join(" "),[].concat(p.savoir||[]).join(" "),(p.docs||[]).map(function(x){return x.t}).join(" ")].join(" ")}
 function carteHTML(p){
   var c=cat(p.cat),cout=COUTS[p.cout];
   var h='<details class="carte" style="--c:'+c.couleur+'" data-pro="'+p.id+'"><summary><span class="tuile" style="background:'+c.couleur+'">'+ic(c.picto)+'</span><div><div class="nom">'+esc(p.nom)+'</div><div class="court">'+esc(p.court)+'</div><div class="badges">'+badges(p)+'</div></div></summary><div class="corps">';
@@ -520,12 +528,14 @@ function carteHTML(p){
   if(p.quand&&p.quand.length)h+='<div class="bloc"><h4>'+esc(p.quandTitre||"Quand y penser")+'</h4><ul>'+p.quand.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul></div>';
   if(p.age)h+='<div class="bloc"><h4>Âge</h4><p>'+esc(p.age)+'</p></div>';
   if(p.decide)h+='<div class="bloc"><h4>Qui décide, et comment</h4><p>'+esc(p.decide)+'</p></div>';
-  if(p.acces&&p.acces.length)h+='<div class="bloc"><h4>Comment y aller</h4><ol>'+p.acces.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ol></div>';
+  if(p.acces&&p.acces.length)h+='<div class="bloc"><h4>'+esc(p.accesTitre||"Comment y aller")+'</h4><ol>'+p.acces.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ol></div>';
   h+='<div class="prise '+cout.cls+'"><b>'+esc(cout.txt)+' · '+esc(p.ordo)+'</b><span>'+esc(p.coutTxt)+'</span>'+(p.delai?'<span>Délai : '+esc(p.delai)+'</span>':"")+'</div>';
-  if(p.savoir)h+='<div class="bloc"><h4>À savoir</h4><p>'+esc(p.savoir)+'</p></div>';
+  if(p.savoir)h+='<div class="bloc"><h4>À savoir</h4>'+(Array.isArray(p.savoir)?'<ul>'+p.savoir.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul>':'<p>'+esc(p.savoir)+'</p>')+'</div>';
+  if(p.docs&&p.docs.length)h+='<div class="bloc"><h4>Documents à remplir ou à consulter</h4>'+liensSrc(p.docs)+'</div>';
+  if(p.sources&&p.sources.length)h+='<div class="bloc"><h4>Sources officielles</h4>'+liensSrc(p.sources)+'</div>';
   if(p.parler)h+='<div class="bloc"><h4>Pour en parler</h4><p>'+esc(p.parler)+'</p></div>';
   var cs=contactsDe(p.id);if(cs.length)h+='<div class="bloc"><h4>Près de chez nous</h4>'+(cs.length>3?'<details class="plus-contacts"><summary class="btn petit doux">Voir les '+cs.length+' contacts</summary><div class="cartes" style="margin-top:8px">'+cs.map(htmlContact).join("")+'</div></details>':cs.map(htmlContact).join(""))+'</div>';
-  h+='<div class="verif">Informations vérifiées : '+esc(fmtVerif(p.verifie||VERIFICATION.date))+(p.lien?' · source : '+esc(p.lien.txt):"")+'</div>';
+  h+='<div class="verif">Informations vérifiées : '+esc(fmtVerif(p.verifie||VERIFICATION.date))+(p.lien?' · source : '+esc(p.lien.txt):(p.sources&&p.sources.length?' · sources ci-dessus':''))+'</div>';
   var act="";
   if(p.lien)act+='<a class="btn petit" href="'+esc(p.lien.url)+'" target="_blank" rel="noopener">'+ic("lien")+esc(p.lien.txt)+'</a>';
   if(p.famille)act+='<button class="btn petit doux" data-act="fiche" data-id="'+p.id+'">'+ic("imprimer")+'Fiche pour la famille</button>';
@@ -543,13 +553,13 @@ function vueRepertoire(){
       return '<div class="encadre" style="margin:0"><b>'+f[1]+'</b><p class="muted" style="margin:4px 0 10px;font-size:15px">'+f[2]+'</p><div class="rangee"><a class="btn petit plein" href="fiches/'+f[0]+'.pdf" target="_blank" rel="noopener">'+ic("imprimer")+'PDF</a><a class="btn petit" href="fiches/'+f[0]+'.docx" download>'+ic("telecharger")+'Word</a></div></div>'}).join("")+'</div>',"");
   h+='<div class="recherche">'+ic("chercher")+'<input id="cherche" type="search" placeholder="Chercher : orthophoniste, gratuit, écriture…" value="'+esc(S.cherche)+'" aria-label="Chercher"></div>';
   h+='<div class="puces" role="group" aria-label="Filtrer">'+[["tous","Tous"]].concat(CATEGORIES.map(function(c){return[c.id,c.nom]})).concat([["gratuit","Gratuit"]]).map(function(f){return '<button class="puce" data-filtre="'+f[0]+'" aria-pressed="'+(S.filtre===f[0])+'">'+f[1]+'</button>'}).join("")+'</div>';
-  var q=S.cherche.trim().toLowerCase();
+  var q=norm(S.cherche.trim());
   var liste=PROS.filter(function(p){
     if(p.cache)return false;
     if(S.filtre==="gratuit"&&p.cout!=="gratuit")return false;
     if(S.filtre!=="tous"&&S.filtre!=="gratuit"&&p.cat!==S.filtre)return false;
     if(!q)return true;
-    var t=(p.nom+" "+p.court+" "+p.sert+" "+(p.age||"")+" "+(p.decide||"")+" "+(p.quand||[]).join(" ")+" "+COUTS[p.cout].txt+" "+p.ordo).toLowerCase();
+    var t=norm(texteFiche(p)+" "+COUTS[p.cout].txt);
     return q.split(/\s+/).every(function(m){return t.indexOf(m)>=0});
   });
   if(!liste.length)return h+'<div class="vide">Aucun résultat. Essaie un autre mot.</div>';
@@ -832,7 +842,7 @@ var CLE_VU="orienter-vu-version";
 function nouveauteHTML(){
   var vu="";try{vu=localStorage.getItem(CLE_VU)||""}catch(e){}
   if(vu===VERSION)return"";
-  return '<div class="not-b" style="--c:#0F8F6C;margin-top:0"><b>Nouveautés de la version '+VERSION+'</b>Page d\'accueil, secteurs (Blain, Héric, Nozay), import de contacts par fichier CSV, Excel ou PDF, et lien pour partager Boussole à ton équipe sans Réglages. Les directeurs trouvent le mode d\'emploi dans l\'onglet « Notice directeur ».<div class="rangee" style="margin-top:8px"><button class="btn petit plein" data-act="vu">J\'ai compris</button></div></div>'}
+  return '<div class="not-b" style="--c:#0F8F6C;margin-top:0"><b>Nouveautés de la version '+VERSION+'</b>La barre de l\'accueil cherche partout (essaie « PAP »). Les fiches PPRE, PAP, PAI, PPS et GEVA-Sco détaillent les étapes, les documents à remplir et les sources de l\'académie de Nantes. Dans Crise : une page Harcèlement (pHARe) pour la circonscription Blain-Nozay.<div class="rangee" style="margin-top:8px"><button class="btn petit plein" data-act="vu">J\'ai compris</button></div></div>'}
 function vueAccueil(){
   var s=secteurDe(),h=nouveauteHTML();
   var part='<button class="btn petit" data-act="partager" title="Copie un lien à envoyer">'+ic("lien")+(R.equipe?"Partager à un collègue":"Partager à mon équipe")+'</button>';
@@ -841,12 +851,34 @@ function vueAccueil(){
     h+='<div class="carte-q" style="margin-bottom:14px"><h2 style="margin:0 0 6px">'+(s?"Changer de secteur":"Bienvenue : choisis ton secteur")+'</h2><p class="muted">Les contacts (RASED, psychologue, mairie, collège…) s\'adaptent à ton secteur. Tu pourras tout modifier dans Réglages : cela ne change rien pour les autres.</p><div class="acc-grille">'+SECTEURS.map(function(x){return '<button class="acc-t" data-act="secteur" data-v="'+x.id+'"'+(s&&s.id===x.id?' style="border:2px solid var(--outil-orienter)"':"")+'><b>'+esc(x.nom)+'</b><small>'+(x.college?esc(x.college):"Aucun contact local prérempli : à ajouter par import ou à la main")+'</small></button>'}).join("")+'</div></div>'}
   else h+='<div class="rangee" style="align-items:center;margin-bottom:8px"><span class="badge info">'+ic("pin")+' '+esc(s.nom)+(s.college?" · "+esc(s.college):"")+'</span><button class="btn petit doux" data-act="secteur-choix">Changer</button>'+part+'</div>';
   h+=urgencesHTML(true);
-  h+='<div class="recherche">'+ic("chercher")+'<input id="cherche-acc" type="search" placeholder="Chercher un contact, puis Entrée" aria-label="Chercher un contact"></div>';
+  h+='<div class="recherche">'+ic("chercher")+'<input id="cherche-acc" type="search" placeholder="Chercher partout : PAP, RASED, orthophoniste, signalement…" value="'+esc(S.chercheG||"")+'" aria-label="Chercher dans Boussole"></div><div id="res-g">'+resultatsG(S.chercheG||"")+'</div>';
   var T=[["crise","Crise","Élève en crise : que faire maintenant","alerte","#B03A48",1],["proteger","Protéger","Inquiétude, information préoccupante, signalement","bouclier","#B42318",1],["repertoire","Répertoire","Qui peut aider cet élève ?","annuaire","#2453C7"],["questions","Questions","Je ne sais pas vers qui orienter","boussole","#0F8F6C"],["courrier","Courrier","Lettre pour le médecin de la famille","fichier","#D97706"],["contacts","Contacts","Annuaire de l'école et du secteur","tel","#7C3AED"],["former","Se former","Repères et ressources","former","#0E7490"],["reglages","Réglages","École, contacts, import de fichier","reglages","#64748B"]];
   h+='<div class="acc-grille">'+T.map(function(t){return '<button class="acc-t'+(t[5]?" fort":"")+'" data-tab="'+t[0]+'" style="--c:'+t[4]+'"><span class="tuile p" style="background:'+t[4]+'">'+ic(t[3])+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></button>'}).join("")+'</div>';
   if(R.equipe)h+='<p class="muted"><button class="btn petit doux" data-act="quitter-eq">Quitter la version de l\'équipe</button></p>';
   if(!R.equipe&&s&&s.id==="aucun")h+='<div class="note">'+ic("info")+' Aucun contact local n\'est prérempli sans secteur. Ajoute les tiens dans Réglages › Contacts : l\'import d\'un fichier CSV, Excel ou PDF est possible.</div>';
   return h;
+}
+
+/* ---------- Recherche générale (Accueil) ---------- */
+function sansBalises(x){return String(x||"").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&[a-z]+;/g," ")}
+function trouveG(texte,mots){var t=norm(texte);return mots.every(function(m){return t.indexOf(m)>=0})}
+function resultatsG(q){
+  var mots=norm(q).trim().split(/\s+/).filter(function(x){return x.length>0});
+  if(!mots.length||norm(q).trim().length<2)return "";
+  var g=[],bt=function(act,v,txt,sous,extra){return '<button class="res-g" data-act="'+act+'" '+(extra||'data-v="'+esc(v)+'"')+'><b>'+esc(txt)+'</b>'+(sous?'<small>'+esc(sous)+'</small>':'')+'</button>'};
+  var rang=function(p){return trouveG(p.nom.split("(")[0],mots)?0:trouveG(p.nom,mots)?1:trouveG(p.court,mots)?2:3};
+  var f=PROS.filter(function(p){return !p.cache&&trouveG(texteFiche(p),mots)}).map(function(p,i){return[rang(p),i,p]}).sort(function(x,y){return x[0]-y[0]||x[1]-y[1]}).map(function(x){return x[2]});
+  if(f.length)g.push(['Fiches du Répertoire',f.slice(0,8).map(function(p){return bt("voir-pro","",p.nom,p.court,'data-id="'+p.id+'"')}).join("")]);
+  var c=R.contacts.filter(visibleCommune).filter(function(x){return trouveG([x.nom,x.role,x.grp,x.mail,x.tel,x.adresse].join(" "),mots)});
+  if(c.length)g.push(['Contacts ('+c.length+')',c.slice(0,4).map(function(x){return bt("g-contacts","",x.nom,x.role)}).join("")+(c.length>4?bt("g-contacts","","Voir les "+c.length+" contacts",""):"")]);
+  var fo=FORMATION.filter(function(x){return trouveG(x.titre+" "+sansBalises(x.html),mots)});
+  if(fo.length)g.push(['Former',fo.map(function(x){return bt("g-former",x.id,x.titre,"")}).join("")]);
+  var cr=pagesC().filter(function(x){return trouveG(x[1]+" "+x[3],mots)});
+  if(cr.length)g.push(['Crise',cr.map(function(x){return bt("c-page",x[0],x[1],x[3])}).join("")]);
+  var pr=PAGES_P.filter(function(x){return trouveG(x[1]+" "+x[3],mots)});
+  if(pr.length)g.push(['Protéger',pr.map(function(x){return bt("p-page",x[0],x[1],x[3])}).join("")]);
+  if(!g.length)return '<p class="muted">Aucun résultat pour « '+esc(q)+' ».</p>';
+  return g.map(function(x){return '<div class="res-gr"><h4>'+x[0]+'</h4>'+x[1]+'</div>'}).join("");
 }
 
 /* ---------- Import de contacts (CSV, Excel, PDF) ---------- */
@@ -1076,7 +1108,7 @@ function rendre(){
   document.getElementById("vue").innerHTML=VUES[S.vue]();
   var th=document.getElementById("th");if(th)th.value=R.theme;var ms=document.getElementById("messagerie");if(ms)ms.value=R.messagerie||"auto";
   var cc=document.getElementById("cherche-c");if(cc){cc.oninput=function(){S.chercheC=cc.value;var pos=cc.selectionStart;rendre();var n=document.getElementById("cherche-c");n.focus();n.setSelectionRange(pos,pos)}}
-  var ca=document.getElementById("cherche-acc");if(ca){ca.onkeydown=function(e){if(e.key==="Enter"){S.chercheC=ca.value;S.fg="tous";aller("contacts")}}}
+  var ca=document.getElementById("cherche-acc");if(ca){ca.oninput=function(){S.chercheG=ca.value;var z=document.getElementById("res-g");if(z)z.innerHTML=resultatsG(ca.value)};ca.onkeydown=function(e){if(e.key==="Enter"){var b=document.querySelector("#res-g .res-g");if(b)b.click()}}}
   nettoyerEquipe();
   var ch=document.getElementById("cherche");if(ch){ch.oninput=function(){S.cherche=ch.value;var pos=ch.selectionStart;rendre();var n=document.getElementById("cherche");n.focus();n.setSelectionRange(pos,pos)}}
 }
@@ -1132,6 +1164,8 @@ document.addEventListener("click",function(ev){
   else if(a==="fiche-suppr"){var fp=R.fichesPerso.find(function(f){return f.id===t.dataset.id});if(fp&&confirm("Supprimer la fiche « "+fp.nom+" » ?")){R.fichesPerso=R.fichesPerso.filter(function(f){return f.id!==t.dataset.id});appliquerFiches();sauverR();rendre()}}
   else if(a==="fiche-reinit"){delete R.fiches[t.dataset.id];appliquerFiches();sauverR();SEC["r-fiches"]=true;rendre();toast("Fiche rétablie")}
   else if(a==="c-page")aller("crise",null,{page:v,rep:{}});
+  else if(a==="g-contacts"){S.chercheC=S.chercheG||"";S.fg="tous";aller("contacts")}
+  else if(a==="g-former"){SEC["f-"+v]=true;aller("former");var fs=document.querySelector('[data-sec="f-'+v+'"]');if(fs){fs.open=true;fs.scrollIntoView({block:"start"})}}
   else if(a==="c-contacts"){S.fg="crise";aller("contacts")}
   else if(a==="c-effacer")effacerC();
   else if(a==="c-rap-effacer")effacerRap();

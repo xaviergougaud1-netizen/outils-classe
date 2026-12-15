@@ -9,6 +9,7 @@ Fiche d'identité
   Ce qu'il ne fait pas : pas de dossier d'élève, pas de diagnostic, ne transmet rien (l'IP se fait sur le formulaire en ligne du Département), pas de compte rendu d'équipe éducative (skill compte-rendu-equipe-educative).
 Version : voir VERSION (une seule constante)
 Historique :
+  - 1.12.0 (2026-12-15) Onglet Crise : page « Harcèlement (pHARe) » pour la circonscription Blain-Nozay (démarche en 4 étapes, niveaux 1 et 2, suivi sur 15 jours, fiche alerte-suivi vierge en PDF dans fiches/). Contact de l'équipe pHARe (zone bn, masqué sans secteur). Réglages v12. Raccourcis 1 à 5.
   - 1.11.0 (2026-12-13) Protéger › Recueillir la parole détaillé en 8 étapes (il commence à parler, l'écouter, quoi dire et ne pas dire, le secret, la suite, noter, s'il se rétracte, et toi), chaque point avec un lien vers sa source (Éduscol, livret national, vademecum VSIF, CIIVISE, HAS, 119). Fiche A4 « Un enfant se confie » (PDF, Word). Champ « Ce que l'enfant a dit » : questions et réponses en dialogue. Nouvelles pages détaillées et sourcées : Informer les parents, Si c'est à l'école (adulte ou élève mis en cause), Après : avec l'élève, Élèves qui s'expriment autrement, Prévenir en classe (dispositif EVAR et questionnaire annuel, décret du 14 octobre 2026). Recueillir la parole : relais vers un professionnel formé (guide VSS 2026).
   - 1.10.0 (2026-12-12) Page d'accueil (secteur, recherche, tuiles Crise / Protéger / Répertoire…). Secteurs Blain, Héric, Nozay ou sans secteur : « Ma commune » suit le secteur, les contacts locaux (zone bn) sont masqués sans secteur. Contacts nominatifs de la circonscription Blain-Nozay ajoutés (IEN, CPC, RASED par commune, santé scolaire…, sans numéros de portable). Import de contacts par fichier CSV, Excel (.xlsx) ou PDF avec aperçu et annulation (Ctrl+Z). Partage : lien d'équipe copié depuis l'Accueil (réglages compressés dans le #eq=), version d'équipe sans Réglages ni Notice. Onglet Notice directeur. Migration v11 : secteur déduit de la commune, rien n'est effacé.
   - 1.9.0 (2026-12-12) Nouvel onglet Crise (élève dont le comportement met en danger la classe ou lui-même) : Maintenant, Juste après (liste à cocher), Ça dure (limites, leviers en 4 niveaux avec fiches du Répertoire), Je suis touché(e) ; choix Enseignant / Directeur ; rapport d'incident en mémoire (texte pour l'IEN, Faits établissement, fiche RSST) ; protocole de l'école modifiable et imprimable (réglages) ; rubrique Contacts « Appui en cas de crise » (adresses fonctionnelles DSDEN 44) ; fiche A4 « Élève en crise » (PDF, Word). Migrations v9 et v10, sans perte. Contenu dans crise.js. Fiche enseignants (PDF, Word) : ajout du LPI et du tableau « Quel document pour quel élève ? ». Date SEGPA : fixée chaque année par la circulaire départementale (30 janvier en 2026, à vérifier pour 2027).
@@ -287,7 +288,7 @@ details.plus-contacts>summary::-webkit-details-marker{display:none}
 <script src="crise.js"></script>
 <script>
 "use strict";
-const VERSION = "1.11.0";
+const VERSION = "1.12.0";
 const CLE_R = "orienter-reglages", CLE_B = "orienter-brouillon", CLE_SEC = "orienter-sections";
 
 /* ---------- Pictogrammes (style Lucide) ---------- */
@@ -343,7 +344,7 @@ function copie(x){return JSON.parse(JSON.stringify(x))}
 function rangerTel(c){var t=String(c.tel||"").replace(/[\s.]/g,"");if(/^0[67]\d{8}$/.test(t)&&!c.mobile){c.mobile=c.tel;c.tel=""}}
 function numsDe(c){var l=[];if(c.tel)l.push([c.tel,"Fixe","tel"]);if(c.mobile)l.push([c.mobile,"Portable","mobile"]);return l}
 function lienTel(n){return "tel:"+String(n).replace(/[\s.]/g,"")}
-function defautR(){return{v:11,theme:"auto",role:"enseignant",protocole:{},expire:30,commune:"Blain",secteur:"",ecole:{nom:"École primaire Andrée Chedid",ville:"Blain",circo:"Circonscription de Blain-Nozay",adresse:"",tel:"",mail:"",directeur:"Xavier Gougaud"},contacts:copie(CONTACTS_DEFAUT).map(function(c){rangerTel(c);return c}),groupes:copie(GROUPES_DEFAUT),fiches:{},fichesPerso:[],prot:{ien:{nom:"",tel:"",mail:""},ctss:{nom:"",tel:"",mail:""}}}}
+function defautR(){return{v:12,theme:"auto",role:"enseignant",protocole:{},expire:30,commune:"Blain",secteur:"",ecole:{nom:"École primaire Andrée Chedid",ville:"Blain",circo:"Circonscription de Blain-Nozay",adresse:"",tel:"",mail:"",directeur:"Xavier Gougaud"},contacts:copie(CONTACTS_DEFAUT).map(function(c){rangerTel(c);return c}),groupes:copie(GROUPES_DEFAUT),fiches:{},fichesPerso:[],prot:{ien:{nom:"",tel:"",mail:""},ctss:{nom:"",tel:"",mail:""}}}}
 function defautB(){return{v:1,savedAt:0,eleve:{prenom:"",nom:"",naissance:"",classe:"",enseignant:""},rencontre:"",niveau:"",domaines:[],rep:{},aides:{},autresAides:"",obs:"",persiste:true}}
 function lienMail(m){var mode=R.messagerie||"auto";if(mode==="auto")mode=(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?"appli":"gmail");
   if(mode==="gmail")return "https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(m);
@@ -1198,7 +1199,7 @@ document.addEventListener("keydown",function(ev){
   var champ=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="z"&&!champ&&(S.vue==="courrier"||S.vue==="questions")){ev.preventDefault();if(ev.shiftKey)refaire();else annuler();return}
   if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="z"&&!champ&&S.vue==="reglages"&&S.snapImport){ev.preventDefault();annulerImport();return}
-  if(S.vue==="crise"&&!champ&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){if(ev.key==="Escape"&&S.p.page!=="accueil"){history.back();return}if(S.p.page==="accueil"&&/^[1-4]$/.test(ev.key)){aller("crise",null,{page:PAGES_C[+ev.key-1][0],rep:{}});return}}
+  if(S.vue==="crise"&&!champ&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){if(ev.key==="Escape"&&S.p.page!=="accueil"){history.back();return}if(S.p.page==="accueil"&&/^[1-5]$/.test(ev.key)&&pagesC()[+ev.key-1]){aller("crise",null,{page:pagesC()[+ev.key-1][0],rep:{}});return}}
   if(S.vue==="questions"&&S.q.etape==="q"&&!champ&&!ev.ctrlKey&&!ev.metaKey){var k=ev.key.toLowerCase();if(k==="o")repondre("oui");else if(k==="n")repondre("non");else if(k==="s")repondre("nsp")}
 });
 function majCompte(d){if(!d)return;var n=d.querySelectorAll("input[type=checkbox]:checked").length,s=d.querySelector("summary"),b=s.querySelector(".compte");if(b)b.remove();if(n)s.insertAdjacentHTML("beforeend",'<span class="badge info compte">'+n+'</span>')}

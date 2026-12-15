@@ -62,7 +62,7 @@ Choix techniques :
 <title>Dictées adaptées</title>
 <script>/* Kit « Outils de classe partagés » (github.io ou ?mode=app) : élèves de « Ma classe », dictées du collègue, données sur l'appareil (commun/kit-db.js). */
 var MODE_APP=/github\.io$/.test(location.hostname)||/[?&]mode=app/.test(location.search);
-if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script><script src="kit-classeur.js"><\/script><script src="kit-classeur-ui.js"><\/script><script src="kit-groupes.js"><\/script><script src="kit-groupes-ui.js"><\/script><script src="kit-fichier.js"><\/script><script src="kit-fichier-ui.js"><\/script>');</script>
+if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script><script src="kit-classeur.js"><\/script><script src="kit-classeur-ui.js"><\/script><script src="kit-groupes.js"><\/script><script src="kit-groupes-ui.js"><\/script><script src="kit-fichier.js"><\/script><script src="kit-fichier-ui.js"><\/script><script src="kit-gn.js"><\/script>');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
@@ -262,7 +262,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="3.0.0", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="3.1.0", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */
@@ -642,7 +642,7 @@ function vueMots(){
    +'<div class="ttext">'+tt+'</div>'
    +'<p class="small muted">Pour '+(S.ui.pour==="base"?"la fiche de base":esc(libPour(S.ui.pour).nom))+' : '+c.total+' mots ('+c.nL+' appris, '+c.nE+' à écrire, '+c.nC+' à choisir).</p>'
    +'<div class="row"><button class="btn sm" data-act="rétablir" '+(S.data.mots[n]||S.data.non[n]||Object.keys(ovDe(n)).length?"":"disabled")+'>↺ Revenir à la dictée proposée</button></div></div>'
-   +(gv()?KitG.resumeMots(n):'')+'<div class="card"><h2 style="margin-top:0">Mots à apprendre · '+mots.length+(mots.length>lim?' <span style="color:var(--ko)">⚠ plus de '+lim+'</span>':'/'+lim)+'</h2>'
+   +(gv()?KitG.resumeMots(n):'')+(window.KitGN?KitGN.carte(n):'')+'<div class="card"><h2 style="margin-top:0">Mots à apprendre · '+mots.length+(mots.length>lim?' <span style="color:var(--ko)">⚠ plus de '+lim+'</span>':'/'+lim)+'</h2>'
    +(nAuto?'<p class="small" style="margin:0 0 6px">La dictée propose '+(mots.length-nAuto)+' mots : '+nAuto+' mot'+(nAuto>1?'s':'')+' du texte ajouté'+(nAuto>1?'s':'')+' seul'+(nAuto>1?'s':'')+' (<small class="ta">auto</small>) pour arriver à '+nbMax()+'. Retire (✕) ou remplace (pinceau 📘) ceux qui ne conviennent pas.</p>':'')
    +'<p class="small muted">L’ordre compte : un élève qui apprend 5 mots reçoit les 5 premiers. Monte les mots les plus utiles. Les mots grisés ne sont pas sur '+esc(ficheC)+' : ils restent écrits dans le texte.</p>'
    +'<div class="hrow" style="border:0"><span>Nombre de mots pour <b>'+esc(nomC)+'</b>'+(mots.length>nbC?' <span style="color:var(--ko)">· '+(mots.length-nbC)+' mot'+(mots.length-nbC>1?'s':'')+' en dehors</span>':'')+'</span>'+(gv()?KitG.stepNb(S.ui.pour,nbC):'<span class="step"><button class="btn sq" data-nb="'+esc(S.ui.pour)+'" data-d="-1" aria-label="Un mot de moins">−</button><b>'+nbC+'</b><button class="btn sq" data-nb="'+esc(S.ui.pour)+'" data-d="1" aria-label="Un mot de plus">+</button></span></div>')
@@ -778,7 +778,7 @@ function editer(i){
   $("#kO").onclick=function(){
     var src=nettoyer($("#kS").value).split(/\n\s*\n/).map(function(p){return p.replace(/\s*\n\s*/g," ").trim()}).filter(Boolean).join(" ¶ ");
     if(!src){toast("Écris ou colle le texte de la dictée");$("#kS").focus();return}
-    var neuf={id:x.id||("d"+Date.now().toString(36)),t:nettoyer($("#kT").value).trim(),notion:nettoyer($("#kN").value).trim(),src:src,mots:listeMots($("#kM").value),trous:listeMots($("#kR").value),date:$("#kD").value||""};
+    var neuf={id:x.id||("d"+Date.now().toString(36)),t:nettoyer($("#kT").value).trim(),notion:nettoyer($("#kN").value).trim(),src:src,mots:listeMots($("#kM").value),trous:listeMots($("#kR").value),date:$("#kD").value||""}; if(x.gn)neuf.gn=x.gn;
     var n=nouveau?S.data.textes.length+1:i+1;
     if(nouveau)S.data.textes.push(neuf); else { if(neuf.src!==x.src){delete S.data.ov[n];delete S.data.non[n];if(gk())KitG.texteChange(S.data,n);} if(JSON.stringify(neuf.mots)!==JSON.stringify(x.mots))delete S.data.mots[n]; S.data.textes[i]=neuf; }
     kitPrep(); appliquerTrous(n,neuf.trous,nouveau||neuf.src!==x.src?[]:x.trous);

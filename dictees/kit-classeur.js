@@ -61,7 +61,7 @@ function versClasseur(d,maintenant){
       motsSaisis:(x.mots||[]).slice(),trous:(x.trous||[]).slice(),
       mots:Array.isArray(d.mots&&d.mots[n])?d.mots[n].slice():null,
       non:((d.non&&d.non[n])||[]).slice(),etats:etats,
-      coupes:clone((d.coupes&&d.coupes[n])||{}),nbGroupe:clone((d.nbg&&d.nbg[n])||{}),nbEleve:clone((d.nbe&&d.nbe[n])||{})};
+      gn:clone(x.gn||null),coupes:clone((d.coupes&&d.coupes[n])||{}),nbGroupe:clone((d.nbg&&d.nbg[n])||{}),nbEleve:clone((d.nbe&&d.nbe[n])||{})};
     o.maj=avecMaj("d:"+x.id,o); return o});
   var cycle=clone(d.cycle)||null, reg={};
   Object.keys(d).forEach(function(k){ if(["textes","mots","non","ov","ovg","coupes","nbg","nbe","eleves","cycle","maj","cl"].indexOf(k)<0)reg[k]=clone(d[k]) });
@@ -78,7 +78,7 @@ function depuisClasseur(c){
   var dic=(c.dictees||[]).slice().sort(function(a,b){return (a.ordre||0)-(b.ordre||0)});
   d.textes=[];d.mots={};d.non={};d.ov={};d.ovg={};d.coupes={};d.nbg={};d.nbe={};
   dic.forEach(function(x,i){var n=i+1;
-    d.textes.push({id:x.id,t:x.t||"",notion:x.notion||"",src:x.src||"",mots:(x.motsSaisis||[]).slice(),trous:(x.trous||[]).slice(),date:x.date||""});
+    d.textes.push({id:x.id,t:x.t||"",notion:x.notion||"",src:x.src||"",mots:(x.motsSaisis||[]).slice(),trous:(x.trous||[]).slice(),date:x.date||""}); if(x.gn)d.textes[d.textes.length-1].gn=clone(x.gn);
     if(Array.isArray(x.mots))d.mots[n]=x.mots.slice();
     if(x.non&&x.non.length)d.non[n]=x.non.slice();
     var ov={},ovg={}; Object.keys(x.etats||{}).forEach(function(k){var e=x.etats[k]; if(!e)return; if(e.tous!==undefined)ov[k]=clone(e.tous); if(e.groupes&&Object.keys(e.groupes).length)ovg[k]=clone(e.groupes)});

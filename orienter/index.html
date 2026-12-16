@@ -9,6 +9,7 @@ Fiche d'identité
   Ce qu'il ne fait pas : pas de dossier d'élève, pas de diagnostic, ne transmet rien (l'IP se fait sur le formulaire en ligne du Département), pas de compte rendu d'équipe éducative (skill compte-rendu-equipe-educative).
 Version : voir VERSION (une seule constante)
 Historique :
+  - 1.16.1 (2026-12-16) Encadré « Nouveautés » de l'Accueil mis à jour (violences conjugales), avec un bouton vers la page.
   - 1.16.0 (2026-12-16) Violences conjugales : page Protéger « Violences conjugales : protéger la mère et l'enfant » (une mère se confie, IP ou signalement, à l'école, vers qui orienter la mère, sections repliables, chaque point sourcé), section Former « Violences conjugales : comprendre » (enfant co-victime, effets, chiffres 2025), rubrique de contacts « Violences conjugales » (3919, 116 006, tchat de signalement, Citad'elles, Solidarité Femmes 44, France Victimes 44, CIDFF, intervenantes sociales en gendarmerie), carte « Numéros utiles » à imprimer (4 par page, titre neutre, numéros repris de Contacts). Lien depuis « Que faire ? » et Former › Aider les parents. Rien n'est enregistré. Réglages v13, sans perte.
   - 1.15.1 (2026-12-16) Fiche « Enfant en danger : que faire » refaite (PDF et Word) avec le circuit DSDEN 44 et la fiche « recueil d'éléments factuels » ; cette fiche ajoutée aux étapes de l'IP dans Protéger.
   - 1.15.0 (2026-12-16) Protéger : circuit de transmission de la fiche technique DSDEN 44 (annexe 2, 3 février 2025) : critères signalement ou IP, courriel en PDF avec accusé de réception et objet, copies (IEN, CRIP 44, service d'action sociale), appel à la CRIP 44, évaluation en équipe éducative, information des parents à évaluer ; coordonnées directes du parquet des mineurs.
@@ -308,7 +309,7 @@ ul.src{margin:4px 0 0;padding-left:20px}ul.src li{margin:3px 0}
 <script src="crise.js"></script>
 <script>
 "use strict";
-const VERSION = "1.16.0";
+const VERSION = "1.16.1";
 // Lien PRÉREMPLI du formulaire « Signaler une erreur, proposer une idée » (écrit par dev/formulaire-contact.gs). XVERSIONX est remplacé par la version.
 const FORMULAIRE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdbnrXM3TsxIT9oQApM4tP-bvbC7T_Pz5_OQPtTUeYt7VFooA/viewform?usp=pp_url&entry.962951151=XVERSIONX";
 const CLE_R = "orienter-reglages", CLE_B = "orienter-brouillon", CLE_SEC = "orienter-sections";
@@ -871,7 +872,7 @@ var CLE_VU="orienter-vu-version";
 function nouveauteHTML(){
   var vu="";try{vu=localStorage.getItem(CLE_VU)||""}catch(e){}
   if(vu===VERSION)return"";
-  return '<div class="not-b" style="--c:#0F8F6C;margin-top:0"><b>Nouveautés de la version '+VERSION+'</b>La barre de l\'accueil cherche partout (essaie « PAP »). Les fiches PPRE, PAP, PAI, PPS et GEVA-Sco détaillent les étapes, les documents à remplir et les sources de l\'académie de Nantes. Dans Crise : une page Harcèlement (pHARe) pour la circonscription Blain-Nozay.<div class="rangee" style="margin-top:8px"><button class="btn petit plein" data-act="vu">J\'ai compris</button></div></div>'}
+  return '<div class="not-b" style="--c:#0F8F6C;margin-top:0"><b>Nouveautés de la version '+VERSION+'</b>Nouvelle page Protéger › Violences conjugales : une mère se confie, protéger l\'enfant, vers qui l\'orienter. Section Former pour comprendre les effets sur l\'enfant, contacts dédiés, et une carte « Numéros utiles » à imprimer.<div class="rangee" style="margin-top:8px"><button class="btn petit plein" data-act="vu">J\'ai compris</button><button class="btn petit" data-act="p-page" data-v="vif">Voir la page</button></div></div>'}
 function vueAccueil(){
   var s=secteurDe(),h=nouveauteHTML();
   var part='<button class="btn petit" data-act="partager" title="Copie un lien à envoyer">'+ic("lien")+(R.equipe?"Partager à un collègue":"Partager à mon équipe")+'</button>';

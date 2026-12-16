@@ -1,0 +1,904 @@
+{
+ "outil": "dictees-classeur",
+ "format": 1,
+ "version": "3.4.1",
+ "id": "c-retz-hda",
+ "nom": "Dictées Histoire des arts (Retz)",
+ "methode": "retz",
+ "maj": "2026-12-16T13:51:26.224Z",
+ "cree": "2026-12-16T13:51:26.223Z",
+ "groupesVisibles": true,
+ "groupes": [
+  {
+   "id": "g1",
+   "nom": "Jaune",
+   "couleur": "jaune",
+   "nb": 8,
+   "hist": [],
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "g2",
+   "nom": "Vert",
+   "couleur": "vert",
+   "nb": 11,
+   "hist": [],
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "g3",
+   "nom": "Violet",
+   "couleur": "violet",
+   "nb": 14,
+   "hist": [],
+   "maj": "2026-12-16T13:51:27.869Z"
+  }
+ ],
+ "eleves": [],
+ "dictees": [
+  {
+   "id": "hda01",
+   "ordre": 0,
+   "t": "La tour Eiffel",
+   "notion": "Le pluriel des noms (1)",
+   "src": "La construction de la tour Eiffel {dures|*dure|durent}#verbe plus de deux {an|*ans}#gn {*et|est}#homo {se termines|se terminent|*se termine}#verbe en 1889. ¶ Elle {nécessites|nécessitent|*nécessite}#verbe plusieurs {*centaines|centaine}#gn de {*tonnes|tonne}#gn de fer ainsi que des dizaines de {*tonnes|tonne}#gn de peinture. ¶ {*Son|Sont}#homo sommet culmine {a|*à}#homo trois-cent-vingt-quatre {mètre|*mètres}#gn au-dessus du sol. ¶ Chaque nuit, toutes les {*heures|heure}#gn, des {millier|*milliers}#gn d’ampoules {brille|brilles|*brillent}#verbe cinq minutes. ¶ {*Son|Sont}#homo phare {rayonnes|*rayonne|rayonnent}#verbe dans le ciel de Paris. ¶ La « dame de fer » est un des {monument|*monuments}#gn les plus célèbres du pays et même du monde, avec sept {million|*millions}#gn de {visiteur|*visiteurs}#gn par an.",
+   "date": "",
+   "motsSaisis": [
+    "plus",
+    "ainsi",
+    "plusieurs",
+    "chaque",
+    "au-dessus",
+    "dans",
+    "nuit",
+    "ciel"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w1.11",
+    "g2": "w4.5"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda02",
+   "ordre": 1,
+   "t": "L’amphithéâtre de Nîmes",
+   "notion": "Écrire a/à",
+   "src": "L’amphithéâtre de Nîmes {*a|à}#homo été {*construit|construits}#ppa au I^er siècle, {a|*à}#homo l’époque de la Gaule romaine. ¶ Il {comptes|comptent|*compte}#verbe deux {*étages|étage}#gn {*et|est}#homo il {à|*a}#homo une hauteur de vingt-et-un {mètre|*mètres}#gn. ¶ Il {peux|*peut}#verbe accueillir jusqu’à vingt-quatre mille {spectateur|*spectateurs}#gn. ¶ Les Gallo-Romains {*assistent|assiste|assistes}#verbe {*à|a}#homo de {*violents|violent}#gn {*combats|combat}#gn de gladiateurs {est|*et}#homo {*à|a}#homo des {*chasses|chasse}#gn d’animaux. ¶ Peut-être même {a|*à}#homo des {*batailles|bataille}#gn {naval|navals|navale|*navales}#gn grâce {*à|a}#homo des arènes {*pleines|pleine}#gn d’eau. ¶ On peut accéder aux {gradin|*gradins}#gn grâce {*à|a}#homo des {galerie|*galeries}#gn appelées vomitoires. ¶ Les {spectateur|*spectateurs}#gn {son|*sont}#homo {séparé|*séparés|séparée|séparées}#ppa {*à|a}#homo l’intérieur : les plus {riche|*riches}#gn s’installent en bas et les plus {pauvre|*pauvres}#gn en haut.",
+   "date": "",
+   "motsSaisis": [
+    "jusqu’à",
+    "peut-être",
+    "même",
+    "grâce",
+    "hauteur",
+    "siècle",
+    "époque",
+    "animaux"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "c9",
+    "g2": "w4.6"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda03",
+   "ordre": 2,
+   "t": "La cathédrale de Reims",
+   "notion": "Écrire et/est",
+   "src": "La cathédrale de Reims {et|*est}#homo {connu|connus|*connue|connues}#ppa pour être le lieu de sacre des {*rois|roi}#gn de France {est|*et}#homo aussi comme une admirable démonstration de l’art gothique. ¶ Ses {*bâtisseurs|bâtisseur}#gn {on|*ont}#homo {*cherché|chercher|cherchez}#pp {*à|a}#homo élever l’édifice vers le ciel {est|*et}#homo {a|*à}#homo faire entrer toujours plus de lumière. ¶ La cathédrale {*est|et}#homo {saccagé|saccagés|saccagées|*saccagée}#ppa pendant la Révolution française {*et|est}#homo {bombardé|bombardés|*bombardée|bombardées}#ppa lors de la Première Guerre mondiale mais elle {et|*est}#homo ensuite {restauré|restaurés|*restaurée|restaurées}#ppa. ¶ Certains de ses {vitraus|*vitraux|vitreaux}#gn {son|*sont}#homo {ancien|*anciens}#gn {*et|est}#homo d’autres {*modernes|moderne}#gn comme ceux de Marc Chagall. ¶ Aujourd’hui, elle {*est|et}#homo {illuminé|illuminés|*illuminée|illuminées}#ppa {*et|est}#homo {coloré|colorés|*colorée|colorées}#ppa chaque soir afin que chacun puisse la voir telle qu’elle était au Moyen Âge : entièrement {peint|peints|*peinte|peintes}#ppa.",
+   "date": "",
+   "motsSaisis": [
+    "aussi",
+    "comme",
+    "vers",
+    "toujours",
+    "pendant",
+    "lors",
+    "mais",
+    "ensuite"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w1.11",
+    "g2": "w3.8"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda04",
+   "ordre": 3,
+   "t": "La grotte de Lascaux",
+   "notion": "Écrire s/ss",
+   "src": "Jadis, il y {à|*a}#homo plus de vingt mille {an|*ans}#gn, des {artiste|*artistes}#gn {on|*ont}#homo {réaliser|réalisez|*réalisé}#pp des {peinture|*peintures}#gn {pariétal|*pariétales|pariétals|pariétale}#gn {*impressionnantes|impressionnante}#gn sur les {mur|*murs}#gn de la grotte de Lascaux. ¶ On peut y voir de nombreux animaux mais aussi des {*signes|signe}#gn mystérieux. ¶ Les êtres humains ne {son|*sont}#homo pas souvent {représenté|*représentés|représentée|représentées}#ppa pendant la Préhistoire : on trouve des {*mains|main}#gn mais très peu de {*personnages|personnage}#gn {entier|*entiers}#gn. ¶ Au fond de la grotte, la scène du puits {racontes|*raconte|racontent}#verbe le combat entre un chasseur {*et|est}#homo un bison {blessés|blessée|*blessé|blessées}#gn. ¶ Ce qui étonne les {spécialiste|*spécialistes}#gn, c’est que l’animal {*est|et}#homo {*dessiné|dessinés|dessinée|dessinées}#ppa beaucoup plus précisément que l’homme.",
+   "date": "",
+   "motsSaisis": [
+    "jadis",
+    "aussi",
+    "mais",
+    "souvent",
+    "très",
+    "peu",
+    "entre",
+    "pendant"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w1.10",
+    "g2": "c17"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda05",
+   "ordre": 4,
+   "t": "Les Quatre Saisons",
+   "notion": "Les accords dans le GN",
+   "src": "La musique classique nait en Europe au XVIII^e siècle. ¶ Les {*instruments|instrument}#gn {*jouent|joue|joues}#verbe ensemble des {*mélodies|mélodie}#gn {*différentes|différente}#gn. ¶ Vivaldi {composes|*compose|composent}#verbe quatre {concerto|*concertos}#gn, un pour chaque saison. ¶ Ils {son|*sont}#homo {*joués|joué|jouée|jouées}#ppa par des instruments {a|*à}#homo cordes : des {violon|*violons}#gn. ¶ D’abord, le premier concerto {décris|*décrit}#verbe l’arrivée du printemps, les {oiseau|oiseaus|*oiseaux}#gn {*chanteurs|chanteur}#gn {*et|est}#homo les prairies {*fleuries|fleuri|fleuris|fleurie}#gn. ¶ Le deuxième {*évoque|évoques|évoquent}#verbe ensuite l’été, les petits insectes {affolé|affolée|*affolés|affolées}#gn par l’orage {est|*et}#homo les {*blés|blé}#gn qui se {couche|*couchent|couches}#verbe sous la forte pluie. ¶ Dans le troisième concerto, un matin d’automne, des chasseurs partent avec leurs {chien|*chiens}#gn {*fidèles|fidèle}#gn. ¶ Enfin, le dernier concerto raconte une longue marche dans la neige {est|*et}#homo le froid de l’hiver.",
+   "date": "",
+   "motsSaisis": [
+    "ensemble",
+    "chaque",
+    "pour",
+    "d’abord",
+    "ensuite",
+    "sous",
+    "printemps",
+    "deuxième"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "c9",
+    "g2": "w5.15"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda06",
+   "ordre": 5,
+   "t": "La Trahison des images",
+   "notion": "Les marques du pluriel",
+   "src": "René Magritte {et|*est}#homo belge. ¶ Il {à|*a}#homo quatorze {an|*ans}#gn quand il {*rencontre|rencontres|rencontrent}#verbe Georgette, {*à|a}#homo la fête foraine. ¶ Elle deviendra {plusieur|*plusieurs}#gn {*années|année}#gn plus tard sa femme {est|*et}#homo son modèle. ¶ Magritte {rêves|rêvent|*rêve}#verbe de devenir artiste. ¶ D’abord, il {déménages|*déménage|déménagent}#verbe {a|*à}#homo Bruxelles. ¶ Pour gagner sa vie, il {*dessine|dessines|dessinent}#verbe des {*affiches|affiche}#gn {*et|est}#homo des {publicité|*publicités}#gn. ¶ Ensuite, les époux {s’installe|*s’installent|s’installes}#verbe en France, près de Paris. ¶ Là, ils {*rencontrent|rencontre|rencontres}#verbe les surréalistes du monde entier. ¶ Les surréalistes sont des peintres, des poètes, des écrivains {*et|est}#homo des musiciens qui s’intéressent {*à|a}#homo ce qui {*est|et}#homo caché {*et|est}#homo étrange comme le rêve, l’imagination, le hasard. ¶ Ils jouent avec les mots {*et|est}#homo les images.",
+   "date": "",
+   "motsSaisis": [
+    "quand",
+    "plus",
+    "tard",
+    "d’abord",
+    "pour",
+    "ensuite",
+    "près",
+    "entier"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w3.3",
+    "g2": "w7.6"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda07",
+   "ordre": 6,
+   "t": "Persée et Méduse",
+   "notion": "Écrire ou/où",
+   "src": "Persée doit {apporté|apportez|*apporter}#pp la tête de Méduse au roi Polydectès {où|*ou}#homo celui-ci épousera sa mère. ¶ Méduse {*est|et}#homo une créature {*monstrueuse|monstrueuses}#gn dont les cheveux {son|*sont}#homo des {serpent|*serpents}#gn {vivant|*vivants}#gn. ¶ Il ne faut pas la {regardé|*regarder|regardez}#pp {*ou|où}#homo on {et|*est}#homo aussitôt {*changé|changer|changez}#pp en pierre. ¶ Les dieux {donne|*donnent|donnes}#verbe {*à|a}#homo Persée des {*conseils|conseil}#gn {*et|est}#homo des objets {*magiques|magique}#gn. ¶ Avec ses sandales {*ailées|ailée}#gn, il {rejoins|*rejoint}#verbe les montagnes {ou|*où}#homo {habites|*habite|habitent}#verbe Méduse. ¶ Puis il se coiffe de son casque afin d’être {invisibles|*invisible}#gn. ¶ Persée regarde dans le bouclier {*où|ou}#homo il peut voir le terrible reflet de Méduse sans risquer d’être pétrifié. ¶ Il bondit sur elle {*et|est}#homo, soudain, lui coupe la tête.",
+   "date": "",
+   "motsSaisis": [
+    "dont",
+    "aussitôt",
+    "avec",
+    "puis",
+    "afin",
+    "celui-ci",
+    "pierre",
+    "tête"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w2.8",
+    "g2": "c20"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda08",
+   "ordre": 7,
+   "t": "La Naissance de Vénus",
+   "notion": "Écrire g/gu",
+   "src": "Ce tableau {représentes|*représente|représentent}#verbe une scène {*inspirée|inspiré|inspirés|inspirées}#gn de la mythologie grecque : la naissance de Vénus, déesse de la beauté. ¶ Vénus {navigues|naviguent|*navigue}#verbe sur un coquillage. ¶ Celui-ci {et|*est}#homo {guider|*guidé|guidez}#pp vers le rivage par le vent {est|*et}#homo les vagues. ¶ Elle {*est|et}#homo nue, seulement {habillé|*habillée|habillés|habillées}#gn de sa longue chevelure. ¶ Sur la gauche, on {*distingue|distingues|distinguent}#verbe Zéphir, le dieu du vent. ¶ Il {*souffle|souffles|soufflent}#verbe, {*et|est}#homo {a|*à}#homo côté de lui sa femme {sèmes|*sème|sèment}#verbe des {fleur|*fleurs}#gn autour de Vénus. ¶ Sur la droite, une déesse guette Vénus, prête {*à|a}#homo la recouvrir d’un grand voile fleuri. ¶ L’œuvre {*est|et}#homo une figure de la beauté {*et|est}#homo annonce également l’arrivée du printemps.",
+   "date": "",
+   "motsSaisis": [
+    "seulement",
+    "vers",
+    "autour",
+    "sur",
+    "gauche",
+    "longue",
+    "côté",
+    "beauté"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w2.8",
+    "g2": "w5.9"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda09",
+   "ordre": 8,
+   "t": "Le château de Bonaguil",
+   "notion": "Écrire g/ge",
+   "src": "Au Moyen Âge, les {château|*châteaux|châteaus}#gn forts {*protégeaient|protégeait|protégeais}#verbe {leur|*leurs}#gn habitants. ¶ Ils {était|*étaient|étais}#verbe {construit|*construits}#ppa en hauteur, ainsi {ont|*on}#homo avait une vue plongeante sur la région. ¶ Ils {était|*étaient|étais}#verbe {entouré|entourée|*entourés|entourées}#ppa de {*larges|large}#gn remparts {est|*et}#homo de plusieurs tours. ¶ Les meurtrières {permettait|permettais|*permettaient}#verbe de voir sans être {*vu|vue|vus|vues}#ppa. ¶ Lorsque, quelquefois, des {ennemi|*ennemis}#gn {surgissait|*surgissaient|surgissais}#verbe, {*on|ont}#homo {*remontait|remontais|remontaient}#verbe le pont-levis. ¶ Le seigneur {*et|est}#homo sa famille {logeait|*logeaient|logeais}#verbe souvent dans le donjon, la plus haute tour. ¶ En échange de leurs travaux, les villageois s’y réfugiaient parfois en cas de danger. ¶ Le château servait aussi {*à|a}#homo montrer la puissance du seigneur : plus il avait d’argent, plus le château était grand {*et|est}#homo prestigieux.",
+   "date": "",
+   "motsSaisis": [
+    "ainsi",
+    "sans",
+    "lorsque",
+    "quelquefois",
+    "souvent",
+    "dans",
+    "hauteur",
+    "plusieurs"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w2.5",
+    "g2": "w5.11"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda10",
+   "ordre": 9,
+   "t": "Jaune-rouge-bleu",
+   "notion": "Écrire son/sont",
+   "src": "On {racontes|*raconte|racontent}#verbe qu’un jour, dans {*son|sont}#homo atelier, Kandinsky {et|*est}#homo {subjuguer|subjuguez|*subjugué}#pp par un tableau {*posé|poser|posez}#pp {a|*à}#homo l’envers. ¶ Il {*trouve|trouves|trouvent}#verbe que les formes {son|*sont}#homo plus {*intéressantes|intéressante}#gn, {débarrassé|*débarrassées|débarrassée|débarrassés}#ppa de leur sens. ¶ Dans {sont|*son}#homo tableau, Kandinsky ne {cherches|cherchent|*cherche}#verbe pas {*à|a}#homo {représenté|représentez|*représenter}#pp la réalité. ¶ Les formes {géométrique|*géométriques}#gn {*et|est}#homo les couleurs {*sont|son}#homo {utilisé|utilisée|utilisés|*utilisées}#ppa pour traduire des {émotion|*émotions}#gn. ¶ La composition {*est|et}#homo {organisé|*organisée|organisés|organisées}#ppa : les lignes {brisé|*brisées|brisés|brisée}#gn {est|*et}#homo les couleurs {chaude|*chaudes}#gn {son|*sont}#homo à gauche, les lignes {*courbes|courbe}#gn {*et|est}#homo les couleurs {*froides|froide}#gn {*sont|son}#homo à droite. ¶ Un rectangle jaune, une croix rouge {*et|est}#homo un cercle bleu {son|*sont}#homo au cœur de la toile, mais chacun peut voir des images selon {*son|sont}#homo imagination.",
+   "date": "",
+   "motsSaisis": [
+    "jour",
+    "dans",
+    "plus",
+    "pour",
+    "pas",
+    "gauche",
+    "droite",
+    "réalité"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w2.6",
+    "g2": "w4.13"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda11",
+   "ordre": 10,
+   "t": "Summertime",
+   "notion": "Écrire on/ont",
+   "src": "Au début du XX^e siècle, en Amérique, des {artiste|*artistes}#gn {*noirs|noir|noire|noires}#gn {on|*ont}#homo {*inventé|inventer|inventez}#pp le jazz. ¶ Ils se {son|*sont}#homo {*inspirés|inspiré|inspirée|inspirées}#ppa des chants de {leur|*leurs}#gn ancêtres, des esclaves {qu’ont|*qu’on}#homo avait fait venir d’Afrique pour {travaillé|travaillez|*travailler}#pp de force dans les {*champs|champ}#gn de coton. ¶ Quand {ont|*on}#homo {écoutes|*écoute|écoutent}#verbe du jazz, {*on|ont}#homo {*entend|entends}#verbe surtout des instruments comme la guitare, la trompette, la clarinette, la contrebasse, le piano {est|*et}#homo la batterie. ¶ Le rythme {*joue|joues|jouent}#verbe un rôle très important qui {*existe|existes|existent}#verbe encore dans les {*musiques|musique}#gn d’aujourd’hui. ¶ Les musiciens de jazz {on|*ont}#homo quelquefois la possibilité d’improviser : ils peuvent jouer sans suivre la partition, en inventant au fur {*et|est}#homo {*à|a}#homo mesure.",
+   "date": "",
+   "motsSaisis": [
+    "début",
+    "pour",
+    "quand",
+    "surtout",
+    "comme",
+    "très",
+    "encore",
+    "aujourd’hui"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w1.18",
+    "g2": "w3.10"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda12",
+   "ordre": 11,
+   "t": "Le château de Chambord",
+   "notion": "Écrire c/ç",
+   "src": "Lors des Temps modernes, la paix {s’installes|s’installent|*s’installe}#verbe. ¶ Les {citadelle|*citadelles}#gn {son|*sont}#homo {*abandonnées|abandonné|abandonnée|abandonnés}#ppa pour des palais luxueux. ¶ Le château de Chambord {donnes|*donne|donnent}#verbe un bel aperçu de l’art de la Renaissance. ¶ La façade {*est|et}#homo {percé|percés|percées|*percée}#ppa de {*larges|large}#gn {*fenêtres|fenêtre}#gn remplaçant les meurtrières. ¶ Par ailleurs, les tours {*et|est}#homo les fossés ne {serve|serves|*servent}#verbe plus {*à|a}#homo défendre le château mais le décorer. ¶ 440 {pièce|*pièces}#gn {*peuvent|peuve|peuves}#verbe recevoir le roi {est|*et}#homo ses nombreux invités français {*et|est}#homo {étranger|*étrangers}#gn. ¶ {*On|Ont}#homo pense que l’escalier central a été conçu par l’inventeur Léonard de Vinci. ¶ Il {*est|et}#homo {*à|a}#homo double hélice : une personne qui monte {*et|est}#homo une autre qui descend ne se croisent pas.",
+   "date": "",
+   "motsSaisis": [
+    "lors",
+    "pour",
+    "ailleurs",
+    "plus",
+    "mais",
+    "aperçu",
+    "français",
+    "façade"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w2.11",
+    "g2": "c16"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda13",
+   "ordre": 12,
+   "t": "Les Très Riches Heures du duc de Berry",
+   "notion": "Le pluriel des noms (2)",
+   "src": "Avant l’invention de l’imprimerie, les livres {médiévaus|*médiévaux|médiéveaux}#gn {était|*étaient|étais}#verbe {*copiés|copié|copiée|copiées}#ppa {*à|a}#homo la main sur des {peau|*peaux|peaus}#gn d’{*animaux|animaus|animeaux}#gn par des moines. ¶ Ce travail {*demandait|demandais|demandaient}#verbe des mois, parfois des années. ¶ Pour {fabriqué|fabriquez|*fabriquer}#pp les couleurs, {ont|*on}#homo {*écrasait|écrasais|écrasaient}#verbe des {minéraus|*minéraux|minéreaux}#gn {*et|est}#homo des {*végétaux|végétaus|végéteaux}#gn. ¶ Cette miniature {*fait|fais}#verbe partie d’un calendrier, dont voici le mois d’aout. ¶ Elle {représentes|*représente|représentent}#verbe des seigneurs {*montés|monté|montée|montées}#ppa sur {leur|*leurs}#gn chevaux pour aller {chassé|*chasser|chassez}#pp. ¶ À cette époque, ils {était|*étaient|étais}#verbe {accompagné|accompagnée|accompagnées|*accompagnés}#ppa d’oiseaux, {dressé|dressée|*dressés|dressées}#ppa pour rapporter les proies. ¶ Au deuxième plan, {*on|ont}#homo voit des gens se baigner dans un ruisseau {*et|est}#homo plusieurs paysans travailler aux champs. ¶ Au dernier plan s’élève un magnifique château, dominant le paysage.",
+   "date": "",
+   "motsSaisis": [
+    "avant",
+    "sur",
+    "par",
+    "parfois",
+    "dont",
+    "voici",
+    "travail",
+    "époque"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "c12",
+    "g2": "w5.8"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda14",
+   "ordre": 13,
+   "t": "Les mégalithes de Carnac",
+   "notion": "Le pluriel des noms (3)",
+   "src": "Il y {à|*a}#homo très longtemps, au Néolithique, les hommes {élevait|élevais|*élevaient}#verbe des mégalithes, c’est-à-dire d’{*énormes|énorme}#gn {*monuments|monument}#gn de pierre. ¶ Les menhirs {était|*étaient|étais}#verbe {planté|plantée|*plantés|plantées}#ppa dans des {*trous|troux}#gn {est|*et}#homo {dressé|dressée|*dressés|dressées}#ppa vers les {*cieux|cieus}#gn. ¶ Obélix les {portes|*porte|portent}#verbe comme s’ils {était|*étaient|étais}#verbe de gros {caillous|*cailloux}#gn alors qu’en réalité, ils {mesure|mesures|*mesurent}#verbe jusqu’à quatre {mètre|*mètres}#gn de hauteur. ¶ Et puis, les menhirs {date|dates|*datent}#verbe de la Préhistoire {*et|est}#homo non de l’Antiquité. ¶ Ils {son|*sont}#homo fous, ces {*auteurs|auteur}#gn de bandes dessinées ! ¶ Les menhirs de Carnac {*sont|son}#homo alignés régulièrement {*et|est}#homo {*sont|son}#homo orientés vers les {*feux|feu}#gn du soleil couchant. ¶ Les {*lieux|lieu}#gn étaient sans doute sacrés {*et|est}#homo servaient peut-être {*à|a}#homo prier des {*dieux|dieu}#gn.",
+   "date": "",
+   "motsSaisis": [
+    "très",
+    "longtemps",
+    "c’est-à-dire",
+    "dans",
+    "vers",
+    "comme",
+    "alors",
+    "jusqu’à"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "c9",
+    "g2": "w4.5"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda15",
+   "ordre": 14,
+   "t": "Le Lac des cygnes",
+   "notion": "Le féminin des noms",
+   "src": "La reine {demandes|demandent|*demande}#verbe {*à|a}#homo {*son|sont}#homo fils de choisir une femme. ¶ Le prince, {désespérés|*désespéré|désespérée|désespérées}#gn, part se {promené|promenez|*promener}#pp. ¶ Au-dessus d’un lac {passes|*passe|passent}#verbe un vol de {*cygnes|cygne}#gn. ¶ Il s’agit en fait de jeunes {fille|*filles}#gn {transformé|transformée|*transformées|transformés}#ppa par un terrible {*magicien}#mot. ¶ La princesse Odette {*et|est}#homo ses amies {*redeviennent|redevienne|redeviennes}#verbe des {*femmes|femme}#gn au coucher du soleil. ¶ Siegfried {veux|*veut}#verbe délivrer la {*prisonnière}#mot de ce sortilège. ¶ Lors d’un bal, le sorcier se {présentes|présentent|*présente}#verbe, {accompagnée|accompagnés|*accompagné|accompagnées}#ppa de l’ensorceleuse Odile, sa fille, qui {à|*a}#homo pris l’apparence d’Odette. ¶ Le prince {*est|et}#homo victime de la {séducteur|*séductrice}#fem {*et|est}#homo accepte de l’épouser. ¶ Quand il comprend qu’il {*a|à}#homo épousé une {étranger|*étrangère}#fem, Siegfried {*est|et}#homo fou de colère.",
+   "date": "",
+   "motsSaisis": [
+    "au-dessus",
+    "lors",
+    "fils",
+    "prince",
+    "princesse",
+    "terrible",
+    "soleil",
+    "choisir"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "c9",
+    "g2": "w6.14"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda16",
+   "ordre": 15,
+   "t": "Le château de Versailles",
+   "notion": "Le pluriel des adjectifs",
+   "src": "Le château de Versailles {*est|et}#homo un des {principaus|principeaux|*principaux}#gn {trésor|*trésors}#gn {*nationaux|nationaus|nationeaux}#gn. ¶ Il {et|*est}#homo {transformer|*transformé|transformez}#pp par Louis XIV, pour {*devenir}#mot un des plus {*beaux|beau|beaus}#gn {château|*châteaux|châteaus}#gn du monde. ¶ Le palais du Roi-Soleil {devais|devaient|*devait}#verbe {*montrer|montré|montrez}#pp sa puissance. ¶ L’ensemble se {composes|*compose|composent}#verbe du château, des {*jardins|jardin}#gn, du parc {*et|est}#homo du domaine du Trianon. ¶ Près des appartements {royaus|royeaux|*royaux}#gn, {ont|*on}#homo peut admirer la magnifique galerie des {*glaces|glace}#gn avec ses {*lustres|lustre}#gn {flamboyant|*flamboyants}#gn {*et|est}#homo ses nombreux {*miroirs|miroir}#gn. ¶ Le château {*est|et}#homo entouré de jardins {original|*originaux}#gn « {*à|a}#homo la française » : des arbustes {taillé|*taillés}#gn {*et|est}#homo de {grande|*grandes}#gn fontaines parmi des allées {*et|est}#homo des pelouses aux formes {géométrique|*géométriques}#gn. ¶ {*On|Ont}#homo y organisait des fêtes {somptueuse|*somptueuses}#gn.",
+   "date": "",
+   "motsSaisis": [
+    "par",
+    "pour",
+    "plus",
+    "monde",
+    "près",
+    "avec",
+    "ensemble",
+    "puissance"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w2.5",
+    "g2": "c20"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda17",
+   "ordre": 16,
+   "t": "La Dame à la licorne",
+   "notion": "Le féminin des adjectifs",
+   "src": "Vers le XIII^e siècle, {*on|ont}#homo {accroches|accrochent|*accroche}#verbe de {précieuse|*précieuses}#gn tapisseries aux murs des demeures {médiéval|médiévals|médiévale|*médiévales}#gn. ¶ Elles {était|*étaient|étais}#verbe {décorative|*décoratives}#gn {*et|est}#homo {*servaient|servait|servais}#verbe aussi {*à|a}#homo {protégé|protégez|*protéger}#pp du froid. ¶ La série La Dame à la licorne {*comporte|comportes|comportent}#verbe six {grand|*grands}#gn panneaux. ¶ Chaque tapisserie {représentes|*représente|représentent}#verbe une ile {*bleue|bleu|bleus|bleues}#gn, {fleuri|fleuris|*fleurie|fleuries}#gn {*et|est}#homo {*printanière|printanières}#gn devant, qui {contrastes|contrastent|*contraste}#verbe sur un fond rouge, derrière. ¶ La scène {central|centrals|centrales|*centrale}#gn {montres|*montre|montrent}#verbe une dame {*gracieuse|gracieuses}#gn {*entourée|entouré|entourés|entourées}#ppa d’animaux {*et|est}#homo d’autres créatures {*fabuleuses|fabuleuse}#gn. ¶ Elle {*est|et}#homo parfois {accompagné|accompagnés|*accompagnée|accompagnées}#ppa de sa servante. ¶ Ces anciennes tapisseries {*sont|son}#homo encore {fameux|*fameuses}#gn aujourd’hui. ¶ Ainsi, dans les films adaptés des romans Harry Potter, elles décorent les murs de la salle {commun|*commune}#gn des élèves de Gryffondor.",
+   "date": "",
+   "motsSaisis": [
+    "vers",
+    "aussi",
+    "chaque",
+    "devant",
+    "derrière",
+    "parfois",
+    "siècle",
+    "froid"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w2.8",
+    "g2": "w5.4"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda18",
+   "ordre": 17,
+   "t": "La Liberté guidant le peuple",
+   "notion": "Les lettres finales muettes",
+   "src": "Au milieu du tableau, une femme {*brandit|brandis|brandi}#verbe le drapeau bleu, blanc, rouge {est|*et}#homo dans l’autre main une arme, {appeler|appelé|*appelée}#pp baïonnette. ¶ Ce personnage {représentes|*représente|représentent}#verbe la liberté {*et|est}#homo {appelles|*appelle|appellent}#verbe le peuple français {a|*à}#homo se {révolté|*révolter|révoltez}#pp. ¶ Plusieurs {révolutionnaire|*révolutionnaires}#gn {*franchissent|franchisse|franchisses}#verbe une barricade en marchant parmi les corps de {*soldats|soldat}#gn {*morts|mort}#gn. ¶ Un paysan avec un foulard {nouer|*noué|nouez}#pp sur la tête {*émerge|émerges|émergent}#verbe {*à|a}#homo ses pieds. ¶ Un ouvrier {*coiffé|coiffer|coiffez}#pp d’un béret {*marche|marches|marchent}#verbe {*à|a}#homo côté d’un bourgeois au chapeau noir. ¶ {*On|Ont}#homo voit aussi un petit garçon des rues brandir deux pistolets. ¶ Enfin, {*on|ont}#homo aperçoit au loin, derrière un épais nuage de fumée, la cathédrale Notre-Dame de Paris.",
+   "date": "",
+   "motsSaisis": [
+    "milieu",
+    "dans",
+    "blanc",
+    "français",
+    "parmi",
+    "avec",
+    "plusieurs",
+    "côté"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "c7",
+    "g2": "w4.9"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda19",
+   "ordre": 18,
+   "t": "La pyramide de Kheops",
+   "notion": "-ail, -eil, -euil, -ouil",
+   "src": "La pyramide de Kheops se {situes|situent|*situe}#verbe près du Caire en Égypte. ¶ C’est l’une des sept {merveille|*merveilles}#gn du monde. ¶ Selon les {historien|*historiens}#gn de notre époque, sa construction {*a|à}#homo {*exigé|exiger|exigez}#pp le travail de dix mille hommes, pendant vingt-trois {*années|année}#gn. ¶ Elle {*est|et}#homo {recouvertes|*recouverte}#ppa de pierres de taille qui autrefois {était|*étaient|étais}#verbe {clair|*claires|clairs|claire}#gn {*et|est}#homo {reflétait|*reflétaient|reflétais}#verbe les {*rayons|rayon}#gn du soleil. ¶ On {*dit|dis}#verbe que les pierres {son|*sont}#homo si bien {ajusté|*ajustées|ajustée|ajustés}#ppa qu’il {*est|et}#homo impossible de glisser entre elles une feuille de papier. ¶ Depuis le seuil de la pyramide, des couloirs conduisent {*à|a}#homo plusieurs salles. ¶ La chambre du roi devait accueillir le tombeau du pharaon {*et|est}#homo protéger son dernier sommeil.",
+   "date": "",
+   "motsSaisis": [
+    "près",
+    "selon",
+    "pendant",
+    "autrefois",
+    "entre",
+    "travail",
+    "soleil",
+    "feuille"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "c5",
+    "g2": "w4.15"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda20",
+   "ordre": 19,
+   "t": "Le Dictateur",
+   "notion": "Écrire se/ce",
+   "src": "L’action {*se|ce}#homo situe en Tomania, un pays imaginaire {contrôler|*contrôlé|contrôlez}#pp par Hynkel. ¶ {Se|*Ce}#homo dictateur {rêves|rêvent|*rêve}#verbe de {dominé|*dominer|dominez}#pp le monde {est|*et}#homo {*persécute|persécutes|persécutent}#verbe les Juifs. ¶ Pendant {se|*ce}#homo temps, dans le quartier juif, {*se|ce}#homo trouve un barbier doux {est|*et}#homo amoureux. ¶ Le barbier {*et|est}#homo le dictateur {*se|ce}#homo {ressemble|ressembles|*ressemblent}#verbe trait pour trait. ¶ Hynkel {*se|ce}#homo fait arrêter {*et|est}#homo le barbier {*est|et}#homo {*confondu|confondue|confondus}#ppa avec lui. ¶ C’est ainsi que {*ce|se}#homo dernier {*se|ce}#homo retrouve devant des {millier|*milliers}#gn de personnes pour faire un discours pacifiste. ¶ Chaplin {*s’inspire|c’inspire}#homo de la situation politique en Europe juste avant la Seconde Guerre mondiale. ¶ Il profite de {*ce|se}#homo film pour faire de Hitler un portrait ridicule.",
+   "date": "",
+   "motsSaisis": [
+    "pendant",
+    "dans",
+    "pour",
+    "ainsi",
+    "devant",
+    "avec",
+    "pays",
+    "doux"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w2.10",
+    "g2": "w5.13"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda21",
+   "ordre": 20,
+   "t": "La Vague",
+   "notion": "Les accents (1) : é, è, ê",
+   "src": "Une énorme vague {*bleue|bleu|bleus|bleues}#gn {s’élèves|*s’élève|s’élèvent}#verbe en arc de cercle sur la gauche. ¶ {*Son|Sont}#homo écume {*rappelle|rappelles|rappellent}#verbe les {*griffes|griffe}#gn d’un monstre. ¶ Elle {dévores|dévorent|*dévore}#verbe plus de la moitié de la gravure. ¶ {*On|Ont}#homo voit trois {bateau|bateaus|*bateaux}#gn de pêche qui {chavire|*chavirent|chavires}#verbe dangereusement sur la mer. ¶ Derrière, le célèbre mont Fuji {*se|ce}#homo {détaches|détachent|*détache}#verbe sur le ciel livide de la tempête. ¶ {Se|*Ce}#homo volcan, l’emblème du Japon, {*est|et}#homo {considérer|*considéré|considérez}#pp comme sacré. ¶ Malgré ses 3 776 mètres, il {sembles|semblent|*semble}#verbe bien {*fragile|fragiles}#gn {*à|a}#homo côté des {*colères|colère}#gn de la planète. ¶ Comme lui, les marins cèdent le premier rôle {*à|a}#homo la vague elle-même. ¶ Elle va bientôt éclater {*et|est}#homo les engloutir.",
+   "date": "",
+   "motsSaisis": [
+    "plus",
+    "moitié",
+    "pêche",
+    "derrière",
+    "célèbre",
+    "tempête",
+    "comme",
+    "malgré"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w3.8",
+    "g2": "w6.9"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda22",
+   "ordre": 21,
+   "t": "La légende arthurienne",
+   "notion": "Les accents (2)",
+   "src": "Au Moyen Âge, des {*auteurs|auteur}#gn {écrive|écrives|*écrivent}#verbe des récits qui {*racontent|raconte|racontes}#verbe les aventures {imaginaire|*imaginaires}#gn de chevaliers. ¶ La légende {*dit|dis}#verbe que les chevaliers de la Table ronde {était|*étaient|étais}#verbe {réuni|réunie|réunies|*réunis}#ppa autour du roi Arthur {est|*et}#homo {*servaient|servait|servais}#verbe la paix {*et|est}#homo la justice grâce {*à|a}#homo leurs {différent|*différents}#gn exploits. ¶ Les chevaliers {*avaient|avait|avais}#verbe pour objectif principal de trouver le Graal, un vase sacré. ¶ C’est pourquoi ces derniers {partait|*partaient|partais}#verbe {*à|a}#homo l’aventure dans des lieux {enchanté|enchantée|*enchantés|enchantées}#gn. ¶ Ils {*combattaient|combattait|combattais}#verbe des {ennemi|*ennemis}#gn {*cruels|cruel|cruelle|cruelles}#gn {*et|est}#homo {devait|devais|*devaient}#verbe relever des {épreuve|*épreuves}#gn {*terribles|terrible}#gn. ¶ Ils étaient parfois aidés par des objets merveilleux {*et|est}#homo des amis généreux comme des fées {*ou|où}#homo le célèbre personnage de l’enchanteur Merlin.",
+   "date": "",
+   "motsSaisis": [
+    "autour",
+    "grâce",
+    "pour",
+    "pourquoi",
+    "dans",
+    "légende",
+    "récits",
+    "principal"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w1.19",
+    "g2": "c22"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda23",
+   "ordre": 22,
+   "t": "La Joconde",
+   "notion": "Écrire -é/-er",
+   "src": "Depuis {sont|*son}#homo plus jeune âge, le talentueux Léonard de Vinci {à|*a}#homo toujours {*aimé|aimer|aimez}#pp {*dessiner|dessiné|dessinez}#pp {est|*et}#homo {*sculpter|sculpté|sculptez}#pp. ¶ Il {*est|et}#homo {éduquer|*éduqué|éduquez}#pp {*et|est}#homo {influencer|influencez|*influencé}#pp par les {maitre|*maitres}#gn de la peinture de {*son|sont}#homo époque. ¶ En 1515, il {*est|et}#homo {inviter|invitez|*invité}#pp en France par François I^er. ¶ Il {viens|*vient}#verbe s’y {installé|installez|*installer}#pp. ¶ Il {*a|à}#homo {apporter|apportez|*apporté}#pp plusieurs {œuvre|*œuvres}#gn avec lui ; il y {à|*a}#homo parmi elles La Joconde. ¶ Le portrait de Monna Lisa {*est|et}#homo peut-être le tableau le plus célèbre, grâce {*à|a}#homo {*son|sont}#homo sourire mystérieux. ¶ Des touristes du monde entier viennent l’{*admirer|admiré}#pp au musée du Louvre, {*à|a}#homo Paris. ¶ C’est aussi le plus {*protégé|protéger}#pp car il {*a|à}#homo déjà été {*volé|voler}#pp.",
+   "date": "",
+   "motsSaisis": [
+    "depuis",
+    "toujours",
+    "plus",
+    "avec",
+    "parmi",
+    "peut-être",
+    "grâce",
+    "plusieurs"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w1.7",
+    "g2": "w5.13"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda24",
+   "ordre": 23,
+   "t": "La Victoire de Samothrace",
+   "notion": "L’accord du participe passé",
+   "src": "Le monument de la Victoire de Samothrace {*est|et}#homo {composée|*composé|composés|composées}#ppa de la statue d’une déesse {ailé|ailés|ailées|*ailée}#ppa {est|*et}#homo d’une base en forme de proue de navire. ¶ La statue {*est|et}#homo {*taillée|taillé|taillés|taillées}#ppa dans du marbre blanc alors que le bateau {*et|est}#homo le socle {son|*sont}#homo {taillé|*taillés|taillée|taillées}#ppa dans du marbre gris. ¶ L’œuvre {*a|à}#homo surement été {commandé|commandés|commandées|*commandée}#ppa pour {célébré|célébrez|*célébrer}#pp une bataille {*navale|naval|navals|navales}#gn. ¶ La déesse de la Victoire {*est|et}#homo {*représentée|représenté|représentés|représentées}#ppa finissant {*son|sont}#homo vol pour {*se|ce}#homo poser sur un navire de guerre, les ailes {déployé|*déployées|déployée|déployés}#ppa. ¶ La divinité {*est|et}#homo {habillé|habillés|*habillée|habillées}#ppa d’une robe en tissu très fin {*et|est}#homo d’un manteau en train de glisser, {*collé|collée|collés|collées}#ppa au corps par le vent.",
+   "date": "",
+   "motsSaisis": [
+    "dans",
+    "alors",
+    "surement",
+    "pour",
+    "blanc",
+    "gris",
+    "sur",
+    "forme"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w1.15",
+    "g2": "c17"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda25",
+   "ordre": 24,
+   "t": "Le Bassin aux nymphéas",
+   "notion": "Écrire -tion/-ssion",
+   "src": "C’est le tableau Impression, soleil levant de Monet qui {donnes|*donne|donnent}#verbe {sont|*son}#homo nom au mouvement des impressionnistes. ¶ Ces peintres ne {cherche|*cherchent|cherches}#verbe plus {*à|a}#homo {représenté|représentez|*représenter}#pp la réalité avec précision mais {veule|veules|*veulent}#verbe {exprimé|*exprimer|exprimez}#pp leur perception de cette réalité. ¶ Depuis l’invention du tube de peinture, les impressionnistes {*peuvent|peuve|peuves}#verbe {quitté|quittez|*quitter}#pp leur atelier. ¶ En effet, ils {pense|*pensent|penses}#verbe que leur profession {*doit|dois}#verbe s’exercer dehors {est|*et}#homo {*se|ce}#homo {donne|*donnent|donnes}#verbe pour mission de saisir les variations de la lumière dans le ciel, dans la nature, sur l’eau. ¶ {*À|A}#homo son apparition, {*ce|se}#homo style {*a|à}#homo tellement choqué que les artistes étaient exclus des expositions. ¶ Bien plus tard, il {*a|à}#homo déchainé les passions.",
+   "date": "",
+   "motsSaisis": [
+    "plus",
+    "avec",
+    "mais",
+    "depuis",
+    "dehors",
+    "précision",
+    "mission",
+    "invention"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "w1.13",
+    "g2": "w3.24"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  },
+  {
+   "id": "hda26",
+   "ordre": 25,
+   "t": "Nanas : Les Trois Grâces",
+   "notion": "L’accord du verbe : cas particuliers",
+   "src": "Les femmes {son|*sont}#homo au cœur du travail de Niki de Saint Phalle, elle les {représentes|*représente|représentent}#verbe sous l’apparence des Nanas. ¶ Les Nanas {*sont|son}#homo des sculptures {féminine|*féminines}#gn aux formes {ronde|*rondes}#gn {est|*et}#homo {*colorées|coloré|colorés|colorée}#gn. ¶ Elles {*sont|son}#homo {joyeuse|*joyeuses}#gn {*et|est}#homo {légère|*légères}#gn mais leur taille de géantes les {rends|*rend}#verbe aussi {menaçante|*menaçantes}#gn. ¶ L’artiste les {installes|*installe|installent}#verbe souvent {a|*à}#homo l’extérieur, comme pour {redonné|redonnez|*redonner}#pp {*à|a}#homo la femme une place {*importante|importantes}#gn dans la société {*et|est}#homo dans l’art. ¶ Dans les villes, les Nanas {résiste|résistes|*résistent}#verbe {*à|a}#homo la domination des hommes. ¶ Même si elles dansent, c’est de la crainte qu’{*inspirent|inspire|inspires}#verbe les Nanas aux critiques d’art. ¶ « Elles nous {*piétinent|piétine|piétines}#verbe le ventre, l’armée, la morale », {*disent|dit|dites}#verbe-ils.",
+   "date": "",
+   "motsSaisis": [
+    "sous",
+    "mais",
+    "aussi",
+    "souvent",
+    "comme",
+    "pour",
+    "cœur",
+    "travail"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": null,
+   "coupes": {
+    "g1": "c12",
+    "g2": "w4.8"
+   },
+   "nbGroupe": {},
+   "nbEleve": {},
+   "maj": "2026-12-16T13:51:27.869Z"
+  }
+ ],
+ "cycle": {
+  "rythme": 1,
+  "etapes": [
+   {
+    "id": "mots",
+    "on": true,
+    "nom": "Découverte des mots",
+    "sem": 0,
+    "jour": 1,
+    "devoir": "Apprendre les mots de la dictée {n} : {mots}"
+   },
+   {
+    "id": "regle",
+    "on": true,
+    "nom": "Leçon : {regle}",
+    "sem": 0,
+    "jour": 2,
+    "devoir": "Revoir la règle : {regle}"
+   },
+   {
+    "id": "entr",
+    "on": true,
+    "nom": "Dictée d’entraînement",
+    "sem": 0,
+    "jour": 4,
+    "devoir": "Revoir les mots et la règle de la dictée {n}"
+   },
+   {
+    "id": "bilan",
+    "on": true,
+    "nom": "Dictée bilan n° {n}",
+    "sem": 0,
+    "jour": 5,
+    "devoir": "",
+    "bilan": true
+   },
+   {
+    "id": "corr",
+    "on": true,
+    "nom": "Correction de la dictée {n}",
+    "sem": 1,
+    "jour": 1,
+    "devoir": ""
+   }
+  ]
+ },
+ "majCycle": "2026-12-16T13:51:27.869Z",
+ "reglages": {
+  "v": 2,
+  "detBase": true,
+  "proBase": true,
+  "faites": {},
+  "notions": {
+   "gn": 1,
+   "verbe": 1,
+   "a/à": 2,
+   "et/est": 3,
+   "ou/où": 7,
+   "son/sont": 10,
+   "on/ont": 11,
+   "ce/se": 20,
+   "ces/ses": 0,
+   "c’est/s’est": 0,
+   "é/er": 23,
+   "ppa": 24,
+   "fem": 15
+  },
+  "ficheBase": false,
+  "nbDefaut": 8,
+  "periodes": [
+   1,
+   7,
+   13,
+   18,
+   23
+  ],
+  "copies": 4,
+  "theme": "auto",
+  "tout": false,
+  "nivBase": "v",
+  "libelles": {}
+ },
+ "majReglages": "2026-12-16T13:51:27.869Z",
+ "partage": true
+}

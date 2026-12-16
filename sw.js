@@ -1,10 +1,10 @@
 // Portail « Outils de classe partagés » et « Ma classe » : fonctionnement hors ligne.
 // Changer CACHE à chaque nouvelle version (en même temps que VERSION dans index.html).
 // Les outils qui ont leur propre sw.js (correcteur/, problemes/, orienter/) gardent le leur : il est prioritaire dans leur dossier.
-const CACHE = "portail-1.6.8";
+const CACHE = "portail-1.6.9";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
   "./ma-classe/", "./ma-classe/index.html", "./commun/charte.css", "./commun/kit-notice.js", "./notice/", "./notice/index.html", "./commun/ma-classe.js", "./commun/kit-db.js",
-  "./groupes/", "./groupes/index.html", "./plan/", "./plan/index.html", "./dictees/", "./dictees/index.html", "./dictees/kit-classeur.js", "./dictees/kit-classeur-ui.js", "./dictees/kit-groupes.js", "./dictees/kit-groupes-ui.js", "./dictees/kit-fichier.js", "./dictees/kit-fichier-ui.js", "./dictees/kit-gn.js", "./dictees/kit-reglages.js", "./dictees/kit-plus.js", "./flash/", "./flash/index.html", "./fiches-claires/", "./fiches-claires/index.html", "./commun/kit-images.js"];
+  "./groupes/", "./groupes/index.html", "./plan/", "./plan/index.html", "./dictees/", "./dictees/index.html", "./dictees/kit-classeur.js", "./dictees/kit-classeur-ui.js", "./dictees/kit-groupes.js", "./dictees/kit-groupes-ui.js", "./dictees/kit-fichier.js", "./dictees/kit-fichier-ui.js", "./dictees/kit-gn.js", "./dictees/kit-reglages.js", "./dictees/kit-plus.js", "./dictees/ressources/histoire-des-arts-retz.json", "./dictees/ressources/en-route-pour-la-dictee-cm.json", "./flash/", "./flash/index.html", "./fiches-claires/", "./fiches-claires/index.html", "./commun/kit-images.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));

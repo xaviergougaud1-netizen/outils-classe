@@ -1,0 +1,1985 @@
+{
+ "outil": "dictees-classeur",
+ "format": 1,
+ "version": "3.3.1",
+ "id": "c-enroute-cm",
+ "nom": "En route pour la dictée CM",
+ "methode": "libre",
+ "maj": "2026-12-16T13:42:11.473Z",
+ "cree": "2026-12-16T12:51:36.124Z",
+ "groupesVisibles": true,
+ "groupes": [
+  {
+   "id": "g1",
+   "nom": "Groupe 1",
+   "couleur": "jaune",
+   "nb": 8,
+   "hist": [],
+   "maj": "2026-12-16T12:51:37.883Z"
+  },
+  {
+   "id": "g2",
+   "nom": "Groupe 2",
+   "couleur": "vert",
+   "nb": 16,
+   "hist": [],
+   "maj": "2026-12-16T12:51:37.883Z"
+  },
+  {
+   "id": "g3",
+   "nom": "Groupe 3",
+   "couleur": "violet",
+   "nb": 16,
+   "hist": [],
+   "maj": "2026-12-16T12:51:37.883Z"
+  }
+ ],
+ "eleves": [],
+ "dictees": [
+  {
+   "id": "ep01",
+   "ordre": 0,
+   "t": "Vivre ensemble · p. 4",
+   "notion": "Les sons [ʒ], [ã], [ɛ̃]",
+   "src": "La rentrée de septembre est un moment important. Les parents de Sacha l’accompagnent devant l’école où de nombreux élèves attendent avec impatience d’entrer. Le directeur ouvre le portail, l’année commence ! ¶ En classe, Sacha retrouve son copain Mohamed. Ils se connaissent et s’amusent ensemble depuis l’école maternelle. Sacha espère être à côté de lui mais son voisin est Antoine. Il est embêté car Antoine et lui ne jouent pas aux mêmes jeux, n’ont pas les mêmes envies et tout simplement ne se parlent pas. À la récréation, Sacha demande à la maitresse de changer de place parce qu’il n’a pas de points communs avec Antoine. L’enseignante lui explique que ça ne va pas les empêcher de travailler ensemble. Et dans quelques semaines, ils se comprendront mieux !",
+   "date": "",
+   "motsSaisis": [
+    "rentrée",
+    "portail",
+    "important",
+    "nombreux",
+    "commence",
+    "copain",
+    "ensemble",
+    "depuis",
+    "espère",
+    "côté",
+    "voisin",
+    "embêté",
+    "jeux",
+    "accompagnent",
+    "impatience",
+    "simplement"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "la rentrée importante des nombreux élèves",
+     "le grand portail de l’école",
+     "un copain impatient",
+     "des copains accompagnés par leurs parents",
+     "l’impatience des nouveaux élèves"
+    ],
+    "phrase": "Les parents accompagnent leurs enfants et ils commencent la rentrée ensemble, depuis le portail de l’école."
+   },
+   "coupes": {
+    "g1": "w1.6",
+    "g2": "w1.52"
+   },
+   "nbGroupe": {
+    "g1": 8,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep02",
+   "ordre": 1,
+   "t": "La gestion des conflits · p. 6",
+   "notion": "Le son [ɛ]",
+   "src": "Lina adore la récréation : elle aime rire avec les élèves de CM2, dessiner sur le sol à la craie et jouer à la marelle. Aujourd’hui, elle souhaite jouer à chat mais sa copine Lucie ne veut pas courir car elle a trop chaud. Lina décide de jouer quand même. Lucie la menace alors de ne plus lui adresser la parole si elle la laisse toute seule. Lina ressent une très grande peine et se met à pleurer. Comment les filles peuvent-elles mettre fin à cette dispute ? La maitresse observe et surveille la scène. Elle demande aux deux élèves de venir la voir. Après quelques explications, elle propose à Lina d’adresser un message clair à sa camarade. Les deux fillettes discutent et essaient de comprendre ce que ressent l’autre. Enfin, elles finissent par se réconcilier.",
+   "date": "",
+   "motsSaisis": [
+    "récréation",
+    "peine",
+    "craie",
+    "marelle",
+    "aujourd’hui",
+    "courir",
+    "chaud",
+    "même",
+    "menace",
+    "parole",
+    "laisse",
+    "très",
+    "dispute",
+    "souhaite",
+    "ressent",
+    "adresser"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "la récréation ensoleillée",
+     "des marelles dessinées à la craie",
+     "une journée très chaude",
+     "les filles courageuses",
+     "la parole menaçante de ma copine"
+    ],
+    "phrase": "Elles souhaitent courir aujourd’hui, mais la dispute les a rendues tristes."
+   },
+   "coupes": {
+    "g1": "w0.42",
+    "g2": "w0.85"
+   },
+   "nbGroupe": {
+    "g1": 7,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep03",
+   "ordre": 2,
+   "t": "Le conseil de classe · p. 8",
+   "notion": "Le son [z]",
+   "src": "Dans la classe de Maël, le maitre organise chaque semaine un conseil de classe. On y lit les demandes écrites et déposées par les élèves dans une boite durant la semaine. Au début du conseil, pendant une dizaine de minutes, les élèves essaient de résoudre les problèmes remontés. Dans un deuxième temps, ils discutent des propositions faites pour améliorer la vie à l’école. ¶ Pour ce troisième conseil, Maël est président : il va lire les onze mots de la boite et peser ses mots pour ne pas dire de bêtises. Lorsque le conseil débute, le président Maël s’empare du bâton de parole et prononce la phrase : « Trois, deux, un, zéro, je déclare le conseil ouvert ! » Puis il désigne avec le bâton un de ses camarades qui prend la parole.",
+   "date": "",
+   "motsSaisis": [
+    "organise",
+    "demandes",
+    "déposées",
+    "durant",
+    "pendant",
+    "dizaine",
+    "temps",
+    "propositions",
+    "améliorer",
+    "troisième",
+    "président",
+    "onze",
+    "peser",
+    "résoudre",
+    "bêtises",
+    "deuxième"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "la dizaine de demandes déposées",
+     "un conseil de classe organisé",
+     "les propositions durant la semaine",
+     "un problème difficile à résoudre",
+     "le président attentif du conseil"
+    ],
+    "phrase": "Pendant la semaine, les élèves ont organisé le conseil et ils ont déposé leurs demandes."
+   },
+   "coupes": {
+    "g1": "w0.47",
+    "g2": "w1.25"
+   },
+   "nbGroupe": {
+    "g1": 7,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep04",
+   "ordre": 3,
+   "t": "Les règles de vie · p. 10",
+   "notion": "Le son [s]",
+   "src": "Dans la classe de CM1 de Jade, on travaille cette semaine sur les règles de vie au sein de la classe. Ces règles sont essentielles pour bien vivre ensemble et travailler sereinement. Avec son groupe, Jade fait des propositions à mettre en place : écoute attentive, respect et politesse envers son enseignante et ses camarades, soin du matériel scolaire. Chaque groupe rédige une affiche avec la liste des points les plus importants. La maitresse en retiendra dix à noter dans la leçon qui sera collée dans le classeur. Demain, la classe de Jade travaillera sur les règles de l’école. Elles sont différentes puisqu’elles concernent les déplacements dans les couloirs, la cour de récréation et le préau, la cantine et la sortie de l’école.",
+   "date": "",
+   "motsSaisis": [
+    "classe",
+    "travailler",
+    "semaine",
+    "fait",
+    "respect",
+    "politesse",
+    "sein",
+    "scolaire",
+    "liste",
+    "maitresse",
+    "dix",
+    "leçon",
+    "classeur",
+    "essentielles",
+    "sereinement",
+    "enseignante"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {
+    "w0.44": {
+     "tous": {
+      "o": [
+       "attentif",
+       "attentifs",
+       "attentive",
+       "attentives"
+      ],
+      "k": 2
+     }
+    }
+   },
+   "gn": {
+    "gn": [
+     "les règles essentielles de la classe",
+     "une semaine de travail sereine",
+     "la politesse des élèves",
+     "le respect de la classe",
+     "les leçons du classeur"
+    ],
+    "phrase": "Au sein de la classe, les élèves travaillent sereinement et ils respectent les règles essentielles."
+   },
+   "coupes": {
+    "g1": "w0.31",
+    "g2": "w0.86"
+   },
+   "nbGroupe": {
+    "g1": 6,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep05",
+   "ordre": 4,
+   "t": "L’égalité fille-garçon · p. 12",
+   "notion": "Le son [j]",
+   "src": "Dans l’école de Zéli, dès l’accueil, au portail, ça se chamaille, ça se bataille ! Même aux récréations, il y a des problèmes. Un petit groupe de garçons occupe presque toute la cour pour jouer au ballon, et interdit aux filles toute participation. Face à ce problème, les enseignants recueillent les idées des élèves pour trouver une solution. Après plusieurs brouillons, les nouvelles règles sont présentées au conseil. Désormais, les jeux de balle se pratiquent sur la moitié de la cour, et sont ouverts aux filles comme aux garçons. Zéli et ses copines sont joyeuses : elles trouvent cette solution merveilleuse car elles adorent les jeux de balle au pied. Maintenant que plus personne ne peut décider des activités qu’elles ont le droit ou non de pratiquer, elles ne risquent pas de s’ennuyer !",
+   "date": "",
+   "motsSaisis": [
+    "accueil",
+    "petit",
+    "garçons",
+    "presque",
+    "interdit",
+    "moitié",
+    "idées",
+    "solution",
+    "brouillons",
+    "conseil",
+    "désormais",
+    "filles",
+    "participation",
+    "chamaille",
+    "bataille",
+    "recueillent"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {
+    "w0.61": {
+     "tous": {
+      "o": [
+       "nouveau",
+       "nouveaux",
+       "nouvelle",
+       "nouvelles"
+      ],
+      "k": 3
+     }
+    },
+    "w0.69": {
+     "tous": {
+      "o": [
+       "jeux",
+       "jeus"
+      ],
+      "k": 0
+     }
+    },
+    "w0.103": {
+     "tous": {
+      "o": [
+       "jeux",
+       "jeus"
+      ],
+      "k": 0
+     }
+    }
+   },
+   "gn": {
+    "gn": [
+     "un accueil chaleureux",
+     "les petits garçons bruyants",
+     "une fille participante",
+     "des idées nouvelles présentées au conseil",
+     "la solution presque parfaite"
+    ],
+    "phrase": "Les garçons et les filles se sont chamaillés, mais le conseil a interdit les disputes dans la cour."
+   },
+   "coupes": {
+    "g1": "w0.41",
+    "g2": "w0.87"
+   },
+   "nbGroupe": {
+    "g1": 9,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep06",
+   "ordre": 5,
+   "t": "Tous différents, tous égaux ! · p. 14",
+   "notion": "Le son [k]",
+   "src": "Depuis quelques jours, Léo est accompagné par une A.E.S.H. qui l’aide à comprendre les consignes écrites ou les techniques en mathématiques. Plusieurs camarades de sa classe de CM1 ont commencé à se moquer de lui. La maitresse a vite expliqué que tous les enfants ont le droit d’apprendre, et que certains ont besoin de plus d’aide pour acquérir des compétences. Elle a continué ses explications en parlant de l’égalité : même si nous sommes différents, avec nos particularités et nos difficultés, nous avons tous les mêmes droits. La maitresse demande si les élèves ont d’autres remarques à faire. Non, ils ont bien compris : quand on apprend à faire du ski ou du vélo, certains apprennent vite mais d’autres ont besoin d’être accompagnés plus longtemps, l’important est d’avancer !",
+   "date": "",
+   "motsSaisis": [
+    "quelques",
+    "accompagné",
+    "comprendre",
+    "besoin",
+    "particularités",
+    "mathématiques",
+    "camarades",
+    "moquer",
+    "expliqué",
+    "compétences",
+    "continué",
+    "avec",
+    "difficultés",
+    "acquérir",
+    "explications",
+    "techniques"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "quelques camarades moqueurs",
+     "les techniques de mathématiques",
+     "des élèves accompagnés par une adulte",
+     "les particularités de chaque enfant",
+     "les compétences difficiles à acquérir"
+    ],
+    "phrase": "Quelques élèves ont compris qu’ils devaient expliquer leurs difficultés à leurs camarades."
+   },
+   "coupes": {
+    "g1": "w0.37",
+    "g2": "w0.88"
+   },
+   "nbGroupe": {
+    "g1": 7,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep07",
+   "ordre": 6,
+   "t": "Être délégué, c’est quoi ? · p. 16",
+   "notion": "Le son [e]",
+   "src": "Cette année, Sacha a décidé d’être candidat à l’élection des délégués de classe. Ce rôle implique de se montrer à l’écoute de ses camarades, de s’assurer que tout le monde s’est bien intégré et d’aider à régler les problèmes éventuels. De plus, il doit représenter les intérêts des élèves lors des réunions qui rassemblent les délégués de chaque classe. ¶ Lors du conseil de classe, la maitresse a annoncé que tous les élèves de la classe pouvaient se présenter et devenir délégué. ¶ Sacha est très excité de pouvoir s’impliquer dans la vie de la classe. ¶ À la fin de la journée, la maitresse rappelle que les élections sont très importantes : c’est un moment privilégié pour découvrir la citoyenneté.",
+   "date": "",
+   "motsSaisis": [
+    "année",
+    "décidé",
+    "candidat",
+    "élection",
+    "délégués",
+    "intérêts",
+    "intégré",
+    "pouvaient",
+    "assurer",
+    "régler",
+    "éventuels",
+    "annoncé",
+    "chaque",
+    "représenter",
+    "implique",
+    "rassemblent"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "une année scolaire importante",
+     "les candidats sérieux",
+     "l’élection des délégués",
+     "des problèmes éventuels",
+     "les intérêts de chaque classe"
+    ],
+    "phrase": "Les élèves ont décidé de s’impliquer : ils régleront les problèmes et s’assureront que tous sont intégrés."
+   },
+   "coupes": {
+    "g1": "w0.39",
+    "g2": "w1.21"
+   },
+   "nbGroupe": {
+    "g1": 10,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep08",
+   "ordre": 7,
+   "t": "Le programme électoral · p. 18",
+   "notion": "Le son [ʒ]",
+   "src": "Lina est joyeuse car les élections des délégués ont lieu dans quelques jours. Chaque élève qui se présente doit songer à préparer son programme électoral. Il s’agit de lister des suggestions à proposer aux enseignants, ou d’imaginer des projets à réaliser pendant l’année. La maitresse aide chaque candidat à dégager des thèmes originaux. ¶ En fin de journée, Lina a déjà quelques idées au sujet de l’écologie. Elle commence à rédiger son projet : « Je propose de créer un jardin potager et une mangeoire pour les oiseaux ! » Elle souhaite également mettre en place un composteur pour les déchets de la cantine comme les courges ou les choux rouges et verts, mal aimés des élèves. Lina espère convaincre ses camarades et avoir la majorité des voix le jour « J » !",
+   "date": "",
+   "motsSaisis": [
+    "joyeuse",
+    "doit",
+    "songer",
+    "programme",
+    "électoral",
+    "projets",
+    "thèmes",
+    "originaux",
+    "journée",
+    "écologie",
+    "rédiger",
+    "potager",
+    "oiseaux",
+    "suggestions",
+    "enseignants",
+    "mangeoire"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "une élève joyeuse",
+     "un programme électoral original",
+     "des projets de l’enseignant",
+     "les suggestions des élèves",
+     "une mangeoire pour les oiseaux"
+    ],
+    "phrase": "Les candidats doivent songer à leur programme et ils rédigeront leurs projets pendant la journée."
+   },
+   "coupes": {
+    "g1": "w0.42",
+    "g2": "w1.31"
+   },
+   "nbGroupe": {
+    "g1": 8,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep09",
+   "ordre": 8,
+   "t": "La campagne électorale · p. 20",
+   "notion": "« est », « es » ou « et »",
+   "src": "La campagne électorale pour l’élection des délégués est lancée ! Maël est excité et stressé à la fois. Il a réalisé une affiche avec sa photographie et son slogan. Il a mis des mots-clés dans des bulles et collé des images illustrant ses propositions. Elle est affichée au tableau. « Tu es doué ! » lui dit Emma. ¶ Toute la semaine, Maël est en campagne. Il va voir ses camarades et essaie de les convaincre de voter pour lui. Il distribue ses tracts et il a également préparé un discours. Les candidats passent tour à tour devant la classe, et c’est maintenant au tour de Maël. Il est très motivé. Le maitre lui demande : « Tu es prêt Maël ? Viens au tableau et fais ton discours. C’est à toi ! »",
+   "date": "",
+   "motsSaisis": [
+    "campagne",
+    "stressé",
+    "affiche",
+    "slogan",
+    "mots-clés",
+    "bulles",
+    "essaie",
+    "convaincre",
+    "voter",
+    "également",
+    "discours",
+    "excité",
+    "photographie",
+    "illustrant",
+    "distribue",
+    "tracts"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "une campagne électorale réussie",
+     "une affiche stressante",
+     "des slogans amusants",
+     "les mots-clés illustrés",
+     "des élèves excités et stressés"
+    ],
+    "phrase": "Les candidats ont illustré leurs affiches et ils distribuent leurs tracts également."
+   },
+   "coupes": {
+    "g1": "w0.42",
+    "g2": "w1.31"
+   },
+   "nbGroupe": {
+    "g1": 9,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep10",
+   "ordre": 9,
+   "t": "L’élection des délégués · p. 22",
+   "notion": "Le son [g]",
+   "src": "Jade et ses camarades voteront pour les élections des délégués organisées aujourd’hui. La maitresse rappelle les règles : sur la grande table, chaque élève prendra une enveloppe et les bulletins de vote des candidats. Il se rendra obligatoirement dans l’isoloir où, à l’abri des regards, il glissera le bulletin choisi dans l’enveloppe. Ensuite, il déposera l’enveloppe dans l’urne et signera le registre. Puis l’assesseur tamponnera sa carte d’électeur. Enfin, un groupe d’élèves comptera les voix lors du dépouillement. Ils devront être rigoureux pour ne pas invalider le vote. La maitresse guide le dépouillement et vérifie régulièrement le nombre de bulletins dépouillés. Le tas de Guillaume augmente. Il est presque à égalité avec celui de Jade. Guillaume gagne à la majorité des suffrages. Jade est seconde, elle sera suppléante.",
+   "date": "",
+   "motsSaisis": [
+    "organisées",
+    "rappelle",
+    "enveloppe",
+    "bulletins",
+    "isoloir",
+    "voix",
+    "glissera",
+    "urne",
+    "registre",
+    "électeur",
+    "regards",
+    "ensuite",
+    "tamponnera",
+    "obligatoirement",
+    "rigoureux",
+    "invalider"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "les bulletins de vote",
+     "une enveloppe fermée",
+     "l’isoloir à l’abri des regards",
+     "des électeurs rigoureux",
+     "les voix comptées"
+    ],
+    "phrase": "Les électeurs organisés glisseront les bulletins dans l’urne et ils rappelleront les règles."
+   },
+   "coupes": {
+    "g1": "w0.50",
+    "g2": "w0.86"
+   },
+   "nbGroupe": {
+    "g1": 8,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep11",
+   "ordre": 10,
+   "t": "Le conseil des délégués · p. 24",
+   "notion": "Le féminin des noms et des adjectifs (1)",
+   "src": "Zélie est la nouvelle déléguée de sa classe. Elle est heureuse de participer au conseil des délégués de l’école. Elle a listé les propositions innovantes de ses camarades : la création d’un coin pour la lecture silencieuse et l’organisation régulière de rencontres sportives entre les différentes classes. ¶ Lors du conseil, Zélie prend la parole et présente les bonnes idées de ses camarades. Tout le monde l’écoute avec une grande attention. Le directeur, qui préside cette première réunion, la félicite pour les propositions intéressantes et réalistes de sa classe. La semaine suivante, les délégués assistent au conseil municipal présidé par la mairesse. Les élèves présentent le résultat de leur réflexion avec beaucoup d’enthousiasme. Zélie fait part au conseil de la proposition retenue dans son école : une rencontre sportive annuelle pour tous les élèves de la ville.",
+   "date": "",
+   "motsSaisis": [
+    "nouvelle",
+    "heureuse",
+    "participer",
+    "innovantes",
+    "création",
+    "silencieuse",
+    "organisation",
+    "régulière",
+    "sportives",
+    "différentes",
+    "lors",
+    "prend",
+    "première",
+    "attention",
+    "préside",
+    "intéressantes"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {
+    "w1.10": {
+     "tous": {
+      "o": [
+       "bon",
+       "bons",
+       "bonne",
+       "bonnes"
+      ],
+      "k": 3
+     }
+    }
+   },
+   "gn": {
+    "gn": [
+     "une nouvelle déléguée heureuse",
+     "des idées innovantes",
+     "l’organisation régulière de rencontres sportives",
+     "un coin silencieux pour la lecture",
+     "la première réunion intéressante"
+    ],
+    "phrase": "Les délégués ont présenté leurs propositions et ils ont participé au conseil avec attention."
+   },
+   "coupes": {
+    "g1": "w0.45",
+    "g2": "w1.40"
+   },
+   "nbGroupe": {
+    "g1": 10,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep12",
+   "ordre": 11,
+   "t": "Les droits des enfants · p. 26",
+   "notion": "Les consonnes doubles",
+   "src": "Pour la journée internationale des droits de l’enfant, la maitresse de Léo annonce qu’ils vont réaliser des affiches en groupes puis les présenter aux autres classes. Léo aime le travail en commun, qui est différent des séances habituelles. Il commence par écrire : « Tous les enfants ont les mêmes droits. » Ses camarades et lui se mettent d’accord sur les droits importants, comme le droit d’aller à l’école, d’être soigné, de jouer, d’être protégé de la violence… Ils choisissent ensuite les images à coller pour illustrer leur affiche. La maitresse accompagne les élèves dans leur travail et corrige les mots illisibles. ¶ Cette année encore, c’est l’occasion d’exposer dans le préau de belles affiches qui permettent à tous les élèves de se rappeler que chaque enfant mérite d’être entendu et protégé.",
+   "date": "",
+   "motsSaisis": [
+    "aller",
+    "réaliser",
+    "commun",
+    "séances",
+    "puis",
+    "mettent",
+    "accord",
+    "comme",
+    "soigné",
+    "protégé",
+    "violence",
+    "coller",
+    "jouer",
+    "internationale",
+    "habituelles",
+    "choisissent"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "les droits internationaux de l’enfant",
+     "des séances habituelles",
+     "un travail commun",
+     "les belles affiches réalisées",
+     "les enfants protégés et soignés"
+    ],
+    "phrase": "Les élèves se sont mis d’accord et ils ont choisi des images pour illustrer la violence."
+   },
+   "coupes": {
+    "g1": "w0.37",
+    "g2": "w0.85"
+   },
+   "nbGroupe": {
+    "g1": 6,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep13",
+   "ordre": 12,
+   "t": "Le travail en équipe · p. 28",
+   "notion": "« as », « a » ou « à »",
+   "src": "Sacha doit préparer un exposé avec Antoine et Mohamed. Il n’aime pas travailler à plusieurs car il a toujours l’impression d’être le seul à chercher des arguments. Au début, les idées du groupe fusent mais, rapidement, des désaccords surgissent. Antoine fait des reproches à Sacha : « Tu as choisi un sujet trop difficile ! » ¶ La maitresse s’assoit à leur table. Elle rappelle que chacun a des qualités différentes qui peuvent être utilisées à chaque étape du projet. Pour coopérer, on doit apprendre à se connaitre et à s’écouter. « Mohamed est à l’aise à l’oral, Antoine a du talent en dessin, et Sacha, tu as de l’expérience en recherche. Quelle équipe ! » Les garçons prennent conscience de leur force. Ils réussissent une présentation captivante où chacun a fait sa part du travail.",
+   "date": "",
+   "motsSaisis": [
+    "exposé",
+    "aime",
+    "plusieurs",
+    "toujours",
+    "impression",
+    "arguments",
+    "rapidement",
+    "reproches",
+    "qualités",
+    "utilisées",
+    "coopérer",
+    "connaitre",
+    "désaccords",
+    "surgissent",
+    "assoit",
+    "apprendre"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "un exposé difficile",
+     "plusieurs arguments importants",
+     "des désaccords rapides",
+     "des impressions différentes",
+     "les qualités de chaque élève"
+    ],
+    "phrase": "Les élèves aiment travailler à plusieurs, mais ils ont toujours des reproches à se faire."
+   },
+   "coupes": {
+    "g1": "w0.38",
+    "g2": "w1.33"
+   },
+   "nbGroupe": {
+    "g1": 9,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep14",
+   "ordre": 13,
+   "t": "Le dialogue et le débat · p. 30",
+   "notion": "« on », « ont » ou « on n’ »",
+   "src": "La maitresse de Lina organise un débat : peut-on avoir une vie plus écologique à la campagne ? ¶ Les élèves ont formé plusieurs groupes. Ils ont dix minutes pour préparer leurs arguments. ¶ Lina, dans le groupe « On veut du changement ! », explique qu’en se déplaçant à bicyclette, on n’a pas besoin de sa voiture et on consomme moins d’essence. ¶ Antoine, du groupe « On peut mieux faire ! », propose que les habitants qui ont un jardin cultivent un petit potager. On sent que le débat passionne les élèves. Les élèves ont eu vingt minutes pour échanger leurs idées. Puis ils ont voté pour choisir les actions à mener au quotidien. Après, ils ont créé une affiche avec un slogan rigolo : « Demain, on n’a pas besoin d’auto, on vient à vélo ! »",
+   "date": "",
+   "motsSaisis": [
+    "débat",
+    "vie",
+    "formé",
+    "préparer",
+    "veut",
+    "changement",
+    "consomme",
+    "essence",
+    "mieux",
+    "habitants",
+    "jardin",
+    "cultivent",
+    "passionne",
+    "écologique",
+    "déplaçant",
+    "bicyclette"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "un débat passionnant",
+     "la vie écologique à la campagne",
+     "des changements importants",
+     "les habitants du village",
+     "un petit jardin potager"
+    ],
+    "phrase": "Les élèves ont préparé leurs arguments et ils veulent consommer moins d’essence."
+   },
+   "coupes": {
+    "g1": "w2.7",
+    "g2": "w3.26"
+   },
+   "nbGroupe": {
+    "g1": 7,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep15",
+   "ordre": 14,
+   "t": "La recherche d’informations · p. 32",
+   "notion": "Les lettres finales muettes",
+   "src": "Dans la classe de Maël, le maitre propose un projet d’écrit sur les animaux du froid menacés. Les élèves forment rapidement de petits groupes. Certains cherchent dans d’épais volumes encyclopédiques ou de longs documentaires, qui sont généralement très complets et précis. ¶ Le groupe de Maël se porte candidat pour la recherche sur Internet. Quand les élèves sont prêts, le maitre rappelle trois règles de sécurité en ligne : ne jamais partager d’informations personnelles, interdiction de dialoguer avec des personnes inconnues et toujours se méfier des liens suspects. Maël découvre un site passionnant sur les renards polaires, mais il doit donner son nom et son adresse pour copier les images. Il change donc de site et en trouve un autre encore mieux sur les ours blancs. Il va pouvoir imprimer les photos en toute sécurité.",
+   "date": "",
+   "motsSaisis": [
+    "propose",
+    "animaux",
+    "froid",
+    "épais",
+    "longs",
+    "complets",
+    "précis",
+    "prêts",
+    "sécurité",
+    "informations",
+    "inconnues",
+    "méfier",
+    "personnelles",
+    "généralement",
+    "suspects",
+    "interdiction"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "des volumes épais et complets",
+     "les longs documentaires précis",
+     "une information inconnue",
+     "des règles de sécurité nécessaires",
+     "les animaux du froid menacés"
+    ],
+    "phrase": "Les élèves ont proposé des recherches précises et ils se méfient généralement des liens suspects."
+   },
+   "coupes": {
+    "g1": "w0.40",
+    "g2": "w1.44"
+   },
+   "nbGroupe": {
+    "g1": 8,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep16",
+   "ordre": 15,
+   "t": "La communication sur Internet · p. 34",
+   "notion": "Le féminin des noms et des adjectifs (2)",
+   "src": "Avec sa classe, Jade utilise un E.N.T., un site Internet sécurisé qui permet d’écrire des textes et de dialoguer entre élèves. Mercredi, Jade publie un petit texte avec une photographie de sa chienne Caramel. Plus tard, elle lit les remarques irrespectueuses et agressives écrites par deux élèves : « grosse nulle, pas belle, sale idiote ». ¶ Jade est malheureuse et surprise face à ces remarques violentes et cruelles. Elle est inquiète de ce comportement. Elle ne veut plus être rédactrice sur l’E.N.T. Elle décide d’en parler à la maitresse. L’enseignante est modératrice, elle a donc supprimé les messages. Elle rappelle à la classe : « Tout le monde peut s’exprimer, donner son opinion, c’est un droit mais sans insulte. » Jade a été courageuse d’en parler, elle a eu la bonne attitude.",
+   "date": "",
+   "motsSaisis": [
+    "internet",
+    "sécurisé",
+    "permet",
+    "publie",
+    "chienne",
+    "tard",
+    "agressives",
+    "surprise",
+    "remarques",
+    "cruelles",
+    "inquiète",
+    "rédactrice",
+    "avec",
+    "irrespectueuses",
+    "malheureuse",
+    "comportement"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {
+    "w0.49": {
+     "tous": {
+      "o": [
+       "gros",
+       "grosse",
+       "grosses"
+      ],
+      "k": 1
+     }
+    },
+    "w0.52": {
+     "tous": {
+      "o": [
+       "beau",
+       "belle",
+       "belles",
+       "beaux"
+      ],
+      "k": 1
+     }
+    }
+   },
+   "gn": {
+    "gn": [
+     "un site sécurisé",
+     "des remarques irrespectueuses",
+     "une chienne affectueuse",
+     "des élèves surpris et malheureux",
+     "les messages agressifs et cruels"
+    ],
+    "phrase": "Elle publie un texte sur Internet, mais l’enseignante lui permet de parler du comportement des élèves."
+   },
+   "coupes": {
+    "g1": "w0.35",
+    "g2": "w1.34"
+   },
+   "nbGroupe": {
+    "g1": 6,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep17",
+   "ordre": 16,
+   "t": "Les fausses informations · p. 36",
+   "notion": "Les noms féminins en -té, -tié, -ée",
+   "src": "Après la dictée de la matinée, la classe de Zélie apprend à reconnaitre les « fausses informations ». Zélie sait qu’il est facile de répandre rapidement des quantités d’idées fausses sur Internet. ¶ Pour être sûr d’une information, la maitresse précise que la clé est d’inspecter l’identité du site et de toujours vérifier sur des sites de qualité et de grande intégrité. Il ne faut pas faire les choses à moitié ! ¶ Cette année, pour la journée mondiale de la liberté de la presse, Zélie participera au journal de l’école. Zélie voulait écrire un article sur l’amitié mais elle écrira sur les fausses informations car le sujet pique sa curiosité. Elle cherche des conseils pour vérifier la crédibilité des sources et lit des témoignages sur la portée négative d’une fausse information qui se diffuse très vite.",
+   "date": "",
+   "motsSaisis": [
+    "après",
+    "matinée",
+    "fausses",
+    "sait",
+    "répandre",
+    "idées",
+    "sur",
+    "identité",
+    "qualité",
+    "faut",
+    "moitié",
+    "journée",
+    "liberté",
+    "quantités",
+    "inspecter",
+    "intégrité"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "une matinée studieuse",
+     "des idées fausses",
+     "une information sûre",
+     "la quantité de sites",
+     "l’identité du site"
+    ],
+    "phrase": "Les élèves savent qu’ils doivent inspecter les sites avant de répandre une fausse information."
+   },
+   "coupes": {
+    "g1": "w0.29",
+    "g2": "w2.17"
+   },
+   "nbGroupe": {
+    "g1": 8,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep18",
+   "ordre": 17,
+   "t": "La tolérance · p. 38",
+   "notion": "-er ou -é",
+   "src": "Aujourd’hui, Léo va présenter son exposé sur l’amitié. Il a beaucoup travaillé et il est content d’exprimer ses idées devant ses camarades. Pour lui, l’amitié est un sentiment à partager avec beaucoup de copains. Juliette a froncé les sourcils. Elle lève le doigt très énervée. Léo, interloqué, s’arrête de parler. Juliette n’est pas d’accord, on ne peut être ami qu’avec une copine. Un débat animé est lancé. Tous les élèves excités veulent s’exprimer. La maitresse rappelle que l’on doit respecter les idées de chacun, que l’on soit d’accord ou non. Juliette a présenté à Léo ses excuses car elle a dérangé son exposé. Il a le droit de penser et de ressentir différemment d’elle. La maitresse a ajouté que des différences naissent de grandes richesses et que la tolérance ça s’apprend tous les jours !",
+   "date": "",
+   "motsSaisis": [
+    "présenter",
+    "amitié",
+    "beaucoup",
+    "content",
+    "lève",
+    "partager",
+    "froncé",
+    "sourcils",
+    "doigt",
+    "énervée",
+    "arrête",
+    "animé",
+    "chacun",
+    "interloqué",
+    "exprimer",
+    "élèves"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "une grande amitié",
+     "beaucoup de copains",
+     "des sourcils froncés",
+     "une élève énervée",
+     "un doigt levé"
+    ],
+    "phrase": "Elle a présenté ses excuses, car elle était contente de partager ses idées avec beaucoup d’élèves."
+   },
+   "coupes": {
+    "g1": "w0.44",
+    "g2": "w0.89"
+   },
+   "nbGroupe": {
+    "g1": 11,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep19",
+   "ordre": 18,
+   "t": "Les symboles de la République · p. 40",
+   "notion": "« ou » ou « où »",
+   "src": "La maitresse de Sacha organise un rallye piéton dans la ville. Par groupe de cinq ou six, les élèves photographieront ou dessineront un maximum de symboles de la République française. Avant de partir, elle propose d’en dresser la liste. Sacha évoque le drapeau tricolore, symbole de la France ou encore de la solidarité. Une élève se souvient d’une rencontre sportive où elle a chanté la Marseillaise, l’hymne national. Un autre sait où trouver la devise « Liberté, Égalité, Fraternité » ou Marianne, qui représente la République : sur les euros français ! La sortie se terminera à la mairie où les élèves se photographieront devant le buste de Marianne. Les plus belles réalisations seront exposées devant l’école ou la mairie, à l’occasion du 14 juillet, le jour de la fête nationale.",
+   "date": "",
+   "motsSaisis": [
+    "rallye",
+    "piéton",
+    "maximum",
+    "symboles",
+    "république",
+    "français",
+    "drapeau",
+    "encore",
+    "solidarité",
+    "souvient",
+    "devise",
+    "fraternité",
+    "avant",
+    "photographieront",
+    "dessineront",
+    "hymne"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {
+    "w0.59": {
+     "tous": {
+      "o": [
+       "sportif",
+       "sportifs",
+       "sportive",
+       "sportives"
+      ],
+      "k": 2
+     }
+    }
+   },
+   "gn": {
+    "gn": [
+     "un rallye piéton",
+     "des symboles de la République",
+     "un drapeau tricolore",
+     "la devise de la fraternité",
+     "un hymne national"
+    ],
+    "phrase": "Les élèves photographieront les symboles et dessineront un maximum de drapeaux avant la sortie."
+   },
+   "coupes": {
+    "g1": "w0.38",
+    "g2": "w0.87"
+   },
+   "nbGroupe": {
+    "g1": 8,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep20",
+   "ordre": 19,
+   "t": "Liberté, Égalité, Fraternité · p. 42",
+   "notion": "« leur » ou « leurs »",
+   "src": "La classe de Lina est jumelée avec une classe allemande. Les élèves vont présenter les symboles de leur pays. Lina et Lucie travaillent sur la devise « Liberté, Égalité, Fraternité ». Leurs brouillons fourmillent d’idées. Définir la devise leur parait plus facile avec un exemple, comme leurs actions, pendant les récréations ! Avec leurs camarades, elles repèrent les enfants seuls et leur proposent de jouer avec eux, c’est la fraternité. Les élèves sont libres d’accepter ou de refuser, c’est la liberté. Ils proposent à tous les élèves sans discrimination, c’est l’égalité. Lina et Lucie rédigent leurs définitions pour leurs correspondants : « La liberté permet à tous de penser et de s’exprimer sans crainte ; l’égalité leur donne les mêmes droits ; la fraternité est de considérer l’autre comme un frère ou une sœur. »",
+   "date": "",
+   "motsSaisis": [
+    "jumelée",
+    "allemande",
+    "pays",
+    "définir",
+    "parait",
+    "plus",
+    "facile",
+    "exemple",
+    "actions",
+    "repèrent",
+    "eux",
+    "refuser",
+    "sans",
+    "accepter",
+    "fourmillent",
+    "discrimination"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "une classe jumelée",
+     "des correspondants allemands",
+     "des actions solidaires",
+     "un exemple facile",
+     "la discrimination refusée"
+    ],
+    "phrase": "Les élèves jumelés définissent la devise plus facilement et ils fourmillent d’idées."
+   },
+   "coupes": {
+    "g1": "w0.48",
+    "g2": "w0.87"
+   },
+   "nbGroupe": {
+    "g1": 10,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep21",
+   "ordre": 20,
+   "t": "La laïcité · p. 44",
+   "notion": "Les noms en -ail/-aille, -eil/-eille…",
+   "src": "Pour la journée de la laïcité, Jade et sa classe préparent une fresque qui finira accrochée sur la grille près du portail de l’école. La maitresse rappelle que la laïcité est la séparation de l’État et des religions. Aucune religion n’est imposée et on veille au respect des religions des autres. ¶ Chaque groupe établit sur une feuille un brouillon avec leurs idées. La maitresse recueille les propositions, conseille les élèves et surveille l’avancée du travail. Jade choisit de travailler sur l’école laïque, qui apprend à penser librement et par soi-même. Un autre groupe travaille autour de la date de la loi de 1905. Après avoir observé en détail les dessins et entendu les explications de ses élèves, la maitresse trouve que leur fresque est une merveille. Elle décerne à la classe la médaille de la laïcité.",
+   "date": "",
+   "motsSaisis": [
+    "fresque",
+    "recueille",
+    "près",
+    "séparation",
+    "religions",
+    "veille",
+    "feuille",
+    "conseille",
+    "imposée",
+    "travail",
+    "accrochée",
+    "librement",
+    "avancée",
+    "surveille",
+    "laïcité",
+    "soi-même"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "une fresque colorée",
+     "la séparation de l’État et des religions",
+     "une feuille accrochée",
+     "des règles imposées",
+     "les propositions recueillies"
+    ],
+    "phrase": "Les élèves veillent au respect de la laïcité et ils surveillent l’avancée du travail près de la grille."
+   },
+   "coupes": {
+    "g1": "w0.50",
+    "g2": "w1.38"
+   },
+   "nbGroupe": {
+    "g1": 8,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep22",
+   "ordre": 21,
+   "t": "Le patrimoine culturel français · p. 46",
+   "notion": "Le pluriel des noms et des adjectifs (1)",
+   "src": "La classe de Maël correspond avec des élèves québécois. Ils s’écrivent pendant l’année et se rencontrent grâce à des visioconférences courtes et régulières. Le maitre propose de leur présenter le patrimoine culturel français à travers plusieurs sites remarquables et traditions vivantes. ¶ Les élèves enthousiastes établissent la liste des monuments incontournables : le château de Versailles, avec ses jardins majestueux, la cathédrale Notre-Dame de Paris, les arènes d’Arles. Maël propose le phare de Cordouan, la montagne Pelée. D’autres thèmes originaux surgissent comme les repas gastronomiques français, la porcelaine de Limoges… D’autres élèves suggèrent la tapisserie d’Aubusson, les calanques magnifiques de Piana, le fest-noz breton ou encore le Mont-Saint-Michel, lieu des plus grandes marées. Les doigts sont levés, les idées fusent. Les élèves prennent conscience de la richesse de leur patrimoine !",
+   "date": "",
+   "motsSaisis": [
+    "correspond",
+    "québécois",
+    "patrimoine",
+    "culturel",
+    "travers",
+    "remarquables",
+    "établissent",
+    "monuments",
+    "incontournables",
+    "majestueux",
+    "cathédrale",
+    "phare",
+    "porcelaine",
+    "visioconférences",
+    "enthousiastes",
+    "gastronomiques"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {
+    "w0.22": {
+     "tous": {
+      "o": [
+       "régulier",
+       "réguliers",
+       "régulière",
+       "régulières"
+      ],
+      "k": 3
+     }
+    },
+    "w1.36": {
+     "tous": {
+      "o": [
+       "originaux",
+       "originals"
+      ],
+      "k": 0
+     }
+    }
+   },
+   "gn": {
+    "gn": [
+     "le patrimoine culturel français",
+     "des élèves québécois",
+     "un monument incontournable",
+     "des sites remarquables",
+     "une visioconférence régulière"
+    ],
+    "phrase": "Les élèves correspondent avec une classe québécoise et ils établissent la liste des monuments majestueux."
+   },
+   "coupes": {
+    "g1": "w0.40",
+    "g2": "w1.46"
+   },
+   "nbGroupe": {
+    "g1": 7,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep23",
+   "ordre": 22,
+   "t": "Les commémorations · p. 48",
+   "notion": "Le pluriel des noms et des adjectifs (2)",
+   "src": "En fin d’année, Zélie et ses camarades iront au musée de la Grande Guerre à Meaux. Pour préparer cette sortie, la maitresse emmène les élèves devant le monument aux morts du village qui rend hommage aux soldats morts au combat pour la France. ¶ Les élèves remarquent deux plaques commémoratives pour les deux guerres mondiales qui ont fait des milliers de victimes. Les élèves sont surpris par la longue liste des habitants décédés. Zélie aperçoit plusieurs fois le même nom. « Ce sont peut-être des frères, des cousins », dit la maitresse. Après cette visite, les élèves participent aux commémorations du 8 mai pour la Seconde Guerre mondiale. Comme le 11 novembre qui commémore la Première Guerre mondiale, ces deux dates importantes sont des jours fériés. Les anciens du village sont émus de voir les jeunes générations aux cérémonies.",
+   "date": "",
+   "motsSaisis": [
+    "musée",
+    "morts",
+    "rend",
+    "hommage",
+    "soldats",
+    "sortie",
+    "combat",
+    "remarquent",
+    "guerre",
+    "milliers",
+    "victimes",
+    "décédés",
+    "cousins",
+    "commémoratives",
+    "emmène",
+    "peut-être"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {
+    "w1.24": {
+     "tous": {
+      "o": [
+       "long",
+       "longs",
+       "longue",
+       "longues"
+      ],
+      "k": 2
+     }
+    }
+   },
+   "gn": {
+    "gn": [
+     "un musée consacré à la guerre",
+     "les soldats morts au combat",
+     "des plaques commémoratives",
+     "des milliers de victimes",
+     "un hommage émouvant"
+    ],
+    "phrase": "Les élèves emmenés au musée ont rendu hommage aux soldats morts pendant la guerre."
+   },
+   "coupes": {
+    "g1": "w0.42",
+    "g2": "w1.45"
+   },
+   "nbGroupe": {
+    "g1": 9,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep24",
+   "ordre": 23,
+   "t": "Les citoyens du monde · p. 50",
+   "notion": "Les adverbes en -ment",
+   "src": "Farès est arrivé récemment dans la classe de Léo. Il vient de Syrie, un pays en guerre que sa famille a fui. Il ne parle pas couramment le français mais progresse très rapidement. Même s’il a des habitudes légèrement différentes, les élèves ont vite constaté que, comme eux, il vient à l’école pour apprendre, et qu’il aime jouer. ¶ Grâce à Farès, Léo a appris des choses extrêmement intéressantes sur la vie en Syrie. Il a même découvert le keshke, un plat que la mère de Farès lui prépare affectueusement chaque jour. La maitresse est très fière de ses élèves car ils ont gentiment accueilli le nouvel élève et l’ont aidé patiemment à prendre ses marques dans sa nouvelle vie. Ils ont parfaitement compris qu’ils font tous partie du même monde !",
+   "date": "",
+   "motsSaisis": [
+    "arrivé",
+    "famille",
+    "progresse",
+    "habitudes",
+    "légèrement",
+    "constaté",
+    "vient",
+    "grâce",
+    "extrêmement",
+    "découvert",
+    "plat",
+    "jour",
+    "fui",
+    "récemment",
+    "couramment",
+    "affectueusement"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "une famille arrivée récemment",
+     "des habitudes légèrement différentes",
+     "des choses extrêmement intéressantes",
+     "un plat préparé affectueusement",
+     "un nouvel élève courageux"
+    ],
+    "phrase": "Il progresse couramment en français et les élèves ont constaté qu’il aime venir à l’école."
+   },
+   "coupes": {
+    "g1": "w0.32",
+    "g2": "w1.32"
+   },
+   "nbGroupe": {
+    "g1": 7,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep25",
+   "ordre": 24,
+   "t": "La préparation d’une sortie · p. 52",
+   "notion": "« ce » ou « se »",
+   "src": "La sortie de fin d’année pour la classe de Sacha sera une visite de Paris. Ce sera une journée mémorable ! La maitresse demande aux élèves de se charger d’organiser le circuit dans la ville. Les groupes se définissent et réfléchissent à ce travail. Le groupe de Sacha écrit une lettre pour se renseigner auprès du musée du Louvre. Ce musée est immense et sa visite se prépare en amont. Il faut s’informer pour savoir comment se déplacer afin d’admirer la Joconde et la Vénus de Milo sans perdre de temps. « Bonjour, pour notre sortie scolaire, nous souhaitons savoir si le Louvre peut se visiter en groupe de vingt-cinq élèves, s’il est facile de se déplacer et ce qu’il sera possible de voir en trois heures de visite. Cordialement, la classe de CM1-CM2. »",
+   "date": "",
+   "motsSaisis": [
+    "fin",
+    "musée",
+    "charger",
+    "circuit",
+    "ville",
+    "perdre",
+    "écrit",
+    "lettre",
+    "renseigner",
+    "auprès",
+    "comment",
+    "amont",
+    "admirer",
+    "mémorable",
+    "immense",
+    "réfléchissent"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "une fin d’année mémorable",
+     "une ville immense",
+     "un circuit bien préparé",
+     "une lettre écrite par les élèves",
+     "les musées célèbres"
+    ],
+    "phrase": "Les élèves se chargent de réfléchir au circuit et ils écrivent une lettre pour se renseigner."
+   },
+   "coupes": {
+    "g1": "w0.42",
+    "g2": "w0.89"
+   },
+   "nbGroupe": {
+    "g1": 6,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep26",
+   "ordre": 25,
+   "t": "Le civisme · p. 54",
+   "notion": "« mes » ou « mais »",
+   "src": "Pendant la sortie en forêt, Lina a vu un papier par terre et l’a ramassé. Ce geste a étonné Lucie qui lui a dit : ¶ « Mais pourquoi tu ramasses ça, ce n’est même pas à toi ? ¶ – Ce ne sont pas mes papiers mais c’est important de garder la forêt propre, a répondu Lina. Si tout le monde jetait des papiers par terre, ce serait sale ! ¶ – Mais ce papier est dégoutant ! dit Lucie. ¶ – Je ne le touche pas. Dans mes poches, j’ai toujours un sac pour recueillir les déchets. » ¶ Mais Lucie n’est pas convaincue. Lina lui dit : ¶ « Le civisme, c’est respecter autant son environnement que les autres. Mes collectes de déchets, pendant mes promenades sont essentielles pour l’environnement. » ¶ Lucie a réfléchi et a décidé de participer aussi à cette action de nettoyage.",
+   "date": "",
+   "motsSaisis": [
+    "forêt",
+    "papier",
+    "terre",
+    "pourquoi",
+    "propre",
+    "dégoutant",
+    "déchets",
+    "poches",
+    "répondu",
+    "dit",
+    "monde",
+    "sac",
+    "geste",
+    "ramassé",
+    "étonné",
+    "jetait"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "un papier sale",
+     "des déchets dégoutants",
+     "une forêt propre",
+     "un geste civique",
+     "les poches pleines"
+    ],
+    "phrase": "Elle a ramassé les papiers, car elle était étonnée de voir la forêt si sale."
+   },
+   "coupes": {
+    "g1": "w1.10",
+    "g2": "w4.15"
+   },
+   "nbGroupe": {
+    "g1": 8,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep27",
+   "ordre": 26,
+   "t": "Les déplacements · p. 56",
+   "notion": "« son » ou « sont »",
+   "src": "Les élèves de la classe de Maël sont en pleine préparation du permis vélo. Aujourd’hui, ils sont en sortie en bord de mer. Le maitre a préparé son itinéraire avec l’aide des accompagnateurs. Ils emprunteront principalement des voies vertes : ce sont des routes où les véhicules à moteur sont interdits. Quand chacun a enfilé son casque et enfourché son vélo, le maitre rappelle qu’il faut rouler en file indienne et ne pas occuper toute la chaussée. Comme les passages les plus dangereux sont les intersections, il descendra de son vélo pour arrêter la circulation. Dès les premiers mètres, ils croisent une promeneuse et son chien. Au premier croisement, le maitre descend de son vélo et s’assure que les voitures sont immobiles. La sortie se passe tranquillement : chaque élève est attentif à son environnement.",
+   "date": "",
+   "motsSaisis": [
+    "préparation",
+    "permis",
+    "bord",
+    "itinéraire",
+    "voies",
+    "véhicules",
+    "enfilé",
+    "enfourché",
+    "indienne",
+    "chaussée",
+    "dangereux",
+    "intersections",
+    "descendra",
+    "emprunteront",
+    "principalement",
+    "accompagnateurs"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "la préparation du permis vélo",
+     "un itinéraire dangereux",
+     "les voies vertes",
+     "des véhicules bruyants",
+     "un accompagnateur attentif"
+    ],
+    "phrase": "Les élèves emprunteront principalement des voies calmes et ils descendront de leurs vélos aux intersections."
+   },
+   "coupes": {
+    "g1": "w0.49",
+    "g2": "w0.93"
+   },
+   "nbGroupe": {
+    "g1": 9,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep28",
+   "ordre": 27,
+   "t": "Le respect de l’environnement · p. 58",
+   "notion": "« là », « la », « l’a » ou « l’as »",
+   "src": "La maitresse l’a expliqué la veille : Jade et ses camarades se rendent aujourd’hui au Sentier botanique de Mare-Longue, situé à dix-sept kilomètres de là. C’est une journée consacrée à la préservation et à la protection de l’environnement. Les élèves sont équipés de gants et de sacs pour ramasser les déchets jetés dans la nature qu’ils trouveront pendant la randonnée. Dans la végétation luxuriante de la forêt, Jade aperçoit une canette par terre et dit à Maïa : « Regarde, là ! Une canette ! Tu l’as vue ? J’aimerais bien savoir qui l’a laissée là… ». Une fois que Jade l’a ramassée, elle la met dans son sac poubelle. À la fin de la journée, la collecte est impressionnante : canettes, bouteilles, sacs… Jade propose de créer un panneau au début du sentier afin de sensibiliser les visiteurs au respect de la nature.",
+   "date": "",
+   "motsSaisis": [
+    "rendent",
+    "botanique",
+    "kilomètres",
+    "consacrée",
+    "préservation",
+    "gants",
+    "trouveront",
+    "randonnée",
+    "végétation",
+    "aperçoit",
+    "canette",
+    "regarde",
+    "vue",
+    "protection",
+    "environnement",
+    "luxuriante"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {},
+   "gn": {
+    "gn": [
+     "un sentier botanique",
+     "une végétation luxuriante",
+     "des kilomètres de randonnée",
+     "une journée consacrée à la protection",
+     "l’environnement préservé"
+    ],
+    "phrase": "Les élèves se rendent au sentier et ils ont trouvé des canettes jetées dans la nature."
+   },
+   "coupes": {
+    "g1": "w0.36",
+    "g2": "w0.89"
+   },
+   "nbGroupe": {
+    "g1": 7,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep29",
+   "ordre": 28,
+   "t": "La gestion des déchets et le gaspillage · p. 60",
+   "notion": "« ces », « ses », « c’est » ou « s’est »",
+   "src": "Zélie est joyeuse, c’est aujourd’hui que sa classe va randonner en montagne pour observer ses espèces animales et ses végétaux. Après une heure de marche, c’est le piquenique. Zélie craignait d’avoir faim, elle s’est préparé trois sandwichs. Elle se rend compte que c’est beaucoup trop. Pour ne pas gaspiller, elle propose à Camille de partager ses victuailles. Le repas terminé, la maitresse prend deux sacs différents. « Ces emballages plastiques et papiers vont dans le sac jaune, le reste dans le sac vert. C’est important pour l’environnement, dit-elle, de trier ses déchets ! » Puis c’est reparti pour une heure de marche. Zélie s’exclame : « Regardez ces belles pensées et ces bouquetins tout là-bas ! » La maitresse propose à ses élèves d’observer ces merveilles de la faune et de la flore et de dessiner ces belles rencontres pour les garder en souvenir.",
+   "date": "",
+   "motsSaisis": [
+    "randonner",
+    "observer",
+    "espèces",
+    "végétaux",
+    "faim",
+    "trop",
+    "trier",
+    "gaspiller",
+    "repas",
+    "emballages",
+    "piquenique",
+    "sandwichs",
+    "craignait",
+    "victuailles",
+    "montagne",
+    "plastiques"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {
+    "w0.2": {
+     "tous": {
+      "o": [
+       "joyeux",
+       "joyeuse",
+       "joyeuses"
+      ],
+      "k": 1
+     }
+    },
+    "w0.103": {
+     "tous": {
+      "o": [
+       "beau",
+       "beaux",
+       "belle",
+       "belles"
+      ],
+      "k": 3
+     }
+    },
+    "w0.130": {
+     "tous": {
+      "o": [
+       "beau",
+       "beaux",
+       "belle",
+       "belles"
+      ],
+      "k": 3
+     }
+    }
+   },
+   "gn": {
+    "gn": [
+     "une randonnée en montagne",
+     "des espèces végétales",
+     "des sandwichs frais",
+     "un piquenique joyeux",
+     "des emballages plastiques"
+    ],
+    "phrase": "Les élèves ont observé la faune et ils ont craint de gaspiller les repas."
+   },
+   "coupes": {
+    "g1": "w0.44",
+    "g2": "w0.90"
+   },
+   "nbGroupe": {
+    "g1": 10,
+    "g2": 16,
+    "g3": 16
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  },
+  {
+   "id": "ep30",
+   "ordre": 29,
+   "t": "Le compte rendu de la sortie · p. 62",
+   "notion": "L’accord sujet-verbe dans la phrase",
+   "src": "Léo et ses camarades sont rentrés d’une sortie au parc naturel de Millevaches. La maitresse les a incités à se mettre à deux pour rédiger un compte rendu. Léo et Sofia ont été impressionnés par la visite : « Nous avons contemplé des loutres, des bruyères et des arbres centenaires », écrivent-ils. Léo réfléchit et se souvient que la sortie est devenue encore plus captivante quand ils sont allés voir un vrai four à pain. Sofia ajoute qu’ils sont entrés par petits groupes dans un abri où elle est restée observer des oiseaux. Ce qui a marqué Léo, c’est la visite du musée des insectes. Ils ont admiré une grande collection de papillons, de libellules et de coléoptères. La rencontre avec un criquet géant est gravée dans sa mémoire. « C’était étonnant ! », conclut Sofia.",
+   "date": "",
+   "motsSaisis": [
+    "rentrés",
+    "incités",
+    "compte",
+    "rendu",
+    "ajoute",
+    "centenaires",
+    "réfléchit",
+    "devenue",
+    "captivante",
+    "vrai",
+    "dans",
+    "abri",
+    "restée",
+    "loutres",
+    "impressionnés",
+    "contemplé",
+    "bruyères"
+   ],
+   "trous": [],
+   "mots": null,
+   "non": [],
+   "etats": {
+    "w0.89": {
+     "tous": {
+      "o": [
+       "oiseaux",
+       "oiseaus"
+      ],
+      "k": 0
+     }
+    }
+   },
+   "gn": {
+    "gn": [
+     "un parc naturel",
+     "des loutres captivantes",
+     "des bruyères violettes",
+     "des arbres centenaires",
+     "des élèves impressionnés"
+    ],
+    "phrase": "Les élèves rentrés de la sortie ont contemplé les loutres et ils ont ajouté leurs impressions au compte rendu."
+   },
+   "coupes": {
+    "g1": "w0.48",
+    "g2": "w0.89"
+   },
+   "nbGroupe": {
+    "g1": 9,
+    "g2": 17,
+    "g3": 17
+   },
+   "nbEleve": {},
+   "maj": "2026-12-16T13:42:11.473Z"
+  }
+ ],
+ "cycle": {
+  "rythme": 1,
+  "etapes": [
+   {
+    "id": "mots",
+    "on": true,
+    "nom": "Découverte des mots",
+    "sem": 0,
+    "jour": 1,
+    "devoir": "Apprendre les mots de la dictée {n} : {mots}"
+   },
+   {
+    "id": "regle",
+    "on": true,
+    "nom": "Leçon : {regle}",
+    "sem": 0,
+    "jour": 2,
+    "devoir": "Revoir la règle : {regle}"
+   },
+   {
+    "id": "entr",
+    "on": true,
+    "nom": "Dictée d’entraînement",
+    "sem": 0,
+    "jour": 4,
+    "devoir": "Revoir les mots et la règle de la dictée {n}"
+   },
+   {
+    "id": "bilan",
+    "on": true,
+    "nom": "Dictée bilan n° {n}",
+    "sem": 0,
+    "jour": 5,
+    "devoir": "",
+    "bilan": true
+   },
+   {
+    "id": "corr",
+    "on": true,
+    "nom": "Correction de la dictée {n}",
+    "sem": 1,
+    "jour": 1,
+    "devoir": ""
+   }
+  ]
+ },
+ "majCycle": "2026-12-16T12:51:37.883Z",
+ "reglages": {
+  "v": 2,
+  "detBase": true,
+  "proBase": true,
+  "faites": {},
+  "notions": {
+   "gn": 0,
+   "verbe": 0,
+   "a/à": 13,
+   "et/est": 9,
+   "ou/où": 19,
+   "son/sont": 27,
+   "on/ont": 14,
+   "ce/se": 25,
+   "ces/ses": 29,
+   "c’est/s’est": 29,
+   "é/er": 18,
+   "ppa": 0,
+   "fem": 0,
+   "leur/leurs": 20,
+   "mes/mais": 26,
+   "la/là/l’a": 28
+  },
+  "ficheBase": false,
+  "nbDefaut": 16,
+  "periodes": [
+   1,
+   7,
+   13,
+   19,
+   25
+  ],
+  "copies": 4,
+  "theme": "auto",
+  "tout": false,
+  "nivBase": "v",
+  "libelles": {
+   "commence": "commencer",
+   "espère": "espérer",
+   "côté": "à côté de",
+   "accompagnent": "accompagner",
+   "menace": "menacer",
+   "laisse": "laisser",
+   "souhaite": "souhaiter",
+   "ressent": "ressentir",
+   "organise": "organiser",
+   "déposées": "déposé",
+   "bêtises": "bêtise",
+   "fait": "faire",
+   "sein": "au sein de",
+   "essentielles": "essentiel",
+   "interdit": "interdire",
+   "chamaille": "se chamailler",
+   "bataille": "se batailler",
+   "recueillent": "recueillir",
+   "moquer": "se moquer",
+   "expliqué": "expliquer",
+   "continué": "continuer",
+   "décidé": "décider",
+   "intégré": "s’intégrer",
+   "pouvaient": "pouvoir",
+   "assurer": "s’assurer",
+   "annoncé": "annoncer",
+   "implique": "impliquer",
+   "rassemblent": "rassembler",
+   "joyeuse": "joyeux",
+   "doit": "devoir",
+   "mots-clé": "mot-clé",
+   "essaie": "essayer",
+   "illustrant": "illustrer",
+   "distribue": "distribuer",
+   "organisée": "organisé",
+   "rappelle": "rappeler",
+   "glissera": "glisser",
+   "tamponnera": "tamponner",
+   "nouvelle": "nouveau",
+   "heureuse": "heureux",
+   "innovante": "innovant",
+   "silencieuse": "silencieux",
+   "régulière": "régulier",
+   "sportives": "sportif",
+   "différente": "différent",
+   "prend": "prendre",
+   "première": "premier",
+   "préside": "présider",
+   "intéressante": "intéressant",
+   "mettent": "se mettre",
+   "accord": "d’accord",
+   "internationale": "international",
+   "habituelle": "habituel",
+   "choisissent": "choisir",
+   "aime": "aimer",
+   "utilisées": "utilisé",
+   "connaitre": "se connaitre",
+   "surgissent": "surgir",
+   "assoit": "s’assoir",
+   "formé": "former",
+   "veut": "vouloir",
+   "consomme": "consommer",
+   "cultivent": "cultiver",
+   "passionne": "passionner",
+   "déplaçant": "se déplacer",
+   "propose": "proposer",
+   "longs": "long",
+   "complets": "complet",
+   "prêts": "prêt",
+   "informations": "information",
+   "inconnue": "inconnu",
+   "méfier": "se méfier",
+   "personnelles": "personnel",
+   "internet": "Internet",
+   "permet": "permettre",
+   "publie": "publier",
+   "chienne": "chien",
+   "tard": "plus tard",
+   "agressives": "agressif",
+   "surprise": "surpris",
+   "cruelles": "cruel",
+   "inquiète": "inquiet",
+   "rédactrice": "rédacteur",
+   "irrespectueuse": "irrespectueux",
+   "malheureuse": "malheureux",
+   "fausse": "faux",
+   "sait": "savoir",
+   "idées": "idée",
+   "sur": "sûr",
+   "faut": "falloir",
+   "lève": "lever",
+   "froncé": "froncer",
+   "énervée": "énervé",
+   "arrête": "s’arrêter",
+   "exprimer": "s’exprimer",
+   "symboles": "symbole",
+   "république": "République",
+   "souvient": "se souvenir",
+   "photographieront": "photographier",
+   "dessineront": "dessiner",
+   "jumelée": "jumelé",
+   "allemande": "allemand",
+   "parait": "paraitre",
+   "repèrent": "repérer",
+   "fourmillent": "fourmiller",
+   "recueille": "recueillir",
+   "près": "près de",
+   "veille": "veiller",
+   "conseille": "conseiller",
+   "imposée": "imposé",
+   "accrochée": "accroché",
+   "surveille": "surveiller",
+   "correspond": "correspondre",
+   "québécoi": "québécois",
+   "travers": "à travers",
+   "établissent": "établir",
+   "rend": "rendre",
+   "remarquent": "remarquer",
+   "victimes": "victime",
+   "commémorative": "commémoratif",
+   "emmène": "emmener",
+   "arrivé": "arriver",
+   "progresse": "progresser",
+   "constaté": "constater",
+   "vient": "venir",
+   "grâce": "grâce à",
+   "découvert": "découvrir",
+   "fui": "fuir",
+   "charger": "se charger",
+   "écrit": "écrire",
+   "renseigner": "se renseigner",
+   "auprès": "auprès de",
+   "réfléchissent": "réfléchir",
+   "répondu": "répondre",
+   "dit": "dire",
+   "ramassé": "ramasser",
+   "étonné": "étonner",
+   "jetait": "jeter",
+   "enfilé": "enfiler",
+   "enfourché": "enfourcher",
+   "indienne": "indien",
+   "descendra": "descendre",
+   "emprunteront": "emprunter",
+   "rendent": "se rendre",
+   "kilomètres": "kilomètre",
+   "consacrée": "consacré",
+   "gants": "gant",
+   "trouveront": "trouver",
+   "aperçoit": "apercevoir",
+   "regarde": "regarder",
+   "vue": "voir",
+   "luxuriante": "luxuriant",
+   "craignait": "craindre",
+   "rentrés": "rentrer",
+   "incités": "inciter",
+   "ajoute": "ajouter",
+   "réfléchit": "réfléchir",
+   "devenue": "devenir",
+   "captivante": "captivant",
+   "restée": "rester",
+   "impressionnés": "impressionné",
+   "contemplé": "contempler"
+  }
+ },
+ "majReglages": "2026-12-16T13:42:11.473Z",
+ "partage": true
+}

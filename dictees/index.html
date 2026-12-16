@@ -8,6 +8,7 @@ Fiche d'identité
 - Écran n° 1 : la prochaine dictée de l'année (d'après les cycles de Classe), telle que l'élève la verra.
 - Ce qu'il ne fait pas : les dates des cycles (journal de Classe, vue Dictées), les dictées originales (page « Dictées et dictées adaptées »).
 Version : voir VERSION
+- 3.4.2 (16/12/2026) : « 📖 Ressources » dans « Mes méthodes de dictée » : deux méthodes toutes prêtes (dictees/ressources/ : Histoire des arts Retz, En route pour la dictée CM), ouvertes d’un clic comme un fichier reçu (kit-classeur-ui.js).
 - 3.4.1 (16/12/2026) : notice (kit-reglages.js) : « Recevoir une méthode d’un collègue ».
 - 3.4.0 (16/12/2026) : kit : « 📤 Partager ma méthode (sans les élèves) » (kit-classeur-ui.js : groupes, coupures, mots, choix, homophones, cycle ; aucun élève, nouvel identifiant) ; bouton « 📥 Ouvrir une méthode reçue d’un collègue » dans le guide de « Mes dictées » ; Imprimer › « Liste des mots à apprendre, par groupe » (kit-plus.js : une feuille à cocher par groupe, de la dictée a à la dictée b) ; S.data.libelles + lib() : mot affiché tel qu’écrit dans la liste de la méthode (commence → commencer) dans bandeaux, étiquettes et listes.
 - 3.3.1 (16/12/2026) : lien de signalement = formulaire Google de l'auteur (kit-plus.js, FORM) ; plus d'adresse e-mail dans le code.
@@ -268,7 +269,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="3.4.1", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="3.4.2", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */

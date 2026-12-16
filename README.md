@@ -14,7 +14,7 @@ Licence : CC BY-NC-SA 4.0.
 
 | Outil | Adresse | Version |
 |---|---|---|
-| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.6.8 |
+| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.6.9 |
 | Ma classe (liste d'élèves commune, sauvegarde complète) | https://xaviergougaud1-netizen.github.io/outils-classe/ma-classe/ | 1.1.0 |
 | Correcteur de calcul posé (ceintures Charivari) | https://xaviergougaud1-netizen.github.io/outils-classe/correcteur/ | 2.6.0 |
 | Ateliers de problèmes (corrigés Accès Maths CM1 et CM2) | https://xaviergougaud1-netizen.github.io/outils-classe/problemes/ | 2.2.0 |
@@ -22,7 +22,7 @@ Licence : CC BY-NC-SA 4.0.
 | Flash maths (exercices en photo du collègue) | https://xaviergougaud1-netizen.github.io/outils-classe/flash/ | 5.15 |
 | Fiches Claires | https://xaviergougaud1-netizen.github.io/outils-classe/fiches-claires/ | 1.17 |
 | Groupes (groupes de travail, rôles, minuteur) | https://xaviergougaud1-netizen.github.io/outils-classe/groupes/ | 1.11.0 |
-| Dictées adaptées (édition libre, cycle, devoirs, import PDF, classeurs) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 3.4.1 |
+| Dictées adaptées (édition libre, cycle, devoirs, import PDF, classeurs) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 3.4.2 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.13.0 |
 | Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.54.1 |
@@ -37,7 +37,7 @@ Licence : CC BY-NC-SA 4.0.
 - `commun/mes-problemes.js` : édition libre des Ateliers (`problemes/?libre`, localStorage `kit-problemes`) : énoncé en photo ou PDF découpé en pages (pdf.js chargé à la demande), corrigé facultatif, partage par fichier (images comprises).
 - `flash/` : même fichier que l'artéfact Flash maths (https://claude.ai/artifact/JNHQ7NdEYa62AXXM4uSviF, `index.html`). Les images de base (fichier édité, `img/cm1|cm2`) restent dans l'artéfact, **jamais dans ce dépôt** ; dans le kit, la liste de base est vide et le collègue ajoute ses photos.
 - `fiches-claires/` : même fichier que `fiches-claires/index.html` de Classe. La bibliothèque Ta Mallette (`fiches-claires/tm-lib.js`) et les réglages personnels de Xavier (`fiches-claires/perso.js` : résumés de ses leçons, liens vers son livret et son index) sont dans Classe seulement (**jamais dans ce dépôt**), chargés hors du kit. Dans le kit : pas de base (fiches dans localStorage `fc.*`, comprises dans « Tout exporter »), pas de Coups de pouce.
-- `dictees/` : même fichier que `dictees-adaptees.html` de Classe. Dans Classe : dictées Retz (dictees-adaptees.json, jamais dans ce dépôt). Dans le kit : « Mes dictées » (textes du collègue dans ses réglages), cycle réglable, devoirs (copier, projeter, étiquettes), partage par fichier.
+- `dictees/` : même fichier que `dictees-adaptees.html` de Classe. Dans Classe : dictées Retz (dictees-adaptees.json, hors de ce dépôt ; seules les deux méthodes de `dictees/ressources/` y sont, ajoutées à ta demande). Dans le kit : « Mes dictées » (textes du collègue dans ses réglages), cycle réglable, devoirs (copier, projeter, étiquettes), partage par fichier.
 - Sauvegarde complète (Ma classe › « Tout exporter ») : toutes les clés `kit-*`, `classe-groupes-v1*`, `classe-plan-v1*` dans un fichier (format 2) ; rappel 30 jours après le dernier export.
 - `groupes/`, `plan/` : mêmes fichiers que `groupes.html` et `plan.html` de Classe (barre de navigation et mentions de la fluence adaptées dans le kit).
 - `ma-classe/` : saisie un par un, coller une liste, export ONDE (on ne garde que prénom et niveau), export / import JSON.
@@ -54,6 +54,7 @@ Licence : CC BY-NC-SA 4.0.
 
 ## Nouveautés
 
+- 2026-12-16 · Dictées adaptées 3.4.2 + portail 1.6.9 : section « 📖 Ressources » dans « Mes méthodes de dictée » : deux méthodes prêtes (`dictees/ressources/` : Histoire des arts Retz, En route pour la dictée CM), sans élèves, ouvertes d’un clic ; fichiers aussi mis hors ligne. **Dans le kit seulement** : à republier dans Classe, `dictees/index.html` → `dictees-adaptees.html` (les fichiers `ressources/` restent hors de Classe, qui a déjà ses dictées Retz).
 - 2026-12-16 · Dictées adaptées 3.4.1 + portail 1.6.8 : notice de l’outil : chapitre « Recevoir une méthode d’un collègue ». Rien à republier dans Classe.
 - 2026-12-16 · Dictées adaptées 3.4.0 + portail 1.6.7 : « 📤 Partager ma méthode (sans les élèves) » (groupes, coupures, mots, choix, homophones, cycle ; aucun élève) ; « 📥 Ouvrir une méthode reçue d’un collègue » dans le guide ; Imprimer › liste des mots à apprendre par groupe (feuille à cocher, de la dictée a à la dictée b) ; mots affichés comme dans la liste de la méthode (infinitif). **Classe n’est pas republiée** (le kit seulement). Aucun texte de manuel dans le dépôt : le fichier d’une méthode est donné de la main à la main.
 - 2026-12-16 · Portail 1.6.6 : le pied de page du portail et de la page Notice signe « Xavier G. » (plus de nom complet).

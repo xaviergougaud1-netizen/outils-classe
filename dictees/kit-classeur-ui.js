@@ -42,6 +42,12 @@ K.carte=function(){
   return h+(window.KitFichierUI?KitFichierUI.carte()+KitFichierUI.carteAide():'')+'</div>';
 };
 
+/* ---------- Ressources : méthodes prêtes, rangées dans dictees/ressources/ ---------- */
+var RESSOURCES=[
+  {f:"histoire-des-arts-retz.json",nom:"Dictées Histoire des arts (Retz)",note:"26 dictées · 3 groupes (jaune, vert, violet)"},
+  {f:"en-route-pour-la-dictee-cm.json",nom:"En route pour la dictée CM",note:"30 dictées"}
+];
+
 /* ---------- Mes classeurs ---------- */
 function accueil(){
   var h='<h2 style="margin-top:0">📚 Mes méthodes de dictée</h2>'
@@ -51,12 +57,14 @@ function accueil(){
   h+=L.map(function(c){var ouvert=c.id===K.id();
     return '<div class="drow"><span class="t">'+esc(c.nom)+(ouvert?' <small style="display:inline">· ouvert</small>':'')+'<small>'+pluriel(c.dictees,"dictée","dictées")+' · '+pluriel(c.eleves,"élève","élèves")+' · modifié '+esc(quand(c.maj))+'</small></span>'
       +'<span class="row" style="gap:4px;flex-wrap:nowrap">'+(ouvert?'':'<button class="btn sm" data-kl="ouvrir" data-id="'+esc(c.id)+'">Ouvrir</button><button class="btn sm" data-kl="retirer" data-id="'+esc(c.id)+'" aria-label="Retirer cette méthode de cet ordinateur">🗑</button>')+'</span></div>'}).join("");
+  h+='<details style="margin-top:12px"><summary class="small" style="cursor:pointer;font-weight:700">📖 Ressources : méthodes toutes prêtes ('+RESSOURCES.length+')</summary><p class="small muted">Des méthodes déjà remplies, sans élèves. « Ouvrir » en fait une méthode à toi, que tu peux modifier ; le fichier d’origine ne change pas.</p>'
+    +RESSOURCES.map(function(r){return '<div class="drow"><span class="t">'+esc(r.nom)+'<small>'+esc(r.note)+'</small></span><button class="btn sm" data-kl="ressource" data-f="'+esc(r.f)+'">Ouvrir</button></div>'}).join("")+'</details>';
   h+='<div class="row" style="margin-top:12px"><button class="btn p" data-kl="nouveau">＋ Nouvelle méthode</button><label class="btn">📥 Ouvrir une méthode (fichier)<input type="file" id="klopen" accept=".json,application/json" hidden></label><button class="btn" data-kl="fermer">Fermer</button></div>';
   ouvrir(h);
 }
 function demanderNom(titre,defaut,ok,suite,avecRetz){
   ouvrir('<h2 style="margin-top:0">'+titre+'</h2><label class="small" style="display:block">Nom de la méthode<input type="text" id="klnom" value="'+esc(defaut)+'" style="width:100%" aria-label="Nom de la méthode"></label>'
-    +(avecRetz?'<label class="small" style="display:block;margin-top:10px"><input type="checkbox" id="klretz"> J’utilise les dictées « Histoire des arts » de Retz (3 groupes : jaune, vert, violet)</label><p class="small muted" style="margin:4px 0 0">Les textes du livre ne sont pas fournis : tape-les, importe ton PDF, ou demande à un collègue une méthode déjà prête (📥 Ouvrir une méthode).</p>':'')
+    +(avecRetz?'<label class="small" style="display:block;margin-top:10px"><input type="checkbox" id="klretz"> J’utilise les dictées « Histoire des arts » de Retz (3 groupes : jaune, vert, violet)</label><p class="small muted" style="margin:4px 0 0">Les textes du livre ne sont pas remplis : pour les avoir tout prêts, ouvre « Ressources » dans « Mes méthodes de dictée » ; sinon tape-les ou importe ton PDF.</p>':'')
     +'<div class="row end" style="margin-top:12px"><button class="btn" data-kl="fermer">Annuler</button><button class="btn p" id="klok">'+ok+'</button></div>');
   var f=$("#klnom"); setTimeout(function(){f.focus();f.select()},50);
   var go=function(){suite((f.value||"").trim()||defaut,!!($("#klretz")&&$("#klretz").checked))}; $("#klok").onclick=go; f.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();go()}};
@@ -130,8 +138,13 @@ function remplacer(c){
   var d=K.depuisClasseur(c); if(!K.poser(d,env&&env.ui)){message(PLEIN);return}
   quitter(id); K.activer(id); relancer("Méthode « "+d.cl.nom+" » remplacée par le fichier. Une copie de sécurité de l’ancienne est gardée (Réglages › Ma méthode de dictée).");
 }
-function ouvrirFichier(f){
-  f.text().then(function(t){
+function ouvrirFichier(f){ f.text().then(ouvrirTexte).catch(function(){message("Ce fichier est illisible.")}) }
+function ouvrirRessource(nom){
+  fetch("ressources/"+encodeURIComponent(nom)).then(function(r){if(!r.ok)throw 0; return r.text()}).then(ouvrirTexte)
+   .catch(function(){message("Cette ressource n’a pas pu être chargée (vérifie ta connexion).")});
+}
+function ouvrirTexte(t){
+  Promise.resolve(t).then(function(t){
     var p; try{p=JSON.parse(t)}catch(e){message("Ce fichier est illisible.");return}
     var v=K.verifier(p); if(!v.ok){puis(function(){message(esc(v.message))});return}
     var c=v.classeur, local=K.resume(c.id);
@@ -155,6 +168,7 @@ document.addEventListener("click",function(e){
   else if(a==="nouveau")puis(nouveau);
   else if(a==="export")exporter();
   else if(a==="exportmodele")exporterModele();
+  else if(a==="ressource"){var fr=b.dataset.f; fermer(); setTimeout(function(){ouvrirRessource(fr)},60)}
   else if(a==="plustard"){try{sessionStorage.setItem("kit-dictees-plustard","1")}catch(x){} rendre()}
   else if(a==="ouvrir"){var id=b.dataset.id; fermer(); setTimeout(function(){ouvrirLocal(id)},60)}
   else if(a==="retirer"){var id2=b.dataset.id, r=K.resume(id2); if(!r)return;

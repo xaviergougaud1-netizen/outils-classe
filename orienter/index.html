@@ -9,6 +9,7 @@ Fiche d'identité
   Ce qu'il ne fait pas : pas de dossier d'élève, pas de diagnostic, ne transmet rien (l'IP se fait sur le formulaire en ligne du Département), pas de compte rendu d'équipe éducative (skill compte-rendu-equipe-educative).
 Version : voir VERSION (une seule constante)
 Historique :
+  - 1.14.0 (2026-12-16) Mention « outil d'aide, sans valeur officielle » (encadré complet sur l'Accueil, ligne courte en bas de chaque onglet, texte dans Réglages › À propos) et bouton « Signaler une erreur » vers un formulaire (dev/formulaire-contact.gs ; lien dans FORMULAIRE_URL).
   - 1.13.0 (2026-12-15) Recherche partout depuis l'Accueil (fiches, contacts, Former, Crise, Protéger). Fiches PPRE, PAP, PAI, PPS détaillées d'après les pages de l'académie de Nantes (étapes, documents à remplir, sources), formulaires PAP de Loire-Atlantique (demande famille, grille enseignant) dans fiches/ ; nouvelle fiche GEVA-Sco ; sources ajoutées à PAOA, LPI, ESS. Section Former renommée « Les plans d'aide », sigles cliquables vers les fiches.
   - 1.12.0 (2026-12-15) Onglet Crise : page « Harcèlement (pHARe) » pour la circonscription Blain-Nozay (démarche en 4 étapes, niveaux 1 et 2, suivi sur 15 jours, fiche alerte-suivi vierge en PDF dans fiches/). Contact de l'équipe pHARe (zone bn, masqué sans secteur). Réglages v12. Raccourcis 1 à 5.
   - 1.11.0 (2026-12-13) Protéger › Recueillir la parole détaillé en 8 étapes (il commence à parler, l'écouter, quoi dire et ne pas dire, le secret, la suite, noter, s'il se rétracte, et toi), chaque point avec un lien vers sa source (Éduscol, livret national, vademecum VSIF, CIIVISE, HAS, 119). Fiche A4 « Un enfant se confie » (PDF, Word). Champ « Ce que l'enfant a dit » : questions et réponses en dialogue. Nouvelles pages détaillées et sourcées : Informer les parents, Si c'est à l'école (adulte ou élève mis en cause), Après : avec l'élève, Élèves qui s'expriment autrement, Prévenir en classe (dispositif EVAR et questionnaire annuel, décret du 14 octobre 2026). Recueillir la parole : relais vers un professionnel formé (guide VSS 2026).
@@ -159,6 +160,9 @@ details.carte>summary::-webkit-details-marker{display:none}
 .piste{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--trait)}
 .piste:first-of-type{border-top:0}
 .barre{height:6px;border-radius:99px;background:var(--outil-orienter);opacity:.8}
+.mention{background:var(--info-bg);color:var(--info-fg);border-radius:var(--arrondi-m);padding:12px 14px;margin:18px 0 8px;font-size:15px}
+.mention p{margin:6px 0}.mention-t{display:flex;gap:8px;align-items:center;font-size:16px}.mention-b{margin-top:10px!important}
+.mention.court{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;padding:8px 12px}.mention.court a{margin-left:auto;color:inherit;font-weight:600}
 .note{background:var(--warn-bg);color:var(--warn-fg);border-radius:var(--arrondi-m);padding:10px 12px;font-size:15px}
 ol.etapes{padding-left:22px;margin:0}ol.etapes li{margin-bottom:8px}
 
@@ -294,7 +298,10 @@ ul.src{margin:4px 0 0;padding-left:20px}ul.src li{margin:3px 0}
 <script src="crise.js"></script>
 <script>
 "use strict";
-const VERSION = "1.13.0";
+const VERSION = "1.14.0";
+// Lien PRÉREMPLI du formulaire « Signaler une erreur, proposer une idée » (écrit par dev/formulaire-contact.gs). XVERSIONX est remplacé par la version.
+// Tant qu'il est vide, les boutons « Signaler » ne s'affichent pas.
+const FORMULAIRE_URL = "";
 const CLE_R = "orienter-reglages", CLE_B = "orienter-brouillon", CLE_SEC = "orienter-sections";
 
 /* ---------- Pictogrammes (style Lucide) ---------- */
@@ -679,6 +686,14 @@ const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","
 function fmtVerif(v){if(!v)return"";var p=String(v).split("-");if(p.length<2)return v;var m=MOIS[+p[1]-1]||"";return(p[2]?(+p[2])+" ":"")+m+" "+p[0]}
 function dateVerif(v){var p=String(v||"").split("-");if(p.length<2)return null;return new Date(+p[0],+p[1]-1,+(p[2]||1))}
 function vieux(v){var d=dateVerif(v);return !!d&&(Date.now()-d.getTime())>365*864e5}
+function lienSignaler(){return FORMULAIRE_URL?FORMULAIRE_URL.replace("XVERSIONX",encodeURIComponent("Boussole élève "+VERSION)):""}
+function mentionHTML(complet){
+  var l=lienSignaler(),bt=l?'<a class="btn petit" href="'+esc(l)+'" target="_blank" rel="noopener">'+ic("mail")+'Signaler une erreur ou proposer une idée</a>':"";
+  if(complet)return '<aside class="mention" aria-label="À savoir"><div class="mention-t">'+ic("info")+'<b>Un outil d\'aide, qui ne remplace pas les sources officielles</b></div>'
+    +'<p>Boussole élève rassemble des repères issus de sources publiques (Éducation nationale, Département, ARS, Caf…) pour t\'aider à t\'orienter. Elle est proposée à titre indicatif, sans valeur officielle : les textes, sites et services officiels font toujours foi.</p>'
+    +'<p>Les coordonnées, délais et procédures évoluent, et une erreur peut se glisser malgré les vérifications. Avant une démarche importante, vérifie auprès du service concerné.</p>'
+    +(bt?'<p class="mention-b">Tu repères une erreur ou un changement ? Merci de nous le dire. <span class="muted">Pas de prénom ni de nom d\'élève dans le formulaire.</span></p>'+bt:'')+'</aside>';
+  return '<aside class="mention court" aria-label="À savoir">'+ic("info")+'<span>Repères indicatifs, sans valeur officielle : en cas de doute, vérifie auprès du service concerné.'+(bt?' ':'')+'</span>'+(l?'<a href="'+esc(l)+'" target="_blank" rel="noopener">Signaler une erreur</a>':'')+'</aside>'}
 function rappelVerif(){
   var msg=[];
   if(vieux(VERIFICATION.date))msg.push("Les informations du répertoire ont été vérifiées en "+fmtVerif(VERIFICATION.date)+", il y a plus d'un an.");
@@ -1082,7 +1097,7 @@ function vueReglages(){
   h+=sec("r-mess","Écrire à un contact","#0E7490","mail",'<div class="champ"><label for="messagerie">Le bouton « Écrire » ouvre</label><select id="messagerie"><option value="auto">Automatique (appli sur téléphone, Gmail sur ordinateur)</option><option value="appli">Mon appli de messagerie</option><option value="gmail">Gmail (navigateur)</option><option value="outlook">Outlook (navigateur)</option></select></div><p class="muted">Si « Écrire » ne fait rien, choisis Gmail ou Outlook. Le bouton « Copier » donne toujours l\'adresse.</p>',"");
   h+=sec("r-app","Apparence","#64748B","reglages",'<div class="champ"><label for="th">Thème</label><select id="th"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div>',"");
   h+=sec("r-sauv","Sauvegarde des réglages","#0F8F6C","telecharger",'<p class="muted">Pour copier les réglages (école, contacts, rubriques, fiches) sur un autre appareil ou chez un collègue. Le brouillon n\'est pas inclus.</p><div class="rangee"><button class="btn" data-act="export">'+ic("telecharger")+'Exporter</button><label class="btn">'+ic("plus")+'Importer<input type="file" accept=".json" id="imp" hidden></label><button class="btn danger" data-act="reinit">Remettre les réglages d\'origine</button></div>',"");
-  h+=sec("r-info","À propos","#475166","info",'<p>Boussole élève, version '+VERSION+'. Répertoire vérifié en '+esc(fmtVerif(VERIFICATION.date))+' ('+esc(VERIFICATION.sources.join(", "))+'). Onglet Protéger vérifié le '+esc(fmtVerif(PROTEGER.verifie))+' (sources dans Protéger › Après, et pour toi). Les prises en charge et les procédures peuvent évoluer : en cas de doute, vérifier. Un rappel s\'affiche dans le Répertoire quand une vérification a plus d\'un an.</p><p class="muted">Raccourcis : Ctrl+Z annule, Ctrl+Maj+Z rétablit. Dans « Questions » : O, N, S.</p>',"");
+  h+=sec("r-info","À propos","#475166","info",'<p>Boussole élève, version '+VERSION+'. Répertoire vérifié en '+esc(fmtVerif(VERIFICATION.date))+' ('+esc(VERIFICATION.sources.join(", "))+'). Onglet Protéger vérifié le '+esc(fmtVerif(PROTEGER.verifie))+' (sources dans Protéger › Après, et pour toi). Les prises en charge et les procédures peuvent évoluer : en cas de doute, vérifier. Boussole élève est un outil d\'aide proposé à titre indicatif, sans valeur officielle : les textes et services officiels font toujours foi, et une erreur ou un oubli est possible malgré les vérifications.'+(lienSignaler()?' <a href="'+esc(lienSignaler())+'" target="_blank" rel="noopener">Signaler une erreur ou proposer une idée</a>.':'')+' Un rappel s\'affiche dans le Répertoire quand une vérification a plus d\'un an.</p><p class="muted">Raccourcis : Ctrl+Z annule, Ctrl+Maj+Z rétablit. Dans « Questions » : O, N, S.</p>',"");
   return h;
 }
 
@@ -1105,7 +1120,7 @@ function ficheFamille(id){
 const VUES={accueil:vueAccueil,notice:vueNotice,repertoire:vueRepertoire,contacts:vueContacts,questions:vueQuestions,courrier:vueCourrier,proteger:vueProteger,crise:vueCrise,former:vueFormer,reglages:vueReglages};
 function rendre(){
   rendreCadre();
-  document.getElementById("vue").innerHTML=VUES[S.vue]();
+  document.getElementById("vue").innerHTML=VUES[S.vue]()+(S.vue==="reglages"?"":mentionHTML(S.vue==="accueil"));
   var th=document.getElementById("th");if(th)th.value=R.theme;var ms=document.getElementById("messagerie");if(ms)ms.value=R.messagerie||"auto";
   var cc=document.getElementById("cherche-c");if(cc){cc.oninput=function(){S.chercheC=cc.value;var pos=cc.selectionStart;rendre();var n=document.getElementById("cherche-c");n.focus();n.setSelectionRange(pos,pos)}}
   var ca=document.getElementById("cherche-acc");if(ca){ca.oninput=function(){S.chercheG=ca.value;var z=document.getElementById("res-g");if(z)z.innerHTML=resultatsG(ca.value)};ca.onkeydown=function(e){if(e.key==="Enter"){var b=document.querySelector("#res-g .res-g");if(b)b.click()}}}

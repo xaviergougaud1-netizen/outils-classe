@@ -7,7 +7,11 @@ if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&family=Playwrite+FR+Moderne:wght@300;400&display=swap">
-<style>/* 28/11/2026 · v1.13 : page d'aide (aide.html, « ⋯ Plus › Aide ») ; mode simplifié par défaut (version dys cachée, 2 volets lisible + fiche réponses, menus « Fichier ▾ » et « ⋯ Plus » avec l'interrupteur « Mode avancé »). */
+<style>/* 09/12/2026 · v1.17 : tableaux à compléter (fiche réponses) : case « ___ » = case vide assez haute, hauteur selon la réponse attendue (tableau.rep) ; classement de mots = banque de mots + tableau vide. */
+/* 09/12/2026 · v1.16 : export A4 à 2 fiches : A5 pleins, une seule découpe au milieu (plus de cadre pointillé), marge de page 5 mm par défaut, page seule copiée 2 fois, 3 pages réduites à 2 (écriture ≥ 85 %). */
+/* 09/12/2026 · v1.15 : un exercice qui continue sur la page suivante ne répète plus la consigne (« (suite) » seul). */
+/* 09/12/2026 · v1.14 : fiche réponses : réponses multiples (« → Nous … · Il … ») = un trou court par réponse, à la suite si ça tient, sinon une ligne chacune (multiAmorces). */
+/* 28/11/2026 · v1.13 : page d'aide (aide.html, « ⋯ Plus › Aide ») ; mode simplifié par défaut (version dys cachée, 2 volets lisible + fiche réponses, menus « Fichier ▾ » et « ⋯ Plus » avec l'interrupteur « Mode avancé »). */
 /* 25/11/2026 · v1.12 : verbe sous le trait de réponse. */
 /* 21/11/2026 · v1.11 : même fichier dans Classe et dans le kit des collègues ; bibliothèque Ta Mallette sortie dans tm-lib.js (Classe seulement). */
 /* 15/11/2026 · colonne commune de Classe (../side-nav.js) sur ordinateur ≥ 1180 px, masquée en mode Projeter ; « ← Classe » masqué quand elle est là. Hors de fc-style : rien n'est recopié dans les fiches. */
@@ -165,6 +169,7 @@ html.fs-idle #stage{cursor:none}
 .tab{border-collapse:collapse}
 .tab th,.tab td{border:.08em solid #333; padding:.15em .55em; text-align:center; min-width:2.5em}
 .tab th{background:var(--paper-soft)}
+.tab td.cell-rep{min-width:2.5em; padding:0}
 .zone{margin:.15em 0 0 1.85em}
 .zone .l{height:calc(1.75em * var(--esp,1)); border-bottom:.07em solid #a9b1c2}
 .tg{display:inline-flex; align-items:baseline; gap:.25em; max-width:100%; white-space:nowrap; vertical-align:baseline}
@@ -175,6 +180,11 @@ html.fs-idle #stage{cursor:none}
 .tg>.trou{flex:0 1 auto; min-width:1.5em; width:calc(3.6em * var(--esp,1)); margin:0}
 .ans{display:flex; align-items:baseline; gap:.3em; width:100%; white-space:nowrap}
 .ans>.trou{flex:1 1 auto; min-width:2em; margin:0}
+/* 09/12/2026 · v1.14 : réponses multiples (« → Nous … · Il … ») : un trou court par réponse (span.mg), sur la même ligne si ça tient, sinon à la ligne (automatique) */
+.ans.multi{flex-wrap:wrap; gap:.2em 1.2em; white-space:normal}
+.ans.multi>.ar{margin-right:-.8em}
+.mg{display:inline-flex; align-items:baseline; gap:.3em; flex:1 1 auto; min-width:0; max-width:100%; white-space:nowrap}
+.mg>.trou{flex:1 1 auto; min-width:4em; margin:0}
 .trou{display:inline-block; min-width:min(calc(3.6em * var(--esp,1)), 100%); height:calc(1.05em * var(--esp,1)); border-bottom:.09em solid #333; vertical-align:-.12em; margin:0 .1em}
 .choix .opt{padding:0 .2em; border-radius:.3em}
 .choix .sep{color:#8b93a5}
@@ -734,7 +744,7 @@ function buildRep(f) {
   /* aperçu sans Claude : tous les items de la version lisible, consignes masquées, réponses à trou (sans choix ni banque) */
   const src = f.versions.lisible;
   const ex = src.exercices.filter(e => !e.defi).map(e => {
-    const d = clone(e); d.id = 'r-' + e.id; d.exemple = ''; d.rappel = ''; d.banque = []; delete d.dysBackup; delete d.fmt; delete d.fmtBackup;
+    const d = clone(e); d.id = 'r-' + e.id; d.exemple = ''; d.rappel = ''; if (e.disp !== 'tableau') d.banque = []; delete d.dysBackup; delete d.fmt; delete d.fmtBackup;
     if (ACT_VERBS.has(e.verbe) || e.disp === 'relier' || e.disp === 'tableau' || e.disp === 'libre') return d;
     if (!e.items || !e.items.length) { d.zone = { n: Math.max(2, (e.zone && e.zone.n) || 2), parItem: false }; return d; }
     let needLine = false;
@@ -1084,13 +1094,41 @@ function ansLine(it) {
     const a = document.createElement('span'); a.className = 'ans';
     n.after(a); a.append(document.createTextNode(tail));
     while (a.nextSibling) a.append(a.nextSibling);
+    if (a.querySelector('.mg')) a.classList.add('multi');
     return;
   }
 }
-function glueTrous(root, isRep) {
+/* 09/12/2026 · v1.14 · Réponses multiples. Un item « Elles comprenaient très vite. → Nous … · Il … » suivi de la ligne de réponse « → ______ » donne UNE seule ligne pour DEUX réponses. À l'affichage seulement (pas en édition : unglue ne le défait pas), l'énoncé garde la phrase et la ligne de réponse devient « → Nous ____ · Il ____ » (span.mg par réponse). Ne touche que : exactement un trou, en fin d'item, précédé d'une flèche, et 2 à 4 amorces « mot(s) … » séparées par · ; | ; sinon rien ne change. */
+function multiAmorces(it) {
+  const trous = it.querySelectorAll('.trou'); if (trous.length !== 1) return;
+  const T = trous[0]; if (T.parentNode !== it) return;
+  for (let n = T.nextSibling; n; n = n.nextSibling) if (!(n.nodeType === 3 && !n.data.trim())) return;
+  const R = T.previousSibling; if (!R || R.nodeType !== 3) return;
+  const m = /\s*→\s*$/.exec(R.data); if (!m) return;
+  let src = R, rest = R.data.slice(0, m.index), br = null;
+  if (!rest.trim()) {
+    let p = R.previousSibling; if (p && p.nodeName === 'BR') { br = p; p = p.previousSibling; }
+    if (!p || p.nodeType !== 3) return; src = p; rest = p.data;
+  }
+  const q = rest.lastIndexOf('→'); if (q < 0) return;
+  const parts = rest.slice(q + 1).trim().split(/\s*[·;|]\s*/);
+  if (parts.length < 2 || parts.length > 4) return;
+  const am = parts.map(x => /^([^…]{1,30}?)\s*(?:…|\.{3})$/.exec(x)); if (am.some(x => !x)) return;
+  src.data = rest.slice(0, q).replace(/\s+$/, '');
+  if (src !== R) R.remove(); if (br) br.remove(); T.remove();
+  const a = document.createElement('span'); a.className = 'ans multi'; a.append(Object.assign(document.createElement('span'), { className: 'ar', textContent: '→' }));
+  am.forEach(x => {
+    const g = document.createElement('span'); g.className = 'mg';
+    g.append(document.createTextNode(x[1]), Object.assign(document.createElement('span'), { className: 'trou' }));
+    a.append(g);
+  });
+  it.append(a);
+}
+function glueTrous(root, isRep, ed) {
+  if (isRep && !ed) root.querySelectorAll('.items .it, .texte .it').forEach(multiAmorces);
   if (isRep) root.querySelectorAll('.items .it, .texte .it').forEach(ansLine);
   root.querySelectorAll('.trou').forEach(t => {
-    const par = t.parentNode; if (!par || (par.classList && (par.classList.contains('tg') || par.classList.contains('ans')))) return;
+    const par = t.parentNode; if (!par || (par.classList && (par.classList.contains('tg') || par.classList.contains('ans') || par.classList.contains('mg')))) return;
     const n = t.previousSibling; if (!n || n.nodeType !== 3 || !n.data.trim()) return;
     const toks = n.data.match(/\S+\s*/g) || []; let k = toks.length - 1, take = 0;
     while (k >= 0 && take < 3) { const w = toks[k].trim(); if (take > 0 && w.length > 3) break; take++; k--; if (w.length > 3) break; }
@@ -1164,7 +1202,14 @@ function renderEx(f, vk, e, num, o = {}) {
     const t = e.tableau; if (!noTab)
     sec.append(h('div', { class: 'tab-wrap' }, h('table', { class: 'tab' },
       t.entetes && t.entetes.length ? h('thead', {}, h('tr', {}, t.entetes.map((c, i) => E('head:' + i, c, 'th')))) : null,
-      h('tbody', {}, t.lignes.map((r, ri) => h('tr', {}, r.map((c, ci) => E(`cell:${ri}:${ci}`, c, 'td'))))))));
+      h('tbody', {}, t.lignes.map((r, ri) => h('tr', {}, r.map((c, ci) => {
+        /* v1.17 : case à remplir (« ___ » seul) = case vide assez haute pour écrire ; la hauteur suit la réponse attendue (t.rep) : 1 ligne, 2 ou 3 selon sa longueur */
+        const blank = !ed && vk === 'reponses' && /^\s*(?:_{2,}|…+|\.{3,})?\s*$/.test(String(c || '').replace(/<[^>]+>/g, ''));
+        if (!blank) return E(`cell:${ri}:${ci}`, c, 'td');
+        const ans = String(t.rep && t.rep[ri] && t.rep[ri][ci] || '').replace(/<[^>]+>/g, '').trim(), per = Math.max(8, Math.floor(44 / Math.max(1, r.length)));
+        const n = Math.min(4, Math.max(1, Math.ceil(ans.length / per)));
+        const td = h('td', { class: 'cell-rep', 'data-f': `cell:${ri}:${ci}` }); td.style.height = `calc(${(1.95 * n).toFixed(2)}em * var(--esp,1))`; return td;
+      })))))));
   } else if (e.disp !== 'libre' && e.items.length) {
     const ol = h('ol', { class: 'items', 'data-lab': e.lab || 'alpha' }); if (e._start) ol.style.counterReset = 'it ' + e._start; const espN = +st.espace || 1; ol.style.setProperty('--cols', Math.min(e.cols || 1, espN >= 3 ? 1 : espN >= 2 ? 2 : 3));
     e.items.forEach((x, i) => {
@@ -1176,7 +1221,7 @@ function renderEx(f, vk, e, num, o = {}) {
   if (zn.n > 0 && !noLines && (!zn.parItem || e.disp === 'libre' || !e.items.length)) sec.append(zoneEl(zn.n));
   if (ed || o.proj) sec.append(h('button', { class: 'ex-more', type: 'button', 'data-act': 'menu', title: 'Actions sur cet exercice', 'aria-label': 'Actions sur cet exercice', 'aria-haspopup': 'menu', contenteditable: 'false' }, '⋯'));
   if (vk === 'dys' && e.dysBackup) sec.classList.add('non-dys');
-  glueTrous(sec, true);
+  glueTrous(sec, true, ed);
   return sec;
 }
 function exMenu(e, vk, proj) {
@@ -2347,7 +2392,7 @@ function askWhat(i, pl) {
 function normEx(x, idmap = {}) {
   const items = (Array.isArray(x.items) ? x.items : []).map(y => typeof y === 'string' ? it(rich(y)) : it(rich(y.html), rich(y.rep), rich(y.droite)));
   const disp = ['liste', 'texte', 'relier', 'tableau', 'libre'].includes(x.disp) ? x.disp : 'liste';
-  const tab = x.tableau && Array.isArray(x.tableau.lignes) ? { entetes: (x.tableau.entetes || []).map(rich), lignes: x.tableau.lignes.map(r => (Array.isArray(r) ? r : [r]).map(rich)) } : null;
+  const tab = x.tableau && Array.isArray(x.tableau.lignes) ? { entetes: (x.tableau.entetes || []).map(rich), lignes: x.tableau.lignes.map(r => (Array.isArray(r) ? r : [r]).map(rich)), rep: Array.isArray(x.tableau.rep) ? x.tableau.rep.slice(0, 40).map(r => (Array.isArray(r) ? r : [r]).slice(0, 12).map(c => String(c == null ? '' : c).slice(0, 200))) : null } : null;
   return stripLabels(mkEx({
     num: x.num != null && x.num !== '' && !x.defi ? String(x.num).replace(/[^\w\-–.]/g, '').slice(0, 8) : '',
     verbe: PICTOS[x.verbe] ? x.verbe : guessVerb(String(x.consigne || '')), consigne: rich(x.consigne), exemple: x.exemple ? rich(x.exemple) : '',
@@ -2360,7 +2405,7 @@ function normEx(x, idmap = {}) {
 }
 const FMT_LABEL = { lisible: 'Adaptation proposée (par défaut)', choix: 'Choix à entourer', banque: 'Banque de mots', relier: 'Relier', vraifaux: 'Cocher vrai / faux', trou: 'Réponse à trou', libre: 'Écriture libre' };
 /* Réponse à trou : une seule règle, la même pour la version dys, la transformation d'un exercice et la fiche réponses. */
-const TROU_REGLE = 'RÉPONSE À TROU : l’élève écrit chaque réponse dans un trou ___ placé dans l’item, jamais sur des lignes à part ("zone": {"n":0,"parItem":false}) ; AUCUN choix {{}}, AUCUNE banque de mots, AUCUN relier (remplace les choix {{}} par ___) ; "banque": null ; "disp": "liste" ; réponse d’un mot, d’un nombre ou d’un groupe de mots → ___ à l’endroit de la réponse dans l’item (ex. « 25 × 4 = ___ », « le chien → les ___ ») ; réponse attendue sous forme de phrase → sous la question (<br>), le début de la réponse est écrit et ___ remplace la partie que l’élève écrit (ex. « Où se cache le loup ?<br>Il se cache ___ . ») ; si la consigne demande d’agir sur l’item (souligner, entourer, encadrer, colorier, cocher, barrer), l’item reste tel quel, sans trou ; tableau à remplir → même tableau, cases à remplir ___ ; "rep" = la réponse attendue ; "verbe": "complete" et consigne « <b>Complète</b> … » quand l’élève écrit dans les trous.';
+const TROU_REGLE = 'RÉPONSE À TROU : l’élève écrit chaque réponse dans un trou ___ placé dans l’item, jamais sur des lignes à part ("zone": {"n":0,"parItem":false}) ; AUCUN choix {{}}, AUCUNE banque de mots (sauf tableau de classement), AUCUN relier (remplace les choix {{}} par ___) ; "banque": null ; "disp": "liste" ; réponse d’un mot, d’un nombre ou d’un groupe de mots → ___ à l’endroit de la réponse dans l’item (ex. « 25 × 4 = ___ », « le chien → les ___ ») ; réponse attendue sous forme de phrase → sous la question (<br>), le début de la réponse est écrit et ___ remplace la partie que l’élève écrit (ex. « Où se cache le loup ?<br>Il se cache ___ . ») ; si la consigne demande d’agir sur l’item (souligner, entourer, encadrer, colorier, cocher, barrer), l’item reste tel quel, sans trou ; tableau à remplir → même tableau, cases à remplir ___ ; "rep" = la réponse attendue ; "verbe": "complete" et consigne « <b>Complète</b> … » quand l’élève écrit dans les trous.';
 const FMT_RULE = {
   trou: TROU_REGLE,
   libre: 'l’élève écrit lui-même ses réponses, sans choix {{}}, sans banque de mots, sans relier : enlève les choix et la banque s’il y en a ; "disp": "liste" ; chaque item garde sa question ou son mot de départ ; "zone": {"n":1,"parItem":true} quand la réponse est un mot ou une courte phrase, {"n":2,"parItem":true} quand c’est une phrase plus longue. "verbe" et consigne adaptés (ex. « <b>Écris</b> … », « <b>Réponds</b> … »).',
@@ -2380,11 +2425,11 @@ Règles :
 - un exercice de sortie par exercice d'entrée, même ordre, même "num" ;
 - TOUS les items de la version lisible, dans le même ordre, sans en retirer ni en ajouter (sans lettre ni numéro devant : l'outil les ajoute), avec le texte dont l'élève a besoin pour répondre (la phrase à analyser, le mot à transformer, le calcul, la question…) ;
 - respecte exactement la consigne de la version lisible : même tâche, même notion. "consigne" = la consigne de la version lisible, recopiée (elle est masquée à l'impression mais reste disponible pour l'enseignant) ; "verbe" = le même ;
-- RÉPONSES À TROU : l'élève écrit chaque réponse dans un trou ___ placé dans l'item, jamais sur des lignes à part ("zone": {"n":0,"parItem":false} partout). N'ajoute AUCUN choix {{}}, AUCUNE banque de mots, AUCUN relier ; si la version lisible propose des choix {{}}, remplace-les par ___ ; "banque": null ;
+- RÉPONSES À TROU : l'élève écrit chaque réponse dans un trou ___ placé dans l'item, jamais sur des lignes à part ("zone": {"n":0,"parItem":false} partout). N'ajoute AUCUN choix {{}}, AUCUN relier, AUCUNE banque de mots (sauf pour un tableau de classement, voir plus bas) ; si la version lisible propose des choix {{}}, remplace-les par ___ ; "banque": null ;
 - si la consigne demande d'agir sur l'item (souligner, entourer, encadrer, colorier, cocher, barrer), garde l'item tel quel et "zone": {"n":0,"parItem":false} ;
 - réponse d'un mot, d'un nombre ou d'un groupe de mots → ___ à l'endroit de la réponse dans l'item (ex. « 25 × 4 = ___ », « le chien → les ___ ») ;
 - réponse attendue sous forme de phrase → sous la question (<br>), le début de la réponse est écrit et ___ remplace la partie que l'élève écrit (ex. « Où se cache le loup ?<br>Il se cache ___ . ») ;
-- tableau à remplir → même tableau ("disp":"tableau"), cases à remplir ___ ; relier → seulement s'il existe déjà dans la version lisible ;
+- tableau à remplir → même tableau ("disp":"tableau"), chaque case à remplir contient seulement ___ (jamais de texte autour) et "tableau.rep" donne la réponse attendue de chaque case (mêmes lignes et colonnes que "lignes" ; "" pour une case déjà remplie) ; la case est dessinée vide, plus ou moins haute selon cette réponse. Tableau de classement de mots : mets les mots à classer, mélangés, dans "banque" (courts), les catégories en "entetes", autant de lignes que le plus grand nombre de mots d'une colonne, et dans "tableau.rep" le mot attendu par case ; relier → seulement s'il existe déjà dans la version lisible ;
 - "rep" = la réponse attendue ; pas d'exemple, pas de rappel ; "cols" 2 quand les items sont courts, sinon 1.
 Balises permises : <b>, <br>, <sup>, <sub>. Trou : ___ . Fraction : <span class="frac"><span>3</span><span>4</span></span>. Pas d'italique.
 Réponds UNIQUEMENT avec : {"reponses":[EXERCICE,...]}
@@ -2393,7 +2438,7 @@ EXERCICES (version lisible) :
 ${JSON.stringify(src.map(strip))}`, { modelTier: 'default', signal: ctlRef && ctlRef.signal });
   const arr = (j && Array.isArray(j.reponses) ? j.reponses : []).filter(x => x && typeof x === 'object').map(x => normEx(x));
   if (!arr.length) throw { code: 'invalid_json' };
-  arr.forEach((e, k) => { e.id = 'r-' + (src[k] ? src[k].id : uid()); e.exemple = ''; e.rappel = ''; e.banque = []; if (src[k]) { e.image = src[k].image ? clone(src[k].image) : null; e.svg = src[k].svg || null; e.svgSize = src[k].svgSize; } if (!e.num && src[k]) e.num = src[k].num || ''; e.ref = src[k] ? src[k].ref : ''; if (src[k]) e.lab = src[k].lab || 'alpha'; });
+  arr.forEach((e, k) => { e.id = 'r-' + (src[k] ? src[k].id : uid()); e.exemple = ''; e.rappel = ''; if (e.disp !== 'tableau') e.banque = []; if (src[k]) { e.image = src[k].image ? clone(src[k].image) : null; e.svg = src[k].svg || null; e.svgSize = src[k].svgSize; } if (!e.num && src[k]) e.num = src[k].num || ''; e.ref = src[k] ? src[k].ref : ''; if (src[k]) e.lab = src[k].lab || 'alpha'; });
   if (onlyIds && Array.isArray(f.repGen)) {
     const order = new Map(f.versions.lisible.exercices.map((e, k) => ['r-' + e.id, k]));
     const pos = e => order.has(e.id) ? order.get(e.id) : 1e9;
@@ -2445,7 +2490,7 @@ function mergeAI(f, j, src, which, add) {
   const normOld = x => {
     const items = (Array.isArray(x.items) ? x.items : []).map(y => typeof y === 'string' ? it(rich(y)) : it(rich(y.html), rich(y.rep), rich(y.droite)));
     const disp = ['liste', 'texte', 'relier', 'tableau', 'libre'].includes(x.disp) ? x.disp : 'liste';
-    const tab = x.tableau && Array.isArray(x.tableau.lignes) ? { entetes: (x.tableau.entetes || []).map(rich), lignes: x.tableau.lignes.map(r => (Array.isArray(r) ? r : [r]).map(rich)) } : null;
+    const tab = x.tableau && Array.isArray(x.tableau.lignes) ? { entetes: (x.tableau.entetes || []).map(rich), lignes: x.tableau.lignes.map(r => (Array.isArray(r) ? r : [r]).map(rich)), rep: Array.isArray(x.tableau.rep) ? x.tableau.rep.slice(0, 40).map(r => (Array.isArray(r) ? r : [r]).slice(0, 12).map(c => String(c == null ? '' : c).slice(0, 200))) : null } : null;
     return mkEx({
       num: x.num != null && x.num !== '' && !x.defi ? String(x.num).replace(/[^\w\-–.]/g, '').slice(0, 8) : '',
       verbe: PICTOS[x.verbe] ? x.verbe : guessVerb(String(x.consigne || '')), consigne: rich(x.consigne), exemple: x.exemple ? rich(x.exemple) : '',
@@ -2730,6 +2775,7 @@ function paginate(f, vk, o, keep) {
   const host = $('#printhost'); if (!keep) host.innerHTML = '';
   const ov = (o.ov && o.ov[vk]) || {};
   const st = Object.assign({}, f.versions[vk].style, ov); /* réglages propres au PDF (taille, interligne, lignes, consignes) */
+  if (o._sc) st.size = +(st.size * o._sc).toFixed(2); /* v1.16 : essai avec une écriture un peu plus petite (printSet) */
   const forceLines = ov.noLines === false, forceTab = ov.noTables === false;
   const base = o.size === 'A4' ? [210, 297] : [148, 210];
   const [A5w, A5h] = o.orient === 'portrait' ? base : [base[1], base[0]];
@@ -2753,7 +2799,7 @@ function paginate(f, vk, o, keep) {
   const canSplit = e => Array.isArray(e.items) && e.items.length > 1 && (e.disp === 'liste' || e.disp === 'texte');
   const partOf = (e, a, b) => Object.assign({}, e, { items: e.items.slice(a, b), _start: a,
     zone: b < e.items.length && !(e.zone && e.zone.parItem) ? { n: 0, parItem: false } : e.zone },
-    a > 0 ? { consigne: (e.consigne || '') + ' <i>(suite)</i>', exemple: '', rappel: '', banque: [], image: null, svg: null } : {});
+    a > 0 ? { consigne: '<i>(suite)</i>', exemple: '', rappel: '', banque: [], image: null, svg: null } : {});
   const splitPlace = e => {
     let a = 0;
     while (a < e.items.length) {
@@ -2806,7 +2852,8 @@ function fileBase(f) {
 }
 function openExport(preVers) {
   const f = cur(); if (!f) return;
-  const o = Object.assign({ vers: ['lisible'], mark: false, size: 'A5', split: '', orient: 'portrait', impo: '1', m: 4, titre: true, entete: true }, store.get('fc.export', {}));
+  const o = Object.assign({ vers: ['lisible'], mark: false, size: 'A5', split: '', orient: 'portrait', impo: '1', m: 5, titre: true, entete: true }, store.get('fc.export', {}));
+  if (!o.mv) { if (o.m === 4) o.m = 5; o.mv = 1; } /* v1.16 : marge par défaut 5 mm (ancienne valeur 4 reprise une fois) */
   if (!Array.isArray(o.vers) || !o.vers.length) o.vers = [o.vk === 'dys' ? 'dys' : 'lisible'];
   if (Array.isArray(preVers)) o.vers = preVers;
   o.vers = o.vers.filter(v => versOk().includes(v)); if (!o.vers.length) o.vers = ['lisible'];
@@ -2824,7 +2871,7 @@ function openExport(preVers) {
       c.style.transform = `scale(${scale})`; box.append(c); prev.append(h('div', {}, box, h('div', { class: 'pv-n' }, res.labels[k])));
     });
     info.className = 'status' + (res.warn ? ' err' : '');
-    info.textContent = `${res.pages.length} page${res.pages.length > 1 ? 's' : ''} ${o.size === 'A4' ? 'A4' : 'A5'} · ${(res.fw / 10).toLocaleString('fr-FR')} × ${(res.fh / 10).toLocaleString('fr-FR')} cm` + (o.impo === '2' && o.size !== 'A4' ? ` · ${Math.ceil(res.pages.length / 2)} feuille(s) A4` : '') + (o.split && o.vers.length > 1 ? ` · ${o.vers.length} fichiers PDF` : '') + (res.warn ? ' · un exercice est très long : il a été réduit pour tenir sur la fiche ; vérifie la lisibilité ou retire des items.' : '');
+    info.textContent = `${res.pages.length} page${res.pages.length > 1 ? 's' : ''} ${o.size === 'A4' ? 'A4' : 'A5'} · ${(res.fw / 10).toLocaleString('fr-FR')} × ${(res.fh / 10).toLocaleString('fr-FR')} cm` + (o.impo === '2' && o.size !== 'A4' ? ` · ${res.sheets.length} feuille(s) A4` : '') + (res.notes.length ? ' · ' + res.notes.join(' · ') : '') + (o.split && o.vers.length > 1 ? ` · ${o.vers.length} fichiers PDF` : '') + (res.warn ? ' · un exercice est très long : il a été réduit pour tenir sur la fiche ; vérifie la lisibilité ou retire des items.' : '');
   };
   const radio = (name, val, label, cur) => h('label', { class: 'chk' }, h('input', { type: 'radio', name, value: val, checked: cur === val ? 'checked' : null, onchange: () => { o[name] = val; if (name === 'size') { rebuildOpts(); } redraw(); } }), label);
   const optsBox = h('div', { class: 'export-opts' });
@@ -2852,11 +2899,11 @@ function openExport(preVers) {
     h('div', { class: 'field' }, h('span', {}, 'Texte et lignes d’écriture'), o.vers.map(verOpts)),
     h('div', { class: 'field' }, h('span', {}, 'Sens de la fiche dans le cahier'), radio('orient', 'portrait', 'Verticale (portrait)', o.orient), radio('orient', 'paysage', 'Horizontale (paysage)', o.orient)),
     h('div', { class: 'field' }, h('span', {}, 'Format de page'), radio('size', 'A5', 'A5 — fiche à coller dans le cahier', o.size), radio('size', 'A4', 'A4 — feuille entière', o.size)),
-    o.size === 'A4' ? null : h('div', { class: 'field' }, h('span', {}, 'Impression'), radio('impo', '1', '1 fiche par page A5', o.impo), radio('impo', '2', '2 fiches A5 sur une feuille A4', o.impo)),
+    o.size === 'A4' ? null : h('div', { class: 'field' }, h('span', {}, 'Impression'), radio('impo', '1', '1 fiche par page A5', o.impo), radio('impo', '2', '2 fiches A5 sur une feuille A4 (une seule découpe au milieu)', o.impo), o.impo === '2' ? chk('Remplir la place libre : une page seule est copiée 2 fois ; 3 pages sont réduites à 2 si l’écriture reste lisible (≥ 85 %)', o.fill !== 'none', v => { o.fill = v ? 'auto' : 'none'; redraw(); }) : null),
     h('div', { class: 'field' }, h('span', {}, 'Fichiers'), radio('split', '', 'Un seul PDF avec toutes les versions cochées', o.split ? '1' : ''), radio('split', '1', 'Un PDF par version', o.split ? '1' : '')),
-    h('label', { class: 'field' }, h('span', {}, `Marge de découpe : ${o.m} mm`), h('input', { type: 'range', min: 0, max: 10, step: 1, value: o.m, oninput: ev => { o.m = +ev.target.value; ev.target.previousSibling.textContent = `Marge de découpe : ${o.m} mm`; }, onchange: redraw })),
+    h('label', { class: 'field' }, h('span', {}, `Marge de page : ${o.m} mm`), h('input', { type: 'range', min: 0, max: 10, step: 1, value: o.m, oninput: ev => { o.m = +ev.target.value; ev.target.previousSibling.textContent = `Marge de page : ${o.m} mm`; }, onchange: redraw })),
     h('div', { class: 'field' }, h('span', {}, 'En-tête'), chk('Titre de la fiche', o.titre, v => { o.titre = v; redraw(); }), chk('Prénom et date', o.entete, v => { o.entete = v; redraw(); })),
-    h('p', { class: 'hint', style: 'margin:0' }, 'La marge laisse un trait de coupe en pointillés : la fiche découpée entre dans un cahier A5. Les réglages de texte et de lignes ci-dessus valent pour ce PDF ; la police se choisit dans les réglages du volet (mode Préparer).'));
+    h('p', { class: 'hint', style: 'margin:0' }, 'À 2 fiches par feuille A4, un seul trait de coupe en pointillés au milieu : chaque moitié est un A5 plein, avec la marge ci-dessus à l’intérieur (5 mm convient à la plupart des imprimantes). Les réglages de texte et de lignes ci-dessus valent pour ce PDF ; la police se choisit dans les réglages du volet (mode Préparer).'));
   rebuildOpts();
   const bDl = h('button', { class: 'btn primary', type: 'button' }, 'Télécharger');
   const d = dialog('Télécharger en PDF', h('div', { class: 'export-grid' }, optsBox, prev), [info, h('button', { class: 'btn', type: 'button', onclick: () => d.close() }, 'Fermer'), bDl], 'wide');
@@ -2885,12 +2932,26 @@ function openExport(preVers) {
   redraw();
 }
 function printSet(f, o) {
-  $('#printhost').innerHTML = '';
-  const all = { pages: [], labels: [], warn: false, fw: 0, fh: 0 };
+  const host = $('#printhost'); host.innerHTML = '';
+  const two = o.impo === '2' && o.size !== 'A4', auto = two && o.fill !== 'none';
+  const all = { pages: [], labels: [], sheets: [], notes: [], warn: false, fw: 0, fh: 0 };
   for (const vk of o.vers) {
     if (!f.versions[vk].exercices.length) continue;
-    const r = paginate(f, vk, o, true);
-    r.pages.forEach((p, k) => { all.pages.push(p); all.labels.push(`${VSYM[vk]} ${VLABEL[vk]} · ${k + 1}`); });
+    let r = paginate(f, vk, o, true);
+    /* v1.16 : nombre de pages impair (3, 5…) : un essai avec une écriture jusqu'à 15 % plus petite pour tenir sur une page de moins, sinon la moitié de feuille reste vide */
+    if (auto && r.pages.length > 1 && r.pages.length % 2) {
+      for (const sc of [0.95, 0.9, 0.85]) {
+        const r2 = paginate(f, vk, Object.assign({}, o, { _sc: sc }), true);
+        if (r2.pages.length % 2 === 0 && !r2.warn) { r.pages.forEach(p => p.remove()); r = r2; all.notes.push(`${VSYM[vk]} écriture réduite à ${Math.round(sc * 100)} %`); break; }
+        r2.pages.forEach(p => p.remove());
+      }
+    }
+    const P = r.pages;
+    P.forEach((p, k) => { all.pages.push(p); all.labels.push(`${VSYM[vk]} ${VLABEL[vk]} · ${k + 1}` + (two && auto && P.length === 1 ? ' (×2)' : '')); });
+    if (two) {
+      if (auto && P.length === 1) { all.sheets.push([P[0], P[0]]); all.notes.push(`${VSYM[vk]} 1 page : copiée 2 fois sur la feuille`); }
+      else for (let i = 0; i < P.length; i += 2) all.sheets.push([P[i], P[i + 1] || null]);
+    }
     all.warn = all.warn || r.warn; all.fw = r.fw; all.fh = r.fh;
   }
   if (!all.fw) { const base = o.size === 'A4' ? [210, 297] : [148, 210]; const [w, hh] = o.orient === 'portrait' ? base : [base[1], base[0]]; all.fw = w - 2 * o.m; all.fh = hh - 2 * o.m; }
@@ -2900,16 +2961,24 @@ async function buildPdf(res, o) {
   const { jsPDF } = window.jspdf;
   try { await document.fonts.ready; } catch (e) { /* polices système */ }
   const port = o.orient === 'portrait', two = o.impo === '2' && o.size !== 'A4';
-  let doc, slots;
-  if (!two) { doc = new jsPDF({ unit: 'mm', format: o.size === 'A4' ? 'a4' : 'a5', orientation: port ? 'portrait' : 'landscape' }); slots = [[0, 0]]; }
-  else { doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: port ? 'landscape' : 'portrait' }); slots = port ? [[0, 0], [148.5, 0]] : [[0, 0], [0, 148.5]]; }
-  for (let k = 0; k < res.pages.length; k++) {
-    const si = k % slots.length; if (k > 0 && si === 0) doc.addPage();
-    const [sx, sy] = slots[si];
-    const cv = await window.html2canvas(res.pages[k], { scale: 3, backgroundColor: '#ffffff', logging: false, onclone: d2 => { const ph = d2.getElementById('printhost'); if (ph) { ph.style.left = '0px'; ph.style.top = '0px'; } } });
-    const x = sx + o.m, y = sy + o.m;
-    doc.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', x, y, res.fw, res.fh);
-    if (o.m > 0) { doc.setDrawColor(150); doc.setLineWidth(0.2); doc.setLineDashPattern([1.5, 1.2], 0); doc.rect(x, y, res.fw, res.fh); doc.setLineDashPattern([], 0); }
+  let doc;
+  const cache = new Map();
+  const img = async pg => { if (!cache.has(pg)) { const cv = await window.html2canvas(pg, { scale: 3, backgroundColor: '#ffffff', logging: false, onclone: d2 => { const ph = d2.getElementById('printhost'); if (ph) { ph.style.left = '0px'; ph.style.top = '0px'; } } }); cache.set(pg, cv.toDataURL('image/jpeg', 0.92)); } return cache.get(pg); };
+  if (!two) {
+    doc = new jsPDF({ unit: 'mm', format: o.size === 'A4' ? 'a4' : 'a5', orientation: port ? 'portrait' : 'landscape' });
+    for (let k = 0; k < res.pages.length; k++) { if (k > 0) doc.addPage(); doc.addImage(await img(res.pages[k]), 'JPEG', o.m, o.m, res.fw, res.fh); }
+  } else {
+    /* v1.16 : une feuille A4 = deux A5 pleins, une seule découpe au milieu (pas de cadre) ; la marge est une marge intérieure de chaque A5 */
+    doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: port ? 'landscape' : 'portrait' });
+    const slots = port ? [[0, 0], [148.5, 0]] : [[0, 0], [0, 148.5]];
+    const sheets = res.sheets && res.sheets.length ? res.sheets : [];
+    for (let k = 0; k < sheets.length; k++) {
+      if (k > 0) doc.addPage();
+      for (let j = 0; j < 2; j++) { const pg = sheets[k][j]; if (!pg) continue; doc.addImage(await img(pg), 'JPEG', slots[j][0] + o.m, slots[j][1] + o.m, res.fw, res.fh); }
+      doc.setDrawColor(150); doc.setLineWidth(0.2); doc.setLineDashPattern([1.5, 1.2], 0);
+      if (port) doc.line(148.5, 2, 148.5, 208); else doc.line(2, 148.5, 295, 148.5);
+      doc.setLineDashPattern([], 0);
+    }
   }
   return doc.output('blob');
 }
@@ -3000,7 +3069,7 @@ function openSaveDialog(preVers) {
         if (o.fmt === 'html') {
           await saveFile(fileBase(f) + (vk ? '-' + VNAME[vk] : '') + '.html', buildSavedPage(vk ? uiFor(vk) : null), 'text/html');
         } else {
-          const po = Object.assign({ orient: 'portrait', impo: '1', m: 4, titre: true, entete: true, mark: false }, store.get('fc.export', {}), { vers: [vk] });
+          const po = Object.assign({ orient: 'portrait', impo: '1', m: 5, titre: true, entete: true, mark: false }, store.get('fc.export', {}), { vers: [vk] });
           const res = printSet(f, po); const blob = await buildPdf(res, po); $('#printhost').innerHTML = '';
           await saveFile(`${fileBase(f)}-${VNAME[vk]}-A5.pdf`, blob, 'application/pdf');
         }
@@ -3173,8 +3242,19 @@ document.addEventListener('keydown', ev => {
 });
 if (window.pdfjsLib) { try { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch (e) { /* lecture PDF indisponible */ } }
 
+/* Lien direct (…#f-<id>) : ouvre la fiche en « Projeter » ; vient du bouton « Projeter dans Fiches Claires » du cahier journal.
+   Si la fiche n'est pas (encore) ici, on attend la fin de la synchronisation, puis on le dit sans rien casser. */
+const hashFicheId = () => { const m = /^#f-(.+)$/i.exec(decodeURIComponent(location.hash || '')); return m ? m[1].toLowerCase() : null; };
+let hashDone = false;
+function openFromHash(final) {
+  const w = hashFicheId(); if (!w || hashDone) return;
+  const f = Object.values(S.fiches).find(x => String(x.id).toLowerCase() === w);
+  if (f) { hashDone = true; S.currentId = f.id; S.ui.view = 'proj'; saveSoon(); renderAll(); return; }
+  if (final) toast('Cette fiche n\u2019est pas encore ici. Si elle vient de l\u2019ancien Fiches Claires : « Fichier \u25be \u203a Ouvrir » avec le fichier récupéré.', 9000);
+}
 renderAll();
-syncStart();
+openFromHash(false);
+syncStart().then(() => openFromHash(true), () => openFromHash(true));
 { const ss = document.getElementById('sync-st'); if (ss) ss.addEventListener('click', () => syncNow()); }
 if (window.TM_OPEN) setTimeout(() => toast('Fiche Ta Mallette ouverte : ' + window.TM_OPEN + '. Tes modifications sont rangées dans Classe : tu les retrouves sur tous tes ordinateurs.', 6000), 400);
 else if (SAVED) setTimeout(() => toast('Fiche ouverte telle qu’enregistrée le ' + new Date(SAVED.savedAt || Date.now()).toLocaleDateString('fr-FR') + '. Après tes modifications, clique sur « Enregistrer ».', 6000), 400);

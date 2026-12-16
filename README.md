@@ -24,7 +24,7 @@ Licence : CC BY-NC-SA 4.0.
 | Groupes (groupes de travail, rôles, minuteur) | https://xaviergougaud1-netizen.github.io/outils-classe/groupes/ | 1.11.0 |
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF, classeurs) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 3.4.1 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
-| Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.13.0 |
+| Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.16.0 |
 | Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.54.1 |
 
 ## Organisation
@@ -54,6 +54,7 @@ Licence : CC BY-NC-SA 4.0.
 
 ## Nouveautés
 
+- 2026-12-16 · Boussole élève 1.16.0 : **violences conjugales**. Page Protéger « Violences conjugales : protéger la mère et l'enfant » (une mère se confie, IP ou signalement, à l'école, vers qui orienter la mère ; sections repliables, chaque point avec un lien vers sa source officielle), section Former « Violences conjugales : comprendre » (enfant co-victime, effets, chiffres 2025), rubrique de contacts « Violences conjugales » (3919, 116 006, tchat de signalement, Citad'elles, Solidarité Femmes 44, France Victimes 44, CIDFF, intervenantes sociales en gendarmerie), carte « Numéros utiles » à imprimer (titre neutre, 4 par page). Rien n'est enregistré. Réglages v13, sans perte. Rien à republier dans Classe.
 - 2026-12-16 · Dictées adaptées 3.4.1 + portail 1.6.8 : notice de l’outil : chapitre « Recevoir une méthode d’un collègue ». Rien à republier dans Classe.
 - 2026-12-16 · Dictées adaptées 3.4.0 + portail 1.6.7 : « 📤 Partager ma méthode (sans les élèves) » (groupes, coupures, mots, choix, homophones, cycle ; aucun élève) ; « 📥 Ouvrir une méthode reçue d’un collègue » dans le guide ; Imprimer › liste des mots à apprendre par groupe (feuille à cocher, de la dictée a à la dictée b) ; mots affichés comme dans la liste de la méthode (infinitif). **Classe n’est pas republiée** (le kit seulement). Aucun texte de manuel dans le dépôt : le fichier d’une méthode est donné de la main à la main.
 - 2026-12-16 · Portail 1.6.6 : le pied de page du portail et de la page Notice signe « Xavier G. » (plus de nom complet).

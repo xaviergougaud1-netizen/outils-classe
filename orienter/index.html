@@ -9,6 +9,7 @@ Fiche d'identité
   Ce qu'il ne fait pas : pas de dossier d'élève, pas de diagnostic, ne transmet rien (l'IP se fait sur le formulaire en ligne du Département), pas de compte rendu d'équipe éducative (skill compte-rendu-equipe-educative).
 Version : voir VERSION (une seule constante)
 Historique :
+  - 1.16.0 (2026-12-16) Violences conjugales : page Protéger « Violences conjugales : protéger la mère et l'enfant » (une mère se confie, IP ou signalement, à l'école, vers qui orienter la mère, sections repliables, chaque point sourcé), section Former « Violences conjugales : comprendre » (enfant co-victime, effets, chiffres 2025), rubrique de contacts « Violences conjugales » (3919, 116 006, tchat de signalement, Citad'elles, Solidarité Femmes 44, France Victimes 44, CIDFF, intervenantes sociales en gendarmerie), carte « Numéros utiles » à imprimer (4 par page, titre neutre, numéros repris de Contacts). Lien depuis « Que faire ? » et Former › Aider les parents. Rien n'est enregistré. Réglages v13, sans perte.
   - 1.15.1 (2026-12-16) Fiche « Enfant en danger : que faire » refaite (PDF et Word) avec le circuit DSDEN 44 et la fiche « recueil d'éléments factuels » ; cette fiche ajoutée aux étapes de l'IP dans Protéger.
   - 1.15.0 (2026-12-16) Protéger : circuit de transmission de la fiche technique DSDEN 44 (annexe 2, 3 février 2025) : critères signalement ou IP, courriel en PDF avec accusé de réception et objet, copies (IEN, CRIP 44, service d'action sociale), appel à la CRIP 44, évaluation en équipe éducative, information des parents à évaluer ; coordonnées directes du parquet des mineurs.
   - 1.14.0 (2026-12-16) Mention « outil d'aide, sans valeur officielle » (encadré complet sur l'Accueil, ligne courte en bas de chaque onglet, texte dans Réglages › À propos) et bouton « Signaler une erreur » vers un formulaire (dev/formulaire-contact.gs ; lien dans FORMULAIRE_URL).
@@ -267,6 +268,13 @@ details.plus-contacts>summary::-webkit-details-marker{display:none}
   #impression{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #impression .papier{border:0;box-shadow:none;padding:0}
 }
+/* Carte « Numéros utiles » (impression, 4 par page) */
+.cartes-vif{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:0;width:178mm;height:262mm;font:12px/1.35 Arial,sans-serif;color:#111}
+.cartes-vif .cv{border:1px dashed #888;padding:6mm;overflow:hidden}
+.cartes-vif h3{font-size:17px;margin:0 0 3mm;color:#1F3864}
+.cartes-vif ul{list-style:none;margin:0;padding:0}.cartes-vif li{margin:0 0 2.2mm}
+.cartes-vif li b{font-size:14px}.cartes-vif small{font-size:11px;color:#333}
+.cartes-vif .cv-p{font-size:10px;color:#555;margin:2mm 0 0}
 /* Fiche famille (impression) */
 .fiche{font:15px/1.5 Arial,sans-serif;color:#111}
 .fiche .ent{font-size:13px;color:#333;margin-bottom:14px}
@@ -300,7 +308,7 @@ ul.src{margin:4px 0 0;padding-left:20px}ul.src li{margin:3px 0}
 <script src="crise.js"></script>
 <script>
 "use strict";
-const VERSION = "1.15.1";
+const VERSION = "1.16.0";
 // Lien PRÉREMPLI du formulaire « Signaler une erreur, proposer une idée » (écrit par dev/formulaire-contact.gs). XVERSIONX est remplacé par la version.
 const FORMULAIRE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdbnrXM3TsxIT9oQApM4tP-bvbC7T_Pz5_OQPtTUeYt7VFooA/viewform?usp=pp_url&entry.962951151=XVERSIONX";
 const CLE_R = "orienter-reglages", CLE_B = "orienter-brouillon", CLE_SEC = "orienter-sections";
@@ -358,7 +366,7 @@ function copie(x){return JSON.parse(JSON.stringify(x))}
 function rangerTel(c){var t=String(c.tel||"").replace(/[\s.]/g,"");if(/^0[67]\d{8}$/.test(t)&&!c.mobile){c.mobile=c.tel;c.tel=""}}
 function numsDe(c){var l=[];if(c.tel)l.push([c.tel,"Fixe","tel"]);if(c.mobile)l.push([c.mobile,"Portable","mobile"]);return l}
 function lienTel(n){return "tel:"+String(n).replace(/[\s.]/g,"")}
-function defautR(){return{v:12,theme:"auto",role:"enseignant",protocole:{},expire:30,commune:"Blain",secteur:"",ecole:{nom:"École primaire Andrée Chedid",ville:"Blain",circo:"Circonscription de Blain-Nozay",adresse:"",tel:"",mail:"",directeur:"Xavier Gougaud"},contacts:copie(CONTACTS_DEFAUT).map(function(c){rangerTel(c);return c}),groupes:copie(GROUPES_DEFAUT),fiches:{},fichesPerso:[],prot:{ien:{nom:"",tel:"",mail:""},ctss:{nom:"",tel:"",mail:""}}}}
+function defautR(){return{v:13,theme:"auto",role:"enseignant",protocole:{},expire:30,commune:"Blain",secteur:"",ecole:{nom:"École primaire Andrée Chedid",ville:"Blain",circo:"Circonscription de Blain-Nozay",adresse:"",tel:"",mail:"",directeur:"Xavier Gougaud"},contacts:copie(CONTACTS_DEFAUT).map(function(c){rangerTel(c);return c}),groupes:copie(GROUPES_DEFAUT),fiches:{},fichesPerso:[],prot:{ien:{nom:"",tel:"",mail:""},ctss:{nom:"",tel:"",mail:""}}}}
 function defautB(){return{v:1,savedAt:0,eleve:{prenom:"",nom:"",naissance:"",classe:"",enseignant:""},rencontre:"",niveau:"",domaines:[],rep:{},aides:{},autresAides:"",obs:"",persiste:true}}
 function lienMail(m){var mode=R.messagerie||"auto";if(mode==="auto")mode=(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?"appli":"gmail");
   if(mode==="gmail")return "https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(m);
@@ -713,6 +721,7 @@ const PAGES_P=[["arbre","Que faire ?","boussole","Trois questions pour savoir s'
   ["comparer","Comparer","fichier","Rencontre, IP, signalement : différences, destinataires, parents."],
   ["parole","Recueillir la parole","bulle","Un enfant se confie : écouter, quoi dire, le secret, noter, la suite."],
   ["parents","Informer les parents","groupe","Faut-il les prévenir, comment préparer l'annonce, quoi leur dire."],
+  ["vif","Violences conjugales","bouclier","Une mère se confie, protéger l'enfant, à l'école, vers qui l'orienter, carte « Numéros utiles »."],
   ["ecole","Si c'est à l'école","ecole","Un adulte de l'école ou un autre élève est mis en cause."],
   ["suite","Après : avec l'élève","horloge","Le quotidien, l'aider à l'école, les nouvelles, et pour toi."],
   ["autrement","Élèves qui s'expriment autrement","oreille","Très jeunes, en situation de handicap, parlant peu le français."],
@@ -723,12 +732,14 @@ const PAGES_P=[["arbre","Que faire ?","boussole","Trois questions pour savoir s'
 function urgencesHTML(compact){return '<div class="urgences'+(compact?" compact":"")+'">'+PROTEGER.urgences.map(function(u){return '<a href="tel:'+u.num+'"><b>'+u.num+'</b><span><b style="font-size:14px">'+esc(u.txt)+'</b><br>'+esc(u.detail)+'</span></a>'}).join("")+'</div>'}
 function srcHTML(l){if(!l||!l.length)return"";return '<p class="src">'+ic("lien")+' '+l.map(function(x){var r=PROTEGER.refs[x[0]];return '<a href="'+esc(r.u)+'" target="_blank" rel="noopener" title="'+esc(r.t)+'">'+esc(r.c)+(x[1]?", "+esc(x[1]):"")+'</a>'}).join(" · ")+'</p>'}
 function etapesHTML(G){var n=0,h="";
-  G.etapes.forEach(function(e){n++;
-    h+='<div class="encadre etape-p" style="--c:'+e.couleur+'"><h3><span class="num" style="background:'+e.couleur+'">'+n+'</span>'+esc(e.titre)+'</h3>';
+  G.etapes.forEach(function(e){n++;var d=h.length;
+    h+='<div class="encadre etape-p" style="--c:'+e.couleur+'">'+(G.repli?'':'<h3><span class="num" style="background:'+e.couleur+'">'+n+'</span>'+esc(e.titre)+'</h3>');
     if(e.dire)h+='<div class="deuxcol"><div><h4 style="color:var(--ok-fg)">À dire</h4><ul>'+G.dire.map(function(x){return"<li>« "+esc(x)+" »</li>"}).join("")+'</ul>'+srcHTML(G.direS)+'</div><div><h4 style="color:var(--bad-fg)">À ne pas dire</h4><ul>'+G.nePasDire.map(function(x){return"<li>« "+esc(x)+" »</li>"}).join("")+'</ul>'+srcHTML(G.nePasDireS)+'</div></div>';
     else h+='<ul class="points-p">'+e.points.map(function(x){return"<li>"+x.t+srcHTML(x.s)+"</li>"}).join("")+'</ul>';
     if(e.noter)h+='<div class="rangee"><button class="btn plein" data-act="p-page" data-v="rediger">'+ic("crayon")+'Noter</button><button class="btn" data-act="p-page" data-v="arbre">Que faire ?</button></div>';
-    h+='</div>';});
+    if(e.contacts)h+='<div class="rangee"><button class="btn plein" data-act="g-contacts" data-v="vif">'+ic("tel")+'Contacts : violences conjugales</button><button class="btn" data-act="carte-vif">'+ic("imprimer")+'Imprimer la carte « Numéros utiles »</button></div><p class="muted" style="font-size:14px">La carte ne porte pas le mot « violences » : 4 cartes à découper par page. Ne la remets que si elle peut la garder en sécurité.</p>';
+    h+='</div>';
+    if(G.repli){var corps=h.slice(d);h=h.slice(0,d)+sec("pg-"+n+"-"+norm(G.titre).replace(/[^a-z0-9]/g,"").slice(0,16),n+'. '+esc(e.titre),e.couleur,"fichier",corps,"")}});
   return h;
 }
 function docsCitesHTML(G){var cles={};
@@ -741,7 +752,9 @@ function vueParole(){var Pa=PROTEGER.parole;
     '<div class="rangee"><a class="btn" href="fiches/fiche-enfant-se-confie.pdf" target="_blank" rel="noopener">'+ic("imprimer")+'Fiche A4 « Un enfant se confie »</a></div>'+docsCitesHTML(Pa);
 }
 function vueGuide(id){var G=PROTEGER.guides[id];
-  return '<h2>'+esc(G.titre)+'</h2><p>'+esc(G.intro)+'</p>'+etapesHTML(G)+docsCitesHTML(G);
+  var h='<h2>'+esc(G.titre)+'</h2><p>'+esc(G.intro)+'</p>';
+  if(G.former)h+='<div class="rangee"><button class="btn petit" data-act="g-former" data-v="'+esc(G.former)+'">'+ic("livre")+'Comprendre : Former</button></div>';
+  return h+etapesHTML(G)+docsCitesHTML(G);
 }
 function retourP(){return '<button class="btn petit" data-act="p-page" data-v="accueil">'+ic("retour")+'Protéger</button>'}
 function vueProteger(){
@@ -772,7 +785,7 @@ function vueArbre(){
     if(r==="oui")return issueHTML(A[i].issue,i);
     if(!r){var q=A[i];
       return '<div class="carte-q" style="--c:var(--outil-orienter)"><div class="rangee"><b>Que faire ?</b><span class="muted" style="margin-left:auto">'+(i+1)+' / '+A.length+'</span></div><div class="progres"><i style="width:'+Math.round((i+1)/A.length*100)+'%"></i></div>'+
-        '<div class="question">'+esc(q.q)+'</div><p class="muted">'+esc(q.aide)+'</p>'+
+        '<div class="question">'+esc(q.q)+'</div><p class="muted">'+esc(q.aide)+'</p>'+(q.lien?'<p><button class="sigle-btn" data-act="p-page" data-v="'+esc(q.lien[0])+'">'+esc(q.lien[1])+'</button></p>':'')+
         '<div class="reponses"><button class="btn oui" data-act="p-rep" data-id="'+q.id+'" data-v="oui">Oui</button><button class="btn non" data-act="p-rep" data-id="'+q.id+'" data-v="non">Non</button><button class="btn non" data-act="p-rep" data-id="'+q.id+'" data-v="nsp">Je ne sais pas</button></div>'+
         (i?'<div class="rangee" style="margin-top:14px"><button class="btn petit" data-act="p-prec">'+ic("retour")+'Question précédente</button></div>':"")+'</div>';}
   }
@@ -1103,6 +1116,16 @@ function vueReglages(){
 }
 
 /* ---------- Impression ---------- */
+/* Carte « Numéros utiles » (violences conjugales) : titre neutre, 4 cartes par page A4, numéros repris de Contacts */
+function carteVifHTML(){
+  var lignes=CARTE_VIF.map(function(l){
+    if(l.num)return{num:l.num,nom:l.nom,txt:l.txt};
+    var c=R.contacts.find(function(x){return l.cle?x.cle===l.cle:x.pro===l.pro});
+    if(!c)return null;var n=c.tel||c.mobile||"";if(!n)return null;
+    return{num:n,nom:l.nom||c.nom||"",txt:l.txt}}).filter(Boolean);
+  var une='<div class="cv"><h3>Numéros utiles</h3><ul>'+lignes.map(function(l){return '<li><b>'+esc(l.num)+'</b> <span>'+esc(l.nom)+'</span><br><small>'+esc(l.txt)+'</small></li>'}).join("")+'</ul><p class="cv-p">Appels gratuits pour 3919, 17, 114, 119.</p></div>';
+  return '<div class="cartes-vif">'+une+une+une+une+'</div>';
+}
 function imprimer(html){var z=document.getElementById("impression");z.innerHTML=html;setTimeout(function(){window.print()},50)}
 function ficheFamille(id){
   var p=pro(id),E=R.ecole,c=COUTS[p.cout],cls={ok:"g",info:"b",warn:"o",bad:"r"};
@@ -1180,7 +1203,8 @@ document.addEventListener("click",function(ev){
   else if(a==="fiche-suppr"){var fp=R.fichesPerso.find(function(f){return f.id===t.dataset.id});if(fp&&confirm("Supprimer la fiche « "+fp.nom+" » ?")){R.fichesPerso=R.fichesPerso.filter(function(f){return f.id!==t.dataset.id});appliquerFiches();sauverR();rendre()}}
   else if(a==="fiche-reinit"){delete R.fiches[t.dataset.id];appliquerFiches();sauverR();SEC["r-fiches"]=true;rendre();toast("Fiche rétablie")}
   else if(a==="c-page")aller("crise",null,{page:v,rep:{}});
-  else if(a==="g-contacts"){S.chercheC=S.chercheG||"";S.fg="tous";aller("contacts")}
+  else if(a==="g-contacts"){S.chercheC=v?"":(S.chercheG||"");S.fg=v&&R.groupes.some(function(g){return g.id===v})?v:"tous";aller("contacts")}
+  else if(a==="carte-vif")imprimer(carteVifHTML());
   else if(a==="g-former"){SEC["f-"+v]=true;aller("former");var fs=document.querySelector('[data-sec="f-'+v+'"]');if(fs){fs.open=true;fs.scrollIntoView({block:"start"})}}
   else if(a==="c-contacts"){S.fg="crise";aller("contacts")}
   else if(a==="c-effacer")effacerC();

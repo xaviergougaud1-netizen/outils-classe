@@ -601,6 +601,7 @@ const GROUPES_DEFAUT = [
   { id: "commune", nom: "Mairie et sécurité", couleur: "#475569", picto: "ecole", imp: true },
   { id: "ccpb", nom: "Pays de Blain Communauté : transports, piscine", couleur: "#4D7C0F", picto: "structure", imp: true, depuis: 5 },
   { id: "crise", nom: "Appui en cas de crise (DSDEN 44)", couleur: "#B03A48", picto: "alerte", imp: true, depuis: 10 },
+  { id: "vif", nom: "Violences conjugales", couleur: "#9D174D", picto: "bouclier", imp: true, depuis: 13 },
   { id: "ortho", nom: "Orthophonistes et neuropsychologues", couleur: "#A21CAF", picto: "bulle", imp: false }
 ];
 // Rubrique d'une coordonnée qui n'en a pas encore (appareils installés avant la version 1.4)
@@ -674,6 +675,27 @@ const CONTACTS_DEFAUT = [
   { grp: "ecole", nom: "Collège Jean Mermoz (Nozay)", role: "Collège public du secteur de Nozay, avec ULIS : liaison CM2-6e", adresse: "19, route d'Abbaretz, 44170 Nozay", tel: "", mail: "", communes: ["Nozay"], note: "Téléphone à compléter.", verifie: "2026-12-12", depuis: 11 },
   { grp: "ecole", nom: "Collège Alice Milliat (Blain)", role: "Collège public du secteur de Blain : liaison CM2-6e", adresse: "", tel: "", mail: "", communes: ["Blain"], note: "À compléter.", verifie: "2026-12-12", depuis: 11 },
   { grp: "commune", nom: "Communauté de communes de Nozay", role: "Intercommunalité : Abbaretz, La Grigonnais, Nozay, Puceul, Saffré, Treffieux, Vay", adresse: "9, rue de l'Église, 44170 Nozay", tel: "02 40 79 51 51", mail: "", communes: ["Abbaretz", "La Grigonnais", "Nozay", "Saffré", "Treffieux", "Vay"], note: "À vérifier.", verifie: "2026-12-12", depuis: 11 },
+  // Violences conjugales (vérifié le 16 décembre 2026). cle : repère de la carte « Numéros utiles » (CARTE_VIF)
+  { grp: "vif", cle: "3919", nom: "3919, Violences Femmes Info", role: "Écoute, information et orientation des femmes victimes de violences, de leur entourage et des professionnels. Gratuit, anonyme, jour et nuit, n'apparaît pas sur les factures. Ce n'est pas un numéro d'urgence : en danger, le 17", tel: "3919", mail: "", liens: [{ t: "Service-public : violences conjugales", u: "https://www.service-public.gouv.fr/particuliers/vosdroits/F12544" }], verifie: "2026-12-16", depuis: 13 },
+  { grp: "vif", cle: "116006", nom: "116 006, aide aux victimes (France Victimes)", role: "Écoute et orientation des victimes vers une association d'aide aux victimes. Gratuit, tous les jours de 9h à 20h", tel: "116 006", mail: "victimes@116006.fr", liens: [{ t: "Service-public : violences conjugales", u: "https://www.service-public.gouv.fr/particuliers/vosdroits/F12544" }], verifie: "2026-12-16", depuis: 13 },
+  { grp: "vif", cle: "tchat", nom: "Signalement en ligne (tchat avec la police ou la gendarmerie)", role: "Échanger par écrit avec des policiers ou gendarmes formés, qui peuvent déclencher une intervention. Jour et nuit ; la conversation peut être quittée vite et effacée", tel: "", mail: "", note: "En cas de danger : 17, ou SMS au 114 si parler est difficile.", liens: [{ t: "Arrêtons les violences : violences au sein du couple", u: "https://arretonslesviolences.gouv.fr/besoin-d-aide/violences-au-sein-du-couple" }], verifie: "2026-12-16", depuis: 13 },
+  { grp: "vif", cle: "citadelles", nom: "Citad'elles (Ville de Nantes)", role: "Accueil gratuit des femmes victimes de violences et de leurs enfants : écoute, mise à l'abri en urgence, accompagnement", adresse: "8, boulevard Vincent-Gâche, 44200 Nantes", tel: "02 40 41 51 51", mail: "contact@nantescitadelles.fr", horaires: "Tous les jours, 9h-22h (horaires temporaires ; d'ordinaire 24h/24)", note: "En cas d'urgence vitale : 15 ou 17.", liens: [{ t: "Nantes Métropole : lutter contre les violences faites aux femmes", u: "https://metropole.nantes.fr/violences-femmes" }], verifie: "2026-12-16", depuis: 13 },
+  { grp: "vif", cle: "sfla", nom: "Solidarité Femmes Loire-Atlantique", role: "Association : accompagnement des femmes victimes de violences conjugales et familiales et de leurs enfants", adresse: "23, rue Jeanne-d'Arc (2e étage), 44000 Nantes", tel: "02 40 12 12 40", mail: "contact@solidaritefemmes-la.fr", liens: [{ t: "Nantes Métropole : lutter contre les violences faites aux femmes", u: "https://metropole.nantes.fr/violences-femmes" }], verifie: "2026-12-16", depuis: 13 },
+  { grp: "vif", cle: "fv44", nom: "France Victimes 44 (Nantes)", role: "Association d'aide aux victimes : écoute, information sur les droits, accompagnement. Sur rendez-vous, aussi au lieu d'accès au droit de Châteaubriant et à Citad'elles", adresse: "Pôle associatif Désiré Colombe, 8, rue Arsène-Leloup, 44100 Nantes", tel: "02 40 89 47 07", mail: "contact@francevictimes44-nantes.fr", horaires: "Du lundi au vendredi, 9h-18h", liens: [{ t: "France Victimes : fiche de l'association (Loire-Atlantique)", u: "https://www.france-victimes.fr/index.php/component/association/?view=fiche&id=346" }], verifie: "2026-12-16", depuis: 13 },
+  { grp: "vif", cle: "cidff", nom: "CIDFF de Loire-Atlantique (Nantes)", role: "Centre d'information sur les droits des femmes et des familles : information juridique, autonomie", adresse: "31, boulevard Émile-Gabory, 44200 Nantes", tel: "02 40 48 13 83", mail: "", liens: [{ t: "Nantes Métropole : lutter contre les violences faites aux femmes", u: "https://metropole.nantes.fr/violences-femmes" }], verifie: "2026-12-16", depuis: 13 },
+  { grp: "vif", cle: "iscg", nom: "Intervenantes sociales en gendarmerie (Département)", role: "Accompagnement des femmes victimes avant, pendant et après les procédures judiciaires (ancien Pôle d'aide aux victimes)", adresse: "Caserne Lamoricière, 4, rue d'Allonville, 44000 Nantes", tel: "02 28 24 14 44", mail: "", note: "Autre ligne : 02 28 24 14 43. Le secteur de Blain-Nozay a une intervenante attitrée : voir la carte des secteurs.", liens: [{ t: "Département : des professionnels à votre écoute", u: "https://www.loire-atlantique.fr/44/violences-faites-aux-femmes/des-professionnel-les-a-votre-ecoute/c_1277447" }, { t: "Carte des secteurs des intervenants sociaux (PDF, 2023)", u: "https://www.loire-atlantique.fr/upload/docs/application/pdf/2023-10/secteurs_intervention_iscg_janvier2023.pdf" }], verifie: "2026-12-16", depuis: 13 }
+];
+
+// Carte « Numéros utiles » à remettre à une mère (titre neutre, sans le mot « violences »).
+// Les lignes « cle » reprennent le contact de l'onglet Contacts (modifiable dans Réglages) ; « pro » : la fiche liée (EDS) « nom » remplace le nom du contact sur la carte.
+const CARTE_VIF = [
+  { cle: "3919", nom: "Ligne d'écoute nationale", txt: "Écoute gratuite et anonyme, jour et nuit. N'apparaît pas sur la facture." },
+  { num: "17", nom: "Police, gendarmerie", txt: "En cas de danger. SMS au 114 si parler est difficile." },
+  { num: "119", nom: "Allô 119", txt: "Pour un enfant, jour et nuit, gratuit." },
+  { cle: "citadelles", txt: "Accueil des femmes et de leurs enfants, à Nantes." },
+  { cle: "sfla", txt: "Association, à Nantes." },
+  { cle: "fv44", txt: "Aide et information sur les droits, sur rendez-vous." },
+  { pro: "eds", txt: "Travailleur social, près de chez vous." }
 ];
 
 CONTACTS_DEFAUT.forEach(function (c) { if (!c.grp) c.grp = GRP_DE_PRO[c.pro] || "ecole"; });
@@ -768,7 +790,25 @@ const FORMATION = [
         <li>Elles concernent un enfant <b>en danger ou en risque de l'être</b>, quand l'aide acceptée ne suffit pas ou est refusée.</li>
       </ul><p>L'école ne les <b>propose jamais</b> à une famille : elle transmet une information préoccupante (voir la section suivante).</p></div>
     </div>
-    <p>Une famille fatiguée ou démunie n'est pas une famille en danger. Commencer par les aides administratives, en les présentant comme des services pour toutes les familles.</p>` },
+    <p>Une famille fatiguée ou démunie n'est pas une famille en danger. Commencer par les aides administratives, en les présentant comme des services pour toutes les familles.</p>
+    <p>Une mère victime de violences dans le couple : voir la section suivante et <button class="sigle-btn" data-act="p-page" data-v="vif">Protéger › Violences conjugales</button>.</p>` },
+  { id: "vif", titre: "Violences conjugales : comprendre", couleur: "#9D174D", html: `
+    <p>Un enfant qui grandit au milieu des violences entre ses parents en est victime, même s'il n'est jamais frappé. Ce qui suit aide à comprendre et à repérer ; la conduite à tenir est dans Protéger.</p>
+    <h4>L'enfant est co-victime</h4><ul>
+      <li><b>Témoin direct ou indirect</b> des violences au sein du couple de ses parents, actuel ou séparé : il est co-victime. <span class="src">(<a href="https://eduscol.education.gouv.fr/sites/default/files/document/2021-11-25-livret-daccompagnement-accompagnement-prise-charge-situation-protection-enfancepdf-73728.pdf" target="_blank" rel="noopener">Livret national, p. 8</a>)</span></li>
+      <li><b>C'est une maltraitance</b> : toute situation de violence au sein du couple en est une pour les enfants qui y sont exposés. <span class="src">(<a href="https://www.has-sante.fr/jcms/p_3104867/fr/reperage-des-femmes-victimes-de-violences-au-sein-du-couple" target="_blank" rel="noopener">HAS</a>)</span></li>
+      <li><b>Ce n'est pas une dispute</b> : dans un conflit, deux points de vue s'opposent à égalité ; dans les violences, l'un domine et contrôle l'autre, et installe un climat de peur. <span class="src">(<a href="https://arretonslesviolences.gouv.fr/besoin-d-aide/violences-au-sein-du-couple" target="_blank" rel="noopener">Arrêtons les violences</a>)</span></li>
+      <li><b>En 2025</b>, sur 62 176 appels au 3919 pour des violences dans le couple, 72 % des appelantes avaient au moins un enfant. Les enfants avaient été témoins dans 96 % des cas, victimes directes dans 51 %. 106 enfants sont devenus orphelins après un féminicide ou un homicide dans le couple, 9 ont été tués. <span class="src">(<a href="https://arretonslesviolences.gouv.fr/sites/default/files/2026-11/Lettre%20novembre%202026%20ONVFF_V20261130.pdf" target="_blank" rel="noopener">Observatoire national, Lettre n° 28, p. 9 et 23</a>)</span></li>
+      <li><b>L'agresseur se sert souvent des enfants</b> : il dévalorise la mère devant eux, menace de les lui enlever, l'empêche d'accéder au dossier scolaire, lui reproche leurs « mauvais résultats ». <span class="src">(<a href="https://arretonslesviolences.gouv.fr/sites/default/files/2022-06/MIPROF_guide_p%C3%A9dagogique_Outre_Mer_MAI%202022%20VD.pdf" target="_blank" rel="noopener">Livret MIPROF, p. 26 et 32</a> · <a href="https://arretonslesviolences.gouv.fr/besoin-d-aide/violences-au-sein-du-couple" target="_blank" rel="noopener">Arrêtons les violences</a>)</span></li>
+    </ul>
+    <h4>Ce qui peut se voir à l'école</h4><ul>
+      <li><b>Des effets sur son développement</b> : stress post-traumatique, troubles du comportement, du sommeil, de l'alimentation, difficultés scolaires. <span class="src">(<a href="https://arretonslesviolences.gouv.fr/sites/default/files/2022-06/MIPROF_guide_p%C3%A9dagogique_Outre_Mer_MAI%202022%20VD.pdf" target="_blank" rel="noopener">Livret MIPROF, p. 31</a>)</span></li>
+      <li><b>La peur et la culpabilité</b> : l'enfant a peur que sa mère soit blessée ou tuée ; il peut se sentir responsable quand l'agresseur se sert de lui comme prétexte. <span class="src">(<a href="https://arretonslesviolences.gouv.fr/sites/default/files/2022-06/MIPROF_guide_p%C3%A9dagogique_Outre_Mer_MAI%202022%20VD.pdf" target="_blank" rel="noopener">Livret MIPROF, p. 31</a>)</span></li>
+      <li><b>Avec les autres</b> : certains reproduisent la violence vécue (faible tolérance à la frustration, conflits réglés par la force), d'autres prennent le rôle de la victime. <span class="src">(<a href="https://arretonslesviolences.gouv.fr/sites/default/files/2022-06/MIPROF_guide_p%C3%A9dagogique_Outre_Mer_MAI%202022%20VD.pdf" target="_blank" rel="noopener">Livret MIPROF, p. 31</a>)</span></li>
+      <li><b>Un exemple</b> du film de formation : une fillette de 9 ans a des problèmes à l'école depuis quelques jours, régresse, refait pipi au lit. Sa mère finit par dire qu'il l'a traînée par les cheveux devant elle. <span class="src">(<a href="https://arretonslesviolences.gouv.fr/sites/default/files/2022-06/MIPROF_guide_p%C3%A9dagogique_Outre_Mer_MAI%202022%20VD.pdf" target="_blank" rel="noopener">Livret MIPROF, p. 32</a>)</span></li>
+    </ul>
+    <p>Pour aller plus loin : le kit de formation « Tom et Léna » (court-métrage et livret) sur l'impact des violences au sein du couple sur les enfants, sur <a href="https://arretonslesviolences.gouv.fr/je-suis-professionnel/outils-violences-au-sein-du-couple" target="_blank" rel="noopener">arretonslesviolences.gouv.fr</a>.</p>
+    <div class="rangee"><button class="btn plein" data-act="p-page" data-v="vif">Que faire : Protéger › Violences conjugales</button></div>` },
   { id: "documents", titre: "Les plans d'aide : PPRE, PAP, PAI, PPS, PAOA", couleur: "#0E7490", html: `
     <p>Partir du besoin de l'élève. Seuls le PPS et la PAOA passent par la MDPH. <b>Clique sur un sigle</b> pour la fiche détaillée : étapes, documents à remplir, sources officielles.</p>
     <div class="tab-defile"><table class="tab"><thead><tr><th></th><th>Pour quel élève</th><th>Qui décide</th><th>Qui l'écrit</th><th>MDPH</th><th>Durée et suivi</th></tr></thead><tbody>
@@ -893,7 +933,8 @@ const PROTEGER = {
     { id: "faits", q: "As-tu connaissance de faits graves commis sur l'enfant ?",
       aide: "Violences physiques, violences ou atteintes sexuelles : vues par un adulte de l'école ou révélées par l'enfant. Tu n'as pas à en apporter la preuve ni à vérifier.", issue: "signalement" },
     { id: "risque", q: "Des éléments font-ils craindre pour sa santé, sa sécurité ou son éducation ?",
-      aide: "Négligences qui se répètent (soins, hygiène, repas), enfant livré à lui-même, absences inexpliquées, propos ou comportements très inquiétants, violences dans la famille.", issue: "ip" }
+      aide: "Négligences qui se répètent (soins, hygiène, repas), enfant livré à lui-même, absences inexpliquées, propos ou comportements très inquiétants, violences dans la famille.", issue: "ip",
+      lien: ["vif", "Violences entre les parents : voir la page Violences conjugales"] }
   ],
   // Issue quand toutes les réponses sont « non » ou « je ne sais pas »
   issueSinon: "suivre",
@@ -958,7 +999,17 @@ const PROTEGER = {
     allo119: { c: "119", t: "Allô 119, enfance en danger", u: "https://www.allo119.gouv.fr/" },
     protoVSS: { c: "Protocole VSS 2026", t: "Ministère, « Protocole d'action en cas de violences sexistes ou sexuelles au sein des écoles et établissements scolaires » (mars 2026)", u: "https://eduscol.education.gouv.fr/sites/default/files/document/protocole-d-action-en-cas-de-violences-sexistes-et-sexuelles-125861.pdf" },
     guideVSS: { c: "Guide VSS 2026", t: "Ministère, « Dispositif de lutte contre les violences sexistes et sexuelles : guide de mise en œuvre » (octobre 2026)", u: "https://eduscol.education.gouv.fr/sites/default/files/document/guide-vss-2026-130299.pdf" },
-    evar: { c: "Livret EVAR", t: "Éduscol, livret d'accompagnement du programme « Éducation à la vie affective et relationnelle » (2025)", u: "https://eduscol.education.fr/document/66844/download" }
+    evar: { c: "Livret EVAR", t: "Éduscol, livret d'accompagnement du programme « Éducation à la vie affective et relationnelle » (2025)", u: "https://eduscol.education.fr/document/66844/download" },
+    // Violences conjugales (vérifiés le 16 décembre 2026)
+    avlCouple: { c: "Arrêtons les violences", t: "Gouvernement, arretonslesviolences.gouv.fr : « Violences au sein du couple »", u: "https://arretonslesviolences.gouv.fr/besoin-d-aide/violences-au-sein-du-couple" },
+    avlConfie: { c: "Arrêtons les violences, témoin", t: "Gouvernement, arretonslesviolences.gouv.fr : « Que faire quand la victime se confie ? »", u: "https://arretonslesviolences.gouv.fr/je-suis-temoin/que-faire-quand-la-victime-se-confie" },
+    hasCouple: { c: "HAS", t: "HAS, recommandation « Repérage des femmes victimes de violences au sein du couple » (validée en décembre 2020)", u: "https://www.has-sante.fr/jcms/p_3104867/fr/reperage-des-femmes-victimes-de-violences-au-sein-du-couple" },
+    miprof: { c: "Livret MIPROF", t: "MIPROF (mission interministérielle pour la protection des femmes), livret pédagogique « Les violences au sein du couple et les violences sexuelles faites aux femmes » (mai 2022)", u: "https://arretonslesviolences.gouv.fr/sites/default/files/2022-06/MIPROF_guide_p%C3%A9dagogique_Outre_Mer_MAI%202022%20VD.pdf" },
+    onvff: { c: "Observatoire 2026", t: "Observatoire national des violences faites aux femmes, Lettre n° 28 : les violences sexistes et sexuelles en France en 2025 (novembre 2026)", u: "https://arretonslesviolences.gouv.fr/sites/default/files/2026-11/Lettre%20novembre%202026%20ONVFF_V20261130.pdf" },
+    spConj: { c: "Service-public", t: "Service-public : « Violences conjugales » (vérifié le 1er décembre 2026)", u: "https://www.service-public.gouv.fr/particuliers/vosdroits/F12544" },
+    autoPar: { c: "Autorité parentale", t: "Ministère, « L'exercice de l'autorité parentale en milieu scolaire » (2011)", u: "https://eduscol.education.gouv.fr/sites/default/files/document/autoriteparentale170278pdf-68094.pdf" },
+    dep44: { c: "Département 44", t: "Département de Loire-Atlantique : « Des professionnels à votre écoute » (violences faites aux femmes)", u: "https://www.loire-atlantique.fr/44/violences-faites-aux-femmes/des-professionnel-les-a-votre-ecoute/c_1277447" },
+    nantesVF: { c: "Nantes Métropole", t: "Nantes Métropole : « Lutter contre les violences faites aux femmes et aux filles »", u: "https://metropole.nantes.fr/violences-femmes" }
   },
 
   // « Recueillir la parole de l'enfant » : étapes détaillées. s = [clé de refs, page].
@@ -1057,6 +1108,47 @@ const PROTEGER = {
         { titre: "Après l'annonce", couleur: "#D97706", noter: true, points: [
           { t: "<b>Note leur attitude et leur réaction</b> : elles font partie de l'information préoccupante.", s: [["livret", "p. 5"]] },
           { t: "<b>S'ils n'ont pas été informés, écris pourquoi</b> dans l'écrit transmis.", s: [["protoVSS", "p. 11"]] }
+        ] }
+      ] },
+
+    // Violences conjugales : la mère et l'enfant. repli : chaque étape est une section repliable.
+    vif: { titre: "Violences conjugales : protéger la mère et l'enfant", verifie: "2026-12-16", repli: true,
+      intro: "Un enfant qui vit les violences entre ses parents en est victime, même s'il n'est pas frappé. Cette page dit quoi faire ; les effets sur l'enfant et les signes à repérer sont dans Former. Elle parle surtout des mères : les mêmes contacts aident toute victime de violences dans le couple.", former: "vif",
+      etapes: [
+        { titre: "Une mère se confie", couleur: "#2453C7", points: [
+          { t: "<b>Si elle se sent en danger</b> : rappelle-lui d'appeler le 17.", s: [["avlConfie", ""]] },
+          { t: "<b>Crois-la, déculpabilise-la</b> : dis-lui qu'elle a eu raison d'en parler, que rien dans son attitude ne justifie les violences, que l'agresseur est le seul responsable. Si elle minimise, mets des mots : c'est de la violence, interdite par la loi.", s: [["avlConfie", ""]] },
+          { t: "<b>Des phrases possibles</b> : « Vous n'y êtes pour rien. » « La loi interdit et punit les violences. » « Vous pouvez être aidée. » Pour la soutenir comme mère : « Être mère, c'est difficile, surtout dans ces situations de violence. »", s: [["avlConfie", ""], ["miprof", "p. 32"]] },
+          { t: "<b>À éviter</b> : mettre en doute son récit, atténuer la responsabilité de l'agresseur, juger ses choix.", s: [["avlConfie", ""]] },
+          { t: "<b>Respecte ses choix</b> pour ce qui la concerne : pas trop directif, les démarches se font avec son accord. La protection de l'enfant, elle, ne dépend pas de son accord (étape suivante).", s: [["avlConfie", ""], ["hasCouple", ""]] },
+          { t: "<b>Propose d'écrire ce qu'elle t'a relaté</b>, vite, avec la date, le lieu, le contexte. Le jour où elle portera plainte, ce témoignage s'ajoutera aux preuves. Ne le lui remets que si cela ne la met pas en danger.", s: [["avlConfie", ""]] },
+          { t: "<b>Donne-lui les contacts</b> (dernière étape) et, seulement si elle peut la garder en sécurité, la carte « Numéros utiles ». Elle peut aussi apprendre les numéros par cœur.", s: [["avlConfie", ""], ["avlCouple", ""]] },
+          { t: "<b>Pour toi</b> : se sentir mal à l'aise, dépassé, en colère, c'est normal. Tu peux demander conseil à une association d'aide aux victimes.", s: [["avlConfie", ""]] }
+        ] },
+        { titre: "Protéger l'enfant : IP ou signalement", couleur: "#B42318", noter: true, points: [
+          { t: "<b>Ce que tu peux dire à l'enfant</b> s'il en parle : « La violence n'est pas de ta faute, ni de la faute de ta maman. » « Il existe des personnes qui peuvent vous aider, toi et ta maman. » Puis suis la page Recueillir la parole.", s: [["miprof", "p. 32"]] },
+          { t: "<b>Parles-en au directeur</b> le jour même. L'assistant de service social en faveur des élèves (DSDEN) peut guider l'équipe.", s: [["livret", "p. 5"]] },
+          { t: "<b>L'enfant vit dans un foyer où la mère subit des violences</b> : c'est un danger ou un risque de danger, donc une information préoccupante à la CRIP (motif « Violences conjugales dans la famille »). Suis « Que faire ? ».", s: [["livret", "p. 8"], ["hasCouple", ""]] },
+          { t: "<b>Danger immédiat</b> : 17. <b>Violences sur l'enfant lui-même</b> : le fonctionnaire qui a connaissance d'un crime ou d'un délit en avise sans délai le procureur (art. 40 du code de procédure pénale) : c'est le signalement.", s: [["livret", "p. 9"], ["avlConfie", ""]] },
+          { t: "<b>L'accord de la mère n'est pas nécessaire</b> quand la victime est un mineur.", s: [["hasCouple", ""]] },
+          { t: "<b>Informer les parents</b> : pour une IP, c'est la règle, sauf si c'est contraire à l'intérêt de l'enfant. Ne les informe pas s'il y a un risque de représailles : décide-le avec l'assistant de service social de la DSDEN ou la CRIP, et écris pourquoi dans l'IP.", s: [["vsif", "p. 11"], ["protoVSS", "p. 11"]] }
+        ] },
+        { titre: "À l'école, au quotidien", couleur: "#0F8F6C", points: [
+          { t: "<b>Les deux parents gardent leurs droits</b> à l'école tant qu'aucune décision du juge ne dit autre chose. La copie d'une décision qui touche à la scolarité doit être remise au directeur : demande-la.", s: [["autoPar", "p. 3"]] },
+          { t: "<b>L'ordonnance de protection</b> (juge aux affaires familiales, même sans plainte) peut interdire au parent violent tout contact avec la mère et, éventuellement, les enfants, et cacher l'adresse de la mère. Respecte strictement ce qu'elle prévoit.", s: [["spConj", ""]] },
+          { t: "<b>Si le parent est poursuivi pour un crime sur l'autre parent</b>, l'exercice de son autorité parentale et ses droits de visite sont suspendus d'office jusqu'à la décision du juge (art. 378-2 du code civil).", s: [["avlCouple", ""]] },
+          { t: "<b>Pas de médiation familiale</b> quand des violences sont alléguées : la loi l'interdit (art. 373-2-10 du code civil).", s: [["avlCouple", ""]] },
+          { t: "<b>Pour l'enfant</b> : il a besoin de savoir qu'il peut grandir en sécurité et que d'autres façons de vivre ensemble, sans violence et à égalité, existent.", s: [["miprof", "p. 32"]] }
+        ] },
+        { titre: "Ce qui existe pour la mère, et vers qui l'orienter", couleur: "#9D174D", contacts: true, points: [
+          { t: "<b>3919</b> : écoute, information, orientation vers l'aide locale. Gratuit, anonyme, jour et nuit, absent des factures. Pas un numéro d'urgence : en danger, <b>17</b> (SMS au <b>114</b>).", s: [["spConj", ""], ["avlCouple", ""]] },
+          { t: "<b>Tchat de signalement</b> avec des policiers ou gendarmes formés, jour et nuit ; la conversation peut être quittée et effacée vite.", s: [["avlCouple", ""]] },
+          { t: "<b>Près d'ici</b> : l'espace départemental des solidarités (travailleur social) et une intervenante sociale en gendarmerie, qui accompagne avant, pendant et après les démarches.", s: [["dep44", ""]] },
+          { t: "<b>À Nantes</b> : Citad'elles accueille les femmes et leurs enfants ; Solidarité Femmes Loire-Atlantique, France Victimes 44 et le CIDFF accompagnent et informent sur les droits.", s: [["nantesVF", ""]] },
+          { t: "<b>Porter plainte</b> : la police et la gendarmerie ne peuvent pas refuser une plainte ; la main courante n'est pas possible pour des violences dans le couple. Le certificat médical est souhaitable, pas obligatoire.", s: [["avlCouple", ""]] },
+          { t: "<b>Se protéger</b> : ordonnance de protection (le juge statue dans les 6 jours qui suivent la fixation de l'audience), ordonnance provisoire en 24 heures en cas de danger grave et immédiat, téléphone grave danger, bracelet anti-rapprochement.", s: [["avlCouple", ""]] },
+          { t: "<b>Partir</b> : subir des violences justifie de quitter le domicile commun. Préparer un scénario de protection pour elle et ses enfants : personnes à prévenir, numéros appris par cœur, conduite à tenir expliquée aux enfants, papiers et preuves mis en lieu sûr.", s: [["avlCouple", ""]] },
+          { t: "<b>Aides</b> : aide universelle d'urgence (Caf ou MSA) pour quitter le foyer, aide juridictionnelle pour l'avocat, places d'hébergement d'urgence prioritaires, demande de logement social prioritaire.", s: [["avlCouple", ""]] }
         ] }
       ] },
 

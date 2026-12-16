@@ -5,22 +5,22 @@
 var K=window.KitClasseur, KF=window.KitFichier; if(!K||!KF)return;
 var UI={}; window.KitFichierUI=UI;
 function $(s){return document.querySelector(s)}
-function nomCl(){return (S.data.cl&&S.data.cl.nom)||"Mon classeur"}
-var TYPES=[{description:"Classeur de dictées",accept:{"application/json":[".json"]}}];
+function nomCl(){return (S.data.cl&&S.data.cl.nom)||"Ma méthode"}
+var TYPES=[{description:"Méthode de dictée",accept:{"application/json":[".json"]}}];
 
 /* ---------- la carte « Mon classeur » : où est enregistré le classeur ---------- */
 UI.carte=function(){
   var h='<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><h3 style="margin:0 0 6px;font-size:16px">🗂️ Enregistrer dans un fichier partagé</h3>';
-  if(!KF.possible)return h+'<p class="small muted" style="margin:0">Ton navigateur ne peut pas enregistrer directement dans un fichier (Chrome ou Edge sur ordinateur le permettent). Pour continuer sur un autre ordinateur ou avec un collègue : <b>exporte le classeur</b>, puis ouvre le fichier là-bas (📁 Mes classeurs › Ouvrir un classeur).</p></div>';
-  if(!KF.lie())return h+'<p class="small muted">Place le fichier dans un dossier synchronisé (apps.education, Nextcloud, Drive pour ordinateur, OneDrive) : tes dictées se retrouvent sur tes autres ordinateurs, et deux collègues peuvent travailler sur le même classeur.</p>'
+  if(!KF.possible)return h+'<p class="small muted" style="margin:0">Ton navigateur ne peut pas enregistrer directement dans un fichier (Chrome ou Edge sur ordinateur le permettent). Pour continuer sur un autre ordinateur ou avec un collègue : <b>exporte la méthode</b>, puis ouvre le fichier là-bas (📚 Mes méthodes › Ouvrir une méthode).</p></div>';
+  if(!KF.lie())return h+'<p class="small muted">Place le fichier dans un dossier synchronisé (apps.education, Nextcloud, Drive pour ordinateur, OneDrive) : tes dictées se retrouvent sur tes autres ordinateurs, et deux collègues peuvent travailler sur la même méthode.</p>'
     +'<div class="row"><button class="btn p" data-kf="sous">💾 Enregistrer dans un fichier…</button><button class="btn" data-kf="ouvrir">📂 Ouvrir un fichier partagé…</button></div></div>';
   return h+'<p class="small" style="margin:0 0 6px">Fichier : <b>'+esc(KF.nomFichier())+'</b><br><span class="muted">'+esc(KF.texte())+'</span></p>'
-    +'<div class="row">'+(KF.etat()==="reprendre"?'<button class="btn p" data-kf="reprendre">Reprendre ce classeur</button>':'<button class="btn" data-kf="sync">↻ Mettre à jour maintenant</button>')+'<button class="btn" data-kf="delier">Ne plus utiliser ce fichier</button></div>'
+    +'<div class="row">'+(KF.etat()==="reprendre"?'<button class="btn p" data-kf="reprendre">Reprendre cette méthode</button>':'<button class="btn" data-kf="sync">↻ Mettre à jour maintenant</button>')+'<button class="btn" data-kf="delier">Ne plus utiliser ce fichier</button></div>'
     +'<p class="small muted" style="margin:8px 0 0">Si Nextcloud ou Drive crée une copie « conflit », ouvre-la avec « 📂 Ouvrir un fichier partagé » : les deux versions sont fusionnées.</p></div>';
 };
 UI.bandeau=function(){
   if(!KF.lie()||KF.etat()!=="reprendre")return "";
-  return '<div class="card" style="border-color:var(--yel-b);background:var(--yel);color:var(--ink)"><p style="margin:0 0 8px"><b>Ton classeur est relié au fichier « '+esc(KF.nomFichier())+' ».</b> Le navigateur demande un clic pour le rouvrir.</p><button class="btn p" data-kf="reprendre">Reprendre ce classeur</button></div>';
+  return '<div class="card" style="border-color:var(--yel-b);background:var(--yel);color:var(--ink)"><p style="margin:0 0 8px"><b>Ta méthode est reliée au fichier « '+esc(KF.nomFichier())+' ».</b> Le navigateur demande un clic pour le rouvrir.</p><button class="btn p" data-kf="reprendre">Reprendre cette méthode</button></div>';
 };
 
 /* ---------- conflit : la même dictée modifiée des deux côtés ---------- */
@@ -42,8 +42,8 @@ function choisirFichierSous(){
   var nom=K.slugNom(nomCl())+".json";
   return window.showSaveFilePicker({suggestedName:nom,types:TYPES}).then(function(h){
     return KF.lier(h).then(function(){
-      if(KF.etat()==="autre"){return KF.delier().then(function(){toast("Ce fichier contient un autre classeur : choisis un autre nom.")})}
-      toast("Classeur enregistré dans « "+h.name+" ».");
+      if(KF.etat()==="autre"){return KF.delier().then(function(){toast("Ce fichier contient une autre méthode : choisis un autre nom.")})}
+      toast("Méthode enregistrée dans « "+h.name+" ».");
     });
   }).catch(function(e){ if(e&&e.name==="AbortError")return; toast("Impossible d’enregistrer dans ce fichier.") }).then(function(){rendre.garder=true;rendre()});
 }
@@ -56,7 +56,7 @@ function ouvrirPartage(){
       if(c.id===K.id()){return KF.lier(h).then(function(){rendre.garder=true;rendre();toast("Fichier relié : les deux versions sont fusionnées.")})}
       if(!K.ui.ranger()){K.ui.message(K.ui.PLEIN);return}
       if(!K.resume(c.id)){var d=K.depuisClasseur(c); if(!K.poser(d)){K.ui.message(K.ui.PLEIN);return}}
-      return KF.lierPour(c.id,h).then(function(){K.ui.quitter(c.id);K.activer(c.id);K.ui.relancer("Classeur « "+(c.nom||"classeur")+" » ouvert depuis le fichier partagé.")});
+      return KF.lierPour(c.id,h).then(function(){K.ui.quitter(c.id);K.activer(c.id);K.ui.relancer("Méthode « "+(c.nom||"méthode")+" » ouverte depuis le fichier partagé.")});
     });
   }).catch(function(e){ if(e&&e.name==="AbortError")return; toast("Impossible d’ouvrir ce fichier.") });
 }
@@ -64,9 +64,9 @@ document.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("[data-kf]"); if(!b)return; var a=b.dataset.kf;
   if(a==="sous"){choisirFichierSous();return}
   if(a==="ouvrir"){ouvrirPartage();return}
-  if(a==="sync"){KF.synchroniser(true).then(function(ok){toast(ok?"Classeur à jour.":"Pas encore enregistré dans le fichier : réessaie dans un instant.");rendre.garder=true;rendre()});return}
-  if(a==="reprendre"){KF.reprendre().then(function(ok){toast(ok?"Classeur repris.":"Le navigateur n’a pas donné l’accès au fichier.");rendre.garder=true;rendre()});return}
-  if(a==="delier"){KF.delier().then(function(){toast("Le classeur n’est plus relié à ce fichier (il reste sur cet ordinateur).");rendre.garder=true;rendre()});return}
+  if(a==="sync"){KF.synchroniser(true).then(function(ok){toast(ok?"Méthode à jour.":"Pas encore enregistré dans le fichier : réessaie dans un instant.");rendre.garder=true;rendre()});return}
+  if(a==="reprendre"){KF.reprendre().then(function(ok){toast(ok?"Méthode reprise.":"Le navigateur n’a pas donné l’accès au fichier.");rendre.garder=true;rendre()});return}
+  if(a==="delier"){KF.delier().then(function(){toast("La méthode n’est plus reliée à ce fichier (elle reste sur cet ordinateur).");rendre.garder=true;rendre()});return}
   if(a==="ch"){CH[b.dataset.id]=b.dataset.v; document.querySelectorAll('[data-kf=ch][data-id="'+b.dataset.id+'"]').forEach(function(x){x.setAttribute("aria-pressed",x===b)});
     var tout=(UI._ids||[]).every(function(i){return CH[i]}); var v=$("#kfval"); if(v)v.disabled=!tout; return}
   if(a==="valider"){var ch=Object.assign({},CH); fermer(); KF.conflitFini(); setTimeout(function(){KF.synchroniser(true,ch).then(function(){rendre.garder=true;rendre()})},60); return}
@@ -85,7 +85,7 @@ function ecran(){
   if(n===1){
     h+='<h2 style="margin:4px 0 8px">Ma méthode</h2>'+AIDE
      +'<div class="chips" role="group" aria-label="Méthode"><button class="chip" data-kf="pas-m" data-v="libre" aria-pressed="'+!P.retz+'">Mes propres dictées</button><button class="chip" data-kf="pas-m" data-v="retz" aria-pressed="'+P.retz+'">Dictées Histoire des arts de Retz</button></div>'
-     +(P.retz?'<p class="small muted">Trois groupes seront créés : jaune, vert, violet. Les textes du livre ne sont pas fournis : tape-les, importe ton PDF, ou ouvre un classeur déjà prêt donné par un collègue.</p>':'');
+     +(P.retz?'<p class="small muted">Trois groupes seront créés : jaune, vert, violet. Les textes du livre ne sont pas fournis : tape-les, importe ton PDF, ou ouvre une méthode déjà prête donné par un collègue.</p>':'');
   } else if(n===2){
     h+='<h2 style="margin:4px 0 8px">Groupes</h2><p class="small muted">Des groupes permettent des dictées plus ou moins longues, avec plus ou moins de mots à apprendre. Chaque élève est rangé dans un groupe.</p>';
     if(P.retz)h+='<p>🟡 Jaune · 🟢 Vert · 🟣 Violet</p>';
@@ -98,8 +98,8 @@ function ecran(){
      +(P.nbg>1||P.retz?'<p class="small muted">Tu les rangeras dans leurs groupes ensuite : Réglages › Élèves.</p>':'');
   } else {
     h+='<h2 style="margin:4px 0 8px">Où enregistrer ?</h2>'
-     +(KF.possible?'<p class="small muted">Pour retrouver ton classeur sur un autre ordinateur ou le partager, enregistre-le dans un fichier, dans un dossier synchronisé (apps.education, Nextcloud, Drive, OneDrive).</p><div class="row"><button class="btn p" data-kf="pas-fichier">💾 Choisir un fichier…</button></div>'
-       :'<p class="small muted">Ton navigateur ne peut pas enregistrer directement dans un fichier (Chrome ou Edge sur ordinateur le permettent). Tu pourras toujours exporter le classeur et l’ouvrir ailleurs : Réglages › Mon classeur.</p>');
+     +(KF.possible?'<p class="small muted">Pour retrouver ta méthode sur un autre ordinateur ou la partager, enregistre-la dans un fichier, dans un dossier synchronisé (apps.education, Nextcloud, Drive, OneDrive).</p><div class="row"><button class="btn p" data-kf="pas-fichier">💾 Choisir un fichier…</button></div>'
+       :'<p class="small muted">Ton navigateur ne peut pas enregistrer directement dans un fichier (Chrome ou Edge sur ordinateur le permettent). Tu pourras toujours exporter la méthode et l’ouvrir ailleurs : Réglages › Ma méthode de dictée.</p>');
   }
   h+='<div class="row end" style="margin-top:12px">'+(n>1?'<button class="btn" data-kf="pas-prec">← Retour</button>':'')+'<button class="btn" data-kf="'+(n<4?"pas-passer":"pas-fin")+'">'+(n<4?"Passer":"Seulement sur cet ordinateur pour l’instant")+'</button>'+(n<4?'<button class="btn p" data-kf="pas-suiv">Suivant →</button>':'')+'</div>';
   return h;
@@ -127,7 +127,7 @@ function pas(a,b){
 }
 UI.premiersPas=function(){P={etape:1,retz:false,nbg:1,noms:""}; marquerVu(); window.ouvrir(ecran())};
 UI.carteAide=function(){return '<div class="row" style="margin-top:10px"><button class="btn sm" data-kf="pas-rev">🧭 Revoir les premiers pas</button></div>'};
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-kf=pas-rev]"); if(b){if(S.data.textes.length||S.data.eleves.length){toast("Les premiers pas servent à un classeur vide : crée un nouveau classeur (📁 Mes classeurs).");return} UI.premiersPas()}});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-kf=pas-rev]"); if(b){if(S.data.textes.length||S.data.eleves.length){toast("Les premiers pas servent à une méthode vide : crée une nouvelle méthode (📚 Mes méthodes).");return} UI.premiersPas()}});
 
 /* ---------- au démarrage ---------- */
 UI.demarrer=function(){

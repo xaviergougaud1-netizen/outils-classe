@@ -29,7 +29,7 @@ function jour(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+
 /* ---------- le classeur vide, les identifiants ---------- */
 function nouveauCl(nom,methode,nb){
   var retz=methode==="retz"; nb=nb||8; /* méthode « Retz » : trois groupes Jaune, Vert, Violet (aucun texte du livre dans ce dépôt) */
-  return {id:nouvelId("c"),nom:String(nom||"Mon classeur"),methode:retz?"retz":"libre",groupesVisibles:retz,
+  return {id:nouvelId("c"),nom:String(nom||"Ma méthode"),methode:retz?"retz":"libre",groupesVisibles:retz,
     groupes:retz?[{id:"g1",nom:"Jaune",couleur:"jaune",nb:nb,hist:[]},{id:"g2",nom:"Vert",couleur:"vert",nb:nb+3,hist:[]},{id:"g3",nom:"Violet",couleur:"violet",nb:nb+6,hist:[]}]:[{id:"g1",nom:"Groupe 1",couleur:"",nb:nb}],suivi:{},cree:new Date().toISOString()};
 }
 /* chaque dictée doit avoir un identifiant (les importations plus anciennes n'en donnaient pas toujours) ; modifie data en place */
@@ -43,7 +43,7 @@ function assurerIds(d){
 /* d = S.data ; maintenant = ISO. Renvoie {classeur, suivi} : le suivi (empreinte + date de chaque élément) est à ranger dans d.cl.suivi par l'appelant. */
 function versClasseur(d,maintenant){
   maintenant=maintenant||new Date().toISOString(); assurerIds(d);
-  var cl=d.cl||nouveauCl("Mon classeur","libre",d.nbDefaut), vieux=cl.suivi||{}, suivi={};
+  var cl=d.cl||nouveauCl("Ma méthode","libre",d.nbDefaut), vieux=cl.suivi||{}, suivi={};
   var groupes=(Array.isArray(cl.groupes)&&cl.groupes.length?cl.groupes:nouveauCl("","libre",d.nbDefaut).groupes);
   function avecMaj(cle,el){ /* el sans maj → el avec maj : date gardée si l'élément n'a pas changé */
     var h=empreinte(JSON.stringify(el)), p=vieux[cle], maj=(p&&p[0]===h&&p[1])?p[1]:maintenant;
@@ -93,7 +93,7 @@ function depuisClasseur(c){
     if(h0.groupe)o.groupe=h0.groupe; if(suite.length)o.hist=clone(suite); return o});
   if(c.cycle)d.cycle=clone(c.cycle);
   d.maj=c.maj||"";
-  d.cl={id:c.id,nom:c.nom||"Mon classeur",methode:c.methode||"libre",groupesVisibles:!!c.groupesVisibles,groupes:groupes,suivi:{},cree:c.cree||""};
+  d.cl={id:c.id,nom:c.nom||"Ma méthode",methode:c.methode||"libre",groupesVisibles:!!c.groupesVisibles,groupes:groupes,suivi:{},cree:c.cree||""};
   /* le suivi reprend les dates du fichier : un export juste après l'import redonne exactement le même fichier */
   var v=versClasseur(d,"1970-01-01T00:00:00.000Z"), s={};
   function reprendre(cle,maj){ if(v.suivi[cle]&&maj)s[cle]=[v.suivi[cle][0],maj] }
@@ -106,10 +106,10 @@ function depuisClasseur(c){
 
 /* vérifie qu'un texte lu dans un fichier est un classeur ; renvoie {ok:true, classeur} ou {ok:false, message} */
 function verifier(p){
-  if(!p||typeof p!=="object")return {ok:false,message:"Ce fichier n’est pas un classeur de dictées."};
+  if(!p||typeof p!=="object")return {ok:false,message:"Ce fichier n’est pas une méthode de dictée."};
   if(p.outil==="dictees-kit")return {ok:false,message:"Ce fichier ne contient que des textes de dictées : dans « Mes dictées », utilise « 📥 Importer des dictées »."};
-  if(p.outil!==OUTIL||!Array.isArray(p.dictees))return {ok:false,message:"Ce fichier n’est pas un classeur de dictées."};
-  if((+p.format||0)>FORMAT)return {ok:false,message:"Ce classeur vient d’une version plus récente de l’outil. Recharge la page (Ctrl + Maj + R) puis réessaie."};
+  if(p.outil!==OUTIL||!Array.isArray(p.dictees))return {ok:false,message:"Ce fichier n’est pas une méthode de dictée."};
+  if((+p.format||0)>FORMAT)return {ok:false,message:"Cette méthode vient d’une version plus récente de l’outil. Recharge la page (Ctrl + Maj + R) puis réessaie."};
   if(!p.id)p.id=nouvelId("c");
   return {ok:true,classeur:p};
 }
@@ -118,7 +118,7 @@ function verifier(p){
 function ids(){var r=lire(REC);return Array.isArray(r)?r.filter(function(i){return !!localStorage.getItem(PRE+i)}):[]}
 function noter(id){var r=ids().filter(function(i){return i!==id});r.unshift(id);ecrire(REC,r.slice(0,12))}
 function resume(id){var o=lire(PRE+id),d=o&&o.data,cl=d&&d.cl; if(!cl)return null;
-  return {id:id,nom:cl.nom||"Classeur",maj:d.maj||"",dictees:(d.textes||[]).length,eleves:(d.eleves||[]).length}}
+  return {id:id,nom:cl.nom||"Méthode",maj:d.maj||"",dictees:(d.textes||[]).length,eleves:(d.eleves||[]).length}}
 function liste(){return ids().map(resume).filter(Boolean)}
 
 /* écrit un classeur (forme copie de travail) sous son identifiant ; false si le navigateur n'a plus de place */
@@ -140,7 +140,7 @@ function cle(){
   if(id&&localStorage.getItem(PRE+id)){ACTIF=id;return PRE+id}
   var leg=lire(LEG), d=leg&&leg.data;
   if(d&&((d.textes&&d.textes.length)||(d.eleves&&d.eleves.length))){LEGACY=true;return LEG} /* dictées d'avant : on les garde telles quelles jusqu'au clic « Créer mon classeur » */
-  var neuf=creerDepuis(d||{},"Mon classeur","libre",null,true); /* rien à perdre (ou seulement des réglages) : premier classeur tout de suite */
+  var neuf=creerDepuis(d||{},"Ma méthode","libre",null,true); /* rien à perdre (ou seulement des réglages) : premier classeur tout de suite */
   if(neuf&&activer(neuf)){ACTIF=neuf;return PRE+neuf}
   return LEG;
 }

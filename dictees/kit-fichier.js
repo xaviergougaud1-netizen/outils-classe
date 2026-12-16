@@ -125,7 +125,7 @@ KF.synchroniser=function(force,choix){
         return suite.then(function(lm){ rec.lecture=lm; rec.base=baseDe(m.classeur); rec.majLocal=root.S.data.maj; ecritA=new Date().toISOString(); etat="ok"; return sauverRec().then(function(){return true}) });
       });
     });
-  }).catch(function(e){ if(e&&e.message==="bouge"&&(KF._essais=(KF._essais||0)+1)<4){occ=false;return KF.synchroniser(true,choix)} etat=(e&&e.message==="autre")?"autre":"attente"; if(e&&e.message==="autre"&&root.toast)root.toast("Ce fichier contient un autre classeur : il n’est pas utilisé."); return false })
+  }).catch(function(e){ if(e&&e.message==="bouge"&&(KF._essais=(KF._essais||0)+1)<4){occ=false;return KF.synchroniser(true,choix)} etat=(e&&e.message==="autre")?"autre":"attente"; if(e&&e.message==="autre"&&root.toast)root.toast("Ce fichier contient une autre méthode : il n’est pas utilisé."); return false })
     .then(function(r){occ=false;KF._essais=0;paint();return r});
 };
 KF.conflitFini=function(){conflitOuvert=false;etat="attente"};

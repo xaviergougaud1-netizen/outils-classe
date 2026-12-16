@@ -6,7 +6,7 @@
 var K=window.KitClasseur; if(!K)return;
 var MSG=K.cles.MSG;
 function $(s){return document.querySelector(s)}
-function nom(){return (window.S&&S.data&&S.data.cl&&S.data.cl.nom)||"Mon classeur"}
+function nom(){return (window.S&&S.data&&S.data.cl&&S.data.cl.nom)||"Ma méthode"}
 function quand(iso){return iso?fdate(iso):"jamais"}
 function pluriel(n,m,p){return n+" "+(n>1?p:m)}
 function message(html){ouvrir('<p style="margin-top:0">'+html+'</p><div class="row end"><button class="btn p" data-kl="fermer">OK</button></div>')}
@@ -16,47 +16,47 @@ function relancer(texte){try{sessionStorage.setItem(MSG,texte)}catch(e){} locati
 
 /* ---------- ce que la page affiche ---------- */
 K.enTete=function(){
-  if(K.actif())return '<button class="chip sm" data-kl="accueil" title="Mes classeurs" aria-label="Classeur « '+esc(nom())+' ». Changer de classeur">📁 '+esc(nom())+' ▾</button>';
-  return '<button class="chip sm" data-kl="accueil" aria-label="Classeurs">📁 Pas encore de classeur</button>';
+  if(K.actif())return '<button class="chip sm" data-kl="accueil" title="Mes méthodes de dictée" aria-label="Méthode « '+esc(nom())+' ». Changer de méthode">📚 '+esc(nom())+' ▾</button>';
+  return '<button class="chip sm" data-kl="accueil" aria-label="Méthodes de dictée">📚 Pas encore de méthode</button>';
 };
-K.etat=function(){ if(window.KitFichier&&KitFichier.lie())return "Classeur « "+nom()+" » · "+KitFichier.texte(); return "✓ Classeur « "+nom()+" » · enregistré sur cet ordinateur · "+fdate(S.data.maj)};
+K.etat=function(){ if(window.KitFichier&&KitFichier.lie())return "Méthode « "+nom()+" » · "+KitFichier.texte(); return "✓ Méthode « "+nom()+" » · enregistrée sur cet ordinateur · "+fdate(S.data.maj)};
 K.bandeau=function(){
   if(window.KitFichierUI&&KitFichierUI.bandeau()&&!K.ancien())return KitFichierUI.bandeau();
   if(!K.ancien())return ""; try{if(sessionStorage.getItem("kit-dictees-plustard"))return ""}catch(e){}
-  return '<div class="card" style="border-color:var(--yel-b);background:var(--yel);color:var(--ink)"><p style="margin:0 0 8px"><b>Tes dictées sont toujours là.</b> Enregistre-les dans un classeur pour les retrouver sur un autre ordinateur, ou les partager avec un collègue.</p>'
-    +'<div class="row"><button class="btn p" data-kl="migrer">📁 Créer mon classeur</button><button class="btn" data-kl="plustard">Plus tard</button></div></div>';
+  return '<div class="card" style="border-color:var(--yel-b);background:var(--yel);color:var(--ink)"><p style="margin:0 0 8px"><b>Tes dictées sont toujours là.</b> Range-les dans une méthode de dictée pour les retrouver sur un autre ordinateur, ou les partager avec un collègue.</p>'
+    +'<div class="row"><button class="btn p" data-kl="migrer">📚 Créer ma méthode de dictée</button><button class="btn" data-kl="plustard">Plus tard</button></div></div>';
 };
 K.carte=function(){
-  var h='<div class="card" id="klcarte"><h2 style="margin-top:0">📁 Mon classeur</h2>';
+  var h='<div class="card" id="klcarte"><h2 style="margin-top:0">📚 Ma méthode de dictée</h2>';
   if(!K.actif()){
-    return h+'<p class="small muted">Tes dictées sont enregistrées seulement dans ce navigateur. Dans un classeur, tu pourras les exporter, les retrouver sur un autre ordinateur et en avoir plusieurs.</p>'
-      +'<div class="row"><button class="btn p" data-kl="migrer">📁 Créer mon classeur</button><button class="btn" data-kl="accueil">Ouvrir un classeur…</button></div></div>';
+    return h+'<p class="small muted">Tes dictées sont enregistrées seulement dans ce navigateur. Dans une méthode de dictée, tu pourras les exporter, les retrouver sur un autre ordinateur et en avoir plusieurs.</p>'
+      +'<div class="row"><button class="btn p" data-kl="migrer">📚 Créer ma méthode de dictée</button><button class="btn" data-kl="accueil">Ouvrir une méthode…</button></div></div>';
   }
   var sec=K.listeSecours();
-  h+='<label class="small" style="display:block">Nom du classeur<input type="text" id="klnom2" value="'+esc(nom())+'" style="display:block;margin-top:4px;width:100%;max-width:420px" aria-label="Nom du classeur"></label>'
-   +'<p class="small muted">'+pluriel(S.data.textes.length,"dictée","dictées")+' · '+pluriel(S.data.eleves.length,"élève","élèves")+' · enregistré sur cet ordinateur. '
-   +'Pour continuer sur un autre ordinateur : <b>exporte le classeur</b>, puis ouvre le fichier là-bas (📁 Mes classeurs › Ouvrir un classeur).</p>'
-   +'<div class="row"><button class="btn p" data-kl="export">💾 Exporter le classeur</button><button class="btn" data-kl="accueil">📁 Mes classeurs…</button></div>';
-  if(sec.length)h+='<details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:700">Copies de sécurité ('+sec.length+')</summary><p class="small muted">Faites automatiquement avant de remplacer un classeur par un fichier. « Rouvrir » en fait un nouveau classeur ; le tien n’est pas touché.</p>'
+  h+='<label class="small" style="display:block">Nom de la méthode<input type="text" id="klnom2" value="'+esc(nom())+'" style="display:block;margin-top:4px;width:100%;max-width:420px" aria-label="Nom de la méthode"></label>'
+   +'<p class="small muted">'+pluriel(S.data.textes.length,"dictée","dictées")+' · '+pluriel(S.data.eleves.length,"élève","élèves")+' · enregistrée sur cet ordinateur. '
+   +'Pour continuer sur un autre ordinateur : <b>exporte la méthode</b>, puis ouvre le fichier là-bas (📚 Mes méthodes › Ouvrir une méthode).</p>'
+   +'<div class="row"><button class="btn p" data-kl="export">💾 Exporter la méthode</button><button class="btn" data-kl="accueil">📚 Mes méthodes…</button></div>';
+  if(sec.length)h+='<details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:700">Copies de sécurité ('+sec.length+')</summary><p class="small muted">Faites automatiquement avant de remplacer une méthode par un fichier. « Rouvrir » en fait une nouvelle méthode ; la tienne n’est pas touché.</p>'
     +sec.map(function(c){return '<div class="drow"><span class="t">'+esc(c.nom)+'<small>'+esc(quand(c.date))+' · '+pluriel(c.dictees,"dictée","dictées")+'</small></span><button class="btn sm" data-kl="secours" data-cle="'+esc(c.cle)+'">Rouvrir</button></div>'}).join("")+'</details>';
   return h+(window.KitFichierUI?KitFichierUI.carte()+KitFichierUI.carteAide():'')+'</div>';
 };
 
 /* ---------- Mes classeurs ---------- */
 function accueil(){
-  var h='<h2 style="margin-top:0">📁 Mes classeurs</h2>'
-   +'<p class="small muted">Un classeur contient tes dictées, tes élèves et tes réglages. Tu peux en avoir plusieurs (une classe, une méthode…) et en ouvrir un à la fois.</p>';
-  if(K.ancien())h+='<div class="card" style="border-color:var(--yel-b)"><p style="margin:0 0 8px">Tes dictées actuelles ne sont pas encore dans un classeur.</p><button class="btn p" data-kl="migrer">📁 Créer mon classeur</button></div>';
+  var h='<h2 style="margin-top:0">📚 Mes méthodes de dictée</h2>'
+   +'<p class="small muted">Une méthode de dictée contient tes dictées, tes élèves, tes groupes et tes réglages. Tu peux en avoir plusieurs (une par classe, une par manuel…) et en ouvrir une à la fois.</p>';
+  if(K.ancien())h+='<div class="card" style="border-color:var(--yel-b)"><p style="margin:0 0 8px">Tes dictées actuelles ne sont pas encore dans une méthode de dictée.</p><button class="btn p" data-kl="migrer">📚 Créer ma méthode de dictée</button></div>';
   var L=K.liste();
   h+=L.map(function(c){var ouvert=c.id===K.id();
     return '<div class="drow"><span class="t">'+esc(c.nom)+(ouvert?' <small style="display:inline">· ouvert</small>':'')+'<small>'+pluriel(c.dictees,"dictée","dictées")+' · '+pluriel(c.eleves,"élève","élèves")+' · modifié '+esc(quand(c.maj))+'</small></span>'
-      +'<span class="row" style="gap:4px;flex-wrap:nowrap">'+(ouvert?'':'<button class="btn sm" data-kl="ouvrir" data-id="'+esc(c.id)+'">Ouvrir</button><button class="btn sm" data-kl="retirer" data-id="'+esc(c.id)+'" aria-label="Retirer ce classeur de cet ordinateur">🗑</button>')+'</span></div>'}).join("");
-  h+='<div class="row" style="margin-top:12px"><button class="btn p" data-kl="nouveau">＋ Nouveau classeur</button><label class="btn">📥 Ouvrir un classeur (fichier)<input type="file" id="klopen" accept=".json,application/json" hidden></label><button class="btn" data-kl="fermer">Fermer</button></div>';
+      +'<span class="row" style="gap:4px;flex-wrap:nowrap">'+(ouvert?'':'<button class="btn sm" data-kl="ouvrir" data-id="'+esc(c.id)+'">Ouvrir</button><button class="btn sm" data-kl="retirer" data-id="'+esc(c.id)+'" aria-label="Retirer cette méthode de cet ordinateur">🗑</button>')+'</span></div>'}).join("");
+  h+='<div class="row" style="margin-top:12px"><button class="btn p" data-kl="nouveau">＋ Nouvelle méthode</button><label class="btn">📥 Ouvrir une méthode (fichier)<input type="file" id="klopen" accept=".json,application/json" hidden></label><button class="btn" data-kl="fermer">Fermer</button></div>';
   ouvrir(h);
 }
 function demanderNom(titre,defaut,ok,suite,avecRetz){
-  ouvrir('<h2 style="margin-top:0">'+titre+'</h2><label class="small" style="display:block">Nom du classeur<input type="text" id="klnom" value="'+esc(defaut)+'" style="width:100%" aria-label="Nom du classeur"></label>'
-    +(avecRetz?'<label class="small" style="display:block;margin-top:10px"><input type="checkbox" id="klretz"> J’utilise les dictées « Histoire des arts » de Retz (3 groupes : jaune, vert, violet)</label><p class="small muted" style="margin:4px 0 0">Les textes du livre ne sont pas fournis : tape-les, importe ton PDF, ou demande à un collègue un classeur déjà prêt (📥 Ouvrir un classeur).</p>':'')
+  ouvrir('<h2 style="margin-top:0">'+titre+'</h2><label class="small" style="display:block">Nom de la méthode<input type="text" id="klnom" value="'+esc(defaut)+'" style="width:100%" aria-label="Nom de la méthode"></label>'
+    +(avecRetz?'<label class="small" style="display:block;margin-top:10px"><input type="checkbox" id="klretz"> J’utilise les dictées « Histoire des arts » de Retz (3 groupes : jaune, vert, violet)</label><p class="small muted" style="margin:4px 0 0">Les textes du livre ne sont pas fournis : tape-les, importe ton PDF, ou demande à un collègue une méthode déjà prête (📥 Ouvrir une méthode).</p>':'')
     +'<div class="row end" style="margin-top:12px"><button class="btn" data-kl="fermer">Annuler</button><button class="btn p" id="klok">'+ok+'</button></div>');
   var f=$("#klnom"); setTimeout(function(){f.focus();f.select()},50);
   var go=function(){suite((f.value||"").trim()||defaut,!!($("#klretz")&&$("#klretz").checked))}; $("#klok").onclick=go; f.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();go()}};
@@ -68,36 +68,36 @@ function ranger(){
 }
 /* le classeur créé tout seul au premier lancement, resté vide, ne reste pas à côté de celui qu'on ouvre */
 function quitter(idCible){ if(K.actif()&&K.id()!==idCible&&S.data.cl&&S.data.cl.auto&&!S.data.textes.length&&!S.data.eleves.length)K.retirer(K.id()) }
-var PLEIN="Il n’y a plus assez de place dans le navigateur. Exporte d’abord ton classeur actuel (Réglages › Mon classeur), retire un classeur dont tu n’as plus besoin, puis réessaie.";
+var PLEIN="Il n’y a plus assez de place dans le navigateur. Exporte d’abord ta méthode actuelle (Réglages › Ma méthode de dictée), retire une méthode dont tu n’as plus besoin, puis réessaie.";
 function migrer(){
-  demanderNom("Créer mon classeur","Mon classeur","Créer le classeur",function(n){
+  demanderNom("Créer ma méthode de dictée","Ma méthode","Créer la méthode",function(n){
     var id=K.creerDepuis(S.data,n,"libre",S.ui); if(!id){puis(function(){message(PLEIN)});return}
-    K.activer(id); relancer("Classeur « "+n+" » créé : toutes tes dictées y sont.");
+    K.activer(id); relancer("Méthode « "+n+" » créée : toutes tes dictées y sont.");
   });
 }
 function nouveau(){
-  demanderNom("Nouveau classeur","Mon classeur","Créer le classeur",function(n,retz){
+  demanderNom("Nouvelle méthode de dictée","Ma méthode","Créer la méthode",function(n,retz){
     if(!ranger()){puis(function(){message(PLEIN)});return}
     var id=K.creerDepuis({theme:S.data.theme},n,retz?"retz":"libre"); if(!id){puis(function(){message(PLEIN)});return}
-    quitter(id); K.activer(id); relancer("Classeur « "+n+" » créé.");
+    quitter(id); K.activer(id); relancer("Méthode « "+n+" » créée.");
   },true);
 }
 function ouvrirLocal(id){
   if(!ranger()){message(PLEIN);return}
-  var r=K.resume(id); if(!r){message("Ce classeur n’est plus sur cet ordinateur.");return}
-  quitter(id); K.activer(id); K.noter(id); relancer("Classeur « "+r.nom+" » ouvert.");
+  var r=K.resume(id); if(!r){message("Cette méthode n’est plus sur cet ordinateur.");return}
+  quitter(id); K.activer(id); K.noter(id); relancer("Méthode « "+r.nom+" » ouverte.");
 }
 
 /* ---------- exporter ---------- */
 function exporter(){
-  if(!K.actif()){message("Crée d’abord ton classeur : 📁 Créer mon classeur.");return}
+  if(!K.actif()){message("Crée d’abord ta méthode : 📚 Créer ma méthode de dictée.");return}
   var faire=function(){
     var v=K.versClasseur(S.data); S.data.cl.suivi=v.suivi; HIST.last=JSON.stringify(S.data); sauverLocal();
     var f=K.slugNom(S.data.cl.nom)+"-"+K.jour()+".json";
-    Promise.resolve(enregistrer(f,new Blob([JSON.stringify(v.classeur,null,1)],{type:"application/json"}))).then(function(ok){if(ok)toast("Classeur exporté : "+f)});
+    Promise.resolve(enregistrer(f,new Blob([JSON.stringify(v.classeur,null,1)],{type:"application/json"}))).then(function(ok){if(ok)toast("Méthode exportée : "+f)});
   };
   if(!S.data.eleves.length){faire();return}
-  ouvrir('<h2 style="margin-top:0">💾 Exporter le classeur</h2><p>Ce fichier contient <b>les prénoms de tes élèves</b>. Garde-le pour toi ou pour le collègue qui a la même classe : ne le diffuse pas.</p>'
+  ouvrir('<h2 style="margin-top:0">💾 Exporter la méthode</h2><p>Ce fichier contient <b>les prénoms de tes élèves</b>. Garde-le pour toi ou pour le collègue qui a la même classe : ne le diffuse pas.</p>'
     +'<div class="row end"><button class="btn" data-kl="fermer">Annuler</button><button class="btn p" id="klgo">Exporter</button></div>');
   $("#klgo").onclick=function(){fermer();setTimeout(faire,60)};
 }
@@ -105,15 +105,15 @@ function exporter(){
 /* ---------- ouvrir un fichier ---------- */
 function depuisFichier(c,copie,libelle){
   var d=K.depuisClasseur(c);
-  if(copie){d.cl.id=K.nouvelId("c");d.cl.nom=(d.cl.nom||"Classeur")+(libelle||" (copie)")}
+  if(copie){d.cl.id=K.nouvelId("c");d.cl.nom=(d.cl.nom||"Méthode")+(libelle||" (copie)")}
   if(!K.poser(d))return false;
-  quitter(d.cl.id); K.activer(d.cl.id); relancer("Classeur « "+d.cl.nom+" » ouvert : "+pluriel(d.textes.length,"dictée","dictées")+", "+pluriel(d.eleves.length,"élève","élèves")+"."); return true;
+  quitter(d.cl.id); K.activer(d.cl.id); relancer("Méthode « "+d.cl.nom+" » ouverte : "+pluriel(d.textes.length,"dictée","dictées")+", "+pluriel(d.eleves.length,"élève","élèves")+"."); return true;
 }
 function remplacer(c){
   var id=c.id, actif=(id===K.id()), env=actif?{data:S.data,ui:S.ui}:JSON.parse(localStorage.getItem(K.cles.PRE+id)||"null");
   if(env&&env.data&&!K.secours(env.data)){message(PLEIN);return}
   var d=K.depuisClasseur(c); if(!K.poser(d,env&&env.ui)){message(PLEIN);return}
-  quitter(id); K.activer(id); relancer("Classeur « "+d.cl.nom+" » remplacé par le fichier. Une copie de sécurité de l’ancien est gardée (Réglages › Mon classeur).");
+  quitter(id); K.activer(id); relancer("Méthode « "+d.cl.nom+" » remplacée par le fichier. Une copie de sécurité de l’ancienne est gardée (Réglages › Ma méthode de dictée).");
 }
 function ouvrirFichier(f){
   f.text().then(function(t){
@@ -122,8 +122,8 @@ function ouvrirFichier(f){
     var c=v.classeur, local=K.resume(c.id);
     if(!ranger()){puis(function(){message(PLEIN)});return}
     if(!local){fermer();if(!depuisFichier(c,false))setTimeout(function(){message(PLEIN)},60);return}
-    puis(function(){ouvrir('<h2 style="margin-top:0">Tu as déjà ce classeur</h2><p>« <b>'+esc(local.nom)+'</b> » est déjà sur cet ordinateur (modifié '+esc(quand(local.maj))+'). Le fichier date du '+esc(quand(c.maj))+'.</p>'
-      +'<p class="small muted">« Remplacer » met le contenu du fichier à la place de celui de cet ordinateur ; une copie de sécurité de l’ancien est faite automatiquement. « Garder les deux » ouvre le fichier comme un autre classeur.</p>'
+    puis(function(){ouvrir('<h2 style="margin-top:0">Tu as déjà cette méthode</h2><p>« <b>'+esc(local.nom)+'</b> » est déjà sur cet ordinateur (modifié '+esc(quand(local.maj))+'). Le fichier date du '+esc(quand(c.maj))+'.</p>'
+      +'<p class="small muted">« Remplacer » met le contenu du fichier à la place de celui de cet ordinateur ; une copie de sécurité de l’ancienne est faite automatiquement. « Garder les deux » ouvre le fichier comme une autre méthode.</p>'
       +'<div class="row end"><button class="btn" data-kl="fermer">Annuler</button><button class="btn" id="klcopie">Garder les deux</button><button class="btn p" id="klrempl">Remplacer</button></div>');
       $("#klcopie").onclick=function(){fermer();setTimeout(function(){if(!depuisFichier(c,true))message(PLEIN)},60)};
       $("#klrempl").onclick=function(){fermer();setTimeout(function(){remplacer(c)},60)}; });
@@ -142,7 +142,7 @@ document.addEventListener("click",function(e){
   else if(a==="plustard"){try{sessionStorage.setItem("kit-dictees-plustard","1")}catch(x){} rendre()}
   else if(a==="ouvrir"){var id=b.dataset.id; fermer(); setTimeout(function(){ouvrirLocal(id)},60)}
   else if(a==="retirer"){var id2=b.dataset.id, r=K.resume(id2); if(!r)return;
-    puis(function(){confirmer("Retirer le classeur « "+r.nom+" » de cet ordinateur ? Exporte-le d’abord si tu veux pouvoir le retrouver.","Retirer",function(){K.retirer(id2);toast("Classeur retiré de cet ordinateur");setTimeout(accueil,80)})})}
+    puis(function(){confirmer("Retirer la méthode « "+r.nom+" » de cet ordinateur ? Exporte-le d’abord si tu veux pouvoir le retrouver.","Retirer",function(){K.retirer(id2);toast("Méthode retirée de cet ordinateur");setTimeout(accueil,80)})})}
   else if(a==="secours"){var o=null; try{o=JSON.parse(localStorage.getItem(b.dataset.cle))}catch(x){}
     if(!o||!o.classeur){toast("Copie introuvable");return}
     fermer(); setTimeout(function(){if(!ranger()||!depuisFichier(o.classeur,true," (copie de sécurité)"))message(PLEIN)},60)}
@@ -150,7 +150,7 @@ document.addEventListener("click",function(e){
 document.addEventListener("change",function(e){
   var s=e.target; if(!s)return;
   if(s.id==="klopen"&&s.files&&s.files[0]){var f=s.files[0]; s.value=""; ouvrirFichier(f)}
-  else if(s.id==="klnom2"&&K.actif()){var n=(s.value||"").trim(); if(!n){s.value=nom();return} if(n!==nom()){S.data.cl.nom=n;modifier();rendre();toast("Classeur renommé")}}
+  else if(s.id==="klnom2"&&K.actif()){var n=(s.value||"").trim(); if(!n){s.value=nom();return} if(n!==nom()){S.data.cl.nom=n;modifier();rendre();toast("Méthode renommée")}}
 });
 
 K.ui={ranger:ranger,quitter:quitter,relancer:relancer,message:message,puis:puis,PLEIN:PLEIN};

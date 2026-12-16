@@ -1,6 +1,6 @@
 # Outils de classe partagés
 
-Outils de classe de Xavier Gougaud, partagés avec les collègues de la circonscription : gratuits, sans compte, installables et utilisables hors ligne (PWA publiées avec GitHub Pages).
+Outils de classe de Xavier G., partagés avec les collègues de la circonscription : gratuits, sans compte, installables et utilisables hors ligne (PWA publiées avec GitHub Pages).
 **Dépôt public : aucun prénom d'élève ici.** Chaque collègue saisit ses élèves dans « Ma classe » : ils restent dans le navigateur de son appareil.
 Les mêmes pages servent aussi dans « Classe » (cahier journal privé de Xavier, jamais partagé), avec ses données à lui.
 Licence : CC BY-NC-SA 4.0.
@@ -14,7 +14,7 @@ Licence : CC BY-NC-SA 4.0.
 
 | Outil | Adresse | Version |
 |---|---|---|
-| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.6.5 |
+| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.6.6 |
 | Ma classe (liste d'élèves commune, sauvegarde complète) | https://xaviergougaud1-netizen.github.io/outils-classe/ma-classe/ | 1.1.0 |
 | Correcteur de calcul posé (ceintures Charivari) | https://xaviergougaud1-netizen.github.io/outils-classe/correcteur/ | 2.6.0 |
 | Ateliers de problèmes (corrigés Accès Maths CM1 et CM2) | https://xaviergougaud1-netizen.github.io/outils-classe/problemes/ | 2.2.0 |
@@ -54,6 +54,7 @@ Licence : CC BY-NC-SA 4.0.
 
 ## Nouveautés
 
+- 2026-12-16 · Portail 1.6.6 : le pied de page du portail et de la page Notice signe « Xavier G. » (plus de nom complet).
 - 2026-12-16 · Portail 1.6.5 : bouton « 💬 Signaler » dans chaque outil (à côté de « 📖 Notice ») et dans le pied du portail : formulaire Google de l'auteur, sans compte, avec le nom de l'outil et sa version préremplis ; plus aucune adresse e-mail dans le code du portail.
 - 2026-12-16 · Dictées adaptées 3.3.1 + portail 1.6.4 : formulaire de signalement (Google Forms de l'auteur, sans compte ; la version de l'outil est préremplie) dans Réglages › Affichage et aide et dans la page Notice ; le lien GitHub reste en secours.
 - 2026-12-16 · Portail 1.6.3 : page **Notice** (notice/) avec un chapitre par outil (Ma classe, Correcteur, Ateliers de problèmes, Flash maths, Fiches Claires, Groupes, Plan de classe, renvoi vers Dictées adaptées) ; bouton « 📖 Notice » dans chaque outil (kit seulement : Classe inchangée) ; badge « 🤖 Compte IA » sur ce qui demande un assistant (Fiches Claires : « Compte Claude requis ») ; Correcteur 2.6.0.1 et Problèmes 2.2.0.1 (hors ligne) ; exemple de Fiches Claires sans prénom.

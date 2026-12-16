@@ -908,19 +908,21 @@ const PROTEGER = {
       ] },
     signalement: { titre: "Signalement au procureur de la République", couleur: "#B42318", picto: "alerte",
       etapes: [
-        "<b>Ne préviens pas les parents</b> ni la personne mise en cause : cela pourrait gêner l'enquête.",
+        "<b>Ne préviens pas la personne mise en cause.</b> Informer les parents n'est pas automatique : évalue avec l'IEN si c'est pertinent, en pensant à ne pas gêner l'enquête ni exposer l'enfant.",
         "<b>N'enquête pas</b> et ne cherche pas à vérifier : tu n'as pas à apporter de preuve. Note ce que tu as vu et ses paroles exactes, datées.",
         "<b>Le directeur rédige le signalement</b> au procureur de la République : parquet des mineurs du <b>tribunal judiciaire de Nantes</b> (compétent pour Blain), sur le modèle « article 40 » de la convention départementale « école protectrice ».",
-        "<b>Copie à la CRIP</b> et information de l'IEN.",
+        "<b>Envoie-le par courriel, en PDF, avec accusé de réception</b>, à ttr.famille.pr.tj-nantes@justice.fr. Objet du message : « SIGNALEMENT enfance en danger » suivi du NOM et du prénom du mineur.",
+        "<b>Mets en copie</b> l'IEN, la CRIP 44 (crip44@loire-atlantique.fr) et le service d'action sociale en faveur des élèves de la DSDEN 44 (actionsociale-eleves-44@ac-nantes.fr).",
+        "<b>Double l'envoi d'un appel à la CRIP 44</b> : 02 51 17 21 88.",
         "<b>Si l'enfant est en danger immédiat</b> : 17 d'abord."
       ] },
     ip: { titre: "Information préoccupante à la CRIP", couleur: "#D97706", picto: "fichier",
       etapes: [
         "<b>Note les faits</b>, datés, sans jugement (bouton « Rédiger l'IP » ci-dessous).",
-        "<b>Parles-en au directeur.</b> Ne reste pas seul : psychologue de l'Éducation nationale, IEN, conseiller technique de service social de la DSDEN.",
+        "<b>Parles-en au directeur</b> et fais le point en équipe éducative : l'évaluation de la situation se fait avec plusieurs professionnels. Ne reste pas seul : psychologue de l'Éducation nationale, IEN, conseiller technique de service social de la DSDEN.",
         "<b>Informe les parents avant la transmission</b>, sauf si c'est contraire à l'intérêt de l'enfant (art. L226-2-1 CASF). Présente-le comme une démarche pour que la famille puisse être aidée.",
         "<b>Le directeur remplit le formulaire en ligne du Département</b> avec le compte de l'école. Il obtient un numéro de dossier pour y revenir et ajouter un complément.",
-        "<b>Informe l'IEN.</b>",
+        "<b>Mets en copie l'IEN</b> et le service d'action sociale en faveur des élèves de la DSDEN 44 (actionsociale-eleves-44@ac-nantes.fr).",
         "<b>Continue d'observer</b> et transmets un complément si de nouveaux éléments apparaissent."
       ] },
     suivre: { titre: "Pas d'élément de danger pour l'instant : rester attentif", couleur: "#0F8F6C", picto: "groupe",
@@ -937,9 +939,9 @@ const PROTEGER = {
   comparer: {
     cols: ["Rencontrer les parents", "Information préoccupante (IP)", "Signalement"],
     lignes: [
-      ["Quand", "Une inquiétude, sans élément de danger.", "Un danger ou un risque de danger, sans urgence.", "Un danger grave ou immédiat, ou des faits qui peuvent être un crime ou un délit."],
-      ["À qui", "La famille.", "La CRIP du Département (formulaire en ligne, compte de l'école).", "Le procureur de la République (parquet des mineurs, tribunal judiciaire de Nantes), copie à la CRIP."],
-      ["Les parents", "Présents.", "Informés avant, sauf si c'est contraire à l'intérêt de l'enfant.", "Pas prévenus."],
+      ["Quand", "Une inquiétude, sans élément de danger.", "Un danger ou un risque de danger, sans urgence : signes de souffrance, témoignages indirects, absentéisme, comportements ou conduites à risques. Une évaluation est nécessaire.", "Connaissance directe des faits : maltraitances physiques et psychologiques manifestes, révélation d'abus sexuels dans le cadre intrafamilial direct, avec mise à l'abri immédiate. Ou des faits qui peuvent être un crime ou un délit."],
+      ["À qui", "La famille.", "La CRIP du Département (formulaire en ligne, compte de l'école), copie à l'IEN et au service d'action sociale en faveur des élèves.", "Le procureur de la République (parquet des mineurs, tribunal judiciaire de Nantes), en PDF avec accusé de réception. Copie à l'IEN, à la CRIP 44 et au service d'action sociale en faveur des élèves, et appel à la CRIP 44."],
+      ["Les parents", "Présents.", "Informés avant, sauf si c'est contraire à l'intérêt de l'enfant.", "Pertinence à évaluer avec l'IEN : la personne mise en cause n'est pas prévenue."],
       ["Qui décide la suite", "La famille, avec l'école.", "La CRIP : évaluation, aide proposée à la famille, orientation, ou transmission au procureur.", "Le procureur : enquête, protection immédiate, saisine du juge des enfants."],
       ["Textes", "—", "Art. L226-2-1 et R226-2-2 du code de l'action sociale et des familles.", "Art. 40 du code de procédure pénale ; art. 434-3 du code pénal."]
     ]
@@ -1191,10 +1193,10 @@ const PROTEGER = {
   // Contacts fixes (les contacts de la circonscription se règlent dans Réglages)
   contacts: [
     { nom: "CRIP de Loire-Atlantique (Département)", tel: "02 51 17 21 88", mail: "crip44@loire-atlantique.fr",
-      detail: "Lundi au vendredi, 9h-12h30 et 13h30-17h30. Pour un avis en cas de doute : le courriel est à privilégier. Le service ne reçoit pas de public.",
+      detail: "Lundi au vendredi, 9h-12h30 et 13h30-17h30. Pour un avis en cas de doute : le courriel est à privilégier. Le service ne reçoit pas de public. La fiche technique de la DSDEN 44 (3 février 2025) indique une ligne ouverte jusqu'à 18h : à confirmer.",
       liens: [{ t: "Formulaire en ligne (professionnels)", u: "https://demarche.loire-atlantique.fr/recueil-info-preoccupante/" }] },
-    { nom: "Tribunal judiciaire de Nantes (parquet des mineurs)", tel: "02 51 17 95 00", mail: "tj-nantes@justice.fr",
-      detail: "Compétent pour Blain. 19, quai François Mitterrand, 44000 Nantes. Standard du lundi au vendredi, 8h-17h : demander le parquet des mineurs.",
+    { nom: "Tribunal judiciaire de Nantes (parquet des mineurs)", tel: "02 72 65 64 59", mail: "ttr.famille.pr.tj-nantes@justice.fr",
+      detail: "Compétent pour Blain. Courriel et permanence du parquet des mineurs indiqués par la fiche technique de la DSDEN 44 (annexe 2, 3 février 2025). Standard du tribunal : 02 51 17 95 00 (lundi au vendredi, 8h-17h), 19, quai François Mitterrand, 44000 Nantes.",
       liens: [{ t: "Fiche officielle", u: "https://lannuaire.service-public.gouv.fr/pays-de-la-loire/loire-atlantique/59edbec7-feb1-49aa-bb94-5f6c316b9093" }] },
     { nom: "119, Allô enfance en danger", tel: "119", mail: "",
       detail: "Numéro national, gratuit, jour et nuit. En dehors des heures d'ouverture de la CRIP, ses appels basculent vers le 119.",

@@ -9,6 +9,7 @@ Fiche d'identité
   Ce qu'il ne fait pas : pas de dossier d'élève, pas de diagnostic, ne transmet rien (l'IP se fait sur le formulaire en ligne du Département), pas de compte rendu d'équipe éducative (skill compte-rendu-equipe-educative).
 Version : voir VERSION (une seule constante)
 Historique :
+  - 1.15.0 (2026-12-16) Protéger : circuit de transmission de la fiche technique DSDEN 44 (annexe 2, 3 février 2025) : critères signalement ou IP, courriel en PDF avec accusé de réception et objet, copies (IEN, CRIP 44, service d'action sociale), appel à la CRIP 44, évaluation en équipe éducative, information des parents à évaluer ; coordonnées directes du parquet des mineurs.
   - 1.14.0 (2026-12-16) Mention « outil d'aide, sans valeur officielle » (encadré complet sur l'Accueil, ligne courte en bas de chaque onglet, texte dans Réglages › À propos) et bouton « Signaler une erreur » vers un formulaire (dev/formulaire-contact.gs ; lien dans FORMULAIRE_URL).
   - 1.13.0 (2026-12-15) Recherche partout depuis l'Accueil (fiches, contacts, Former, Crise, Protéger). Fiches PPRE, PAP, PAI, PPS détaillées d'après les pages de l'académie de Nantes (étapes, documents à remplir, sources), formulaires PAP de Loire-Atlantique (demande famille, grille enseignant) dans fiches/ ; nouvelle fiche GEVA-Sco ; sources ajoutées à PAOA, LPI, ESS. Section Former renommée « Les plans d'aide », sigles cliquables vers les fiches.
   - 1.12.0 (2026-12-15) Onglet Crise : page « Harcèlement (pHARe) » pour la circonscription Blain-Nozay (démarche en 4 étapes, niveaux 1 et 2, suivi sur 15 jours, fiche alerte-suivi vierge en PDF dans fiches/). Contact de l'équipe pHARe (zone bn, masqué sans secteur). Réglages v12. Raccourcis 1 à 5.
@@ -298,7 +299,7 @@ ul.src{margin:4px 0 0;padding-left:20px}ul.src li{margin:3px 0}
 <script src="crise.js"></script>
 <script>
 "use strict";
-const VERSION = "1.14.0";
+const VERSION = "1.15.0";
 // Lien PRÉREMPLI du formulaire « Signaler une erreur, proposer une idée » (écrit par dev/formulaire-contact.gs). XVERSIONX est remplacé par la version.
 const FORMULAIRE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdbnrXM3TsxIT9oQApM4tP-bvbC7T_Pz5_OQPtTUeYt7VFooA/viewform?usp=pp_url&entry.962951151=XVERSIONX";
 const CLE_R = "orienter-reglages", CLE_B = "orienter-brouillon", CLE_SEC = "orienter-sections";
@@ -814,7 +815,7 @@ function vueRediger(){
     '<label class="coche"><input type="radio" name="ipp" data-ipradio="non" '+(x.parents==="non"?"checked":"")+'><span>Les parents n\'ont pas été informés (contraire à l\'intérêt de l\'enfant)</span></label>'+
     (x.parents==="oui"?'<div class="grille2"><div class="champ"><label for="ip-parentsDate">Le</label><input id="ip-parentsDate" type="date" data-ip="parentsDate" value="'+esc(x.parentsDate)+'"></div><div class="champ"><label for="ip-parentsQui">Par</label><input id="ip-parentsQui" data-ip="parentsQui" value="'+esc(x.parentsQui)+'" placeholder="le directeur, l\'enseignante…"></div></div>'+champIp("parentsReaction","Leur réaction","Ce qu'ils ont dit ou fait, en restant factuel.",2):"")+
     (x.parents==="non"?champIp("parentsMotif","Pourquoi","Par exemple : risque de pression sur l'enfant, faits pouvant concerner un parent.",2):"")+
-    '<p class="muted" style="font-size:14px">S\'il s\'agit d\'un signalement au procureur, les parents ne sont pas prévenus.</p>',"");
+    '<p class="muted" style="font-size:14px">S\'il s\'agit d\'un signalement au procureur, informer les parents n\'est pas automatique : à évaluer avec l\'IEN.</p>',"");
   h+='</div><div class="apercu-col"><div class="rangee" style="margin-bottom:10px"><button class="btn plein" data-act="ip-copier">'+ic("copier")+'Copier le texte</button><a class="btn" href="https://demarche.loire-atlantique.fr/recueil-info-preoccupante/" target="_blank" rel="noopener">'+ic("lien")+'Formulaire en ligne</a></div><div id="ip-controle">'+controleIp()+'</div><div class="ip-sortie" id="ip-sortie">'+esc(texteIp()||"Le texte apparaît ici au fur et à mesure.")+'</div></div></div>';
   return h;
 }

@@ -8,8 +8,11 @@ const PAGES_C = [
   ["maintenant", "Maintenant", "alerte", "Un élève est en crise : que faire, dans l'ordre."],
   ["apres", "Juste après", "fichier", "Ce qu'on écrit, qui on prévient, comment on en reparle."],
   ["dure", "Ça dure", "boussole", "Les leviers, du plus proche au plus spécialisé."],
-  ["touche", "Je suis touché(e)", "bouclier", "Un adulte blessé ou menacé : protection et déclarations."]
+  ["touche", "Je suis touché(e)", "bouclier", "Un adulte blessé ou menacé : protection et déclarations."],
+  ["phare", "Harcèlement (pHARe)", "groupe", "Fiche alerte-suivi, équipe pHARe de la circonscription Blain-Nozay.", "bn"]
 ];
+// Pages visibles : la page pHARe est propre à la circonscription Blain-Nozay (masquée en « sans secteur »).
+function pagesC() { return PAGES_C.filter(function (x) { return !(x[4] === "bn" && R.secteur === "aucun"); }); }
 
 const CRISE = {
   roles: [["enseignant", "Enseignant·e"], ["directeur", "Directeur·rice"]],
@@ -101,7 +104,7 @@ const CRISE = {
   autresEleves: [
     "Offre un temps de parole aux élèves victimes ou témoins, sans leur faire raconter en détail.",
     "Informe leurs familles des faits, sans nommer l'élève en crise.",
-    "Si c'est du harcèlement, il relève du programme pHARe : contacte la référente ou le référent harcèlement de la circonscription ou de la DSDEN."
+    "Si c'est du harcèlement, il relève du programme pHARe : voir la page Harcèlement (pHARe) de cet onglet (circonscription Blain-Nozay), sinon l'adresse harcèlement de la DSDEN."
   ],
   famille: [
     "Une famille menaçante ou agressive ne se gère pas seul : mets-toi en sécurité, préviens le directeur, puis l'IEN.",
@@ -142,14 +145,14 @@ function choixRoleC() {
 }
 
 function vueCrise() {
-  var pg = S.p.page, ids = PAGES_C.map(function (x) { return x[0]; });
+  var pg = S.p.page, ids = pagesC().map(function (x) { return x[0]; });
   if (pg === "protocole") return retourC("accueil") + '<h2>Protocole de crise de l\'école</h2>' + vueProtocole();
   if (pg === "rapport") return retourC("apres") + '<h2>Rapport d\'incident</h2>' + vueRapport();
   if (ids.indexOf(pg) < 0) pg = "accueil";
   if (pg === "accueil") {
     var h = '<p class="muted">Un élève dont le comportement met en danger la classe ou lui-même. Choisis ce qui correspond à ta situation.</p>';
     h += '<div class="encadre" style="padding:12px"><b>Je suis</b> ' + choixRoleC() + '</div>';
-    h += '<div class="grille-tuiles">' + PAGES_C.map(function (x, i) {
+    h += '<div class="grille-tuiles">' + pagesC().map(function (x, i) {
       return '<button class="tuile-choix" style="--c:var(--outil-orienter)" data-act="c-page" data-v="' + x[0] + '"><span class="tuile" style="background:var(--outil-orienter)">' + ic(x[2]) + '</span><b>' + (i + 1) + '. ' + x[1] + '</b><span class="nb">' + x[3] + '</span></button>';
     }).join("") + '</div>';
     h += '<div class="rangee" style="margin-top:12px"><button class="btn" data-act="c-page" data-v="protocole">' + ic("ecole") + 'Protocole de l\'école</button><button class="btn" data-act="c-page" data-v="rapport">' + ic("crayon") + 'Rapport d\'incident</button></div>';
@@ -199,6 +202,26 @@ CRISE.pages.apres = function () {
   if (g.autre.length) h += sec("c-autre-a", role === "directeur" ? "Ce que fait l'enseignant" : "Ce que fait le directeur", "#64748B", "groupe", listeCoche(g.autre), "");
   h += '<div class="rangee"><button class="btn plein" data-act="c-page" data-v="rapport">' + ic("crayon") + 'Rédiger le rapport d\'incident</button><button class="btn" data-act="p-page" data-v="accueil">' + ic("bouclier") + 'Enfant en danger : Protéger</button></div>';
   return h + sourcesC();
+};
+
+CRISE.pages.phare = function () {
+  var h = '<div class="note">' + ic("info") + ' Programme pHARe, circonscription Pays de Blain-Nozay. <b>Rien n\'est saisi ni enregistré ici</b> : la fiche est confidentielle et contient des noms d\'élèves, elle se remplit à part (PDF) et s\'envoie par courriel professionnel.</div>';
+  h += '<div class="encadre"><h4>La démarche</h4><ol class="etapes-c">' +
+    '<li><b>Remplis la fiche « Alerte-suivi des faits »</b> : identification de la situation, faits qui ont alerté, signaux faibles repérés chez l\'élève cible. Reste factuel.</li>' +
+    '<li><b>Transmets-la</b> à l\'équipe ressource pHARe par courriel : <a href="mailto:phare-blainnozay@ac-nantes.fr">phare-blainnozay@ac-nantes.fr</a>.</li>' +
+    '<li><b>Mène les entretiens</b> en t\'appuyant sur la Méthode de la Préoccupation Partagée (mallette pHARe), puis note le suivi sur 15 jours (page 2 de la fiche).</li>' +
+    '<li><b>Choisis le niveau d\'appui</b> : niveau 1 (transmission) ou niveau 2 (échange avec l\'équipe de circonscription).</li></ol></div>';
+  h += '<div class="encadre"><h4>Le rôle de l\'équipe pHARe</h4><p style="margin:0">Croiser les regards et les expériences, et surtout t\'apporter son soutien. Deux niveaux :</p><ul>' +
+    '<li><b>Niveau 1 : transmission.</b> Tu envoies la fiche. Si tu souhaites un échange, l\'équipe est à ton écoute.</li>' +
+    '<li><b>Niveau 2 : échange avec l\'équipe de circonscription</b>, à partir d\'une date communiquée par la circonscription.</li></ul></div>';
+  h += sec("c-phare-15j", "Le suivi sur 15 jours", "#0F8F6C", "fichier", '<ul>' +
+    '<li><b>1ʳᵉ semaine</b> : 1ᵉʳ entretien avec l\'élève cible (et sa famille si nécessaire), entretien avec l\'intimidateur présumé, entretien avec un témoin. Pour chacun : a-t-il reconnu le mal-être de la cible ? A-t-il proposé une solution ?</li>' +
+    '<li><b>2ᵉ semaine</b> : 2ᵉ entretien avec la cible (quelles évolutions ?), puis l\'intimidateur présumé et le témoin : ont-ils remarqué le mal-être, proposé une solution, <i>appliqué</i> leur proposition ?</li>' +
+    '<li><b>À la fin des 15 jours</b> : 3ᵉ entretien avec la cible (et sa famille si nécessaire), puis bilan, points de vigilance et suites à donner.</li></ul>', "");
+  h += sec("c-phare-signaux", "Signaux faibles de la fiche", "#B03A48", "alerte", '<p class="muted" style="margin-top:0">Cases à cocher sur la fiche, à repérer chez l\'élève cible :</p><ul><li>Isolement</li><li>Absentéisme, décrochage</li><li>Troubles de l\'anxiété, dépression</li><li>Comportements violents</li><li>Autre</li></ul>', "");
+  h += '<div class="rangee" style="margin-top:12px"><a class="btn plein" href="fiches/fiche-alerte-phare-blain-nozay.pdf" target="_blank" rel="noopener">' + ic("fichier") + 'Fiche vierge (PDF)</a><a class="btn" href="mailto:phare-blainnozay@ac-nantes.fr">' + ic("tel") + 'Écrire à l\'équipe pHARe</a><button class="btn" data-act="c-contacts">' + ic("annuaire") + 'Contacts d\'appui</button></div>';
+  h += '<p class="muted">Pour une situation grave (violence, danger, signalement), passe d\'abord par l\'onglet Protéger ou préviens l\'IEN le jour même.</p>';
+  return h;
 };
 
 function ligneNiv(x) {

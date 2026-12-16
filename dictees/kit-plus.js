@@ -63,18 +63,23 @@ P.homoBar=function(n){
 
 /* ---------- 6. signaler un problème ---------- */
 var DEPOT="https://github.com/xaviergougaud1-netizen/outils-classe/issues/new";
+/* adresse de l'auteur : jamais affichée à l'écran ni écrite en clair dans le code (codée, reconstruite au clic) */
+var A=[];
+function adresse(){return A.slice().reverse().map(function(c){return String.fromCharCode(c-7)}).join("")}
+function corps(){return "Outil : Dictées adaptées "+VERSION+"\nNavigateur : "+navigator.userAgent+"\n\nCe qui se passe (ou mon idée) :\n\n\nCe que j'attendais :\n\n(Merci de n'écrire aucun prénom d'élève.)"}
 P.signaler=function(){
-  var corps="Outil : Dictées adaptées "+VERSION+"\nNavigateur : "+navigator.userAgent+"\n\nCe qui se passe (ou mon idée) :\n\n\nCe que j'attendais :\n\n(N'écris aucun prénom d'élève : cette page est publique.)";
-  var url=DEPOT+"?title="+encodeURIComponent("Dictées adaptées : ")+"&body="+encodeURIComponent(corps);
-  return '<div class="hrow" style="margin-top:8px"><span>Un problème, une idée ?<br><small class="muted">Ouvre une page de suivi publique (compte GitHub gratuit). N’y écris aucun prénom d’élève.</small></span><a class="btn sm" href="'+url+'" target="_blank" rel="noopener">💬 Signaler / proposer</a></div>';
+  var url=DEPOT+"?title="+encodeURIComponent("Dictées adaptées : ")+"&body="+encodeURIComponent(corps());
+  if(!A.length)return '<div class="hrow" style="margin-top:8px"><span>Un problème, une idée ?<br><small class="muted">Ouvre une page de suivi publique (compte GitHub gratuit). N’y écris aucun prénom d’élève.</small></span><a class="btn sm" href="'+url+'" target="_blank" rel="noopener">💬 Signaler / proposer</a></div>';
+  return '<div class="hrow" style="margin-top:8px"><span>Un problème, une idée ?<br><small class="muted">Écris à l’auteur de l’outil : ta messagerie s’ouvre avec un message prêt à compléter. N’y mets aucun prénom d’élève.</small></span><button class="btn sm" data-kp="ecrire">✉️ Écrire à l’auteur</button></div>'
+   +'<p class="small muted" style="margin:4px 0 0">Si ta messagerie ne s’ouvre pas (messagerie en ligne), utilise la <a href="'+url+'" target="_blank" rel="noopener">page de suivi publique</a> (compte GitHub gratuit).</p>';
 };
-
 /* ---------- clics ---------- */
 document.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("[data-kp]"); if(!b)return; var a=b.dataset.kp, n=S.ui.cur+1;
   if(a==="masquer"){S.ui.guideMasque=1;sauverLocal();rafraichir();toast("Guide masqué · Réglages › Affichage et aide pour le revoir");return}
   if(a==="montrer"){S.ui.guideMasque=0;sauverLocal();toast("Le guide est revenu dans « Mes dictées »");return}
   if(a==="sanseleves"){S.ui.guideSansEleves=1;sauverLocal();rafraichir();return}
+  if(a==="ecrire"&&A.length){location.href="mailto:"+adresse()+"?subject="+encodeURIComponent("Dictées adaptées "+VERSION)+"&body="+encodeURIComponent(corps());return}
   if(a==="apfermer"){fermer();return}
   if(a==="apdl"){var x=AP; fermer(); S.ui.imprime=1; sauverLocal(); if(x)setTimeout(function(){versPdf(x.pages,x.nom)},80); return}
   if(a==="htous"||a==="haucun"){ var g=candidats(n)[b.dataset.nk]; if(!g)return;

@@ -95,8 +95,10 @@ KG.coupesDefaut=function(paras,m){
 /* clé du dernier mot du texte du groupe ; « » = texte entier. paras : parse(n,"v") (calculé à la demande) */
 KG.coupeDe=function(d,n,gid,paras){
   var gs=KG.groupes(d), i=KG.indice(d,gid); if(i<0||i>=gs.length-1)return "";
-  var ex=d.coupes&&d.coupes[n]&&d.coupes[n][gid]; if(ex!==undefined)return ex;
-  paras=paras||(root.parse?root.parse(n,"v"):null); if(!paras)return "";
+  var ex=d.coupes&&d.coupes[n]&&d.coupes[n][gid];
+  paras=paras||(root.parse?root.parse(n,"v"):null);
+  if(ex!==undefined&&(!paras||ex===""||KG.cles(paras).indexOf(ex)>=0))return ex; /* une coupure sur un mot retiré du texte redevient la coupure proposée */
+  if(!paras)return "";
   return KG.coupesDefaut(paras,gs.length)[i];
 };
 /* le texte d'un groupe : les paragraphes jusqu'au mot « key » (compris), avec sa ponctuation */

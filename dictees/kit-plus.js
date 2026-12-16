@@ -61,6 +61,29 @@ P.homoBar=function(n){
     return '<span class="row" style="gap:6px"><span class="small">'+esc(nom)+' : '+g.keys.length+' mot'+(g.keys.length>1?'s':'')+(g.choix?' ('+g.choix+' en choix)':'')+'</span><button class="btn sm" data-kp="htous" data-nk="'+esc(k)+'" '+(g.choix===g.keys.length?'disabled':'')+'>Tous en choix</button><button class="btn sm" data-kp="haucun" data-nk="'+esc(k)+'" '+(g.choix?'':'disabled')+'>Aucun</button></span>'}).join("")+'</div>';
 };
 
+/* ---------- 7. mots à apprendre : automatique ou manuel ---------- */
+var TXT_MM={auto:"l’outil complète ta liste avec des mots du texte (mots du livre, mots utiles) jusqu’au nombre voulu, et en propose si ta liste est vide ; tu peux les retirer ✕ ou les remplacer.",manuel:"seuls les mots que tu choisis (pinceau 📘) sont à apprendre ; l’outil n’en ajoute aucun."};
+P.modeMots=function(n){
+  var x=S.data.textes[n-1]; if(!x)return ""; var loc=x.motsMode||"", glob=S.data.motsMode||"auto", eff=loc||glob, nom={auto:"Automatique",manuel:"Manuel"};
+  return '<div class="kpb" style="flex-direction:column;align-items:stretch"><div class="row" style="gap:6px"><span class="small"><b>Choisir les mots :</b></span>'
+   +'<button class="chip sm" data-kmm="loc" data-v="" aria-pressed="'+(!loc)+'">Comme mes réglages ('+nom[glob]+')</button>'
+   +'<button class="chip sm" data-kmm="loc" data-v="auto" aria-pressed="'+(loc==="auto")+'">Automatique</button>'
+   +'<button class="chip sm" data-kmm="loc" data-v="manuel" aria-pressed="'+(loc==="manuel")+'">Manuel</button></div>'
+   +'<span class="small muted"><b>'+nom[eff]+'</b> pour cette dictée : '+TXT_MM[eff]+'</span></div>';
+};
+P.modeMotsGlobal=function(){
+  var glob=S.data.motsMode||"auto";
+  return '<p class="small muted">Pour chaque dictée, les mots à apprendre peuvent être choisis <b>à la main</b> ou <b>automatiquement</b>. Ce réglage vaut pour toutes les dictées ; tu peux le changer pour une seule dictée dans « Préparer ».</p>'
+   +'<div class="chips" role="group" aria-label="Mots à apprendre">'+[["auto","Automatique"],["manuel","Manuel"]].map(function(m){return '<button class="chip" data-kmm="glob" data-v="'+m[0]+'" aria-pressed="'+(glob===m[0])+'">'+m[1]+'</button>'}).join("")+'</div>'
+   +'<p class="small" style="margin:8px 0 0"><b>Automatique</b> : '+TXT_MM.auto+'</p><p class="small" style="margin:4px 0 0"><b>Manuel</b> : '+TXT_MM.manuel+'</p>';
+};
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-kmm]"); if(!b)return; var v=b.dataset.v;
+  if(b.dataset.kmm==="glob"){S.data.motsMode=v}
+  else {var x=S.data.textes[S.ui.cur]; if(!x)return; if(v)x.motsMode=v; else delete x.motsMode}
+  if(window.KitG)KitG.reset(); modifier(); rafraichir();
+});
+
 /* ---------- 6. signaler un problème ---------- */
 /* formulaire Google de l'auteur : sans compte, sans adresse affichée ; XVERSIONX est remplacé par la version de l'outil */
 var FORM="https://docs.google.com/forms/d/e/1FAIpQLScRmFUJgJ4kNZ6jwvz7tZdnRL4aFQwQHmkFy_baqGI9o-Ufcg/viewform?usp=pp_url&entry.847240816=XVERSIONX";

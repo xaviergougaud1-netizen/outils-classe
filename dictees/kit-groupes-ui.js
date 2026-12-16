@@ -90,7 +90,7 @@ KG.ligneEleve=function(e){
 KG.enteteEleves=function(){return KG.visible(d())?carteDepuis():""};
 
 /* ---------- Préparer ---------- */
-KG.pinceaux=function(){ return KG.visible(d())&&KG.groupes(d()).length>1?[["Z","✂️","Longueur"],["X","🎯","Par groupe"]]:[]; };
+KG.pinceaux=function(){ return KG.visible(d())&&KG.groupes(d()).length>1?[["Z","✂️","Longueur","Où s’arrête le texte de chaque groupe"],["X","🎯","Selon le groupe","Exception pour un groupe : ce mot est donné, à écrire ou à choisir autrement pour un groupe"]]:[]; };
 KG.stepNb=function(pour,nb){
   var D=d(), n=nCur(), e=D.eleves.filter(function(x){return x.id===pour})[0], por=S.ui.nbPort||"apartir";
   return '<span class="step"><button class="btn sq" data-kg="nb" data-who="'+esc(pour)+'" data-d="-1" aria-label="Un mot de moins">−</button><b>'+nb+'</b><button class="btn sq" data-kg="nb" data-who="'+esc(pour)+'" data-d="1" aria-label="Un mot de plus">+</button></span>'

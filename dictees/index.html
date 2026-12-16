@@ -8,6 +8,7 @@ Fiche d'identité
 - Écran n° 1 : la prochaine dictée de l'année (d'après les cycles de Classe), telle que l'élève la verra.
 - Ce qu'il ne fait pas : les dates des cycles (journal de Classe, vue Dictées), les dictées originales (page « Dictées et dictées adaptées »).
 Version : voir VERSION
+- 3.3.0 (16/12/2026) : kit-plus.js (guide, aperçu avant PDF via KitPlus.apercu, homophones « Tous en choix », lien de signalement) ; notice dans kit-reglages.js ; titre (title) facultatif des pinceaux (BR[3]) ; corrigé du kit : « Dicter le texte en entier ».
 - 3.2.0 (16/12/2026) : kit-reglages.js (Réglages du kit en sections repliables, S.ui.regOuv) ; cycleHtml() et partageHtml() déplacés de « Mes dictées » vers Réglages ; notions du kit : valeur "main" (homoCand : mots signalés Cx, pinceau 🔵 propose la bonne série) et HOMO_MOTS étendu aux homophones du cycle 3 (kit seulement : Classe inchangé) ; vocabulaire « méthode de dictée » à la place de « classeur » (textes visibles seulement ; format de fichier inchangé).
 - 3.1.0 (15/12/2026) : kit-gn.js : dictées de 5 groupes nominaux + 1 phrase par dictée (S.data.textes[i].gn = {gn:[5], phrase}), demande à copier, réponse collée rangée, fiche A4 à dicter ; champ gn aussi dans le fichier classeur.
 - 3.0.0 (14/12/2026) : publication du chantier 3.0 (étapes 1 à 4, aucun changement de code).
@@ -64,7 +65,7 @@ Choix techniques :
 <title>Dictées adaptées</title>
 <script>/* Kit « Outils de classe partagés » (github.io ou ?mode=app) : élèves de « Ma classe », dictées du collègue, données sur l'appareil (commun/kit-db.js). */
 var MODE_APP=/github\.io$/.test(location.hostname)||/[?&]mode=app/.test(location.search);
-if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script><script src="kit-classeur.js"><\/script><script src="kit-classeur-ui.js"><\/script><script src="kit-groupes.js"><\/script><script src="kit-groupes-ui.js"><\/script><script src="kit-fichier.js"><\/script><script src="kit-fichier-ui.js"><\/script><script src="kit-gn.js"><\/script><script src="kit-reglages.js"><\/script>');</script>
+if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script><script src="kit-classeur.js"><\/script><script src="kit-classeur-ui.js"><\/script><script src="kit-groupes.js"><\/script><script src="kit-groupes-ui.js"><\/script><script src="kit-fichier.js"><\/script><script src="kit-fichier-ui.js"><\/script><script src="kit-gn.js"><\/script><script src="kit-reglages.js"><\/script><script src="kit-plus.js"><\/script>');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
@@ -264,7 +265,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="3.2.0", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="3.3.0", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */
@@ -622,7 +623,7 @@ function etatMot(n,p,app,pf){ /* état dans Préparer : L (appris, rang), E, D/P
   return {e:"G"};
 }
 function vueMots(){
-  if(window.KitG)KitG.garderPinceau();
+  if(window.KitG)KitG.garderPinceau(); if(MODE_APP&&window.KitPlus)KitPlus.vuPrep();
   var n=S.ui.cur+1,d=D[n-1],mots=motsDe(n),app=mots.map(cle),gras=new Set(d.gras.concat(profil(S.ui.pour).niv==="p"&&d.grasV?d.grasV:[]).map(function(w){return w.toLowerCase()}));
   var par={};if(gv())par=KitG.reperesListe(n,mots); else {if(baseOn())(par[S.data.nbDefaut]=[]).push("fiche sans prénom");S.data.eleves.forEach(function(e){var k=nbPour(e.id);(par[k]=par[k]||[]).push(e.prenom||"?")});}
   var nbC=profil(S.ui.pour).nb, nomC=libPour(S.ui.pour).nom, ficheC=libPour(S.ui.pour).fiche;
@@ -651,10 +652,10 @@ function vueMots(){
     return "<p>"+s+pend+"</p>"}).join("");
   var c=construire(n,profil(S.ui.pour));
   return selDictee()+sousTitre(n)
-   +'<div class="brushes'+(brosses().length>4?' six':'')+'" role="toolbar" aria-label="Pinceaux">'+brosses().map(function(b){return '<button class="brush '+b[0]+'" data-brush="'+b[0]+'" aria-pressed="'+(S.ui.brush===b[0])+'"><b aria-hidden="true">'+b[1]+'</b>'+b[2]+'</button>'}).join("")+'</div>'
+   +'<div class="brushes'+(brosses().length>4?' six':'')+'" role="toolbar" aria-label="Pinceaux">'+brosses().map(function(b){return '<button class="brush '+b[0]+'" data-brush="'+b[0]+'" aria-pressed="'+(S.ui.brush===b[0])+'"'+(b[3]?' title="'+b[3]+'"':'')+'><b aria-hidden="true">'+b[1]+'</b>'+b[2]+'</button>'}).join("")+'</div>'
    +(zk?KitG.aideZ(n,pf):'')+'<div class="card"><p class="small muted" style="margin-top:0">Choisis un pinceau, puis touche les mots du texte. '+(S.ui.brush==="Z"?"":S.ui.brush==="X"?"Touche un mot : une fenêtre te laisse choisir ce qui change pour chaque groupe (donné, à écrire, à choisir). Un point de couleur marque les mots qui ont une exception.":S.ui.brush==="C"?"Touche un mot pour en faire un choix. Touche un choix pour le sélectionner, puis une proposition pour la rendre juste, × pour la retirer, ＋ pour en ajouter, ✎ pour tout modifier.":S.ui.brush==="L"?"Un mot ajouté au-delà de "+limMots()+" est gardé, avec ⚠.":S.ui.brush==="E"?"Le mot est à écrire par l'élève, sans être dans sa liste à apprendre.":"Le mot redevient écrit dans le texte (ou son choix d'origine revient).")+'</p>'
    +choixPour()
-   +'<div class="legend"><span><i style="background:var(--yel);border:1px solid var(--yel-b)"></i>à apprendre</span><span><i style="background:var(--or);border:1px solid var(--or-b)"></i>à écrire, non appris</span><span><i style="background:var(--or);border:1px dashed var(--or-b);opacity:.7"></i>déterminant ou pronom à écrire</span><span><i style="background:var(--blue);border-bottom:3px solid var(--blue-b)"></i>à choisir</span><span><i style="border-bottom:3px dotted var(--blue-b)"></i>choix pas encore vu</span><span><b>gras</b> : mots du livre</span></div>'
+   +((MODE_APP&&window.KitPlus)?KitPlus.homoBar(n):'')+'<div class="legend"><span><i style="background:var(--yel);border:1px solid var(--yel-b)"></i>à apprendre</span><span><i style="background:var(--or);border:1px solid var(--or-b)"></i>à écrire, non appris</span><span><i style="background:var(--or);border:1px dashed var(--or-b);opacity:.7"></i>déterminant ou pronom à écrire</span><span><i style="background:var(--blue);border-bottom:3px solid var(--blue-b)"></i>à choisir</span><span><i style="border-bottom:3px dotted var(--blue-b)"></i>choix pas encore vu</span><span><b>gras</b> : mots du livre</span></div>'
    +'<div class="ttext">'+tt+'</div>'
    +'<p class="small muted">Pour '+(S.ui.pour==="base"?"la fiche de base":esc(libPour(S.ui.pour).nom))+' : '+c.total+' mots ('+c.nL+' appris, '+c.nE+' à écrire, '+c.nC+' à choisir).</p>'
    +'<div class="row"><button class="btn sm" data-act="rétablir" '+(S.data.mots[n]||S.data.non[n]||Object.keys(ovDe(n)).length?"":"disabled")+'>↺ Revenir à la dictée proposée</button></div></div>'
@@ -754,7 +755,7 @@ function appliquerTrous(n,trous,anciens){PCACHE={}; var set=new Set(trous.map(cl
   parse(n).forEach(function(ps){ps.forEach(function(p){if(p.t!=='w')return;var k=cle(p.w);if(set.has(k)){if(!o[p.key])o[p.key]='e'}else if(vieux.has(k)&&o[p.key]==='e')delete o[p.key]})});
   if(Object.keys(o).length)S.data.ov[n]=o;else delete S.data.ov[n];}
 function vueTextes(){
-  var T=S.data.textes, c=S.data.cycle, auj=aujourdhui(), ce=etapesDu(auj), h='';
+  var T=S.data.textes, c=S.data.cycle, auj=aujourdhui(), ce=etapesDu(auj), h=(window.KitPlus?KitPlus.guide():'');
   h+='<div class="card"><h2 style="margin-top:0">📅 Aujourd’hui</h2>';
   if(!T.length) h+='<p>Commence par ajouter tes dictées :</p><ul class="small" style="margin:0 0 8px;padding-left:20px"><li><b>📄 Importer un PDF</b> : un fichier qui contient <b>plusieurs dictées</b> (un livret, un fichier de période…). L’outil les sépare et te les montre avant de les ajouter : tu gardes celles que tu veux.</li><li><b>＋ Ajouter une dictée</b> : tu tapes ou colles un texte. Seul le texte est obligatoire.</li><li><b>📥 Importer des dictées</b> d’un collègue : Réglages › Partager des dictées.</li></ul><div class="row"><label class="btn p">📄 Importer un PDF<input type="file" id="kpdf" accept="application/pdf,.pdf" hidden></label><button class="btn" data-ka="ajout">＋ Ajouter une dictée</button></div><p class="small muted" style="margin:8px 0 0">Le PDF est lu sur ton ordinateur, sans compte ni intelligence artificielle (une connexion internet est nécessaire la première fois).</p>';
   else if(!ce.length) h+='<p class="muted">Rien de prévu aujourd’hui pour les dictées.</p>';
@@ -1181,7 +1182,7 @@ function pageCorrige(n,gid){
   var tab=totaux.map(function(T){var rows=[],cells=[];for(var k=0;k<=T;k++)cells.push(k);for(var i=0;i<cells.length;i+=14)rows.push(cells.slice(i,i+14));
     return '<p style="margin:10px 0 4px;font-size:14px"><b>Sur '+T+'</b> :</p><table class="bar2">'+rows.map(function(r){return '<tr>'+r.map(function(k){return '<td><b>'+k+'</b><br>'+Math.round(k*100/T)+' %</td>'}).join("")+'</tr>'}).join("")+'</table>'}).join("");
   return '<div class="page">'+tete(n,"Corrigé et barème · enseignant",gid?"g:"+gid:undefined)
-   +'<p style="font-size:14px;margin:0 0 6px">Dicter les bandes jaune et verte en entier'+(lv?', puis la bande violette pour les élèves de la dictée violette':'')+(lj?' (les élèves de la dictée jaune s’arrêtent à la fin de la bande jaune)':'')+'. 1 point par mot juste. Un élève qui apprend moins de mots a les suivants écrits sur sa fiche ; de même pour les déterminants et les pronoms si l’option est retirée. Réponses dans l’ordre du texte, avec toutes les options :</p>'
+   +'<p style="font-size:14px;margin:0 0 6px">'+(MODE_APP?(gid?'Dicter le texte de ce groupe':'Dicter le texte en entier'):'Dicter les bandes jaune et verte en entier')+(lv?', puis la bande violette pour les élèves de la dictée violette':'')+(lj?' (les élèves de la dictée jaune s’arrêtent à la fin de la bande jaune)':'')+'. 1 point par mot juste. Un élève qui apprend moins de mots a les suivants écrits sur sa fiche ; de même pour les déterminants et les pronoms si l’option est retirée. Réponses dans l’ordre du texte, avec toutes les options :</p>'
    +'<ol class="cor">'+lis+'</ol>'
    +(lisV?'<p style="font-size:14px;margin:8px 0 4px"><b>Bande violette, en plus :</b></p><ol class="cor" start="'+(c.items.length+1)+'">'+lisV+'</ol>':'')
    +'<table style="font-size:14px;margin-top:10px"><tr><th>Pour</th><th>Mots appris</th><th>Total</th></tr>'+groupes.map(function(g){return '<tr><td>'+esc(g[0])+(g[1].niv==="j"&&lj?' <small>(jaune)</small>':g[1].niv==="p"&&lv?' <small>(violet)</small>':'')+'</td><td>'+g[1].nb+' : '+esc(motsEl(n,g[1].niv).slice(0,g[1].nb).join(", "))+(g[1].det||g[1].pro?'<br><small>+ '+[g[1].det?"déterminants":"",g[1].pro?"pronoms sujets":""].filter(Boolean).join(" et ")+' à écrire</small>':'')+'</td><td>'+construire(n,g[1]).total+'</td></tr>'}).join("")+'</table>'+tab+'</div>';
@@ -1243,9 +1244,9 @@ function pdfDictee(){
   if(docs.eti)pers.forEach(function(p){pages=pages.concat(pagesEtiquettes(n,p))});
   if(docs.cor){ if(gv()){var vus={}; pers.forEach(function(p){var gi=profil(p,n).gid; if(!vus[gi]){vus[gi]=1}}); KitG.groupes(S.data).forEach(function(g){if(vus[g.id])pages.push(pageCorrige(n,g.id))})} else pages.push(pageCorrige(n)); }
   var qn=qui==="tous"?"classe":qui==="base"?"base":/^gt?:/.test(qui)?"groupe-"+slug((KitG.groupe(S.data,qui.replace(/^gt?:/,""))||{}).nom||"groupe"):slug(nomPour(qui)||"eleve"), r=rang(n);
-  versPdf(pages,"Dictee"+(r%1?"_n"+n:String(r).padStart(2,"0"))+"_"+slug(D[n-1].t)+"_"+qn+".pdf");
+  ((MODE_APP&&window.KitPlus)?KitPlus.apercu:versPdf)(pages,"Dictee"+(r%1?"_n"+n:String(r).padStart(2,"0"))+"_"+slug(D[n-1].t)+"_"+qn+".pdf");
 }
-function pdfPeriode(k){var qui=quiValide(); versPdf(pagesPeriode(k,qui),"Mots_periode"+k+"_"+(qui==="tous"?"classe":qui==="base"?"base":/^gt?:/.test(qui)?"groupe":slug(nomPour(qui)||"eleve"))+".pdf")}
+function pdfPeriode(k){var qui=quiValide(); ((MODE_APP&&window.KitPlus)?KitPlus.apercu:versPdf)(pagesPeriode(k,qui),"Mots_periode"+k+"_"+(qui==="tous"?"classe":qui==="base"?"base":/^gt?:/.test(qui)?"groupe":slug(nomPour(qui)||"eleve"))+".pdf")}
 
 /* ---------- démarrage ---------- */
 async function demarrer(){

@@ -65,7 +65,7 @@ document.addEventListener("click",function(e){
   if(a==="ranger"){ var r=GN.lire(($("#knrep")||{}).value); if(!r.gn.length&&!r.phrase){toast("Je n’ai rien reconnu : numérote les groupes nominaux (1. 2. …) et écris « Phrase : … »");return}
     maj(function(g){g.gn=r.gn;g.phrase=r.phrase||g.phrase||""}); rafraichir(); toast(r.gn.length+" groupe"+(r.gn.length>1?"s":"")+" nominal"+(r.gn.length>1?"aux":"")+(r.phrase?" et la phrase rangés":" rangés")+" : relis-les"); return; }
   if(a==="vider"){ confirmer("Effacer les groupes nominaux et la phrase de cette dictée ?","Effacer",function(){maj(function(g){g.gn=[];g.phrase=""});rendre()}); return; }
-  if(a==="pdf"){ var r2=(typeof versPdf==="function")?versPdf([GN.page(n)],"Groupes_nominaux_"+(typeof slug==="function"?slug(T(n).t||"dictee"):"dictee")+".pdf"):null; return; }
+  if(a==="pdf"){ var r2=(typeof versPdf==="function")?(window.KitPlus?KitPlus.apercu:versPdf)([GN.page(n)],"Groupes_nominaux_"+(typeof slug==="function"?slug(T(n).t||"dictee"):"dictee")+".pdf"):null; return; }
 });
 document.addEventListener("change",function(e){
   var s=e.target; if(!s||s.dataset.knb===undefined)return; var k=s.dataset.knb, v=s.value.trim();

@@ -22,7 +22,7 @@ document.head.appendChild(st);
 /* ---------- 1. guide ---------- */
 function etapes(){
   var d=S.data, T=d.textes, el=d.eleves, ui=S.ui, l=[];
-  l.push({ok:T.length>0,t:"Ajoute tes dictées",x:"un PDF avec plusieurs dictées, ou une par une",b:'<label class="btn sm p">📄 Importer un PDF<input type="file" id="kpdf" accept="application/pdf,.pdf" hidden></label><button class="btn sm" data-ka="ajout">＋ Ajouter une dictée</button>'});
+  l.push({ok:T.length>0,t:"Ajoute tes dictées",x:"un PDF avec plusieurs dictées, ou une par une",b:'<label class="btn sm p">📄 Importer un PDF<input type="file" id="kpdf" accept="application/pdf,.pdf" hidden></label><button class="btn sm" data-ka="ajout">＋ Ajouter une dictée</button><label class="btn sm">📥 Ouvrir une méthode reçue d’un collègue<input type="file" id="klopen" accept=".json,application/json" hidden></label>'});
   l.push({ok:el.length>0||!!ui.guideSansEleves,t:"Ajoute tes élèves",x:"prénoms ou initiales ; sinon, des fiches sans prénom",b:'<button class="btn sm p" data-kr-go="eleves">👥 Mes élèves</button><button class="btn sm" data-kp="sanseleves">Je n’en mets pas</button>'});
   if(window.KitG&&KitG.visible(d))l.push({ok:el.length>0&&el.every(function(e){return !!e.groupe}),t:"Range tes élèves dans leurs groupes",x:"Réglages › Élèves et groupes",b:'<button class="btn sm p" data-kr-go="eleves">👥 Ranger</button>'});
   l.push({ok:!!ui.vuPrep,t:"Prépare ta dictée",x:"choisis les mots à apprendre, à écrire, à choisir",b:'<button class="btn sm p" data-tab="mots">🖌️ Préparer</button>'});
@@ -72,12 +72,55 @@ P.signaler=function(){
   return '<div class="hrow" style="margin-top:8px"><span>Un problème, une idée, une question ?<br><small class="muted">Un petit formulaire, sans compte. N’y écris aucun prénom d’élève. Il faut internet pour l’envoyer.</small></span><a class="btn sm" href="'+url+'" target="_blank" rel="noopener">💬 Signaler / proposer</a></div>'
    +'<p class="small muted" style="margin:4px 0 0">Tu as un compte GitHub ? Tu peux aussi utiliser la <a href="'+gh+'" target="_blank" rel="noopener">page de suivi publique</a>.</p>';
 };
+
+/* ---------- 3. listes de mots par groupe (« Coche les mots que tu as appris ») ---------- */
+function groupesListe(){
+  if(window.KitG&&KitG.visible(S.data))return KitG.groupes(S.data).map(function(g){return {id:g.id,nom:g.nom,cc:KitG.couleur(g.couleur)}});
+  return [{id:"v",nom:"",cc:"#5B6878"}];
+}
+P.carteListes=function(){
+  if(!D.length)return "";
+  var u=S.ui, a=Math.min(u.lstA||1,D.length), b=Math.min(u.lstB||D.length,D.length), gs=groupesListe(), gid=u.lstG||"tous";
+  function opts(sel){return D.map(function(d,i){return '<option value="'+(i+1)+'"'+((i+1)===sel?" selected":"")+'>Dictée '+(i+1)+' · '+esc(d.t)+'</option>'}).join("")}
+  return '<div class="card"><h2 style="margin-top:0">📋 Liste des mots à apprendre, par groupe</h2><p class="small muted">Une feuille à cocher par groupe (une case devant chaque mot), pour les élèves. Choisis les dictées à mettre dessus.</p>'
+   +'<div class="row"><label class="small" style="flex:1 1 100%">De<br><select id="klA" style="max-width:100%" aria-label="Première dictée">'+opts(a)+'</select></label><label class="small" style="flex:1 1 100%">à<br><select id="klB" style="max-width:100%" aria-label="Dernière dictée">'+opts(b)+'</select></label>'
+   +(gs.length>1?'<label class="small">Pour<select id="klG" aria-label="Groupe"><option value="tous">Tous les groupes</option>'+gs.map(function(g){return '<option value="'+esc(g.id)+'"'+(g.id===gid?" selected":"")+'>'+esc(g.nom)+'</option>'}).join("")+'</select></label>':'')
+   +'<button class="btn p" data-kp="listes">Préparer le PDF</button></div></div>';
+};
+P.pagesListes=function(a,b,gid){
+  var gs=groupesListe().filter(function(g){return gid==="tous"||g.id===gid}), pages=[];
+  gs.forEach(function(g){
+    var items=[]; for(var n=a;n<=b;n++){
+      var nb=(g.id==="v")?S.data.nbDefaut:KitG.nbGroupe(S.data,g.id,n), m=motsEl(n,g.id).slice(0,nb), ord=(D[n-1].mots||[]).map(cle);
+      /* ordre de la liste de la méthode (et non celui du groupe) */
+      var rg=function(w){var k=cle(w),i=ord.findIndex(function(o){return o===k||pluriel(o)===k||pluriel(k)===o});return i<0?999:i};
+      m=m.map(function(w,i){return {w:w,i:i}}).sort(function(a,b){return rg(a.w)-rg(b.w)||a.i-b.i}).map(function(x){return x.w});
+      items.push({n:n,m:m}); }
+    var i=0, tot=0, lots=[];
+    while(i<items.length){ var par=15, ch=items.slice(i,i+par); if(ch.some(function(x){return x.m.length>17})){par=10;ch=items.slice(i,i+par)} lots.push(ch); i+=par; }
+    tot=lots.length;
+    lots.forEach(function(ch,pi){
+      var blocs=ch.map(function(it){
+        return '<div style="break-inside:avoid;min-width:0"><div style="background:'+g.cc+';color:#fff;font-weight:700;font-size:13px;padding:3px 8px;border-radius:5px">Dictée '+it.n+'</div>'
+         +'<div style="font-size:9.5px;line-height:1.2;color:#5B6878;margin:2px 0 4px;height:23px;overflow:hidden">'+esc(D[it.n-1].t)+'</div>'
+         +it.m.map(function(w){return '<div style="font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">☐ '+esc(lib(w))+'</div>'}).join("")+'</div>'}).join("");
+      pages.push('<div class="page"><div class="ph" style="border-bottom-color:'+g.cc+'"><b>Mots à apprendre'+(g.nom?' · '+esc(g.nom):'')+'</b><span>Prénom : ………………………'+(tot>1?' · '+(pi+1)+'/'+tot:'')+'</span></div>'
+        +'<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 10px;margin-top:8px;align-content:start;flex:1">'+blocs+'</div>'
+        +'<div class="foot">Coche les mots que tu as appris · Dictée adaptée · Outils de classe partagés</div></div>');
+    });
+  });
+  return pages;
+};
+
 /* ---------- clics ---------- */
 document.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("[data-kp]"); if(!b)return; var a=b.dataset.kp, n=S.ui.cur+1;
   if(a==="masquer"){S.ui.guideMasque=1;sauverLocal();rafraichir();toast("Guide masqué · Réglages › Affichage et aide pour le revoir");return}
   if(a==="montrer"){S.ui.guideMasque=0;sauverLocal();toast("Le guide est revenu dans « Mes dictées »");return}
   if(a==="sanseleves"){S.ui.guideSansEleves=1;sauverLocal();rafraichir();return}
+  if(a==="listes"){ var A=+$("#klA").value, B=+$("#klB").value, G=($("#klG")||{}).value||"tous"; if(A>B){var t=A;A=B;B=t}
+    S.ui.lstA=A;S.ui.lstB=B;S.ui.lstG=G; sauverLocal(); var pg=P.pagesListes(A,B,G); if(!pg.length){toast("Rien à imprimer");return}
+    P.apercu(pg,"Mots_a_apprendre_dictees_"+A+"_a_"+B+(G==="tous"?"":"_"+slug((groupesListe().filter(function(g){return g.id===G})[0]||{}).nom||"groupe"))+".pdf"); return; }
   if(a==="apfermer"){fermer();return}
   if(a==="apdl"){var x=AP; fermer(); S.ui.imprime=1; sauverLocal(); if(x)setTimeout(function(){versPdf(x.pages,x.nom)},80); return}
   if(a==="htous"||a==="haucun"){ var g=candidats(n)[b.dataset.nk]; if(!g)return;

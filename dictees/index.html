@@ -8,6 +8,7 @@ Fiche d'identité
 - Écran n° 1 : la prochaine dictée de l'année (d'après les cycles de Classe), telle que l'élève la verra.
 - Ce qu'il ne fait pas : les dates des cycles (journal de Classe, vue Dictées), les dictées originales (page « Dictées et dictées adaptées »).
 Version : voir VERSION
+- 3.4.0 (16/12/2026) : kit : « 📤 Partager ma méthode (sans les élèves) » (kit-classeur-ui.js : groupes, coupures, mots, choix, homophones, cycle ; aucun élève, nouvel identifiant) ; bouton « 📥 Ouvrir une méthode reçue d’un collègue » dans le guide de « Mes dictées » ; Imprimer › « Liste des mots à apprendre, par groupe » (kit-plus.js : une feuille à cocher par groupe, de la dictée a à la dictée b) ; S.data.libelles + lib() : mot affiché tel qu’écrit dans la liste de la méthode (commence → commencer) dans bandeaux, étiquettes et listes.
 - 3.3.1 (16/12/2026) : lien de signalement = formulaire Google de l'auteur (kit-plus.js, FORM) ; plus d'adresse e-mail dans le code.
 - 3.3.0 (16/12/2026) : kit-plus.js (guide, aperçu avant PDF via KitPlus.apercu, homophones « Tous en choix », lien de signalement) ; notice dans kit-reglages.js ; titre (title) facultatif des pinceaux (BR[3]) ; corrigé du kit : « Dicter le texte en entier ».
 - 3.2.0 (16/12/2026) : kit-reglages.js (Réglages du kit en sections repliables, S.ui.regOuv) ; cycleHtml() et partageHtml() déplacés de « Mes dictées » vers Réglages ; notions du kit : valeur "main" (homoCand : mots signalés Cx, pinceau 🔵 propose la bonne série) et HOMO_MOTS étendu aux homophones du cycle 3 (kit seulement : Classe inchangé) ; vocabulaire « méthode de dictée » à la place de « classeur » (textes visibles seulement ; format de fichier inchangé).
@@ -266,7 +267,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="3.3.1", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="3.4.0", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */
@@ -676,6 +677,7 @@ function vueImprimer(){
    +'<h2>Documents</h2><div class="chips" role="group" aria-label="Documents">'
    +[["fiche","📝 Fiche de dictée"],["ban","📏 Bandeau des mots"],["eti","🏷️ Étiquettes-mots"],["cor","✅ Corrigé et barème"]].map(function(x){return '<button class="chip" data-doc="'+x[0]+'" aria-pressed="'+!!docs[x[0]]+'">'+x[1]+'</button>'}).join("")
    +'</div><div class="row" style="margin-top:12px"><button class="btn p" data-act="pdf">Préparer le PDF</button></div></div>'
+   +((MODE_APP&&window.KitPlus)?KitPlus.carteListes():'')
    +'<div class="card"><h2 style="margin-top:0">Mots d’une période</h2><p class="small muted">Tous les mots à apprendre de la période, pour la personne choisie plus haut.</p>'
    +'<div class="row"><select id="per" aria-label="Période">'+[1,2,3,4,5].map(function(k){var ds=dicteesPeriode(k);return '<option value="'+k+'" '+(k===periodeDe(n)?"selected":"")+'>Période '+k+' · '+(ds.length?"dictées "+rang(ds[0].n)+" à "+rang(ds[ds.length-1].n):"aucune dictée")+'</option>'}).join("")+'</select>'
    +'<button class="btn p" data-act="pdfper">Préparer le PDF</button></div></div>';
@@ -784,7 +786,7 @@ function cycleHtml(){ var c=S.data.cycle;
 }
 /* partager des dictées (Réglages) */
 function partageHtml(){ return '<p class="small muted">Crée un fichier avec tes textes, mots et règles (sans élèves ni réglages), qu’un collègue importe ici. Ne partage que des textes que tu as le droit de diffuser.</p>'
-    +'<div class="row"><button class="btn" data-ka="partager">📤 Créer le fichier de mes dictées</button><label class="btn">📥 Importer des dictées d’un collègue<input type="file" id="kimp" accept=".json,application/json" hidden></label></div>'; }
+    +'<div class="row"><button class="btn" data-ka="partager">📤 Créer le fichier de mes dictées</button>'+((MODE_APP&&window.KitClasseur&&KitClasseur.actif())?'<button class="btn" data-kl="exportmodele" title="Groupes, coupures, mots, choix, homophones et cycle, sans aucun élève">📤 Partager ma méthode (sans les élèves)</button>':'')+'<label class="btn">📥 Importer des dictées d’un collègue<input type="file" id="kimp" accept=".json,application/json" hidden></label></div>'; }
 function editer(i){
   var nouveau=i<0, x=nouveau?{t:"",notion:"",src:"",mots:[],trous:[],date:prochaineDate()}:S.data.textes[i];
   ouvrir('<h2 style="margin-top:0">'+(nouveau?"Nouvelle dictée":"Modifier la dictée "+(i+1))+'</h2>'
@@ -1148,6 +1150,8 @@ function corriger(){
 function fermerEleve(viaRetour){ $("#eleve").classList.remove("on");$("#eleve").innerHTML="";document.body.style.overflow="";EV=null; if(!viaRetour&&history.state&&history.state.eleve){skipPop++;history.back()} }
 
 /* ---------- pages A4 ---------- */
+/* kit : S.data.libelles = {forme du texte: mot tel qu’écrit dans la liste de la méthode (ex. commence → commencer)} ; affichage seulement (bandeaux, étiquettes, listes) */
+function lib(w){ return (MODE_APP&&S.data.libelles&&S.data.libelles[cle(w)])||w }
 function titreDictee(n){var r=rang(n);return (r%1?"":"Dictée "+r+" – ")+D[n-1].t}
 function persDe(qui,n){ if(qui==="tous")return S.data.eleves.map(function(e){return e.id}); if(String(qui).indexOf("gt:")===0){var g=qui.slice(3); return S.data.eleves.filter(function(e){return gk()&&KitG.groupeDe(S.data,e,n||S.ui.cur+1)===g}).map(function(e){return e.id})} return [qui]}
 function gtag(pour,n){ if(!gv())return ""; var g=KitG.groupe(S.data,profil(pour,n).gid); return g?'<i style="font-style:normal;font-weight:600;color:'+KitG.couleur(g.couleur)+'">● '+esc(g.nom)+'</i>':""}
@@ -1164,11 +1168,11 @@ function pageFiche(n,pour){
 }
 function pagesBandeaux(n,qui){
   var liste=(qui==="tous"||String(qui).indexOf("gt:")===0)?persDe(qui,n):Array(S.data.copies).fill(qui);
-  function ban(p){var m=motsEl(n,nivDe(p)).slice(0,nbPour(p)),nom=nomPour(p),fs=m.length>16?19:m.length>12?23:28; /* 2.10.1 : le bandeau (hauteur fixe) garde tous les mots */return '<div class="ban"><div class="bh"><span><b>Mes mots à apprendre</b> · '+esc(titreDictee(n))+'</span><span>'+(nom?esc(nom):"")+(gv()?(nom?' · ':'')+gtag(p,n):'')+'</span></div><div class="bw">'+m.map(function(w){return '<span'+(fs<28?' style="font-size:'+fs+'px"':'')+'>'+esc(w)+'</span>'}).join("")+'</div></div>'}
+  function ban(p){var m=motsEl(n,nivDe(p)).slice(0,nbPour(p)),nom=nomPour(p),fs=m.length>16?19:m.length>12?23:28; /* 2.10.1 : le bandeau (hauteur fixe) garde tous les mots */return '<div class="ban"><div class="bh"><span><b>Mes mots à apprendre</b> · '+esc(titreDictee(n))+'</span><span>'+(nom?esc(nom):"")+(gv()?(nom?' · ':'')+gtag(p,n):'')+'</span></div><div class="bw">'+m.map(function(w){return '<span'+(fs<28?' style="font-size:'+fs+'px"':'')+'>'+esc(lib(w))+'</span>'}).join("")+'</div></div>'}
   var pages=[];for(var i=0;i<liste.length;i+=4)pages.push('<div class="page">'+liste.slice(i,i+4).map(ban).join("")+'</div>');return pages;
 }
 function pagesEtiquettes(n,pour){var m=motsEl(n,nivDe(pour)).slice(0,nbPour(pour)),nom=nomPour(pour),pages=[];
-  for(var i=0;i<m.length;i+=8)pages.push('<div class="page">'+tete(n,nom?esc(nom):"Étiquettes-mots",pour)+'<div class="eti">'+m.slice(i,i+8).map(function(w){return '<div>'+esc(w)+'</div>'}).join("")+'</div></div>');return pages}
+  for(var i=0;i<m.length;i+=8)pages.push('<div class="page">'+tete(n,nom?esc(nom):"Étiquettes-mots",pour)+'<div class="eti">'+m.slice(i,i+8).map(function(w){return '<div>'+esc(lib(w))+'</div>'}).join("")+'</div></div>');return pages}
 function pageCorrige(n,gid){
   var tous=motsDe(n), c=construire(n,{nb:tous.length,det:true,pro:true,niv:gid});
   var grp0=(baseOn()?[profil("base")]:[]).concat(S.data.eleves.map(function(e){return profil(e.id)}));
@@ -1192,7 +1196,7 @@ function pagesPeriode(k,qui){
   var ds=dicteesPeriode(k), pers=persDe(qui);
   return pers.map(function(p){var nom=nomPour(p);
     return '<div class="page"><div class="ph"><b>Mes mots à apprendre · Période '+k+'</b><span>'+(nom?esc(nom):"")+'</span></div><table style="font-size:20px">'
-     +ds.map(function(d){return '<tr><td style="width:36%;font-size:15px;color:#5B6878">Dictée '+rang(d.n)+'<br>'+esc(d.t)+'</td><td style="line-height:1.9">'+motsEl(d.n,nivDe(p,d.n)).slice(0,nbPour(p,d.n)).map(function(w){return '<span style="background:#FFF6CC;border-radius:8px;padding:1px 8px;margin-right:6px;white-space:nowrap">'+esc(w)+'</span>'}).join(" ")+'</td></tr>'}).join("")+'</table></div>'});
+     +ds.map(function(d){return '<tr><td style="width:36%;font-size:15px;color:#5B6878">Dictée '+rang(d.n)+'<br>'+esc(d.t)+'</td><td style="line-height:1.9">'+motsEl(d.n,nivDe(p,d.n)).slice(0,nbPour(p,d.n)).map(function(w){return '<span style="background:#FFF6CC;border-radius:8px;padding:1px 8px;margin-right:6px;white-space:nowrap">'+esc(lib(w))+'</span>'}).join(" ")+'</td></tr>'}).join("")+'</table></div>'});
 }
 async function versPdf(pages,filename){
   if(!pages.length){toast("Rien à imprimer");return}

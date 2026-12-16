@@ -102,6 +102,21 @@ function exporter(){
   $("#klgo").onclick=function(){fermer();setTimeout(faire,60)};
 }
 
+/* méthode à partager : tout sauf les élèves (groupes, coupures, mots, choix, homophones, cycle), avec un nouvel identifiant */
+function exporterModele(){
+  if(!K.actif()){message("Crée d’abord ta méthode : 📚 Créer ma méthode de dictée.");return}
+  ouvrir('<h2 style="margin-top:0">📤 Partager ma méthode</h2><p>Le fichier contient tes dictées, tes groupes, les mots à apprendre et à choisir, les homophones et le cycle. <b>Aucun élève</b> : ton collègue ajoutera les siens.</p>'
+    +'<p class="small muted">Ne le donne qu’à des collègues qui ont le droit d’utiliser les textes (par exemple ceux qui ont le même livre).</p>'
+    +'<div class="row end"><button class="btn" data-kl="fermer">Annuler</button><button class="btn p" id="klgo2">Créer le fichier</button></div>');
+  $("#klgo2").onclick=function(){fermer();setTimeout(function(){
+    var v=K.versClasseur(S.data), c=JSON.parse(JSON.stringify(v.classeur));
+    c.eleves=[]; c.id=K.nouvelId("c"); c.partage=true;
+    (c.dictees||[]).forEach(function(x){x.nbEleve={}});
+    var f=K.slugNom(c.nom)+"-methode-"+K.jour()+".json";
+    Promise.resolve(enregistrer(f,new Blob([JSON.stringify(c,null,1)],{type:"application/json"}))).then(function(ok){if(ok)toast("Méthode créée : "+f)});
+  },60)};
+}
+
 /* ---------- ouvrir un fichier ---------- */
 function depuisFichier(c,copie,libelle){
   var d=K.depuisClasseur(c);
@@ -139,6 +154,7 @@ document.addEventListener("click",function(e){
   else if(a==="migrer")puis(migrer);
   else if(a==="nouveau")puis(nouveau);
   else if(a==="export")exporter();
+  else if(a==="exportmodele")exporterModele();
   else if(a==="plustard"){try{sessionStorage.setItem("kit-dictees-plustard","1")}catch(x){} rendre()}
   else if(a==="ouvrir"){var id=b.dataset.id; fermer(); setTimeout(function(){ouvrirLocal(id)},60)}
   else if(a==="retirer"){var id2=b.dataset.id, r=K.resume(id2); if(!r)return;

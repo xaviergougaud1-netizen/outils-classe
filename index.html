@@ -98,8 +98,7 @@ footer a{color:var(--encre-douce)}
 <div id="toast" class="toast" role="status"></div>
 <script src="commun/ma-classe.js"></script>
 <script>
-const VERSION = "1.6.3";
-const MAIL = "xavier.gougaud@ac-nantes.fr";
+const VERSION = "1.6.5";
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 /* Une ligne par outil : ajouter ici les prochains outils du kit. */
@@ -131,8 +130,9 @@ function rendre() {
   $("bientot-t").hidden = !BIENTOT.length;
   $("bientot").innerHTML = BIENTOT.map(([i, t]) => '<div class="tuile-o bientot" style="--c:var(--encre-douce)"><span class="tete"><span class="ico" aria-hidden="true">' + i + "</span><h3>" + esc(t) + "</h3></span></div>").join("");
 }
-$("retour-mail").href = "mailto:" + MAIL + "?subject=" + encodeURIComponent("Outils de classe partagés : une idée, un souci") +
-  "&body=" + encodeURIComponent("Bonjour Xavier,\n\nOutil concerné : \nCe que j’aimerais / ce qui ne marche pas : \n\n(Version du portail : " + VERSION + " · appareil : " + navigator.userAgent + ")\n");
+/* formulaire Google de l'auteur : sans compte, aucune adresse affichée */
+$("retour-mail").href = "https://docs.google.com/forms/d/e/1FAIpQLScRmFUJgJ4kNZ6jwvz7tZdnRL4aFQwQHmkFy_baqGI9o-Ufcg/viewform?usp=pp_url&entry.847240816=" + encodeURIComponent("Portail " + VERSION);
+$("retour-mail").target = "_blank"; $("retour-mail").rel = "noopener";
 $("version").textContent = "version " + VERSION;
 let invite = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); invite = e; $("installer").hidden = false; });

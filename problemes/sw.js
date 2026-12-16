@@ -1,6 +1,6 @@
 // Fonctionnement hors ligne de l'appli installée.
 // Changer CACHE à chaque nouvelle version (en même temps que VERSION dans index.html).
-const CACHE = "problemes-2.2.0.1";
+const CACHE = "problemes-2.2.0.1.1";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
   "../commun/charte.css", "../commun/kit-notice.js", "../notice/index.html", "../commun/corriges-problemes.js", "../commun/eval.js", "../commun/ma-classe.js", "../commun/kit-images.js", "../commun/mes-problemes.js"];
 

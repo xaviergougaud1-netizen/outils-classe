@@ -8,6 +8,7 @@ Fiche d'identité
 - Écran n° 1 : la prochaine dictée de l'année (d'après les cycles de Classe), telle que l'élève la verra.
 - Ce qu'il ne fait pas : les dates des cycles (journal de Classe, vue Dictées), les dictées originales (page « Dictées et dictées adaptées »).
 Version : voir VERSION
+- 3.3.1 (16/12/2026) : lien de signalement = formulaire Google de l'auteur (kit-plus.js, FORM) ; plus d'adresse e-mail dans le code.
 - 3.3.0 (16/12/2026) : kit-plus.js (guide, aperçu avant PDF via KitPlus.apercu, homophones « Tous en choix », lien de signalement) ; notice dans kit-reglages.js ; titre (title) facultatif des pinceaux (BR[3]) ; corrigé du kit : « Dicter le texte en entier ».
 - 3.2.0 (16/12/2026) : kit-reglages.js (Réglages du kit en sections repliables, S.ui.regOuv) ; cycleHtml() et partageHtml() déplacés de « Mes dictées » vers Réglages ; notions du kit : valeur "main" (homoCand : mots signalés Cx, pinceau 🔵 propose la bonne série) et HOMO_MOTS étendu aux homophones du cycle 3 (kit seulement : Classe inchangé) ; vocabulaire « méthode de dictée » à la place de « classeur » (textes visibles seulement ; format de fichier inchangé).
 - 3.1.0 (15/12/2026) : kit-gn.js : dictées de 5 groupes nominaux + 1 phrase par dictée (S.data.textes[i].gn = {gn:[5], phrase}), demande à copier, réponse collée rangée, fiche A4 à dicter ; champ gn aussi dans le fichier classeur.
@@ -265,7 +266,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="3.3.0", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="3.3.1", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */

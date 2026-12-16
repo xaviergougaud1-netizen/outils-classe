@@ -1,6 +1,6 @@
 // Fonctionnement hors ligne de l'appli installée.
 // Changer CACHE à chaque nouvelle version (en même temps que VERSION dans index.html).
-const CACHE = "correcteur-2.6.0.1";
+const CACHE = "correcteur-2.6.0.1.1";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
   "../commun/charte.css", "../commun/kit-notice.js", "../notice/index.html", "../commun/fiches-calcul.js", "../commun/eval.js", "../commun/ma-classe.js"];
 

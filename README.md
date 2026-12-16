@@ -14,7 +14,7 @@ Licence : CC BY-NC-SA 4.0.
 
 | Outil | Adresse | Version |
 |---|---|---|
-| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.6.3 |
+| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.6.5 |
 | Ma classe (liste d'élèves commune, sauvegarde complète) | https://xaviergougaud1-netizen.github.io/outils-classe/ma-classe/ | 1.1.0 |
 | Correcteur de calcul posé (ceintures Charivari) | https://xaviergougaud1-netizen.github.io/outils-classe/correcteur/ | 2.6.0 |
 | Ateliers de problèmes (corrigés Accès Maths CM1 et CM2) | https://xaviergougaud1-netizen.github.io/outils-classe/problemes/ | 2.2.0 |
@@ -22,7 +22,7 @@ Licence : CC BY-NC-SA 4.0.
 | Flash maths (exercices en photo du collègue) | https://xaviergougaud1-netizen.github.io/outils-classe/flash/ | 5.15 |
 | Fiches Claires | https://xaviergougaud1-netizen.github.io/outils-classe/fiches-claires/ | 1.17 |
 | Groupes (groupes de travail, rôles, minuteur) | https://xaviergougaud1-netizen.github.io/outils-classe/groupes/ | 1.11.0 |
-| Dictées adaptées (édition libre, cycle, devoirs, import PDF, classeurs) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 3.3.0 |
+| Dictées adaptées (édition libre, cycle, devoirs, import PDF, classeurs) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 3.3.1 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.13.0 |
 | Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.54.1 |
@@ -54,6 +54,8 @@ Licence : CC BY-NC-SA 4.0.
 
 ## Nouveautés
 
+- 2026-12-16 · Portail 1.6.5 : bouton « 💬 Signaler » dans chaque outil (à côté de « 📖 Notice ») et dans le pied du portail : formulaire Google de l'auteur, sans compte, avec le nom de l'outil et sa version préremplis ; plus aucune adresse e-mail dans le code du portail.
+- 2026-12-16 · Dictées adaptées 3.3.1 + portail 1.6.4 : formulaire de signalement (Google Forms de l'auteur, sans compte ; la version de l'outil est préremplie) dans Réglages › Affichage et aide et dans la page Notice ; le lien GitHub reste en secours.
 - 2026-12-16 · Portail 1.6.3 : page **Notice** (notice/) avec un chapitre par outil (Ma classe, Correcteur, Ateliers de problèmes, Flash maths, Fiches Claires, Groupes, Plan de classe, renvoi vers Dictées adaptées) ; bouton « 📖 Notice » dans chaque outil (kit seulement : Classe inchangée) ; badge « 🤖 Compte IA » sur ce qui demande un assistant (Fiches Claires : « Compte Claude requis ») ; Correcteur 2.6.0.1 et Problèmes 2.2.0.1 (hors ligne) ; exemple de Fiches Claires sans prénom.
 - 2026-12-16 · Mise à niveau depuis Classe : Flash maths 4.8 → 5.15 (déroulé de la matinée chronométré, réglages des consignes, départ automatique…) et Fiches Claires 1.13 → 1.17 (fiche réponses, tableaux à compléter, export A4 à 2 fiches) ; portail 1.6.2.
 - 2026-12-15 · Boussole élève 1.13.0 : recherche partout depuis l'Accueil (fiches, contacts, Former, Crise, Protéger) ; fiches PPRE, PAP, PAI, PPS détaillées d'après le site pédagogique de l'académie de Nantes (étapes, documents à remplir, sources), formulaires PAP de Loire-Atlantique (`orienter/fiches/pap-44-*.pdf`), nouvelle fiche GEVA-Sco, sources ajoutées à PAOA, LPI, ESS ; section Former « Les plans d'aide » avec sigles cliquables.- 2026-12-15 · Boussole élève 1.12.0 : page **Harcèlement (pHARe)** dans l'onglet Crise pour la circonscription Blain-Nozay (démarche, niveaux 1 et 2, suivi sur 15 jours), fiche alerte-suivi vierge `orienter/fiches/fiche-alerte-phare-blain-nozay.pdf`, contact de l'équipe pHARe. Rien n'est saisi dans l'appli (fiche confidentielle). Réglages v12.- 2026-12-12 · Boussole élève 1.9.0 : onglet **Crise** (élève dont le comportement met en danger la classe ou lui-même) : que faire maintenant, juste après (liste à cocher), quand ça dure (limites, leviers, fiches du Répertoire), si un adulte est touché ; choix Enseignant / Directeur ; rapport d'incident en mémoire (IEN, Faits établissement, RSST) ; protocole de l'école modifiable et imprimable ; contacts « Appui en cas de crise » (adresses fonctionnelles DSDEN 44) ; fiche A4 « Élève en crise ». Nouveau fichier `orienter/crise.js` (ajouté au `sw.js`). Réglages v10, sans perte. Fiche enseignants : LPI et tableau « Quel document pour quel élève ? » ajoutés. Date SEGPA : « à vérifier pour 2027 ». Rien à republier dans Classe (Boussole élève n'y est pas).

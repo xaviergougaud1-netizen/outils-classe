@@ -923,6 +923,7 @@ const PROTEGER = {
         "<b>Informe les parents avant la transmission</b>, sauf si c'est contraire à l'intérêt de l'enfant (art. L226-2-1 CASF). Présente-le comme une démarche pour que la famille puisse être aidée.",
         "<b>Le directeur remplit le formulaire en ligne du Département</b> avec le compte de l'école. Il obtient un numéro de dossier pour y revenir et ajouter un complément.",
         "<b>Mets en copie l'IEN</b> et le service d'action sociale en faveur des élèves de la DSDEN 44 (actionsociale-eleves-44@ac-nantes.fr).",
+        "<b>Fiche « recueil d'éléments factuels observables en milieu scolaire »</b> (document DSDEN 44) : une photographie des faits à un instant T, pas une évaluation sociale. À adresser en PDF par courriel au service de protection de l'enfance, avec copie au service d'action sociale en faveur des élèves.",
         "<b>Continue d'observer</b> et transmets un complément si de nouveaux éléments apparaissent."
       ] },
     suivre: { titre: "Pas d'élément de danger pour l'instant : rester attentif", couleur: "#0F8F6C", picto: "groupe",

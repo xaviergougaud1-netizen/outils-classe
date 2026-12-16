@@ -14,7 +14,7 @@ Licence : CC BY-NC-SA 4.0.
 
 | Outil | Adresse | Version |
 |---|---|---|
-| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.6.7 |
+| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.6.8 |
 | Ma classe (liste d'élèves commune, sauvegarde complète) | https://xaviergougaud1-netizen.github.io/outils-classe/ma-classe/ | 1.1.0 |
 | Correcteur de calcul posé (ceintures Charivari) | https://xaviergougaud1-netizen.github.io/outils-classe/correcteur/ | 2.6.0 |
 | Ateliers de problèmes (corrigés Accès Maths CM1 et CM2) | https://xaviergougaud1-netizen.github.io/outils-classe/problemes/ | 2.2.0 |
@@ -22,7 +22,7 @@ Licence : CC BY-NC-SA 4.0.
 | Flash maths (exercices en photo du collègue) | https://xaviergougaud1-netizen.github.io/outils-classe/flash/ | 5.15 |
 | Fiches Claires | https://xaviergougaud1-netizen.github.io/outils-classe/fiches-claires/ | 1.17 |
 | Groupes (groupes de travail, rôles, minuteur) | https://xaviergougaud1-netizen.github.io/outils-classe/groupes/ | 1.11.0 |
-| Dictées adaptées (édition libre, cycle, devoirs, import PDF, classeurs) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 3.4.0 |
+| Dictées adaptées (édition libre, cycle, devoirs, import PDF, classeurs) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 3.4.1 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.13.0 |
 | Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.54.1 |
@@ -54,6 +54,7 @@ Licence : CC BY-NC-SA 4.0.
 
 ## Nouveautés
 
+- 2026-12-16 · Dictées adaptées 3.4.1 + portail 1.6.8 : notice de l’outil : chapitre « Recevoir une méthode d’un collègue ». Rien à republier dans Classe.
 - 2026-12-16 · Dictées adaptées 3.4.0 + portail 1.6.7 : « 📤 Partager ma méthode (sans les élèves) » (groupes, coupures, mots, choix, homophones, cycle ; aucun élève) ; « 📥 Ouvrir une méthode reçue d’un collègue » dans le guide ; Imprimer › liste des mots à apprendre par groupe (feuille à cocher, de la dictée a à la dictée b) ; mots affichés comme dans la liste de la méthode (infinitif). **Classe n’est pas republiée** (le kit seulement). Aucun texte de manuel dans le dépôt : le fichier d’une méthode est donné de la main à la main.
 - 2026-12-16 · Portail 1.6.6 : le pied de page du portail et de la page Notice signe « Xavier G. » (plus de nom complet).
 - 2026-12-16 · Portail 1.6.5 : bouton « 💬 Signaler » dans chaque outil (à côté de « 📖 Notice ») et dans le pied du portail : formulaire Google de l'auteur, sans compte, avec le nom de l'outil et sa version préremplis ; plus aucune adresse e-mail dans le code du portail.

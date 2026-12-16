@@ -45,7 +45,7 @@ Historique :
 var MODE_APP = /github\.io$/.test(location.hostname) || /[?&]mode=app/.test(location.search);
 var COMMUN = MODE_APP ? '../commun/' : 'outils/';
 document.write('<link rel="stylesheet" href="' + COMMUN + 'charte.css">');
-if (MODE_APP) document.write('<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">');
+if (MODE_APP) document.write('<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><script src="../commun/kit-notice.js"><\/script>');
 </script>
 <style>
 :root{--outil:var(--outil-calcul)}

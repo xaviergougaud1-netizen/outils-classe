@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notice · Outils de classe partagés</title>
+<!-- TECHNIQUE
+Page « Notice » du kit (kit seulement) : un chapitre repliable par outil, ouvert par l'adresse notice/#<outil>.
+Chaque outil reçoit un bouton « 📖 Notice » par commun/kit-notice.js (à côté de « ← Outils », ou dans les Réglages de Flash maths).
+Dictées adaptées a sa propre notice dans Réglages (kit-reglages.js) : ici, un renvoi.
+Version : 1.0.0 (16/12/2026).
+Ne pas citer de prénom d'élève (dépôt public).
+-->
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../commun/charte.css">
+<style>
+:root{--outil:var(--outil-maclasse)}
+main{padding-bottom:40px}
+.sec{margin-top:12px;background:var(--surface);border:1px solid var(--trait);border-radius:var(--arrondi-l)}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 14px;cursor:pointer;list-style:none;font-weight:700;font-size:1.05rem}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::after{content:'›';margin-left:auto;font-size:1.4rem;color:var(--encre-douce);transition:transform .15s}
+.sec[open]>summary::after{transform:rotate(90deg)}
+.sec .ico{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--surface-2);font-size:1.05rem;flex:none}
+.sec small{font-weight:400;color:var(--encre-douce)}
+.corps{padding:6px 16px 16px;border-top:1px solid var(--trait);line-height:1.55}
+.corps h3{margin:16px 0 4px;font-size:1rem}
+.corps ul,.corps ol{padding-left:22px;margin:6px 0}.corps li{margin:4px 0}
+.ia{display:inline-block;font-size:.8rem;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--trait);background:var(--surface-2);white-space:nowrap}
+.note{margin:10px 0;padding:8px 12px;border-radius:var(--arrondi-m);background:var(--surface-2)}
+.barre{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+</style>
+</head>
+<body>
+<header class="entete"><div class="shell bar">
+  <a class="retour" href="../" aria-label="Accueil des outils">← Outils</a>
+  <h1>Notice<small>Le mode d’emploi de chaque outil</small></h1>
+</div></header>
+<main class="shell">
+  <div class="carte" style="margin-top:14px">
+    <p style="margin-top:0"><b>Avant de commencer</b></p>
+    <ul>
+      <li>🔒 <b>Tout reste sur ton appareil</b> : prénoms, évaluations, réglages. Rien n’est envoyé, rien n’est publié. Pour changer d’appareil ou te protéger d’un nettoyage du navigateur, utilise <b>« Tout exporter »</b> dans Ma classe (section « Sauvegarde et autre appareil »).</li>
+      <li>📲 Les outils s’installent comme une application et fonctionnent <b>hors ligne</b> (le premier chargement demande internet).</li>
+      <li>🔄 Mises à jour automatiques. Si une page semble ancienne : <b>Ctrl + Maj + R</b> sur ordinateur.</li>
+      <li><span class="ia">🤖 Compte IA</span> signale ce qui demande un assistant d’intelligence artificielle avec un compte (Claude, ChatGPT…). <b>Tout le reste est gratuit et sans compte.</b> Dans le kit, seuls deux endroits sont concernés : l’adaptation automatique des <b>Fiches Claires</b> et les <b>groupes nominaux</b> des Dictées adaptées.</li>
+    </ul>
+    <div class="barre"><button class="btn petit" type="button" id="tout1">⊞ Tout déplier</button><button class="btn petit" type="button" id="tout0">⊟ Tout réduire</button></div>
+  </div>
+
+  <details class="sec" id="ma-classe"><summary><span class="ico">👥</span>Ma classe <small>· la liste d’élèves, pour tous les outils</small></summary><div class="corps">
+    <p>Tu saisis tes élèves <b>une seule fois</b> ; Groupes, Plan de classe et les évaluations les relisent.</p>
+    <h3>Ajouter des élèves</h3>
+    <ul><li><b>Un par un</b> : prénom, niveau (PS à CM2, Autre), groupe facultatif. Entrée ajoute et passe au suivant ; le niveau et le groupe restent choisis.</li>
+    <li><b>Coller une liste</b> : un prénom par ligne.</li>
+    <li><b>Fichier ONDE</b> : ton export ONDE (CSV). Seuls le prénom et le niveau sont gardés, jamais le nom de famille.</li></ul>
+    <h3>Modifier</h3>
+    <p>Dans « Mes élèves », touche un prénom, un niveau ou un groupe pour le changer. Si tu renommes un élève, ses évaluations le suivent. ↶ Annuler et ↷ Rétablir sont disponibles.</p>
+    <h3>Sauvegarde et autre appareil</h3>
+    <ul><li><b>Tout exporter</b> : un seul fichier avec tout ce que les outils gardent sur l’appareil (élèves, évaluations, réglages, photos). Il contient des prénoms : ne le diffuse pas.</li>
+    <li><b>Restaurer</b> sur un autre appareil ou après un nettoyage du navigateur. Un rappel te propose d’exporter 30 jours après la dernière fois.</li></ul>
+    <p class="note"><a href="../ma-classe/">Ouvrir Ma classe</a></p>
+  </div></details>
+
+  <details class="sec" id="correcteur"><summary><span class="ico">🧮</span>Correcteur de calcul posé <small>· ceintures Charivari</small></summary><div class="corps">
+    <p>Tu corriges vite une fiche de ceinture de calcul posé : <b>tape son premier calcul</b> (ou n’importe quel calcul de la fiche) sur le pavé numérique, le corrigé s’affiche dès qu’une seule fiche correspond.</p>
+    <ul><li>Tu peux aussi <b>choisir une ceinture</b> pour parcourir ses fiches.</li>
+    <li>Les calculs sont exacts, même avec des décimaux.</li>
+    <li><b>Évaluer tes élèves</b> (A, AR, ECA, NA) : touche « Activer » ; les prénoms viennent de Ma classe et les évaluations restent sur l’appareil.</li></ul>
+    <p class="note">Les fiches elles-mêmes sont à télécharger sur le site de <a href="https://www.charivarialecole.fr/archives/8508">Charivari à l’école</a> : l’outil ne contient que les corrigés.</p>
+    <p class="note"><a href="../correcteur/">Ouvrir le Correcteur</a></p>
+  </div></details>
+
+  <details class="sec" id="problemes"><summary><span class="ico">🧩</span>Ateliers de problèmes <small>· corrigés et « Mes problèmes »</small></summary><div class="corps">
+    <h3>Les corrigés Accès Maths</h3>
+    <p>Choisis <b>CM1</b> ou <b>CM2</b>, tape le numéro de l’atelier (ou touche-le dans « Tous les ateliers »), puis ← Précédent / Suivant →. Le corrigé donne la réponse et les calculs. Le fichier Accès Maths <b>n’est pas fourni</b> : il faut l’avoir en classe.</p>
+    <h3>Mes problèmes (tes propres ateliers)</h3>
+    <ul><li>« ＋ Mon premier atelier » : ajoute une <b>photo ou un PDF</b> de l’énoncé (un PDF est découpé en pages) et, si tu veux, le corrigé (réponses et calculs).</li>
+    <li>Tu peux <b>projeter</b> l’énoncé.</li>
+    <li><b>Partager</b> un atelier avec un collègue par fichier (images comprises), ou en importer.</li></ul>
+    <h3>Évaluer</h3>
+    <p>Comme dans le Correcteur : « Activer » pour évaluer tes élèves atelier par atelier (A, AR, ECA, NA). Tout reste sur l’appareil.</p>
+    <p class="note">Tes ateliers sont gardés sur l’appareil : pense à « Tout exporter » dans Ma classe.</p>
+    <p class="note"><a href="../problemes/">Ateliers Accès Maths</a> · <a href="../problemes/?libre">Mes problèmes</a></p>
+  </div></details>
+
+  <details class="sec" id="flash"><summary><span class="ico">⚡</span>Flash maths <small>· la matinée affichée au tableau</small></summary><div class="corps">
+    <p>L’écran de classe : la <b>date</b>, les <b>consignes du jour</b>, puis un exercice CM1 et un exercice CM2 en photo à projeter. Les ‹ › changent d’exercice ; les boutons − / + règlent la taille des consignes et des exercices ; « ⛶ Plein écran » pour projeter.</p>
+    <h3>Dans les Réglages (⚙)</h3>
+    <ul><li><b>Consignes de chaque jour</b> : ⠿ pour changer l’ordre, l’œil pour afficher ou masquer, ⚙ pour choisir les jours et les semaines A / B, « min » pour la durée, ✕ pour archiver. Sur l’écran de classe, ✕ masque seulement pour la journée.</li>
+    <li><b>Minuteur</b> : le minuteur général démarre seul à l’heure de début les jours de classe (page ouverte) ; ▶ Matinée le lance tout de suite ; chaque consigne passe avec sa durée et un son. Touche la page une fois pour activer le son.</li>
+    <li><b>Ajouter un exercice en photo</b> : CM1 ou CM2, pour aujourd’hui, demain ou à la fin. <b>Les exercices sont à toi</b> : aucune image n’est fournie.</li>
+    <li><b>Responsables</b> : des groupes de prénoms qui tournent.</li>
+    <li><b>Calendrier</b> : jours de classe, vacances, jours fériés ; il fait tourner les responsables et alterner les semaines A / B.</li>
+    <li><b>Mode remplaçant</b> (sur cet appareil seulement) : cache les réglages ; le remplaçant peut lancer le minuteur, masquer une consigne et changer d’exercice. Un code permet d’en sortir.</li>
+    <li><b>Sauvegarde</b> : exporter et importer un fichier. Les photos sont aussi dans « Tout exporter » de Ma classe.</li></ul>
+    <p class="note"><a href="../flash/">Ouvrir Flash maths</a></p>
+  </div></details>
+
+  <details class="sec" id="fiches-claires"><summary><span class="ico">📄</span>Fiches Claires <small>· des fiches lisibles, avec fiche réponses</small></summary><div class="corps">
+    <p>Tu transformes une fiche d’exercices (PDF, capture ou texte) en <b>version lisible</b> et en <b>fiche réponses</b>, à projeter ou à imprimer pour le cahier.</p>
+    <ol><li><b>Déposer</b> : « Fichier ▾ › Nouvelle fiche », puis glisse, colle (Ctrl + V) ou choisis le document.</li>
+    <li><b>Choisir</b> : « Lecture seule » (projeté tel quel) ou « Mise en forme simple » (le texte est découpé en exercices, sans IA).</li>
+    <li><b>Utiliser</b> : projette (⛶ Plein écran, pas à pas, minuteur, zone libre pour écrire) ou télécharge le PDF (A5 pour le cahier, 2 par feuille A4, ou A4).</li></ol>
+    <p class="note"><span class="ia">🤖 Compte IA</span> « Créer les versions cochées » et les boutons marqués « Claude » (redessiner une image, fabriquer la fiche réponses) <b>demandent un assistant avec un compte Claude</b> : ils ne fonctionnent pas dans cette version publique du kit. Tout le reste est gratuit.</p>
+    <h3>Préparer une fiche</h3>
+    <ul><li>En mode Préparer, touche un texte pour le modifier ; sélectionne des mots pour mettre en gras ou faire un trou ___.</li>
+    <li>Le bouton ⋯ de chaque exercice : exemple, rappel, lignes d’écriture, monter / descendre, dupliquer, supprimer (annulable).</li>
+    <li>Relis chaque version avant de la distribuer.</li></ul>
+    <h3>Enregistrer</h3>
+    <p>Tes fiches restent <b>sur cet appareil</b>. « Enregistrer » crée une page (.html) qui se rouvre telle quelle : refais-le après une modification. « Ouvrir… » la rouvre.</p>
+    <p class="note">L’aide détaillée est dans l’outil : « ⋯ Plus › Aide ». Par défaut l’outil est simplifié ; « ⋯ Plus › Mode avancé » ajoute la version dys.</p>
+    <p class="note"><a href="../fiches-claires/">Ouvrir Fiches Claires</a> · <a href="../fiches-claires/aide.html">Aide complète</a></p>
+  </div></details>
+
+  <details class="sec" id="groupes"><summary><span class="ico">🎲</span>Groupes <small>· groupes de travail équilibrés</small></summary><div class="corps">
+    <p>Tu crées des groupes de travail selon les critères de ton choix, puis tu les projettes.</p>
+    <ol><li><b>Élèves</b> : les élèves viennent de Ma classe. Dans l’onglet 🧒 Élèves, complète les profils (fille / garçon, grand ou petit parleur, comportement, amis, élèves à séparer).</li>
+    <li><b>🎲 Préparer les groupes</b> : choisis le nombre de groupes ou d’élèves par groupe, indique les absents, règle les <b>critères</b> (CM1 / CM2, filles et garçons, aisance à l’oral, comportement, à séparer, amis, historique) et les <b>compétences</b> à mélanger ou à répartir par niveau.</li>
+    <li>Touche « Créer les groupes ». Tu peux glisser-déposer les élèves (poignée ⠿), puis <b>projeter</b> en plein écran, avec les rôles et un minuteur.</li></ol>
+    <h3>À savoir</h3>
+    <ul><li><b>Historique</b> : l’outil évite de remettre ensemble les mêmes élèves (« Éviter fortement » par défaut).</li>
+    <li><b>👥 Créer avec les élèves</b> : une version sans information personnelle, à projeter devant eux.</li>
+    <li><b>💾 Enregistrés</b> : retrouve et réutilise des répartitions.</li>
+    <li><b>⚙️ Réglages</b> : compétences, rôles, minuteur.</li></ul>
+    <p class="note"><a href="../groupes/">Ouvrir Groupes</a></p>
+  </div></details>
+
+  <details class="sec" id="plan"><summary><span class="ico">🪑</span>Plan de classe <small>· placer les élèves sur les tables</small></summary><div class="corps">
+    <p>Tu places les élèves dans la salle selon des règles, tu projettes le plan ou tu l’imprimes.</p>
+    <ul><li><b>📐 Salle</b> : dessine ta salle (tables, îlots, tableau, bureau, porte, fenêtres), ou choisis une disposition.</li>
+    <li><b>🎯 Règles</b> : mélanger ou regrouper filles / garçons, CM1 / CM2, grands et petits parleurs ; séparer les élèves à éloigner ; tutorats ; places imposées ; rotation des voisins. Chaque règle est « souhaitée », « importante » ou « obligatoire ».</li>
+    <li><b>🪑 Plan</b> : « 🎲 Placer les élèves » calcule. À la main : touche un élève puis une place (ou glisse). Ce que tu places est <b>figé 🔒</b> : « 🎲 » place les autres autour. « 🧹 Vider », « ⛶ Projeter », « ⬇ Image à imprimer ».</li>
+    <li><b>📝 Fiches</b> : une fiche « Ma place en classe » à imprimer pour les élèves, puis tu saisis leurs réponses.</li>
+    <li><b>💾 Plans</b> : plusieurs plans ; « ✅ Valider » mémorise qui était voisin de qui pour les plans suivants.</li></ul>
+    <p class="note"><a href="../plan/">Ouvrir le Plan de classe</a></p>
+  </div></details>
+
+  <details class="sec" id="dictees"><summary><span class="ico">✍️</span>Dictées adaptées <small>· notice dans l’outil</small></summary><div class="corps">
+    <p>Tes dictées, adaptées pour chaque élève : mots donnés, à écrire ou à choisir ; groupes ; impression ; dictée en ligne ; fichier partagé entre ordinateurs.</p>
+    <p class="note">Sa notice complète est <b>dans l’outil</b> : <a href="../dictees/">ouvre Dictées adaptées › Réglages › 📖 Notice : mode d’emploi</a>. Les groupes nominaux et la phrase sont marqués <span class="ia">🤖 Compte IA</span>.</p>
+  </div></details>
+
+  <footer>
+    <span>Outils de classe partagés · <span id="version"></span></span>
+    <span>Xavier Gougaud · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="license">CC BY-NC-SA 4.0</a></span>
+  </footer>
+</main>
+<script>
+(function(){
+  var ds=[].slice.call(document.querySelectorAll("details.sec"));
+  function ouvrir(){var h=decodeURIComponent((location.hash||"").slice(1)), d=h&&document.getElementById(h); if(d&&d.tagName==="DETAILS"){d.open=true;setTimeout(function(){d.scrollIntoView({block:"start"})},50)}}
+  ouvrir(); addEventListener("hashchange",ouvrir);
+  document.getElementById("tout1").onclick=function(){ds.forEach(function(d){d.open=true})};
+  document.getElementById("tout0").onclick=function(){ds.forEach(function(d){d.open=false})};
+  var v=document.getElementById("version"); if(v)v.textContent="notice 1.0.0";
+})();
+</script>
+</body>
+</html>

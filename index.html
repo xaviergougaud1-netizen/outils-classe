@@ -91,14 +91,14 @@ footer a{color:var(--encre-douce)}
   </div>
 
   <footer>
-    <a class="btn petit" id="retour-mail" href="#">💬 Une idée, un souci ?</a>
+    <a class="btn petit" href="notice/">📖 Notice des outils</a><a class="btn petit" id="retour-mail" href="#">💬 Une idée, un souci ?</a>
     <span>Xavier Gougaud · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="license">CC BY-NC-SA 4.0</a> · <span id="version"></span></span>
   </footer>
 </main>
 <div id="toast" class="toast" role="status"></div>
 <script src="commun/ma-classe.js"></script>
 <script>
-const VERSION = "1.6.2";
+const VERSION = "1.6.3";
 const MAIL = "xavier.gougaud@ac-nantes.fr";
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");

@@ -2,7 +2,7 @@
 <script>/* Fiches Claires : un seul fichier pour « Classe » (fiches-claires/index.html) et le kit « Outils de classe partagés » (dépôt outils-classe, fiches-claires/index.html).
    Kit (github.io ou ?mode=app) : pas de bibliothèque Ta Mallette (tm-lib.js) ni de résumés de leçons et liens Drive de Xavier (perso.js) : ces deux fichiers restent dans Classe ; pas de base (fiches sur l'appareil, localStorage fc.*), téléchargements par commun/kit-db.js, « ← Outils », pas de Coups de pouce. */
 var MODE_APP=/github\.io$/.test(location.hostname)||/[?&]mode=app/.test(location.search);
-if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script>window.KIT_SANS_BASE=true;<\/script><script src="../commun/kit-db.js"><\/script>');</script>
+if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script>window.KIT_SANS_BASE=true;<\/script><script src="../commun/kit-db.js"><\/script><script src="../commun/kit-notice.js"><\/script>');</script>
 <title>Fiches Claires · Ta Mallette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -798,14 +798,14 @@ function newFiche(titre) {
 function exampleGrammaire() {
   const f = newFiche('Exemple — Le sujet et le verbe'); f.exemple = true;
   const V = (t) => `<span class="g-verbe">${t}</span>`, Sj = (t) => `<span class="g-sujet">${t}</span>`;
-  f.source.text = "Exercice 1 : Souligne le verbe conjugué en rouge puis encadre son sujet en bleu.\nLe chat dort sur le canapé. Ce matin, Léa prépare son cartable. Mes cousins arrivent demain. Dans la forêt, les oiseaux chantent. Nous rangeons la classe.\nExercice 2 : complète avec un sujet qui convient : ... éteignent l'incendie / ... cuit le pain / ... partons en vacances / ... lis une BD.\nExercice 3 : relie. Le chien - Les étoiles - Vous / brillent dans le ciel - jouez au ballon - aboie très fort.";
+  f.source.text = "Exercice 1 : Souligne le verbe conjugué en rouge puis encadre son sujet en bleu.\nLe chat dort sur le canapé. Ce matin, ma sœur prépare son cartable. Mes cousins arrivent demain. Dans la forêt, les oiseaux chantent. Nous rangeons la classe.\nExercice 2 : complète avec un sujet qui convient : ... éteignent l'incendie / ... cuit le pain / ... partons en vacances / ... lis une BD.\nExercice 3 : relie. Le chien - Les étoiles - Vous / brillent dans le ciel - jouez au ballon - aboie très fort.";
   f.versions.lisible.exercices = [
     mkEx({ verbe: 'souligne', ref: 'G2', consigne: '<b>Souligne</b> le verbe conjugué en rouge.', exemple: `Les enfants ${V('jouent')} dans la cour.`, items: [
-      it('Le chat dort sur le canapé.', `Le chat ${V('dort')} sur le canapé.`), it('Ce matin, Léa prépare son cartable.', `Ce matin, Léa ${V('prépare')} son cartable.`),
+      it('Le chat dort sur le canapé.', `Le chat ${V('dort')} sur le canapé.`), it('Ce matin, ma sœur prépare son cartable.', `Ce matin, ma sœur ${V('prépare')} son cartable.`),
       it('Mes cousins arrivent demain.', `Mes cousins ${V('arrivent')} demain.`), it('Dans la forêt, les oiseaux chantent.', `Dans la forêt, les oiseaux ${V('chantent')}.`),
       it('Nous rangeons la classe.', `Nous ${V('rangeons')} la classe.`)] }),
     mkEx({ verbe: 'encadre', ref: 'G2', consigne: '<b>Encadre</b> le sujet en bleu.', exemple: `${Sj('Le facteur')} apporte le courrier.`, items: [
-      it('Le chat dort sur le canapé.', `${Sj('Le chat')} dort…`), it('Ce matin, Léa prépare son cartable.', `… ${Sj('Léa')} prépare…`),
+      it('Le chat dort sur le canapé.', `${Sj('Le chat')} dort…`), it('Ce matin, ma sœur prépare son cartable.', `… ${Sj('ma sœur')} prépare…`),
       it('Mes cousins arrivent demain.', `${Sj('Mes cousins')} arrivent…`), it('Dans la forêt, les oiseaux chantent.', `… ${Sj('les oiseaux')} chantent.`),
       it('Nous rangeons la classe.', `${Sj('Nous')} rangeons…`)] }),
     mkEx({ verbe: 'complete', ref: 'G2', cols: 2, consigne: '<b>Complète</b> chaque phrase avec un sujet de la boîte.', banque: ['Les pompiers', 'Le boulanger', 'Nous', 'Tu'], items: [
@@ -820,7 +820,7 @@ function exampleGrammaire() {
       it('Le chat dort sur le canapé.', `Le chat ${V('dort')}…`), it('Mes cousins arrivent demain.', `Mes cousins ${V('arrivent')}…`), it('Nous rangeons la classe.', `Nous ${V('rangeons')}…`)] }),
     mkEx({ verbe: 'entoure', ref: 'G2', consigne: '<b>Entoure</b> le sujet du verbe en gras.', rappel: 'Le sujet répond à la question : « Qui est-ce qui… ? »', items: [
       it('Le chat <b>dort</b> sur le canapé.<br>→ <span class="choix"><span class="opt">Le chat</span><span class="sep"> / </span><span class="opt">le canapé</span></span>', 'Le chat'),
-      it('Léa <b>prépare</b> son cartable.<br>→ <span class="choix"><span class="opt">son cartable</span><span class="sep"> / </span><span class="opt">Léa</span></span>', 'Léa'),
+      it('Ma sœur <b>prépare</b> son cartable.<br>→ <span class="choix"><span class="opt">son cartable</span><span class="sep"> / </span><span class="opt">Ma sœur</span></span>', 'Ma sœur'),
       it('Les oiseaux <b>chantent</b> dans la forêt.<br>→ <span class="choix"><span class="opt">la forêt</span><span class="sep"> / </span><span class="opt">Les oiseaux</span></span>', 'Les oiseaux')] }),
     mkEx({ verbe: 'complete', ref: 'G2', consigne: '<b>Complète</b> avec un sujet de la boîte.', banque: ['Les pompiers', 'Le boulanger', 'Nous'], items: [
       it('<span class="trou"></span> éteignent l’incendie.', 'Les pompiers'), it('<span class="trou"></span> cuit le pain.', 'Le boulanger'), it('<span class="trou"></span> partons en vacances.', 'Nous')] }),
@@ -2296,7 +2296,7 @@ function askWhat(i, pl) {
   const grid = h('div', { class: 'choices' },
     choice('read', 'Lecture seule', 'Projeter tel quel, sans adaptation. Ne consomme rien.'),
     h('div', { class: 'choice create-box' },
-      h('b', {}, addMode ? 'Ajouter à la fiche, dans les versions :' : 'Adapter : versions à créer'),
+      h('b', {}, addMode ? 'Ajouter à la fiche, dans les versions :' : 'Adapter : versions à créer', MODE_APP ? h('span', { class: 'hint', style: 'margin-left:8px;font-weight:600', title: 'Cette fonction passe par Claude : elle demande un compte et ne marche pas dans cette version publique.' }, '🤖 Compte Claude requis') : null),
       h('div', { class: 'vpicks' },
         vchk('lisible', 'Version lisible', 'Tous les items, consignes claires.'),
         AVANCE ? vchk('dys', 'Version dys', 'Allégée : réponses à trou par défaut, ou entourer, relier… si c’est plus adapté.') : null,

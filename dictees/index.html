@@ -8,6 +8,7 @@ Fiche d'identité
 - Écran n° 1 : la prochaine dictée de l'année (d'après les cycles de Classe), telle que l'élève la verra.
 - Ce qu'il ne fait pas : les dates des cycles (journal de Classe, vue Dictées), les dictées originales (page « Dictées et dictées adaptées »).
 Version : voir VERSION
+- 3.5.2 (18/12/2026) : kit-acces.js (focus des fenêtres, aria-labelledby, cibles 44 px, mouvement réduit, étiquettes) ; onglet « Aperçu » (kit) ; bouton « Modifier » dans le sous-titre.
 - 3.5.0 (17/12/2026) : kit-retrait.js (pinceau R ; S.data.textes[i].retire = [[clé début, clé fin]] ; parse(n,niv,brut) filtre via KitRet.filtrer ; D[n-1].ret) ; mots : modeMots(n) = D.mm || S.data.motsMode || "auto" (complementsDe) ; kit-import-eleves.js (csv / xlsx / ods sans bibliothèque : zip + DecompressionStream) ; champs retire et motsMode aussi dans le fichier classeur.
 - 3.4.1 (16/12/2026) : notice (kit-reglages.js) : « Recevoir une méthode d’un collègue ».
 - 3.4.0 (16/12/2026) : kit : « 📤 Partager ma méthode (sans les élèves) » (kit-classeur-ui.js : groupes, coupures, mots, choix, homophones, cycle ; aucun élève, nouvel identifiant) ; bouton « 📥 Ouvrir une méthode reçue d’un collègue » dans le guide de « Mes dictées » ; Imprimer › « Liste des mots à apprendre, par groupe » (kit-plus.js : une feuille à cocher par groupe, de la dictée a à la dictée b) ; S.data.libelles + lib() : mot affiché tel qu’écrit dans la liste de la méthode (commence → commencer) dans bandeaux, étiquettes et listes.
@@ -69,7 +70,7 @@ Choix techniques :
 <title>Dictées adaptées</title>
 <script>/* Kit « Outils de classe partagés » (github.io ou ?mode=app) : élèves de « Ma classe », dictées du collègue, données sur l'appareil (commun/kit-db.js). */
 var MODE_APP=/github\.io$/.test(location.hostname)||/[?&]mode=app/.test(location.search);
-if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script><script src="kit-classeur.js"><\/script><script src="kit-classeur-ui.js"><\/script><script src="kit-groupes.js"><\/script><script src="kit-groupes-ui.js"><\/script><script src="kit-fichier.js"><\/script><script src="kit-fichier-ui.js"><\/script><script src="kit-gn.js"><\/script><script src="kit-reglages.js"><\/script><script src="kit-plus.js"><\/script><script src="kit-retrait.js"><\/script><script src="kit-import-eleves.js"><\/script>');</script>
+if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script><script src="kit-classeur.js"><\/script><script src="kit-classeur-ui.js"><\/script><script src="kit-groupes.js"><\/script><script src="kit-groupes-ui.js"><\/script><script src="kit-fichier.js"><\/script><script src="kit-fichier-ui.js"><\/script><script src="kit-gn.js"><\/script><script src="kit-reglages.js"><\/script><script src="kit-plus.js"><\/script><script src="kit-retrait.js"><\/script><script src="kit-import-eleves.js"><\/script><script src="kit-acces.js"><\/script>');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
@@ -269,7 +270,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="3.5.0", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="3.5.2", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */
@@ -584,7 +585,7 @@ function proposer(w){ /* formes qui se prononcent pareil : l'élève doit réfl�
 }
 function melanger(o,juste){ var h=0; for(var i=0;i<juste.length;i++)h=(h*31+juste.charCodeAt(i))>>>0; var r=o.filter(function(x){return x!==juste}); r.splice(h%(r.length+1),0,juste); return {o:r,k:r.indexOf(juste)}; }
 /* ---------- interface ---------- */
-var ONGLETS=[["dictee","📝","Dictée"],["mots","🖌️","Préparer"],["imprimer","🖨️","Imprimer"],["reglages","⚙️","Réglages"]];
+var ONGLETS=[["dictee","📝","Dictée"],["mots","🖌️","Préparer"],["imprimer","🖨️","Imprimer"],["reglages","⚙️","Réglages"]]; if(MODE_APP)ONGLETS[0][2]="Aperçu"; /* kit : « Dictée » prêtait à confusion avec « Mes dictées » */
 if(MODE_APP)ONGLETS.unshift(["textes","📚","Mes dictées"]);
 var skipPop=0;
 function aller(t){if(t===S.ui.tab)return;S.ui.tab=t;sauverLocal();history.pushState({tab:t},"","#"+t);rendre();window.scrollTo(0,0)}
@@ -595,7 +596,7 @@ function selDictee(){var n=S.ui.cur+1, L2=listeDictees(); if(!L2.some(function(d
   return '<div class="bar"><button class="btn sq" data-act="prev" aria-label="Dictée précédente">◀</button><select id="pick" aria-label="Choisir la dictée">'
    +L2.map(function(d){var c=CYC[rang(d.n)];return '<option value="'+(d.n-1)+'" '+(d.n===n?"selected":"")+'>'+(MODE_APP?esc(etiquette(d.n)):esc(etiquette(d.n).replace(" · "," ("))+(rang(d.n)%1?"":")"))+' : '+esc(d.t)+(c&&c.dictee&&!(rang(d.n)%1)?" · "+fcourt(c.dictee):"")+'</option>'}).join("")
    +'</select><button class="btn sq" data-act="next" aria-label="Dictée suivante">▶</button></div>'}
-function sousTitre(n){var d=D[n-1], r=rang(n), c=CYC[r]; if(MODE_APP)return '<p class="sub">'+(d.notion?esc(d.notion)+' · ':'')+(c&&c.dictee?'dictée bilan '+esc(fcourt(c.dictee)):'sans date')+' · <a href="#textes" data-tab="textes">✎ modifier</a></p>'; return '<p class="sub">'+esc(d.notion)+' · Retz n° '+n+(r%1?' · <b>dictée non faite cette année</b>':'')+(c&&c.dictee&&!(r%1)?' · dictée bilan '+esc(fcourt(c.dictee)):'')+'</p>'}
+function sousTitre(n){var d=D[n-1], r=rang(n), c=CYC[r]; if(MODE_APP)return '<p class="sub">'+(d.notion?esc(d.notion)+' · ':'')+(c&&c.dictee?'dictée bilan '+esc(fcourt(c.dictee)):'sans date')+' · <button class="btn sm" type="button" data-ka="edit" data-ki="'+(n-1)+'">✎ Modifier le texte, les mots, la date</button></p>'; return '<p class="sub">'+esc(d.notion)+' · Retz n° '+n+(r%1?' · <b>dictée non faite cette année</b>':'')+(c&&c.dictee&&!(r%1)?' · dictée bilan '+esc(fcourt(c.dictee)):'')+'</p>'}
 /* 2.4.0 : la fiche sans prénom n'existe que si elle est activée dans Réglages (ou s'il n'y a aucun élève) */
 function baseOn(){if(gv())return false; return S.data.ficheBase===true||!S.data.eleves.length}
 function pourOk(){ if(gv()){KitG.pourOk();return} var el=S.data.eleves, ok=function(id){return el.some(function(e){return e.id===id})};
@@ -607,7 +608,7 @@ function notionsActives(n){return NOTIONS.filter(function(x){return notionActive
 function vueDictee(){
   var n=S.ui.cur+1; if(gv())pourOk(); else if(S.ui.pour!=="base"&&!S.data.eleves.some(function(e){return e.id===S.ui.pour}))S.ui.pour="base";
   var pf=profil(S.ui.pour), nb=pf.nb, c=construire(n,pf), na=notionsActives(n);
-  return selDictee()+sousTitre(n)+'<div class="card">'+choixPour()
+  return selDictee()+sousTitre(n)+'<div class="card">'+(MODE_APP?'<p class="small muted" style="margin:0 0 8px">Aperçu de la fiche de <b>'+esc(libPour(S.ui.pour).nom)+'</b> : les cadres sont les mots à écrire ou à choisir. Change d’élève ou de groupe ci-dessous.</p>':'')+choixPour()
    +'<div class="stat"><div><b>'+c.total+'</b>mots à écrire ou à choisir</div><div><b>'+c.nL+'</b>à écrire, appris</div><div><b>'+c.nE+'</b>à écrire, non appris</div><div><b>'+c.nC+'</b>à choisir</div></div>'
    +'<p class="small muted">Notions proposées : '+(na.length?esc(na.join(", ")):"aucune")+'.</p>'+((pf.niv==="j"||pf.niv==="p")?'<p class="small muted">'+(pf.niv==="p"?(D[n-1].srcV?'🟣 Dictée violette : bandes jaune + verte + violette.':'Pas de bande violette pour cette dictée : texte jaune + vert.'):(D[n-1].nJ>0?'🟡 Dictée jaune : bande jaune seule.':'Pas de bande jaune repérée pour cette dictée : texte jaune + vert.'))+'</p>':'')
    +'<div class="row"><button class="btn p" data-act="enligne">▶ Faire la dictée en ligne</button><button class="btn" data-tab="imprimer">🖨️ Imprimer</button><button class="btn" data-tab="mots">🖌️ Préparer les mots</button></div></div>'

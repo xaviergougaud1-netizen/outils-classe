@@ -13,3 +13,7 @@
 .agents/skills/design-taste-frontend/assets/**/*.avif
 .agents/skills/design-taste-frontend/assets/**/*.gif
 .agents/skills/design-taste-frontend/assets/**/*.mp4
+
+# Réglages locaux de Claude Code (hooks d'Impeccable installés sur la machine)
+.claude/settings.local.json
+.agents/skills/impeccable/scripts/bin/

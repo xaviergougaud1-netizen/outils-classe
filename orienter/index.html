@@ -9,6 +9,7 @@ Fiche d'identité
   Ce qu'il ne fait pas : pas de dossier d'élève, pas de diagnostic, ne transmet rien (l'IP se fait sur le formulaire en ligne du Département), pas de compte rendu d'équipe éducative (skill compte-rendu-equipe-educative).
 Version : voir VERSION (une seule constante)
 Historique :
+  - 1.18.0 (2026-12-18) Former : section « Enfant confié à l'aide sociale à l'enfance » (lieu d'accueil, référent ASE, parents, actes usuels et non usuels d'après le guide national, sortie, secret partagé), chaque point lié à la page de sa source (guide autorité parentale, guide national des actes usuels, étude ONPE 2026). Encadré Nouveautés mis à jour.
   - 1.17.0 (2026-12-18) Former : section « Parents séparés : l'autorité parentale à l'école » (informer les deux parents, actes usuels et importants, jugement, sortie, élections, conflits), chaque point lié à la page du guide du ministère ou de Service-public. Lien depuis Protéger › Violences conjugales. Encadré Nouveautés mis à jour.
   - 1.16.1 (2026-12-16) Encadré « Nouveautés » de l'Accueil mis à jour (violences conjugales), avec un bouton vers la page.
   - 1.16.0 (2026-12-16) Violences conjugales : page Protéger « Violences conjugales : protéger la mère et l'enfant » (une mère se confie, IP ou signalement, à l'école, vers qui orienter la mère, sections repliables, chaque point sourcé), section Former « Violences conjugales : comprendre » (enfant co-victime, effets, chiffres 2025), rubrique de contacts « Violences conjugales » (3919, 116 006, tchat de signalement, Citad'elles, Solidarité Femmes 44, France Victimes 44, CIDFF, intervenantes sociales en gendarmerie), carte « Numéros utiles » à imprimer (4 par page, titre neutre, numéros repris de Contacts). Lien depuis « Que faire ? » et Former › Aider les parents. Rien n'est enregistré. Réglages v13, sans perte.
@@ -310,7 +311,7 @@ ul.src{margin:4px 0 0;padding-left:20px}ul.src li{margin:3px 0}
 <script src="crise.js"></script>
 <script>
 "use strict";
-const VERSION = "1.17.0";
+const VERSION = "1.18.0";
 // Lien PRÉREMPLI du formulaire « Signaler une erreur, proposer une idée » (écrit par dev/formulaire-contact.gs). XVERSIONX est remplacé par la version.
 const FORMULAIRE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdbnrXM3TsxIT9oQApM4tP-bvbC7T_Pz5_OQPtTUeYt7VFooA/viewform?usp=pp_url&entry.962951151=XVERSIONX";
 const CLE_R = "orienter-reglages", CLE_B = "orienter-brouillon", CLE_SEC = "orienter-sections";
@@ -873,7 +874,7 @@ var CLE_VU="orienter-vu-version";
 function nouveauteHTML(){
   var vu="";try{vu=localStorage.getItem(CLE_VU)||""}catch(e){}
   if(vu===VERSION)return"";
-  return '<div class="not-b" style="--c:#0F8F6C;margin-top:0"><b>Nouveautés de la version '+VERSION+'</b>Nouvelle section Former › Parents séparés : l\'autorité parentale à l\'école (informer les deux parents, qui signe quoi, le jugement, la sortie, les élections). Toujours là : Protéger › Violences conjugales.<div class="rangee" style="margin-top:8px"><button class="btn petit plein" data-act="vu">J\'ai compris</button><button class="btn petit" data-act="g-former" data-v="separes">Voir la section</button></div></div>'}
+  return '<div class="not-b" style="--c:#0F8F6C;margin-top:0"><b>Nouveautés de la version '+VERSION+'</b>Nouvelle section Former › Enfant confié à l\'aide sociale à l\'enfance (qui fait quoi, qui signe quoi, les parents à l\'école, le secret partagé). Aussi : Parents séparés, Violences conjugales.<div class="rangee" style="margin-top:8px"><button class="btn petit plein" data-act="vu">J\'ai compris</button><button class="btn petit" data-act="g-former" data-v="ase">Voir la section</button></div></div>'}
 function vueAccueil(){
   var s=secteurDe(),h=nouveauteHTML();
   var part='<button class="btn petit" data-act="partager" title="Copie un lien à envoyer">'+ic("lien")+(R.equipe?"Partager à un collègue":"Partager à mon équipe")+'</button>';

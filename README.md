@@ -24,7 +24,7 @@ Licence : CC BY-NC-SA 4.0.
 | Groupes (groupes de travail, rôles, minuteur) | https://xaviergougaud1-netizen.github.io/outils-classe/groupes/ | 1.11.0 |
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF, classeurs) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 3.5.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
-| Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.19.0 |
+| Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.20.0 |
 | Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.54.1 |
 
 ## Organisation
@@ -54,6 +54,7 @@ Licence : CC BY-NC-SA 4.0.
 
 ## Nouveautés
 
+- 2026-12-18 · Boussole élève 1.20.0 : design d'après une critique Impeccable : barre du bas du téléphone à 5 destinations + « Plus » (libellés visibles), Accueil allégé (« Partager à mon équipe » dans Réglages), Protéger rangé en 3 groupes avec « Que faire ? » en tête. Textes et sources inchangés. Rien à republier dans Classe.
 - 2026-12-18 · Boussole élève 1.19.0 : section Former « Une famille en difficulté matérielle » (repérer sans juger, ce que l'école peut faire, vers qui orienter), fiches CCAS et Caf dans le Répertoire, contacts Caf (Blain), 115 et CCAS de 11 communes ; numéro de la mairie de Héric corrigé. Réglages v14, sans perte. Rien à republier dans Classe.
 - 2026-12-18 · Boussole élève 1.18.0 : section Former « Enfant confié à l'aide sociale à l'enfance » (qui fait quoi, qui signe quoi, les parents à l'école, le secret partagé), sourcée page par page (guide autorité parentale, guide national des actes usuels, étude ONPE 2026). Rien à republier dans Classe.
 - 2026-12-18 · Boussole élève 1.17.0 : section Former « Parents séparés : l'autorité parentale à l'école » (informer les deux parents, qui signe quoi, le jugement, la sortie, les élections, les conflits), sourcée page par page (guide du ministère, Service-public, Éduscol). Rien à republier dans Classe.

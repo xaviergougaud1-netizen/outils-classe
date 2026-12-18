@@ -9,6 +9,7 @@ Fiche d'identité
   Ce qu'il ne fait pas : pas de dossier d'élève, pas de diagnostic, ne transmet rien (l'IP se fait sur le formulaire en ligne du Département), pas de compte rendu d'équipe éducative (skill compte-rendu-equipe-educative).
 Version : voir VERSION (une seule constante)
 Historique :
+  - 1.19.0 (2026-12-18) Former : section « Une famille en difficulté matérielle » (repérer sans juger, ce que l'école peut faire : sorties, devoirs, communication, cantine, petits déjeuners ; orienter : EDS, CCAS, Caf, 115), sourcée (vade-mecum « Grande pauvreté et réussite scolaire », Service-public, Éduscol). Répertoire : fiches CCAS et Caf. Contacts : Caf (point d'accueil de Blain), 115, CCAS de 11 communes (annuaire Service-public). Correction : la mairie de Héric avait le numéro de France Victimes 44 (corrigé sur les appareils si l'ancien numéro n'avait pas été modifié). Réglages v14, sans perte.
   - 1.18.0 (2026-12-18) Former : section « Enfant confié à l'aide sociale à l'enfance » (lieu d'accueil, référent ASE, parents, actes usuels et non usuels d'après le guide national, sortie, secret partagé), chaque point lié à la page de sa source (guide autorité parentale, guide national des actes usuels, étude ONPE 2026). Encadré Nouveautés mis à jour.
   - 1.17.0 (2026-12-18) Former : section « Parents séparés : l'autorité parentale à l'école » (informer les deux parents, actes usuels et importants, jugement, sortie, élections, conflits), chaque point lié à la page du guide du ministère ou de Service-public. Lien depuis Protéger › Violences conjugales. Encadré Nouveautés mis à jour.
   - 1.16.1 (2026-12-16) Encadré « Nouveautés » de l'Accueil mis à jour (violences conjugales), avec un bouton vers la page.
@@ -311,7 +312,7 @@ ul.src{margin:4px 0 0;padding-left:20px}ul.src li{margin:3px 0}
 <script src="crise.js"></script>
 <script>
 "use strict";
-const VERSION = "1.18.0";
+const VERSION = "1.19.0";
 // Lien PRÉREMPLI du formulaire « Signaler une erreur, proposer une idée » (écrit par dev/formulaire-contact.gs). XVERSIONX est remplacé par la version.
 const FORMULAIRE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdbnrXM3TsxIT9oQApM4tP-bvbC7T_Pz5_OQPtTUeYt7VFooA/viewform?usp=pp_url&entry.962951151=XVERSIONX";
 const CLE_R = "orienter-reglages", CLE_B = "orienter-brouillon", CLE_SEC = "orienter-sections";
@@ -369,7 +370,7 @@ function copie(x){return JSON.parse(JSON.stringify(x))}
 function rangerTel(c){var t=String(c.tel||"").replace(/[\s.]/g,"");if(/^0[67]\d{8}$/.test(t)&&!c.mobile){c.mobile=c.tel;c.tel=""}}
 function numsDe(c){var l=[];if(c.tel)l.push([c.tel,"Fixe","tel"]);if(c.mobile)l.push([c.mobile,"Portable","mobile"]);return l}
 function lienTel(n){return "tel:"+String(n).replace(/[\s.]/g,"")}
-function defautR(){return{v:13,theme:"auto",role:"enseignant",protocole:{},expire:30,commune:"Blain",secteur:"",ecole:{nom:"École primaire Andrée Chedid",ville:"Blain",circo:"Circonscription de Blain-Nozay",adresse:"",tel:"",mail:"",directeur:"Xavier Gougaud"},contacts:copie(CONTACTS_DEFAUT).map(function(c){rangerTel(c);return c}),groupes:copie(GROUPES_DEFAUT),fiches:{},fichesPerso:[],prot:{ien:{nom:"",tel:"",mail:""},ctss:{nom:"",tel:"",mail:""}}}}
+function defautR(){return{v:14,theme:"auto",role:"enseignant",protocole:{},expire:30,commune:"Blain",secteur:"",ecole:{nom:"École primaire Andrée Chedid",ville:"Blain",circo:"Circonscription de Blain-Nozay",adresse:"",tel:"",mail:"",directeur:"Xavier Gougaud"},contacts:copie(CONTACTS_DEFAUT).map(function(c){rangerTel(c);return c}),groupes:copie(GROUPES_DEFAUT),fiches:{},fichesPerso:[],prot:{ien:{nom:"",tel:"",mail:""},ctss:{nom:"",tel:"",mail:""}}}}
 function defautB(){return{v:1,savedAt:0,eleve:{prenom:"",nom:"",naissance:"",classe:"",enseignant:""},rencontre:"",niveau:"",domaines:[],rep:{},aides:{},autresAides:"",obs:"",persiste:true}}
 function lienMail(m){var mode=R.messagerie||"auto";if(mode==="auto")mode=(/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?"appli":"gmail");
   if(mode==="gmail")return "https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(m);
@@ -403,6 +404,9 @@ function migrerR(d){var r=defautR();if(!d||typeof d!=="object")return r;r.theme=
   if(vAvant<7)CONTACTS_DEFAUT.forEach(function(c){if(!c.pro)return;var x=r.contacts.find(function(y){return(y.nom||"").toLowerCase()===c.nom.toLowerCase()});if(x&&!x.pro)x.pro=c.pro});
   // Version 5 : nouvelles rubriques (avant « Orthophonistes ») et numéros rangés en fixe / portable
   GROUPES_DEFAUT.forEach(function(g){if((g.depuis||1)>vAvant&&!r.groupes.some(function(x){return x.id===g.id})){var k=r.groupes.findIndex(function(x){return x.id==="ortho"});r.groupes.splice(k<0?r.groupes.length:k,0,copie(g))}});
+  // Version 14 : la mairie de Héric avait le numéro de France Victimes 44 ; corrigé seulement si l'ancien numéro n'a pas été modifié
+  if(vAvant<14){var mh=r.contacts.find(function(c){return c.nom==="Mairie de Héric"&&String(c.tel||"").replace(/\s/g,"")==="0240894707"});
+    if(mh){var nv=CONTACTS_DEFAUT.find(function(c){return c.nom==="Mairie de Héric"});["tel","adresse","mail","liens","verifie"].forEach(function(k){mh[k]=copie(nv[k])});delete mh.note}}
   r.contacts.forEach(rangerTel);
   return r}
 function migrerB(d){var b=defautB();if(!d||typeof d!=="object")return b;Object.keys(b).forEach(function(k){if(d[k]!==undefined)b[k]=d[k]});b.eleve=Object.assign(defautB().eleve,d.eleve||{});return b}
@@ -874,7 +878,7 @@ var CLE_VU="orienter-vu-version";
 function nouveauteHTML(){
   var vu="";try{vu=localStorage.getItem(CLE_VU)||""}catch(e){}
   if(vu===VERSION)return"";
-  return '<div class="not-b" style="--c:#0F8F6C;margin-top:0"><b>Nouveautés de la version '+VERSION+'</b>Nouvelle section Former › Enfant confié à l\'aide sociale à l\'enfance (qui fait quoi, qui signe quoi, les parents à l\'école, le secret partagé). Aussi : Parents séparés, Violences conjugales.<div class="rangee" style="margin-top:8px"><button class="btn petit plein" data-act="vu">J\'ai compris</button><button class="btn petit" data-act="g-former" data-v="ase">Voir la section</button></div></div>'}
+  return '<div class="not-b" style="--c:#0F8F6C;margin-top:0"><b>Nouveautés de la version '+VERSION+'</b>Nouvelle section Former › Une famille en difficulté matérielle (repérer sans juger, ce que l\'école peut faire, vers qui orienter), fiches CCAS et Caf, contacts Caf de Blain et 115. Aussi : Enfant confié à l\'ASE, Parents séparés, Violences conjugales.<div class="rangee" style="margin-top:8px"><button class="btn petit plein" data-act="vu">J\'ai compris</button><button class="btn petit" data-act="g-former" data-v="precarite">Voir la section</button></div></div>'}
 function vueAccueil(){
   var s=secteurDe(),h=nouveauteHTML();
   var part='<button class="btn petit" data-act="partager" title="Copie un lien à envoyer">'+ic("lien")+(R.equipe?"Partager à un collègue":"Partager à mon équipe")+'</button>';

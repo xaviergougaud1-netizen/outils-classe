@@ -1022,10 +1022,10 @@ const PROTEGER = {
 
   // Numéros d'urgence (barre toujours visible en haut de l'onglet)
   urgences: [
-    { num: "17", txt: "Police ou gendarmerie", detail: "Danger immédiat" },
-    { num: "15", txt: "SAMU", detail: "Enfant blessé ou malade" },
-    { num: "18", txt: "Pompiers", detail: "Secours" },
-    { num: "119", txt: "Allô enfance en danger", detail: "Écoute et conseil, jour et nuit" }
+    { num: "17", txt: "Police ou gendarmerie", court: "Police", detail: "Danger immédiat" },
+    { num: "15", txt: "SAMU", court: "SAMU", detail: "Enfant blessé ou malade" },
+    { num: "18", txt: "Pompiers", court: "Pompiers", detail: "Secours" },
+    { num: "119", txt: "Allô enfance en danger", court: "Enfance en danger", detail: "Écoute et conseil, jour et nuit" }
   ],
 
   // « Que faire ? » : les questions s'enchaînent ; la première réponse « oui » donne l'issue.
@@ -1214,7 +1214,7 @@ const PROTEGER = {
       ] },
 
     // Violences conjugales : la mère et l'enfant. repli : chaque étape est une section repliable.
-    vif: { titre: "Violences conjugales : protéger la mère et l'enfant", verifie: "2026-12-16", repli: true,
+    vif: { titre: "Violences conjugales : protéger la mère et l'enfant", verifie: "2026-12-16",
       intro: "Un enfant qui vit les violences entre ses parents en est victime, même s'il n'est pas frappé. Cette page dit quoi faire ; les effets sur l'enfant et les signes à repérer sont dans Former. Elle parle surtout des mères : les mêmes contacts aident toute victime de violences dans le couple.", former: "vif",
       etapes: [
         { titre: "Une mère se confie", couleur: "#2453C7", points: [

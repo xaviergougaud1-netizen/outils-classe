@@ -152,7 +152,7 @@ function vueCrise() {
   if (pg === "accueil") {
     var h = '<p class="muted">Un élève dont le comportement met en danger la classe ou lui-même. Choisis ce qui correspond à ta situation.</p>';
     h += '<div class="encadre" style="padding:12px"><b>Je suis</b> ' + choixRoleC() + '</div>';
-    h += '<div class="grille-tuiles">' + pagesC().map(function (x, i) {
+    h += '<h2 class="grp-p">Ta situation</h2><div class="grille-tuiles">' + pagesC().map(function (x, i) {
       return '<button class="tuile-choix" style="--c:var(--outil-orienter)" data-act="c-page" data-v="' + x[0] + '"><span class="tuile" style="background:var(--outil-orienter)">' + ic(x[2]) + '</span><b>' + (i + 1) + '. ' + x[1] + '</b><span class="nb">' + x[3] + '</span></button>';
     }).join("") + '</div>';
     h += '<div class="rangee" style="margin-top:12px"><button class="btn" data-act="c-page" data-v="protocole">' + ic("ecole") + 'Protocole de l\'école</button><button class="btn" data-act="c-page" data-v="rapport">' + ic("crayon") + 'Rapport d\'incident</button></div>';

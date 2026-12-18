@@ -9,6 +9,7 @@ Fiche d'identité
   Ce qu'il ne fait pas : pas de dossier d'élève, pas de diagnostic, ne transmet rien (l'IP se fait sur le formulaire en ligne du Département), pas de compte rendu d'équipe éducative (skill compte-rendu-equipe-educative).
 Version : voir VERSION (une seule constante)
 Historique :
+  - 1.21.0 (2026-12-18) Suite de la critique Impeccable : urgences de l'Accueil avec libellé (Police, SAMU, Pompiers, Enfance en danger) ; Se former rangé sous 4 titres (Repérer et parler, Les familles, Plans et démarches, Protéger) ; Violences conjugales présenté comme les autres pages de Protéger ; titres h2 dans Répertoire, Contacts, Se former, Protéger et Crise (lecteurs d'écran) ; boutons et filtres de 44 px ; liens de source plus espacés ; encadré Nouveautés lié à NOUV (ne revient que pour une vraie nouveauté) ; « Questions » devient « Vers qui ? » et « Courrier » « Lettre au médecin » ; touche « / » pour chercher. Textes et sources inchangés.
   - 1.20.0 (2026-12-18) Design, d'après une critique Impeccable (28/40) : barre du bas du téléphone réduite à 5 destinations (Accueil, Répertoire, Protéger, Crise, Plus) avec libellés toujours visibles ; « Plus » regroupe Contacts, Questions, Courrier, Se former, Notice, Réglages ; Accueil allégé (Nouveautés sur une ligne, le secteur est un seul bouton, « Partager à mon équipe » déplacé dans Réglages, sauf dans la version d'équipe) ; Protéger : « Que faire ? » en tête, les autres pages sous 3 titres (Agir, Comprendre, Écrire et joindre). Textes et sources inchangés.
   - 1.19.0 (2026-12-18) Former : section « Une famille en difficulté matérielle » (repérer sans juger, ce que l'école peut faire : sorties, devoirs, communication, cantine, petits déjeuners ; orienter : EDS, CCAS, Caf, 115), sourcée (vade-mecum « Grande pauvreté et réussite scolaire », Service-public, Éduscol). Répertoire : fiches CCAS et Caf. Contacts : Caf (point d'accueil de Blain), 115, CCAS de 11 communes (annuaire Service-public). Correction : la mairie de Héric avait le numéro de France Victimes 44 (corrigé sur les appareils si l'ancien numéro n'avait pas été modifié). Réglages v14, sans perte.
   - 1.18.0 (2026-12-18) Former : section « Enfant confié à l'aide sociale à l'enfance » (lieu d'accueil, référent ASE, parents, actes usuels et non usuels d'après le guide national, sortie, secret partagé), chaque point lié à la page de sa source (guide autorité parentale, guide national des actes usuels, étude ONPE 2026). Encadré Nouveautés mis à jour.
@@ -108,13 +109,13 @@ nav.bas button[aria-current=page]{color:var(--outil-orienter);font-weight:700}
 .btn.doux{background:var(--action-douce);border-color:transparent;color:var(--action-foncee)}
 .btn.danger{color:var(--danger)}
 .btn:disabled{opacity:.45;cursor:default}
-.btn.petit{min-height:40px;padding:0 12px;font-size:15px}
+.btn.petit{min-height:44px;padding:0 12px;font-size:15px}
 .rangee{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .entete .btn{background:var(--surface);border-color:var(--entete-bd)}
 
 /* Puces de filtre */
 .puces{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
-.puce{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--trait);background:var(--surface);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.puce{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--trait);background:var(--surface);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .puce[aria-pressed=true]{background:var(--outil-orienter);border-color:var(--outil-orienter);color:#fff;font-weight:700}
 .recherche{position:relative;margin-bottom:10px}
 .recherche input{width:100%;min-height:var(--cible);border:1px solid var(--trait);border-radius:var(--arrondi-m);padding:0 14px 0 42px;background:var(--surface)}
@@ -129,7 +130,7 @@ nav.bas button[aria-current=page]{color:var(--outil-orienter);font-weight:700}
 .badge.neutre{background:var(--surface-2);color:var(--encre-douce);border:1px solid var(--trait)}
 
 /* Cartes du répertoire */
-.groupe-titre{display:flex;align-items:center;gap:10px;margin:18px 0 8px;font-weight:700;font-size:17px}
+.groupe-titre{display:flex;align-items:center;gap:10px;margin:18px 0 8px;font-weight:700;font-size:17px;line-height:1.3}
 .cartes{display:grid;gap:10px}
 @media (min-width:1000px){.cartes{grid-template-columns:1fr 1fr;align-items:start}}
 details.carte{background:var(--surface);border:1px solid var(--trait);border-radius:var(--arrondi-l)}
@@ -233,7 +234,7 @@ dl.gloss{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:
 @media (min-width:700px){.urgences{grid-template-columns:repeat(4,1fr)}}
 .urgences a{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:var(--arrondi-m);background:var(--bad-bg);color:var(--bad-fg);text-decoration:none;border:1px solid transparent}
 .urgences a b{font-size:24px;line-height:1}.urgences a span{font-size:13px;line-height:1.25}
-.urgences.compact{grid-template-columns:repeat(4,1fr)}.urgences.compact a{min-height:44px;justify-content:center;padding:6px}.urgences.compact a span{display:none}.urgences.compact a b{font-size:20px}
+.urgences.compact{grid-template-columns:repeat(4,1fr)}.urgences.compact a{min-height:56px;flex-direction:column;justify-content:center;gap:2px;padding:6px 4px;text-align:center}.urgences.compact a span{font-size:12px;line-height:1.2}.urgences.compact a b{font-size:20px}
 .urgences a:focus-visible,.urgences a:hover{border-color:var(--danger)}
 .issue{border-left:6px solid var(--c);background:var(--surface);border-radius:var(--arrondi-l);padding:16px;margin-bottom:12px;border-top:1px solid var(--trait);border-right:1px solid var(--trait);border-bottom:1px solid var(--trait)}
 .issue h2{margin-top:0;color:var(--c)}
@@ -243,7 +244,7 @@ table.tab th[scope=row]{color:var(--encre-douce);white-space:nowrap}
 .ip-sortie{white-space:pre-wrap;font-family:inherit;font-size:15px;background:var(--surface);border:1px solid var(--trait);border-radius:var(--arrondi-m);padding:14px;max-height:60vh;overflow:auto}
 .verif{font-size:13px;color:var(--encre-douce);margin-top:6px}
 .etape-p{border-left:5px solid var(--c)}.etape-p h3{display:flex;align-items:center;gap:10px;margin:0 0 8px}.etape-p .num{color:#fff;border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none}
-.points-p{padding-left:20px;margin:0}.points-p li{margin:0 0 10px}.src{font-size:13px;color:var(--encre-douce);margin:2px 0 0}.src a{color:inherit}.src svg{width:13px;height:13px;vertical-align:-2px}
+.points-p{padding-left:20px;margin:0}.points-p li{margin:0 0 10px}.src{font-size:13px;line-height:2;color:var(--encre-douce);margin:2px 0 0}.src a{color:inherit}.src svg{width:13px;height:13px;vertical-align:-2px}
 .contact .verif{margin-top:4px}
 .mot-repere{background:var(--warn-bg);color:var(--warn-fg);border-radius:var(--arrondi-m);padding:8px 10px;margin:6px 0;font-size:15px}
 .ok-msg{background:var(--ok-bg);color:var(--ok-fg);border-radius:var(--arrondi-m);padding:8px 10px;font-size:15px}
@@ -315,7 +316,7 @@ ul.src{margin:4px 0 0;padding-left:20px}ul.src li{margin:3px 0}
 <script src="crise.js"></script>
 <script>
 "use strict";
-const VERSION = "1.20.0";
+const VERSION = "1.21.0";
 // Lien PRÉREMPLI du formulaire « Signaler une erreur, proposer une idée » (écrit par dev/formulaire-contact.gs). XVERSIONX est remplacé par la version.
 const FORMULAIRE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdbnrXM3TsxIT9oQApM4tP-bvbC7T_Pz5_OQPtTUeYt7VFooA/viewform?usp=pp_url&entry.962951151=XVERSIONX";
 const CLE_R = "orienter-reglages", CLE_B = "orienter-brouillon", CLE_SEC = "orienter-sections";
@@ -446,7 +447,7 @@ function ordoCls(o){if(/Sans ordonnance|Accès direct/.test(o))return"ok";if(/Vi
 function badges(p){var c=COUTS[p.cout];return '<span class="badge '+c.cls+'">'+esc(c.txt)+'</span><span class="badge '+ordoCls(p.ordo)+'">'+esc(p.ordo)+'</span>'}
 
 /* ---------- Navigation ---------- */
-const ONGLETS=[["accueil","Accueil","maison"],["repertoire","Répertoire","annuaire"],["contacts","Contacts","tel"],["questions","Questions","boussole"],["courrier","Courrier","fichier"],["proteger","Protéger","bouclier"],["crise","Crise","alerte"],["former","Se former","former"],["notice","Notice directeur","info"],["reglages","Réglages","reglages"],["plus","Plus","plus"]];
+const ONGLETS=[["accueil","Accueil","maison"],["repertoire","Répertoire","annuaire"],["contacts","Contacts","tel"],["questions","Vers qui ?","boussole"],["courrier","Lettre au médecin","fichier"],["proteger","Protéger","bouclier"],["crise","Crise","alerte"],["former","Se former","former"],["notice","Notice directeur","info"],["reglages","Réglages","reglages"],["plus","Plus","plus"]];
 const BAS=["accueil","repertoire","proteger","crise","plus"];
 function aller(vue,q,p){if(R.equipe&&(vue==="reglages"||vue==="notice"))vue="accueil";S.vue=vue;if(q)S.q=q;if(p)S.p=p;history.pushState({vue:S.vue,q:S.q,p:S.p},"","#"+vue);rendre();window.scrollTo(0,0)}
 addEventListener("popstate",function(e){var st=e.state||{},h=location.hash.slice(1);S.vue=st.vue||(VUES[h]?h:"accueil");if(st.q)S.q=st.q;S.p=st.p||{page:"accueil",rep:{}};rendre()});
@@ -499,15 +500,15 @@ function vueContacts(){
   var n=0;
   // Mon école
   if(!q&&S.fg==="tous"){
-    if(E.tel||E.mail||E.adresse){h+='<div class="groupe-titre"><span class="tuile p" style="background:var(--outil-orienter)">'+ic("ecole")+'</span>Mon école</div><div class="cartes">'+carteContact({nom:E.nom,role:E.directeur?"Direction : "+E.directeur:"",adresse:E.adresse,tel:E.tel,mail:E.mail},-1,{couleur:"#B03A48"})+'</div>';n++}
+    if(E.tel||E.mail||E.adresse){h+='<h2 class="groupe-titre"><span class="tuile p" style="background:var(--outil-orienter)">'+ic("ecole")+'</span>Mon école</h2><div class="cartes">'+carteContact({nom:E.nom,role:E.directeur?"Direction : "+E.directeur:"",adresse:E.adresse,tel:E.tel,mail:E.mail},-1,{couleur:"#B03A48"})+'</div>';n++}
     else h+='<div class="note" style="margin:8px 0">'+ic("info")+' Ajoute le téléphone et le courriel de ton école dans Réglages › École : ils apparaîtront ici.</div>'}
   // Épinglés
   var fav=tous.filter(function(o){return o.c.fav});
-  if(fav.length){n+=fav.length;h+='<div class="groupe-titre"><span class="tuile p" style="background:var(--attention)">'+ic("etoile")+'</span>Épinglés</div><div class="cartes">'+fav.map(function(o){return carteContact(o.c,o.i,o.g)}).join("")+'</div>'}
+  if(fav.length){n+=fav.length;h+='<h2 class="groupe-titre"><span class="tuile p" style="background:var(--attention)">'+ic("etoile")+'</span>Épinglés</h2><div class="cartes">'+fav.map(function(o){return carteContact(o.c,o.i,o.g)}).join("")+'</div>'}
   gs.forEach(function(g){
     var l=tous.filter(function(o){return o.g.id===g.id&&!o.c.fav});if(!l.length)return;n+=l.length;
     var cartes=l.map(function(o){return carteContact(o.c,o.i,o.g)}).join("");
-    h+='<div class="groupe-titre"><span class="tuile p" style="background:'+g.couleur+'">'+ic(g.picto)+'</span>'+esc(g.nom)+' <span class="badge neutre">'+l.length+'</span></div>';
+    h+='<h2 class="groupe-titre"><span class="tuile p" style="background:'+g.couleur+'">'+ic(g.picto)+'</span>'+esc(g.nom)+' <span class="badge neutre">'+l.length+'</span></h2>';
     h+=(l.length>8&&!q&&S.fg==="tous")?'<details class="plus-contacts"><summary class="btn doux">Voir les '+l.length+' contacts</summary><div class="cartes">'+cartes+'</div></details>':'<div class="cartes">'+cartes+'</div>'});
   if(!n)h+='<div class="vide">Aucun contact. Essaie un autre mot, ou ajoute-en dans Réglages › Contacts.</div>';
   return h;
@@ -592,7 +593,7 @@ function vueRepertoire(){
   if(!liste.length)return h+'<div class="vide">Aucun résultat. Essaie un autre mot.</div>';
   CATEGORIES.forEach(function(c){
     var l=liste.filter(function(p){return p.cat===c.id});if(!l.length)return;
-    h+='<div class="groupe-titre"><span class="tuile p" style="background:'+c.couleur+'">'+ic(c.picto)+'</span>'+c.nom+'</div><div class="cartes">'+l.map(carteHTML).join("")+'</div>';
+    h+='<h2 class="groupe-titre"><span class="tuile p" style="background:'+c.couleur+'">'+ic(c.picto)+'</span>'+c.nom+'</h2><div class="cartes">'+l.map(carteHTML).join("")+'</div>';
   });
   return h;
 }
@@ -740,17 +741,16 @@ const PAGES_P=[["arbre","Que faire ?","boussole","Trois questions pour savoir s'
   ["rediger","Rédiger une IP","crayon","Un texte clair et factuel à copier dans le formulaire en ligne."],
   ["contacts","Contacts","tel","CRIP 44, parquet de Nantes, 119, ta circonscription."],
   ["apres","Après, et pour toi","coeur","Les suites, ton rôle, ta protection, les textes."]];
-function urgencesHTML(compact){return '<div class="urgences'+(compact?" compact":"")+'">'+PROTEGER.urgences.map(function(u){return '<a href="tel:'+u.num+'"><b>'+u.num+'</b><span><b style="font-size:14px">'+esc(u.txt)+'</b><br>'+esc(u.detail)+'</span></a>'}).join("")+'</div>'}
+function urgencesHTML(compact){return '<div class="urgences'+(compact?" compact":"")+'">'+PROTEGER.urgences.map(function(u){return '<a href="tel:'+u.num+'"><b>'+u.num+'</b>'+(compact?'<span>'+esc(u.court||u.txt)+'</span>':'<span><b style="font-size:14px">'+esc(u.txt)+'</b><br>'+esc(u.detail)+'</span>')+'</a>'}).join("")+'</div>'}
 function srcHTML(l){if(!l||!l.length)return"";return '<p class="src">'+ic("lien")+' '+l.map(function(x){var r=PROTEGER.refs[x[0]];return '<a href="'+esc(r.u)+'" target="_blank" rel="noopener" title="'+esc(r.t)+'">'+esc(r.c)+(x[1]?", "+esc(x[1]):"")+'</a>'}).join(" · ")+'</p>'}
 function etapesHTML(G){var n=0,h="";
-  G.etapes.forEach(function(e){n++;var d=h.length;
-    h+='<div class="encadre etape-p" style="--c:'+e.couleur+'">'+(G.repli?'':'<h3><span class="num" style="background:'+e.couleur+'">'+n+'</span>'+esc(e.titre)+'</h3>');
+  G.etapes.forEach(function(e){n++;
+    h+='<div class="encadre etape-p" style="--c:'+e.couleur+'"><h3><span class="num" style="background:'+e.couleur+'">'+n+'</span>'+esc(e.titre)+'</h3>';
     if(e.dire)h+='<div class="deuxcol"><div><h4 style="color:var(--ok-fg)">À dire</h4><ul>'+G.dire.map(function(x){return"<li>« "+esc(x)+" »</li>"}).join("")+'</ul>'+srcHTML(G.direS)+'</div><div><h4 style="color:var(--bad-fg)">À ne pas dire</h4><ul>'+G.nePasDire.map(function(x){return"<li>« "+esc(x)+" »</li>"}).join("")+'</ul>'+srcHTML(G.nePasDireS)+'</div></div>';
     else h+='<ul class="points-p">'+e.points.map(function(x){return"<li>"+x.t+srcHTML(x.s)+"</li>"}).join("")+'</ul>';
     if(e.noter)h+='<div class="rangee"><button class="btn plein" data-act="p-page" data-v="rediger">'+ic("crayon")+'Noter</button><button class="btn" data-act="p-page" data-v="arbre">Que faire ?</button></div>';
     if(e.contacts)h+='<div class="rangee"><button class="btn plein" data-act="g-contacts" data-v="vif">'+ic("tel")+'Contacts : violences conjugales</button><button class="btn" data-act="carte-vif">'+ic("imprimer")+'Imprimer la carte « Numéros utiles »</button></div><p class="muted" style="font-size:14px">La carte ne porte pas le mot « violences » : 4 cartes à découper par page. Ne la remets que si elle peut la garder en sécurité.</p>';
-    h+='</div>';
-    if(G.repli){var corps=h.slice(d);h=h.slice(0,d)+sec("pg-"+n+"-"+norm(G.titre).replace(/[^a-z0-9]/g,"").slice(0,16),n+'. '+esc(e.titre),e.couleur,"fichier",corps,"")}});
+    h+='</div>';});
   return h;
 }
 function docsCitesHTML(G){var cles={};
@@ -874,19 +874,28 @@ function copierIp(){var t=texteIp();if(!t){toast("Le texte est vide");return}if(
 addEventListener("beforeunload",function(e){if(ipRempli()||rapRempli()){e.preventDefault();e.returnValue=""}});
 
 /* ---------- Se former ---------- */
+/* Se former : sections rangées sous 4 titres ; une section absente d'ici tombe dans « Autres » */
+const GROUPES_F=[["Repérer et parler",["alerte","dire","famille"]],["Les familles",["separes","ase","precarite","aides-educ","cout"]],["Plans et démarches",["parcours","delais","documents","notification","choisir","glossaire"]],["Protéger",["danger","vif"]]];
 function vueFormer(){
   var h='<div class="outils-sec"><button class="btn petit" data-act="tout" data-v="1">Tout déplier</button><button class="btn petit" data-act="tout" data-v="0">Tout replier</button></div>';
-  FORMATION.forEach(function(f){h+=sec("f-"+f.id,f.titre,f.couleur,"former",f.html,"")});
+  var vus={};
+  GROUPES_F.concat([["Autres",[]]]).forEach(function(g){
+    var l=g[1].length?g[1]:FORMATION.map(function(f){return f.id}).filter(function(id){return!vus[id]});
+    l=l.map(function(id){return FORMATION.find(function(f){return f.id===id})}).filter(Boolean);
+    if(!l.length)return;
+    h+='<h2 class="grp-p">'+g[0]+'</h2>'+l.map(function(f){vus[f.id]=1;return sec("f-"+f.id,f.titre,f.couleur,"former",f.html,"")}).join("")});
   return h;
 }
 
 /* ---------- Accueil ---------- */
 function secteurDe(){return SECTEURS.find(function(s){return s.id===R.secteur})}
 var CLE_VU="orienter-vu-version";
+/* NOUV : numéro de la dernière nouveauté visible par les collègues. Ne change qu'avec un nouveau texte dans nouveauteHTML ; un correctif ou un changement interne ne fait pas revenir l'encadré. */
+const NOUV="1.20.0";
 function nouveauteHTML(){
   var vu="";try{vu=localStorage.getItem(CLE_VU)||""}catch(e){}
-  if(vu===VERSION)return"";
-  return '<div class="not-b not-1" style="--c:#0F8F6C"><span><b>Nouveau (version '+VERSION+')</b> : barre du bas simplifiée (« Plus » regroupe le reste), Accueil allégé, page Protéger mieux rangée.</span><span class="rangee"><button class="btn petit" data-tab="proteger">Voir Protéger</button><button class="btn petit doux" data-act="vu">J\'ai compris</button></span></div>'}
+  if(vu===NOUV)return"";
+  return '<div class="not-b not-1" style="--c:#0F8F6C"><span><b>Nouveau (version '+NOUV+')</b> : barre du bas simplifiée (« Plus » regroupe le reste), Accueil allégé, page Protéger mieux rangée.</span><span class="rangee"><button class="btn petit" data-tab="proteger">Voir Protéger</button><button class="btn petit doux" data-act="vu">J\'ai compris</button></span></div>'}
 function vueAccueil(){
   var s=secteurDe(),h=nouveauteHTML();
   var part='<button class="btn petit" data-act="partager" title="Copie un lien à envoyer">'+ic("lien")+(R.equipe?"Partager à un collègue":"Partager à mon équipe")+'</button>';
@@ -896,7 +905,7 @@ function vueAccueil(){
   else h+='<div class="rangee" style="align-items:center;margin-bottom:8px"><button class="btn petit doux" data-act="secteur-choix" title="Changer de secteur">'+ic("pin")+esc(s.nom)+(s.college?" · "+esc(s.college):"")+'</button></div>';
   h+=urgencesHTML(true);
   h+='<div class="recherche">'+ic("chercher")+'<input id="cherche-acc" type="search" placeholder="Chercher partout : PAP, RASED, orthophoniste, signalement…" value="'+esc(S.chercheG||"")+'" aria-label="Chercher dans Boussole"></div><div id="res-g">'+resultatsG(S.chercheG||"")+'</div>';
-  var T=[["crise","Crise","Élève en crise : que faire maintenant","alerte","#B03A48",1],["proteger","Protéger","Inquiétude, information préoccupante, signalement","bouclier","#B42318",1],["repertoire","Répertoire","Qui peut aider cet élève ?","annuaire","#2453C7"],["questions","Questions","Je ne sais pas vers qui orienter","boussole","#0F8F6C"],["courrier","Courrier","Lettre pour le médecin de la famille","fichier","#D97706"],["contacts","Contacts","Annuaire de l'école et du secteur","tel","#7C3AED"],["former","Se former","Repères et ressources","former","#0E7490"],["reglages","Réglages","École, contacts, import de fichier","reglages","#64748B"]];
+  var T=[["crise","Crise","Élève en crise : que faire maintenant","alerte","#B03A48",1],["proteger","Protéger","Inquiétude, information préoccupante, signalement","bouclier","#B42318",1],["repertoire","Répertoire","Qui peut aider cet élève ?","annuaire","#2453C7"],["questions","Vers qui ?","Questions guidées pour trouver le bon professionnel","boussole","#0F8F6C"],["courrier","Lettre au médecin","À remettre à la famille, avec vos constats","fichier","#D97706"],["contacts","Contacts","Annuaire de l'école et du secteur","tel","#7C3AED"],["former","Se former","Repères et ressources","former","#0E7490"],["reglages","Réglages","École, contacts, import de fichier","reglages","#64748B"]];
   h+='<div class="acc-grille">'+T.map(function(t){return '<button class="acc-t'+(t[5]?" fort":"")+'" data-tab="'+t[0]+'" style="--c:'+t[4]+'"><span class="tuile p" style="background:'+t[4]+'">'+ic(t[3])+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></button>'}).join("")+'</div>';
   if(R.equipe)h+='<p class="muted"><button class="btn petit doux" data-act="quitter-eq">Quitter la version de l\'équipe</button></p>';
   if(!R.equipe&&s&&s.id==="aucun")h+='<div class="note">'+ic("info")+' Aucun contact local n\'est prérempli sans secteur. Ajoute les tiens dans Réglages › Contacts : l\'import d\'un fichier CSV, Excel ou PDF est possible.</div>';
@@ -1074,7 +1083,7 @@ function vueNotice(){
     ["#B03A48","5","Mettre à jour","Tu as changé un contact ? Renvoie un nouveau lien : il remplace l\'ancien chez eux, sans rien perdre de leur brouillon. Un collègue peut aussi copier ce lien pour un remplaçant."]];
   var h='<p class="muted" style="margin:0 0 8px">Cinq minutes pour installer Boussole dans ton école.</p>'+E.map(function(e){return '<div class="not-e" style="--c:'+e[0]+'"><span class="not-n">'+e[1]+'</span><div><b>'+e[2]+'</b>'+e[3]+'</div></div>'}).join("");
   h+='<div class="rangee" style="margin:6px 0 14px"><button class="btn plein" data-tab="accueil">'+ic("maison")+'Aller à l\'Accueil</button><button class="btn" data-tab="reglages">'+ic("reglages")+'Réglages</button></div>';
-  h+='<div class="not-b" style="--c:#2453C7"><b>Ce que voit l\'équipe</b>Répertoire, Questions, Courrier, Protéger, Crise, Contacts, Se former. Pas de Réglages ni de Notice, pas de modification des contacts. C\'est un confort, pas un verrou de sécurité : les contacts de l\'école ne sont pas secrets.</div>';
+  h+='<div class="not-b" style="--c:#2453C7"><b>Ce que voit l\'équipe</b>Répertoire, Vers qui ?, Lettre au médecin, Protéger, Crise, Contacts, Se former. Pas de Réglages ni de Notice, pas de modification des contacts. C\'est un confort, pas un verrou de sécurité : les contacts de l\'école ne sont pas secrets.</div>';
   h+='<div class="not-b" style="--c:#0F8F6C"><b>Confidentialité</b>Le lien contient les contacts et le protocole de l\'école, jamais de donnée d\'élève. Le brouillon du courrier reste sur l\'appareil de chacun et s\'efface seul. L\'appli n\'envoie rien sur internet.</div>';
   h+='<div class="not-b" style="--c:#D97706"><b>Mises à jour de Boussole</b>Quand Xavier publie une nouvelle version, elle arrive seule à la prochaine ouverture avec du réseau. Les réglages de chacun sont conservés. Tes réglages sont conservés. Pour que ton équipe reçoive tes changements, renvoie un nouveau lien.</div>';
   h+='<div class="not-b" style="--c:#64748B"><b>Bon à savoir</b>Lien trop long pour un message ? Envoie-le par courriel. Changer d\'appareil : rouvre le lien, ou Réglages › Sauvegarde (exporter / importer). Version actuelle : '+VERSION+'.</div>';
@@ -1129,7 +1138,7 @@ function vueReglages(){
   h+=sec("r-app","Apparence","#64748B","reglages",'<div class="champ"><label for="th">Thème</label><select id="th"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div>',"");
   h+=sec("r-partage","Partager à mon équipe","#0E7490","lien",'<p class="muted">Copie un lien à envoyer à un collègue : il retrouve tes réglages (école, contacts, rubriques) sans pouvoir les modifier chez toi.</p><div class="rangee"><button class="btn" data-act="partager">'+ic("lien")+'Copier le lien d\'équipe</button></div>',"");
   h+=sec("r-sauv","Sauvegarde des réglages","#0F8F6C","telecharger",'<p class="muted">Pour copier les réglages (école, contacts, rubriques, fiches) sur un autre appareil ou chez un collègue. Le brouillon n\'est pas inclus.</p><div class="rangee"><button class="btn" data-act="export">'+ic("telecharger")+'Exporter</button><label class="btn">'+ic("plus")+'Importer<input type="file" accept=".json" id="imp" hidden></label><button class="btn danger" data-act="reinit">Remettre les réglages d\'origine</button></div>',"");
-  h+=sec("r-info","À propos","#475166","info",'<p>Boussole élève, version '+VERSION+'. Répertoire vérifié en '+esc(fmtVerif(VERIFICATION.date))+' ('+esc(VERIFICATION.sources.join(", "))+'). Onglet Protéger vérifié le '+esc(fmtVerif(PROTEGER.verifie))+' (sources dans Protéger › Après, et pour toi). Les prises en charge et les procédures peuvent évoluer : en cas de doute, vérifier. Boussole élève est un outil d\'aide proposé à titre indicatif, sans valeur officielle : les textes et services officiels font toujours foi, et une erreur ou un oubli est possible malgré les vérifications.'+(lienSignaler()?' <a href="'+esc(lienSignaler())+'" target="_blank" rel="noopener">Signaler une erreur ou proposer une idée</a>.':'')+' Un rappel s\'affiche dans le Répertoire quand une vérification a plus d\'un an.</p><p class="muted">Raccourcis : Ctrl+Z annule, Ctrl+Maj+Z rétablit. Dans « Questions » : O, N, S.</p>',"");
+  h+=sec("r-info","À propos","#475166","info",'<p>Boussole élève, version '+VERSION+'. Répertoire vérifié en '+esc(fmtVerif(VERIFICATION.date))+' ('+esc(VERIFICATION.sources.join(", "))+'). Onglet Protéger vérifié le '+esc(fmtVerif(PROTEGER.verifie))+' (sources dans Protéger › Après, et pour toi). Les prises en charge et les procédures peuvent évoluer : en cas de doute, vérifier. Boussole élève est un outil d\'aide proposé à titre indicatif, sans valeur officielle : les textes et services officiels font toujours foi, et une erreur ou un oubli est possible malgré les vérifications.'+(lienSignaler()?' <a href="'+esc(lienSignaler())+'" target="_blank" rel="noopener">Signaler une erreur ou proposer une idée</a>.':'')+' Un rappel s\'affiche dans le Répertoire quand une vérification a plus d\'un an.</p><p class="muted">Raccourcis : Ctrl+Z annule, Ctrl+Maj+Z rétablit. Dans « Vers qui ? » : O, N, S. « / » ouvre la recherche.</p>',"");
   return h;
 }
 
@@ -1200,7 +1209,7 @@ document.addEventListener("click",function(ev){
   else if(a==="suppr-contact"){var c=R.contacts[+t.dataset.i];if(confirm("Supprimer les coordonnées « "+(c.nom||"sans nom")+" » ?")){R.contacts.splice(+t.dataset.i,1);sauverR();rendre()}}
   else if(a==="export")exporter();
   else if(a==="partager")partager();
-  else if(a==="vu"){try{localStorage.setItem(CLE_VU,VERSION)}catch(e){}rendre()}
+  else if(a==="vu"){try{localStorage.setItem(CLE_VU,NOUV)}catch(e){}rendre()}
   else if(a==="quitter-eq"){if(confirm("Quitter la version de l'équipe et revenir aux réglages d'origine sur cet appareil ?")){var th=R.theme;R=defautR();R.theme=th;appliquerFiches();sauverR();S.choixSecteur=false;rendre();toast("Version de l'équipe quittée")}}
   else if(a==="secteur"){var sx=SECTEURS.find(function(z){return z.id===v});if(sx){R.secteur=sx.id;R.commune=sx.commune;S.choixSecteur=false;sauverR();rendre();toast(sx.nom)}}
   else if(a==="secteur-choix"){S.choixSecteur=true;rendre()}
@@ -1289,6 +1298,7 @@ document.addEventListener("input",function(ev){
 document.addEventListener("toggle",function(ev){var d=ev.target;if(d.dataset&&d.dataset.sec){SEC[d.dataset.sec]=d.open;try{localStorage.setItem(CLE_SEC,JSON.stringify(SEC))}catch(e){}}},true);
 document.addEventListener("keydown",function(ev){
   var champ=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if(ev.key==="/"&&!champ&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){var rc=document.querySelector("#vue input[type=search]");if(rc){ev.preventDefault();rc.focus();return}}
   if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="z"&&!champ&&(S.vue==="courrier"||S.vue==="questions")){ev.preventDefault();if(ev.shiftKey)refaire();else annuler();return}
   if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="z"&&!champ&&S.vue==="reglages"&&S.snapImport){ev.preventDefault();annulerImport();return}
   if(S.vue==="crise"&&!champ&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){if(ev.key==="Escape"&&S.p.page!=="accueil"){history.back();return}if(S.p.page==="accueil"&&/^[1-5]$/.test(ev.key)&&pagesC()[+ev.key-1]){aller("crise",null,{page:pagesC()[+ev.key-1][0],rep:{}});return}}

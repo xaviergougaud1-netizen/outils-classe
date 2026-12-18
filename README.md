@@ -24,7 +24,7 @@ Licence : CC BY-NC-SA 4.0.
 | Groupes (groupes de travail, rôles, minuteur) | https://xaviergougaud1-netizen.github.io/outils-classe/groupes/ | 1.11.0 |
 | Dictées adaptées (édition libre, cycle, devoirs, import PDF, classeurs) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 3.5.0 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
-| Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.16.1 |
+| Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.17.0 |
 | Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.54.1 |
 
 ## Organisation
@@ -54,6 +54,7 @@ Licence : CC BY-NC-SA 4.0.
 
 ## Nouveautés
 
+- 2026-12-18 · Boussole élève 1.17.0 : section Former « Parents séparés : l'autorité parentale à l'école » (informer les deux parents, qui signe quoi, le jugement, la sortie, les élections, les conflits), sourcée page par page (guide du ministère, Service-public, Éduscol). Rien à republier dans Classe.
 - 2026-12-17 · Dictées adaptées 3.5.0 + portail 1.6.9 : pinceau 🗑️ « Retirer du texte » dans Préparer (une phrase, un paragraphe ou un passage n'est plus dans la dictée : fiches, bandeaux, dictée en ligne, corrigé ; grisé et remettable) ; mots à apprendre « Automatique » ou « Manuel » (réglage général et par dictée) ; Réglages › Élèves : 📥 importer une liste depuis un tableur (.xlsx, .ods, .csv), un fichier texte ou une liste collée, sans IA, seuls les prénoms sont gardés (groupes reconnus par leur nom).
 - 2026-12-16 · Boussole élève 1.16.1 : encadré « Nouveautés » de l'Accueil mis à jour (violences conjugales), avec un bouton vers la page. Rien à republier dans Classe.
 - 2026-12-16 · Boussole élève 1.16.0 : **violences conjugales**. Page Protéger « Violences conjugales : protéger la mère et l'enfant » (une mère se confie, IP ou signalement, à l'école, vers qui orienter la mère ; sections repliables, chaque point avec un lien vers sa source officielle), section Former « Violences conjugales : comprendre » (enfant co-victime, effets, chiffres 2025), rubrique de contacts « Violences conjugales » (3919, 116 006, tchat de signalement, Citad'elles, Solidarité Femmes 44, France Victimes 44, CIDFF, intervenantes sociales en gendarmerie), carte « Numéros utiles » à imprimer (titre neutre, 4 par page). Rien n'est enregistré. Réglages v13, sans perte. Rien à republier dans Classe.

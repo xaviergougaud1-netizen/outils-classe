@@ -1,0 +1,19 @@
+
+# Impeccable (skill de design) : programme téléchargé et réglages locaux
+.claude/skills/impeccable/scripts/bin/
+.impeccable/config.local.json
+
+# Taste Skill (skill de design) : photos, images et exemples laissés hors du dépôt (trop lourds)
+.agents/skills/design-taste-frontend/assets/photos/
+.agents/skills/design-taste-frontend/assets/exemplars/
+.agents/skills/design-taste-frontend/assets/**/*.jpg
+.agents/skills/design-taste-frontend/assets/**/*.jpeg
+.agents/skills/design-taste-frontend/assets/**/*.png
+.agents/skills/design-taste-frontend/assets/**/*.webp
+.agents/skills/design-taste-frontend/assets/**/*.avif
+.agents/skills/design-taste-frontend/assets/**/*.gif
+.agents/skills/design-taste-frontend/assets/**/*.mp4
+
+# Réglages locaux de Claude Code (hooks d'Impeccable installés sur la machine)
+.claude/settings.local.json
+.agents/skills/impeccable/scripts/bin/

@@ -14,7 +14,7 @@ Licence : CC BY-NC-SA 4.0.
 
 | Outil | Adresse | Version |
 |---|---|---|
-| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.6.10 |
+| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.6.11 |
 | Ma classe (liste d'élèves commune, sauvegarde complète) | https://xaviergougaud1-netizen.github.io/outils-classe/ma-classe/ | 1.1.0 |
 | Correcteur de calcul posé (ceintures Charivari) | https://xaviergougaud1-netizen.github.io/outils-classe/correcteur/ | 2.6.0 |
 | Ateliers de problèmes (corrigés Accès Maths CM1 et CM2) | https://xaviergougaud1-netizen.github.io/outils-classe/problemes/ | 2.2.0 |
@@ -22,7 +22,7 @@ Licence : CC BY-NC-SA 4.0.
 | Flash maths (exercices en photo du collègue) | https://xaviergougaud1-netizen.github.io/outils-classe/flash/ | 5.15 |
 | Fiches Claires | https://xaviergougaud1-netizen.github.io/outils-classe/fiches-claires/ | 1.17 |
 | Groupes (groupes de travail, rôles, minuteur) | https://xaviergougaud1-netizen.github.io/outils-classe/groupes/ | 1.11.0 |
-| Dictées adaptées (édition libre, cycle, devoirs, import PDF, classeurs) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 3.5.2 |
+| Dictées adaptées (édition libre, cycle, devoirs, import PDF, classeurs) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 3.6.0 (non publié) |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.21.0 |
 | Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.54.1 |
@@ -54,6 +54,7 @@ Licence : CC BY-NC-SA 4.0.
 
 ## Nouveautés
 
+- 2026-12-19 · Dictées adaptées 3.6.0 + portail 1.6.11 (non publié) : vraies icônes dessinées (SVG, trait de 2 px, couleur du texte, clair / sombre) à la place des émojis dans l'interface des Dictées adaptées et de la page Notice (commun/kit-icones.js, kit seulement : Classe inchangée ; textes de dictée, fiches imprimées et PDF gardent leur contenu).
 - 2026-12-18 · Dictées adaptées 3.5.2 + portail 1.6.10 : accessibilité et repères (kit-acces.js) : le focus reste dans les fenêtres et revient au bouton qui les a ouvertes, les fenêtres ont un titre pour les lecteurs d'écran, cibles tactiles d'au moins 44 px sur téléphone, mouvement réduit respecté, champs sans étiquette étiquetés, lien « ← Outils » plus contrasté ; onglet « Dictée » renommé « Aperçu » avec une phrase d'explication ; « ✎ Modifier le texte, les mots, la date » ouvre directement la modification.
 - 2026-12-18 · Boussole élève 1.21.0 : fin de la critique Impeccable : urgences de l'Accueil avec libellé, Se former sous 4 titres, titres h2 pour les lecteurs d'écran, cibles tactiles de 44 px, encadré Nouveautés lié à la constante `NOUV` (ne revient que pour une vraie nouveauté), « Questions » devenu « Vers qui ? » et « Courrier » « Lettre au médecin », touche « / » pour chercher. Textes et sources inchangés. Rien à republier dans Classe.
 - 2026-12-18 · Boussole élève 1.20.0 : design d'après une critique Impeccable : barre du bas du téléphone à 5 destinations + « Plus » (libellés visibles), Accueil allégé (« Partager à mon équipe » dans Réglages), Protéger rangé en 3 groupes avec « Que faire ? » en tête. Textes et sources inchangés. Rien à republier dans Classe.

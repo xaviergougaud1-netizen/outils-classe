@@ -8,6 +8,7 @@ Fiche d'identité
 - Écran n° 1 : la prochaine dictée de l'année (d'après les cycles de Classe), telle que l'élève la verra.
 - Ce qu'il ne fait pas : les dates des cycles (journal de Classe, vue Dictées), les dictées originales (page « Dictées et dictées adaptées »).
 Version : voir VERSION
+- 3.6.0 (19/12/2026) : commun/kit-icones.js remplace les émojis de l'interface par des icônes SVG (observateur du DOM ; table émoji → dessin ; zones exclues : .tk .ttext .dtext .page #kprint .kap).
 - 3.5.2 (18/12/2026) : kit-acces.js (focus des fenêtres, aria-labelledby, cibles 44 px, mouvement réduit, étiquettes) ; onglet « Aperçu » (kit) ; bouton « Modifier » dans le sous-titre.
 - 3.5.0 (17/12/2026) : kit-retrait.js (pinceau R ; S.data.textes[i].retire = [[clé début, clé fin]] ; parse(n,niv,brut) filtre via KitRet.filtrer ; D[n-1].ret) ; mots : modeMots(n) = D.mm || S.data.motsMode || "auto" (complementsDe) ; kit-import-eleves.js (csv / xlsx / ods sans bibliothèque : zip + DecompressionStream) ; champs retire et motsMode aussi dans le fichier classeur.
 - 3.4.1 (16/12/2026) : notice (kit-reglages.js) : « Recevoir une méthode d’un collègue ».
@@ -70,7 +71,7 @@ Choix techniques :
 <title>Dictées adaptées</title>
 <script>/* Kit « Outils de classe partagés » (github.io ou ?mode=app) : élèves de « Ma classe », dictées du collègue, données sur l'appareil (commun/kit-db.js). */
 var MODE_APP=/github\.io$/.test(location.hostname)||/[?&]mode=app/.test(location.search);
-if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script><script src="kit-classeur.js"><\/script><script src="kit-classeur-ui.js"><\/script><script src="kit-groupes.js"><\/script><script src="kit-groupes-ui.js"><\/script><script src="kit-fichier.js"><\/script><script src="kit-fichier-ui.js"><\/script><script src="kit-gn.js"><\/script><script src="kit-reglages.js"><\/script><script src="kit-plus.js"><\/script><script src="kit-retrait.js"><\/script><script src="kit-import-eleves.js"><\/script><script src="kit-acces.js"><\/script>');</script>
+if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script><script src="kit-classeur.js"><\/script><script src="kit-classeur-ui.js"><\/script><script src="kit-groupes.js"><\/script><script src="kit-groupes-ui.js"><\/script><script src="kit-fichier.js"><\/script><script src="kit-fichier-ui.js"><\/script><script src="kit-gn.js"><\/script><script src="kit-reglages.js"><\/script><script src="kit-plus.js"><\/script><script src="kit-retrait.js"><\/script><script src="kit-import-eleves.js"><\/script><script src="kit-acces.js"><\/script><script src="../commun/kit-icones.js"><\/script>');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
@@ -270,7 +271,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="3.5.2", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="3.6.0", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */

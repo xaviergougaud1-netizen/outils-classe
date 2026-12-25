@@ -8,6 +8,7 @@ Fiche d'identité
 - Écran n° 1 : la prochaine dictée de l'année (d'après les cycles de Classe), telle que l'élève la verra.
 - Ce qu'il ne fait pas : les dates des cycles (journal de Classe, vue Dictées), les dictées originales (page « Dictées et dictées adaptées »).
 Version : voir VERSION
+- 3.7.0 (25/12/2026) : kit-recevoir.js : un seul bouton « 📥 Ouvrir un fichier reçu » (Mes dictées, premiers pas, Mes méthodes, Réglages) qui reconnaît méthode, dictées seules ou PDF, résume le contenu et demande confirmation ; les champs #klopen et #kimp disparaissent (une méthode ouverte par #kimp perdait groupes, choix et mots) ; boutons de fichier accessibles au clavier (kit-acces.js).
 - 3.6.1 (19/12/2026) : retrait de commun/kit-icones.js (retour aux émojis d'origine).
 - 3.6.0 (19/12/2026) : commun/kit-icones.js remplace les émojis de l'interface par des icônes SVG (observateur du DOM ; table émoji → dessin ; zones exclues : .tk .ttext .dtext .page #kprint .kap).
 - 3.5.2 (18/12/2026) : kit-acces.js (focus des fenêtres, aria-labelledby, cibles 44 px, mouvement réduit, étiquettes) ; onglet « Aperçu » (kit) ; bouton « Modifier » dans le sous-titre.
@@ -72,7 +73,7 @@ Choix techniques :
 <title>Dictées adaptées</title>
 <script>/* Kit « Outils de classe partagés » (github.io ou ?mode=app) : élèves de « Ma classe », dictées du collègue, données sur l'appareil (commun/kit-db.js). */
 var MODE_APP=/github\.io$/.test(location.hostname)||/[?&]mode=app/.test(location.search);
-if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script><script src="kit-classeur.js"><\/script><script src="kit-classeur-ui.js"><\/script><script src="kit-groupes.js"><\/script><script src="kit-groupes-ui.js"><\/script><script src="kit-fichier.js"><\/script><script src="kit-fichier-ui.js"><\/script><script src="kit-gn.js"><\/script><script src="kit-reglages.js"><\/script><script src="kit-plus.js"><\/script><script src="kit-retrait.js"><\/script><script src="kit-import-eleves.js"><\/script><script src="kit-acces.js"><\/script>');</script>
+if(MODE_APP)document.write('<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png"><script src="../commun/ma-classe.js"><\/script><script src="../commun/kit-db.js"><\/script><script src="kit-classeur.js"><\/script><script src="kit-classeur-ui.js"><\/script><script src="kit-groupes.js"><\/script><script src="kit-groupes-ui.js"><\/script><script src="kit-fichier.js"><\/script><script src="kit-fichier-ui.js"><\/script><script src="kit-gn.js"><\/script><script src="kit-reglages.js"><\/script><script src="kit-plus.js"><\/script><script src="kit-retrait.js"><\/script><script src="kit-import-eleves.js"><\/script><script src="kit-recevoir.js"><\/script><script src="kit-acces.js"><\/script>');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
@@ -272,7 +273,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="3.6.1", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="3.7.0", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */
@@ -770,7 +771,7 @@ function appliquerTrous(n,trous,anciens){PCACHE={}; var set=new Set(trous.map(cl
 function vueTextes(){
   var T=S.data.textes, c=S.data.cycle, auj=aujourdhui(), ce=etapesDu(auj), h=(window.KitPlus?KitPlus.guide():'');
   h+='<div class="card"><h2 style="margin-top:0">📅 Aujourd’hui</h2>';
-  if(!T.length) h+='<p>Commence par ajouter tes dictées :</p><ul class="small" style="margin:0 0 8px;padding-left:20px"><li><b>📄 Importer un PDF</b> : un fichier qui contient <b>plusieurs dictées</b> (un livret, un fichier de période…). L’outil les sépare et te les montre avant de les ajouter : tu gardes celles que tu veux.</li><li><b>＋ Ajouter une dictée</b> : tu tapes ou colles un texte. Seul le texte est obligatoire.</li><li><b>📥 Importer des dictées</b> d’un collègue : Réglages › Partager des dictées.</li></ul><div class="row"><label class="btn p">📄 Importer un PDF<input type="file" id="kpdf" accept="application/pdf,.pdf" hidden></label><button class="btn" data-ka="ajout">＋ Ajouter une dictée</button></div><p class="small muted" style="margin:8px 0 0">Le PDF est lu sur ton ordinateur, sans compte ni intelligence artificielle (une connexion internet est nécessaire la première fois).</p>';
+  if(!T.length) h+='<p>Commence par ajouter tes dictées :</p><ul class="small" style="margin:0 0 8px;padding-left:20px"><li><b>📄 Importer un PDF</b> : un fichier qui contient <b>plusieurs dictées</b> (un livret, un fichier de période…). L’outil les sépare et te les montre avant de les ajouter : tu gardes celles que tu veux.</li><li><b>＋ Ajouter une dictée</b> : tu tapes ou colles un texte. Seul le texte est obligatoire.</li><li><b>📥 Ouvrir un fichier reçu</b> : un collègue t’a donné son fichier. L’outil reconnaît ce qu’il contient et te le montre avant de l’ouvrir.</li></ul>'+(S.ui.guideMasque?'<div class="row"><label class="btn p">📄 Importer un PDF<input type="file" id="kpdf" accept="application/pdf,.pdf" hidden></label><button class="btn" data-ka="ajout">＋ Ajouter une dictée</button>'+KitRecevoir.bouton()+'</div>':'')+'<p class="small muted" style="margin:8px 0 0">Le PDF est lu sur ton ordinateur, sans compte ni intelligence artificielle (une connexion internet est nécessaire la première fois).</p>';
   else if(!ce.length) h+='<p class="muted">Rien de prévu aujourd’hui pour les dictées.</p>';
   else { h+=ce.map(function(x){return '<p style="margin:6px 0"><b>'+esc(x.nom)+'</b>'+(x.devoir?'<br><span class="muted">Devoirs : </span>'+esc(x.devoir):'')+'</p>'}).join("");
     var dv=ce.filter(function(x){return x.devoir});
@@ -780,7 +781,7 @@ function vueTextes(){
   h+='</div><div class="card"'+(T.length?'':' hidden')+'><h2 style="margin-top:0">📚 Mes dictées <span class="muted small">· '+T.length+'</span></h2>';
   h+=T.map(function(x,i){return '<div class="drow"><span class="h">'+(i+1)+'</span><span class="t">'+esc(x.t||"Sans titre")+'<small>'+(x.notion?esc(x.notion)+' · ':'')+(x.mots&&x.mots.length?x.mots.length+' mots · ':'')+(x.date?'bilan '+esc(fcourt(x.date)):'sans date')+'</small></span>'
     +'<span class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sq sm" data-ka="haut" data-ki="'+i+'" aria-label="Monter" '+(i?'':'disabled')+'>↑</button><button class="btn sm" data-ka="edit" data-ki="'+i+'">✎ Modifier</button><button class="btn sm" data-ka="voir" data-ki="'+i+'">▶</button></span></div>'}).join("");
-  if(T.length)h+='<div class="row" style="margin-top:10px"><button class="btn p" data-ka="ajout">＋ Ajouter une dictée</button><label class="btn">📄 Importer un PDF (une ou plusieurs dictées)<input type="file" id="kpdf" accept="application/pdf,.pdf" hidden></label></div>';
+  if(T.length)h+='<div class="row" style="margin-top:10px"><button class="btn p" data-ka="ajout">＋ Ajouter une dictée</button><label class="btn">📄 Importer un PDF (une ou plusieurs dictées)<input type="file" id="kpdf" accept="application/pdf,.pdf" hidden></label>'+KitRecevoir.bouton()+'</div>';
   h+='</div><div class="card"><p style="margin:0">🔁 <b>Mon cycle de dictée</b> : '+c.etapes.filter(function(e){return e.on}).length+' étapes · '+(c.rythme==2?'toutes les 2 semaines':'chaque semaine')+'. <button class="btn sm" data-kr-go="cycle">Régler dans Réglages ›</button></p></div>';
   return h;
 }
@@ -795,8 +796,8 @@ function cycleHtml(){ var c=S.data.cycle;
     +'<div class="row" style="margin-top:8px"><button class="btn sm" data-ka="addstep">＋ Une étape</button><button class="btn sm" data-ka="cycdef">↺ Cycle proposé</button></div>';
 }
 /* partager des dictées (Réglages) */
-function partageHtml(){ return '<p class="small muted">Crée un fichier avec tes textes, mots et règles (sans élèves ni réglages), qu’un collègue importe ici. Ne partage que des textes que tu as le droit de diffuser.</p>'
-    +'<div class="row"><button class="btn" data-ka="partager">📤 Créer le fichier de mes dictées</button>'+((MODE_APP&&window.KitClasseur&&KitClasseur.actif())?'<button class="btn" data-kl="exportmodele" title="Groupes, coupures, mots, choix, homophones et cycle, sans aucun élève">📤 Partager ma méthode (sans les élèves)</button>':'')+'<label class="btn">📥 Importer des dictées d’un collègue<input type="file" id="kimp" accept=".json,application/json" hidden></label></div>'; }
+function partageHtml(){ return '<p class="small muted">Crée un fichier avec tes textes, mots et règles (sans élèves ni réglages), qu’un collègue ouvre avec « 📥 Ouvrir un fichier reçu ». Ne partage que des textes que tu as le droit de diffuser.</p>'
+    +'<div class="row"><button class="btn" data-ka="partager">📤 Créer le fichier de mes dictées</button>'+((MODE_APP&&window.KitClasseur&&KitClasseur.actif())?'<button class="btn" data-kl="exportmodele" title="Groupes, coupures, mots, choix, homophones et cycle, sans aucun élève">📤 Partager ma méthode (sans les élèves)</button>':'')+''+KitRecevoir.bouton()+'</div>'; }
 function editer(i){
   var nouveau=i<0, x=nouveau?{t:"",notion:"",src:"",mots:[],trous:[],date:prochaineDate()}:S.data.textes[i];
   ouvrir('<h2 style="margin-top:0">'+(nouveau?"Nouvelle dictée":"Modifier la dictée "+(i+1))+'</h2>'
@@ -965,9 +966,6 @@ document.addEventListener("toggle",function(e){if(MODE_APP&&e.target.id==="kcyc"
 document.addEventListener("change",function(e){
   if(!MODE_APP)return; var s=e.target;
   if(s.id==="kpdf"&&s.files[0]){var fp=s.files[0];s.value="";importerPdf(fp);return}
-  if(s.id==="kimp"&&s.files[0]){s.files[0].text().then(function(t){var p=JSON.parse(t),L3=(p&&Array.isArray(p.dictees))?p.dictees:[]; if(!L3.length){toast("Ce fichier ne contient pas de dictées");return}
-      L3.forEach(function(x){S.data.textes.push({id:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:nettoyer(x.t),notion:nettoyer(x.notion),src:nettoyer(String(x.src||"").split(" ¶ ").join("\n\n")).split(/\n\s*\n/).join(" ¶ "),mots:(x.mots||[]).map(String),trous:(x.trous||[]).map(String),date:""}); kitPrep(); var n=S.data.textes.length; appliquerTrous(n,(x.trous||[]).map(String),[]);});
-      modifier();rendre();toast(L3.length+" dictée"+(L3.length>1?"s importées":" importée")+" · ajoute leurs dates");}).catch(function(){toast("Fichier illisible")});s.value="";return}
   var k=s.dataset.kc; if(!k)return;
   if(k==="rythme"){S.data.cycle.rythme=+s.value;modifier();return}
   var st=S.data.cycle.etapes[+s.dataset.ke]; if(!st)return;

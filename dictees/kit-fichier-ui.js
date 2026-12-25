@@ -11,7 +11,7 @@ var TYPES=[{description:"Méthode de dictée",accept:{"application/json":[".json
 /* ---------- la carte « Mon classeur » : où est enregistré le classeur ---------- */
 UI.carte=function(){
   var h='<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><h3 style="margin:0 0 6px;font-size:16px">🗂️ Enregistrer dans un fichier partagé</h3>';
-  if(!KF.possible)return h+'<p class="small muted" style="margin:0">Ton navigateur ne peut pas enregistrer directement dans un fichier (Chrome ou Edge sur ordinateur le permettent). Pour continuer sur un autre ordinateur ou avec un collègue : <b>exporte la méthode</b>, puis ouvre le fichier là-bas (📚 Mes méthodes › Ouvrir une méthode).</p></div>';
+  if(!KF.possible)return h+'<p class="small muted" style="margin:0">Ton navigateur ne peut pas enregistrer directement dans un fichier (Chrome ou Edge sur ordinateur le permettent). Pour continuer sur un autre ordinateur ou avec un collègue : <b>exporte la méthode</b>, puis ouvre le fichier là-bas (« 📥 Ouvrir un fichier reçu »).</p></div>';
   if(!KF.lie())return h+'<p class="small muted">Place le fichier dans un dossier synchronisé (apps.education, Nextcloud, Drive pour ordinateur, OneDrive) : tes dictées se retrouvent sur tes autres ordinateurs, et deux collègues peuvent travailler sur la même méthode.</p>'
     +'<div class="row"><button class="btn p" data-kf="sous">💾 Enregistrer dans un fichier…</button><button class="btn" data-kf="ouvrir">📂 Ouvrir un fichier partagé…</button></div></div>';
   return h+'<p class="small" style="margin:0 0 6px">Fichier : <b>'+esc(KF.nomFichier())+'</b><br><span class="muted">'+esc(KF.texte())+'</span></p>'
@@ -85,7 +85,8 @@ function ecran(){
   if(n===1){
     h+='<h2 style="margin:4px 0 8px">Ma méthode</h2>'+AIDE
      +'<div class="chips" role="group" aria-label="Méthode"><button class="chip" data-kf="pas-m" data-v="libre" aria-pressed="'+!P.retz+'">Mes propres dictées</button><button class="chip" data-kf="pas-m" data-v="retz" aria-pressed="'+P.retz+'">Dictées Histoire des arts de Retz</button></div>'
-     +(P.retz?'<p class="small muted">Trois groupes seront créés : jaune, vert, violet. Les textes du livre ne sont pas fournis : tape-les, importe ton PDF, ou ouvre une méthode déjà prête donné par un collègue.</p>':'');
+     +(P.retz?'<p class="small muted">Trois groupes seront créés : jaune, vert, violet. Les textes du livre ne sont pas fournis : tape-les, importe ton PDF, ou ouvre la méthode d’un collègue ci-dessous.</p>':'')
+     +'<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><p class="small" style="margin:0 0 6px"><b>Un collègue t’a donné un fichier ?</b> Pas besoin de remplir la suite.</p>'+KitRecevoir.bouton()+'</div>';
   } else if(n===2){
     h+='<h2 style="margin:4px 0 8px">Groupes</h2><p class="small muted">Des groupes permettent des dictées plus ou moins longues, avec plus ou moins de mots à apprendre. Chaque élève est rangé dans un groupe.</p>';
     if(P.retz)h+='<p>🟡 Jaune · 🟢 Vert · 🟣 Violet</p>';

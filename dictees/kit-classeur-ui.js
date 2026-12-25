@@ -35,7 +35,7 @@ K.carte=function(){
   var sec=K.listeSecours();
   h+='<label class="small" style="display:block">Nom de la méthode<input type="text" id="klnom2" value="'+esc(nom())+'" style="display:block;margin-top:4px;width:100%;max-width:420px" aria-label="Nom de la méthode"></label>'
    +'<p class="small muted">'+pluriel(S.data.textes.length,"dictée","dictées")+' · '+pluriel(S.data.eleves.length,"élève","élèves")+' · enregistrée sur cet ordinateur. '
-   +'Pour continuer sur un autre ordinateur : <b>exporte la méthode</b>, puis ouvre le fichier là-bas (📚 Mes méthodes › Ouvrir une méthode).</p>'
+   +'Pour continuer sur un autre ordinateur : <b>exporte la méthode</b>, puis ouvre le fichier là-bas (« 📥 Ouvrir un fichier reçu »).</p>'
    +'<div class="row"><button class="btn p" data-kl="export">💾 Exporter la méthode</button><button class="btn" data-kl="accueil">📚 Mes méthodes…</button></div>';
   if(sec.length)h+='<details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:700">Copies de sécurité ('+sec.length+')</summary><p class="small muted">Faites automatiquement avant de remplacer une méthode par un fichier. « Rouvrir » en fait une nouvelle méthode ; la tienne n’est pas touché.</p>'
     +sec.map(function(c){return '<div class="drow"><span class="t">'+esc(c.nom)+'<small>'+esc(quand(c.date))+' · '+pluriel(c.dictees,"dictée","dictées")+'</small></span><button class="btn sm" data-kl="secours" data-cle="'+esc(c.cle)+'">Rouvrir</button></div>'}).join("")+'</details>';
@@ -51,12 +51,12 @@ function accueil(){
   h+=L.map(function(c){var ouvert=c.id===K.id();
     return '<div class="drow"><span class="t">'+esc(c.nom)+(ouvert?' <small style="display:inline">· ouvert</small>':'')+'<small>'+pluriel(c.dictees,"dictée","dictées")+' · '+pluriel(c.eleves,"élève","élèves")+' · modifié '+esc(quand(c.maj))+'</small></span>'
       +'<span class="row" style="gap:4px;flex-wrap:nowrap">'+(ouvert?'':'<button class="btn sm" data-kl="ouvrir" data-id="'+esc(c.id)+'">Ouvrir</button><button class="btn sm" data-kl="retirer" data-id="'+esc(c.id)+'" aria-label="Retirer cette méthode de cet ordinateur">🗑</button>')+'</span></div>'}).join("");
-  h+='<div class="row" style="margin-top:12px"><button class="btn p" data-kl="nouveau">＋ Nouvelle méthode</button><label class="btn">📥 Ouvrir une méthode (fichier)<input type="file" id="klopen" accept=".json,application/json" hidden></label><button class="btn" data-kl="fermer">Fermer</button></div>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn p" data-kl="nouveau">＋ Nouvelle méthode</button>'+KitRecevoir.bouton()+'<button class="btn" data-kl="fermer">Fermer</button></div>';
   ouvrir(h);
 }
 function demanderNom(titre,defaut,ok,suite,avecRetz){
   ouvrir('<h2 style="margin-top:0">'+titre+'</h2><label class="small" style="display:block">Nom de la méthode<input type="text" id="klnom" value="'+esc(defaut)+'" style="width:100%" aria-label="Nom de la méthode"></label>'
-    +(avecRetz?'<label class="small" style="display:block;margin-top:10px"><input type="checkbox" id="klretz"> J’utilise les dictées « Histoire des arts » de Retz (3 groupes : jaune, vert, violet)</label><p class="small muted" style="margin:4px 0 0">Les textes du livre ne sont pas fournis : tape-les, importe ton PDF, ou demande à un collègue une méthode déjà prête (📥 Ouvrir une méthode).</p>':'')
+    +(avecRetz?'<label class="small" style="display:block;margin-top:10px"><input type="checkbox" id="klretz"> J’utilise les dictées « Histoire des arts » de Retz (3 groupes : jaune, vert, violet)</label><p class="small muted" style="margin:4px 0 0">Les textes du livre ne sont pas fournis : tape-les, importe ton PDF, ou demande à un collègue une méthode déjà prête (📥 Ouvrir un fichier reçu).</p>':'')
     +'<div class="row end" style="margin-top:12px"><button class="btn" data-kl="fermer">Annuler</button><button class="btn p" id="klok">'+ok+'</button></div>');
   var f=$("#klnom"); setTimeout(function(){f.focus();f.select()},50);
   var go=function(){suite((f.value||"").trim()||defaut,!!($("#klretz")&&$("#klretz").checked))}; $("#klok").onclick=go; f.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();go()}};
@@ -130,11 +130,9 @@ function remplacer(c){
   var d=K.depuisClasseur(c); if(!K.poser(d,env&&env.ui)){message(PLEIN);return}
   quitter(id); K.activer(id); relancer("Méthode « "+d.cl.nom+" » remplacée par le fichier. Une copie de sécurité de l’ancienne est gardée (Réglages › Ma méthode de dictée).");
 }
-function ouvrirFichier(f){
-  f.text().then(function(t){
-    var p; try{p=JSON.parse(t)}catch(e){message("Ce fichier est illisible.");return}
-    var v=K.verifier(p); if(!v.ok){puis(function(){message(esc(v.message))});return}
-    var c=v.classeur, local=K.resume(c.id);
+/* c = classeur déjà vérifié (kit-recevoir.js) */
+function ouvrirClasseur(c){
+    var local=K.resume(c.id);
     if(!ranger()){puis(function(){message(PLEIN)});return}
     if(!local){fermer();if(!depuisFichier(c,false))setTimeout(function(){message(PLEIN)},60);return}
     puis(function(){ouvrir('<h2 style="margin-top:0">Tu as déjà cette méthode</h2><p>« <b>'+esc(local.nom)+'</b> » est déjà sur cet ordinateur (modifié '+esc(quand(local.maj))+'). Le fichier date du '+esc(quand(c.maj))+'.</p>'
@@ -142,7 +140,6 @@ function ouvrirFichier(f){
       +'<div class="row end"><button class="btn" data-kl="fermer">Annuler</button><button class="btn" id="klcopie">Garder les deux</button><button class="btn p" id="klrempl">Remplacer</button></div>');
       $("#klcopie").onclick=function(){fermer();setTimeout(function(){if(!depuisFichier(c,true))message(PLEIN)},60)};
       $("#klrempl").onclick=function(){fermer();setTimeout(function(){remplacer(c)},60)}; });
-  }).catch(function(){message("Ce fichier est illisible.")});
 }
 
 /* ---------- clics ---------- */
@@ -165,11 +162,10 @@ document.addEventListener("click",function(e){
 });
 document.addEventListener("change",function(e){
   var s=e.target; if(!s)return;
-  if(s.id==="klopen"&&s.files&&s.files[0]){var f=s.files[0]; s.value=""; ouvrirFichier(f)}
-  else if(s.id==="klnom2"&&K.actif()){var n=(s.value||"").trim(); if(!n){s.value=nom();return} if(n!==nom()){S.data.cl.nom=n;modifier();rendre();toast("Méthode renommée")}}
+  if(s.id==="klnom2"&&K.actif()){var n=(s.value||"").trim(); if(!n){s.value=nom();return} if(n!==nom()){S.data.cl.nom=n;modifier();rendre();toast("Méthode renommée")}}
 });
 
-K.ui={ranger:ranger,quitter:quitter,relancer:relancer,message:message,puis:puis,PLEIN:PLEIN};
+K.ui={ouvrirClasseur:ouvrirClasseur,ranger:ranger,quitter:quitter,relancer:relancer,message:message,puis:puis,PLEIN:PLEIN};
 K.apresDemarrage=function(){
   if(K.actif())K.noter(K.id());
   if(window.KitFichierUI)KitFichierUI.demarrer();

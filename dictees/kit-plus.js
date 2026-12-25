@@ -22,7 +22,7 @@ document.head.appendChild(st);
 /* ---------- 1. guide ---------- */
 function etapes(){
   var d=S.data, T=d.textes, el=d.eleves, ui=S.ui, l=[];
-  l.push({ok:T.length>0,t:"Ajoute tes dictées",x:"un PDF avec plusieurs dictées, ou une par une",b:'<label class="btn sm p">📄 Importer un PDF<input type="file" id="kpdf" accept="application/pdf,.pdf" hidden></label><button class="btn sm" data-ka="ajout">＋ Ajouter une dictée</button><label class="btn sm">📥 Ouvrir une méthode reçue d’un collègue<input type="file" id="klopen" accept=".json,application/json" hidden></label>'});
+  l.push({ok:T.length>0,t:"Ajoute tes dictées",x:"un PDF avec plusieurs dictées, une par une, ou le fichier d’un collègue",b:'<label class="btn sm p">📄 Importer un PDF<input type="file" id="kpdf" accept="application/pdf,.pdf" hidden></label><button class="btn sm" data-ka="ajout">＋ Ajouter une dictée</button>'+KitRecevoir.bouton('sm')});
   l.push({ok:el.length>0||!!ui.guideSansEleves,t:"Ajoute tes élèves",x:"prénoms ou initiales ; sinon, des fiches sans prénom",b:'<button class="btn sm p" data-kr-go="eleves">👥 Mes élèves</button><button class="btn sm" data-kp="sanseleves">Je n’en mets pas</button>'});
   if(window.KitG&&KitG.visible(d))l.push({ok:el.length>0&&el.every(function(e){return !!e.groupe}),t:"Range tes élèves dans leurs groupes",x:"Réglages › Élèves et groupes",b:'<button class="btn sm p" data-kr-go="eleves">👥 Ranger</button>'});
   l.push({ok:!!ui.vuPrep,t:"Prépare ta dictée",x:"choisis les mots à apprendre, à écrire, à choisir",b:'<button class="btn sm p" data-tab="mots">🖌️ Préparer</button>'});

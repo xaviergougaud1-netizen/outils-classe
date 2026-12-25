@@ -83,6 +83,7 @@ KI.lireFichier=function(f){
   return f.arrayBuffer().then(function(buf){
     if(/\.(xlsx|xlsm)$/.test(nom))return KI.xlsx(buf);
     if(/\.ods$/.test(nom))return KI.ods(buf);
+    if(/\.json$/.test(nom))throw new Error("methode");
     if(/\.(xls|numbers|pages|doc|docx|pdf)$/.test(nom))throw new Error("format");
     var u=new Uint8Array(buf); if(u[0]===0x50&&u[1]===0x4B)return KI.xlsx(buf).catch(function(){return KI.ods(buf)});
     return KI.csv(decoder(buf));
@@ -162,7 +163,7 @@ KI.ouvrir=function(){A=null; ouvrir(etape1(""))};
 document.addEventListener("change",function(e){
   var s=e.target; if(!s)return;
   if(s.id==="kiefile"&&s.files&&s.files[0]){var f=s.files[0]; s.value=""; KI.lireFichier(f).then(lire).catch(function(er){
-    var m=er&&er.message==="format"?"Ce format ne se lit pas ici : enregistre ta liste en <b>.xlsx</b>, <b>.ods</b> ou <b>.csv</b> depuis ton tableur, puis recommence.":er&&er.message==="vieux"?"Ton navigateur est trop ancien pour lire ce tableur : enregistre-le en <b>.csv</b>, ou utilise Chrome ou Edge.":"Ce fichier est illisible : enregistre-le en <b>.csv</b> ou <b>.xlsx</b>.";
+    var m=er&&er.message==="methode"?"Ce fichier contient des dictées, pas une liste d’élèves : ouvre-le avec <b>« 📥 Ouvrir un fichier reçu »</b> dans « Mes dictées ».":er&&er.message==="format"?"Ce format ne se lit pas ici : enregistre ta liste en <b>.xlsx</b>, <b>.ods</b> ou <b>.csv</b> depuis ton tableur, puis recommence.":er&&er.message==="vieux"?"Ton navigateur est trop ancien pour lire ce tableur : enregistre-le en <b>.csv</b>, ou utilise Chrome ou Edge.":"Ce fichier est illisible : enregistre-le en <b>.csv</b> ou <b>.xlsx</b>.";
     $("#dlg").innerHTML=etape1(m)})}
   if(!A||!s.dataset||s.dataset.kie===undefined)return; var k=s.dataset.kie;
   if(k==="col")A.cP=+s.value; else if(k==="colg")A.cG=+s.value; else if(k==="mode")A.mode=s.value; else if(k==="titre")A.titre=s.checked; else return;

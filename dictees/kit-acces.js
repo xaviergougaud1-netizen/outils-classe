@@ -41,6 +41,8 @@ document.addEventListener("keydown",function(e){
 
 /* lien « Aller au contenu » + champs sans étiquette */
 function etiqueter(){
+  /* boutons « choisir un fichier » : atteignables avec Tab, ouverts avec Entrée ou Espace */
+  document.querySelectorAll("label.btn:not([role])").forEach(function(l){if(l.querySelector("input[type=file]")){l.setAttribute("role","button");l.tabIndex=0}});
   document.querySelectorAll("select,input:not([type=hidden]):not([type=file]),textarea").forEach(function(e){
     if(e.getAttribute("aria-label")||e.getAttribute("aria-labelledby")||e.closest("label")||(e.id&&document.querySelector('label[for="'+e.id+'"]')))return;
     var h=e.closest(".hrow,.row,.el"), t=h&&(h.querySelector("span,small,b")||{}).textContent;
@@ -51,6 +53,7 @@ function init(){
   brancher();
   var app=$("#app"); if(app&&!$(".kskip")){ var a=document.createElement("a"); a.className="kskip"; a.href="#tabs"; a.textContent="Aller au menu des onglets";
     a.addEventListener("click",function(ev){ev.preventDefault(); var b=$("#tabs button[aria-current]")||$("#tabs button"); if(b)b.focus()}); document.body.insertBefore(a,document.body.firstChild) }
+  document.addEventListener("keydown",function(e){ var l=e.target; if((e.key==="Enter"||e.key===" ")&&l.matches&&l.matches("label.btn[role=button]")){var f=l.querySelector("input[type=file]"); if(f){e.preventDefault();f.click()}} });
   etiqueter(); new MutationObserver(etiqueter).observe(document.body,{childList:true,subtree:true});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init); else init();

@@ -107,7 +107,7 @@ function depuisClasseur(c){
 /* vérifie qu'un texte lu dans un fichier est un classeur ; renvoie {ok:true, classeur} ou {ok:false, message} */
 function verifier(p){
   if(!p||typeof p!=="object")return {ok:false,message:"Ce fichier n’est pas une méthode de dictée."};
-  if(p.outil==="dictees-kit")return {ok:false,message:"Ce fichier ne contient que des textes de dictées : dans « Mes dictées », utilise « 📥 Importer des dictées »."};
+  if(p.outil==="dictees-kit")return {ok:false,message:"Ce fichier ne contient que des textes de dictées : dans « Mes dictées », touche « 📥 Ouvrir un fichier reçu »."};
   if(p.outil!==OUTIL||!Array.isArray(p.dictees))return {ok:false,message:"Ce fichier n’est pas une méthode de dictée."};
   if((+p.format||0)>FORMAT)return {ok:false,message:"Cette méthode vient d’une version plus récente de l’outil. Recharge la page (Ctrl + Maj + R) puis réessaie."};
   if(!p.id)p.id=nouvelId("c");

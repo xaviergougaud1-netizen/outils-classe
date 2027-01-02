@@ -14,7 +14,7 @@ Licence : CC BY-NC-SA 4.0.
 
 | Outil | Adresse | Version |
 |---|---|---|
-| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.6.13 |
+| Portail « Outils de classe partagés » | https://xaviergougaud1-netizen.github.io/outils-classe/ | 1.6.14 |
 | Ma classe (liste d'élèves commune, sauvegarde complète) | https://xaviergougaud1-netizen.github.io/outils-classe/ma-classe/ | 1.1.0 |
 | Correcteur de calcul posé (ceintures Charivari) | https://xaviergougaud1-netizen.github.io/outils-classe/correcteur/ | 2.6.0 |
 | Ateliers de problèmes (corrigés Accès Maths CM1 et CM2) | https://xaviergougaud1-netizen.github.io/outils-classe/problemes/ | 2.2.0 |
@@ -22,7 +22,7 @@ Licence : CC BY-NC-SA 4.0.
 | Flash maths (exercices en photo du collègue) | https://xaviergougaud1-netizen.github.io/outils-classe/flash/ | 5.15 |
 | Fiches Claires | https://xaviergougaud1-netizen.github.io/outils-classe/fiches-claires/ | 1.17 |
 | Groupes (groupes de travail, rôles, minuteur) | https://xaviergougaud1-netizen.github.io/outils-classe/groupes/ | 1.11.0 |
-| Dictées adaptées (édition libre, cycle, devoirs, import PDF, classeurs) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 3.7.0 |
+| Dictées adaptées (édition libre, cycle, devoirs, import PDF, classeurs) | https://xaviergougaud1-netizen.github.io/outils-classe/dictees/ | 3.7.1 |
 | Plan de classe | https://xaviergougaud1-netizen.github.io/outils-classe/plan/ | 1.6 |
 | Boussole élève, ex-« Orienter un élève » (outil de Xavier ; seul l'onglet Contacts a une tuile dans le portail : `orienter/#contacts`) | https://xaviergougaud1-netizen.github.io/outils-classe/orienter/ | 1.21.0 |
 | Parcours élève (widget Grist, suivi des élèves de l'école ; **aucune donnée ici**, elles sont dans Grist) | https://xaviergougaud1-netizen.github.io/outils-classe/parcours/ | 0.54.1 |
@@ -54,6 +54,7 @@ Licence : CC BY-NC-SA 4.0.
 
 ## Nouveautés
 
+- 2027-01-02 · Dictées adaptées 3.7.1 + portail 1.6.14 : Classe lit les dates des dictées bilan dans son nouveau rangement du journal (`journal/tete`). Rien ne change dans le kit ; la ligne est déjà dans Classe.
 - 2026-12-25 · Dictées adaptées 3.7.0 + portail 1.6.13 : un seul bouton « 📥 Ouvrir un fichier reçu » (Mes dictées, premiers pas, Mes méthodes, Réglages › Partager ou recevoir) : l'outil reconnaît une méthode, des dictées seules ou un PDF, résume le contenu et demande de confirmer ; une méthode ne peut plus être lue comme de simples dictées (groupes, choix et mots perdus avant) ; dictées déjà présentes non ajoutées deux fois ; boutons de fichier utilisables au clavier. Kit seulement : rien à republier dans Classe.
 - 2026-12-19 · Dictées adaptées 3.6.1 + portail 1.6.12 : retour aux émojis d'origine (les icônes dessinées de la 3.6.0 sont retirées, au choix de l'auteur) ; le reste de la 3.6.0 est inchangé.
 - 2026-12-19 · Dictées adaptées 3.6.0 + portail 1.6.11 : vraies icônes dessinées (SVG, trait de 2 px, couleur du texte, clair / sombre) à la place des émojis dans l'interface des Dictées adaptées et de la page Notice (commun/kit-icones.js, kit seulement : Classe inchangée ; textes de dictée, fiches imprimées et PDF gardent leur contenu).

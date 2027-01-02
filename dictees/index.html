@@ -8,6 +8,7 @@ Fiche d'identité
 - Écran n° 1 : la prochaine dictée de l'année (d'après les cycles de Classe), telle que l'élève la verra.
 - Ce qu'il ne fait pas : les dates des cycles (journal de Classe, vue Dictées), les dictées originales (page « Dictées et dictées adaptées »).
 Version : voir VERSION
+- 3.7.1 (02/01/2027) : Classe : les dates des dictées bilan sont lues dans journal/tete (journal réparti en tiroirs, Classe v255). Rien ne change dans le kit.
 - 3.7.0 (25/12/2026) : kit-recevoir.js : un seul bouton « 📥 Ouvrir un fichier reçu » (Mes dictées, premiers pas, Mes méthodes, Réglages) qui reconnaît méthode, dictées seules ou PDF, résume le contenu et demande confirmation ; les champs #klopen et #kimp disparaissent (une méthode ouverte par #kimp perdait groupes, choix et mots) ; boutons de fichier accessibles au clavier (kit-acces.js).
 - 3.6.1 (19/12/2026) : retrait de commun/kit-icones.js (retour aux émojis d'origine).
 - 3.6.0 (19/12/2026) : commun/kit-icones.js remplace les émojis de l'interface par des icônes SVG (observateur du DOM ; table émoji → dessin ; zones exclues : .tk .ttext .dtext .page #kprint .kap).
@@ -64,7 +65,7 @@ Choix techniques :
 - État d'un mot (data.ov[n][clé]) : 'g' donné, 'e' à écrire sans l'apprendre, {o:[propositions], k:juste} à choisir. Liste des mots à apprendre : data.mots[n] (ordre = priorité, au-delà de 8 : ⚠).
 - Dictées faites : data.faites (prérempli d'après le livret « Leçons d'orthographe » H1-H17). Numéro dans l'année = rang parmi les dictées faites.
 - Notions : une notion n'est proposée en choix qu'à partir de la dictée où sa leçon a été vue (auto), ou selon le réglage.
-- Lecture seule de journal/main (cycles : numéro, date de la dictée bilan).
+- Lecture seule de journal/tete (cycles : numéro, date de la dictée bilan).
 -->
 <html lang="fr">
 <head>
@@ -273,7 +274,7 @@ span.gap{display:inline-block;line-height:40px}
 <div id="printzone" aria-hidden="true"></div>
 <div id="msg" role="status"></div>
 <script>
-var VERSION="3.7.0", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
+var VERSION="3.7.1", KEY="classe-dictees-adaptees", DBPATH="dictees/reglages";
 /* Programme de l'année (livret « Leçons d'orthographe », règles H1 à H17) : dictées Retz faites, dans l'ordre */
 var PROGRAMME=[1,2,3,4,7,8,10,11,12,13,14,18,19,20,23,24,26];
 /* Notions proposées en choix : t = dictée Retz où la leçon est vue (auto) ; def = réglage par défaut */
@@ -385,7 +386,7 @@ async function recharger(){ try{var snap=await db.doc(DBPATH).get(); var remote=
   if(remote&&remote.data&&remote.maj&&remote.maj!==S.data.maj&&!L.dirty){S.data=migrer(JSON.parse(JSON.stringify(remote.data)));S.data.maj=remote.maj;L.base=remote.maj;sauverLocal();histReset();appliquerTheme();rendre();toast("Réglages mis à jour depuis un autre appareil")}}catch(e){} }
 /* lecture seule : dates des cycles du journal et prénoms de la classe */
 async function lireClasse(){
-  if(!MODE_APP) try{ var s=await db.doc("journal/main").get(); if(s.exists){ var d=s.data()||{}; var st=d.cycles?d:(d.state&&d.state.cycles?d.state:(d.main&&d.main.cycles?d.main:null));
+  if(!MODE_APP) try{ var s=await db.doc("journal/tete").get(); if(!s.exists) s=await db.doc("journal/main").get(); if(s.exists){ var d=s.data()||{}; var st=d.cycles?d:(d.state&&d.state.cycles?d.state:(d.main&&d.main.cycles?d.main:null));
       if(st){ CYC={}; st.cycles.forEach(function(c){var n=parseInt(c.num,10); if(n>0&&(c.dictee||c.mots))CYC[n]={dictee:c.dictee||"",mots:c.mots||"",regle:c.regle||""}});
         if(!S.ui.choisi){var k=prochaine(); if(k){S.ui.cur=k-1;}} rendre(); } } }catch(e){}
   try{ var m=await db.doc("maths/core").get(); if(m.exists){ var st2=(m.data()||{}).students; if(st2&&typeof st2==="object"){ ELEVES_CLASSE=[]; Object.keys(st2).forEach(function(g){(st2[g]||[]).forEach(function(p){ELEVES_CLASSE.push({p:p,g:g})})}); if(S.ui.tab==="reglages")rendre(); } } }catch(e){}
